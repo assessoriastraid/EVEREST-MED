@@ -1,20 +1,26 @@
-<div align="center">
-<img width="1200" height="475" alt="GHBanner" src="https://ai.google.dev/static/site-assets/images/share-ais-513315318.png" />
-</div>
+# Everest Med
 
-# Run and deploy your AI Studio app
+Aplicativo de estudos em React e TypeScript. Inclui início, matérias, sessão de foco, trilha, desempenho, simulados, banco de erros, conquistas e planejamento.
 
-This contains everything you need to run your app locally.
+## Desenvolvimento
 
-View your app in AI Studio: https://ai.studio/apps/c76c3bd9-a372-4999-885b-f212cbda5581
+Requer Node.js 22 ou superior.
 
-## Run Locally
+```sh
+npm ci
+npm run dev
+```
 
-**Prerequisites:**  Node.js
+Abra `http://localhost:3000`. Os dados locais ficam em `study_data.json`. A avaliação opcional por IA aparece somente quando `GEMINI_API_KEY` está definida em `.env.local` ou no ambiente.
 
+## Verificação e builds
 
-1. Install dependencies:
-   `npm install`
-2. Set the `GEMINI_API_KEY` in [.env.local](.env.local) to your Gemini API key
-3. Run the app:
-   `npm run dev`
+```sh
+npm run lint
+npm run build
+npm run build:hosted
+```
+
+O build local gera o frontend e o servidor Express. O build hospedado gera `dist/server/index.js`, um Worker com os arquivos do frontend incorporados. `.openai/hosting.json` mantém a identidade do Site e o binding R2 `BUCKET`. A publicação usa o mesmo bucket e preserva os estudos já salvos.
+
+O salvamento mantém a ordem das alterações e informa falhas de conexão. Registros, preferências e progresso da trilha ficam no mesmo conjunto de dados. O backup preserva campos antigos de redação e flashcards, embora essas páginas tenham sido removidas.

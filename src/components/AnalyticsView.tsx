@@ -1,346 +1,336 @@
-import React, { useState } from 'react';
-import { StudyTopic, ErrorEntry, FiveStepSession } from '../types';
-import { 
-  BarChart, Bar, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine, 
-  LineChart, Line, AreaChart, Area, RadarChart, PolarGrid, PolarAngleAxis, PolarRadiusAxis, Radar
-} from 'recharts';
-import { TrendingUp, Target, BookOpen, AlertTriangle, Award, CheckCircle, BarChart3, Zap, ShieldCheck, Flame, Compass, Sparkles } from 'lucide-react';
-import { QuestionsTrackerModule } from './QuestionsTrackerModule';
-import { useGlobalSync } from '../utils/sync';
-
-interface AnalyticsViewProps {
+import React, { useState } from "react";
+import {
+  BarChart,
+  Bar,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+  RadarChart,
+  PolarGrid,
+  PolarAngleAxis,
+  PolarRadiusAxis,
+  Radar,
+  Legend,
+} from "recharts";
+import type { StudyTopic, ErrorEntry, FiveStepSession } from "../types";
+import type { QuestionEntry } from "../hooks/useStudyData";
+import { PageHeader, Metric, ChartPanel, EmptyState } from "./ui/WorkspaceUI";
+import { QuestionsTrackerModule } from "./QuestionsTrackerModule";
+export const chartTooltip = {
+  cursor: { fill: "#ee394e14", stroke: "#ee394e33" },
+  contentStyle: {
+    background: "#19191d",
+    border: "1px solid #39393f",
+    borderRadius: 10,
+    color: "#f5f5f7",
+    fontSize: 12,
+  },
+  labelStyle: { color: "#f5f5f7" },
+};
+const areas = [
+  { area: "Matemática", label: "Matemática", short: "Matemática" },
+  {
+    area: "Ciências da Natureza",
+    label: "Ciências da Natureza",
+    short: "Natureza",
+  },
+  { area: "Ciências Humanas", label: "Ciências Humanas", short: "Humanas" },
+  { area: "Linguagens", label: "Linguagens", short: "Linguagens" },
+  { area: "Inglês", label: "Inglês", short: "Inglês" },
+];
+export function AnalyticsView({
+  topics,
+  errorBank,
+  fiveStepSessions,
+  questionHistory,
+  onUpdateQuestions,
+}: {
   topics: StudyTopic[];
   errorBank: ErrorEntry[];
   fiveStepSessions: FiveStepSession[];
-}
-
-export const AnalyticsView: React.FC<AnalyticsViewProps> = ({ topics, errorBank, fiveStepSessions }) => {
-  const [activeTab, setActiveTab] = useState<'overview' | 'radar' | 'subjects' | 'errors'>('overview');
-  const [, setSyncTick] = useState(0);
-
-  useGlobalSync(() => {
-    setSyncTick(prev => prev + 1);
-  });
-
-  // Process topics by subject
-  const subjects = ['Matemática', 'Ciências da Natureza', 'Ciências Humanas', 'Linguagens', 'Redação', 'Inglês'];
-  
-  const progressData = subjects.map(subject => {
-    const subjectTopics = topics.filter(t => t.subjectName === subject);
-    const total = subjectTopics.length;
-    const dominated = subjectTopics.filter(t => t.status === 'Dominado').length;
-    const pending = total - dominated;
-    const percentage = total > 0 ? Math.round((dominated / total) * 100) : 0;
-
-    return {
-      name: subject.split(' ')[0], // short name
-      fullName: subject,
-      Total: total,
-      Dominado: dominated,
-      Pendente: pending,
-      Percentage: percentage
-    };
-  });
-
-  // Calculate dynamic Evolution %
-  const overallDominado = topics.filter(t => t.status === 'Dominado').length;
-  const overallTotal = topics.length > 0 ? topics.length : 1;
-  const overallPercentage = Math.round((overallDominado / overallTotal) * 100);
-
-  const totalErrors = errorBank.length;
-  const resolvedErrors = errorBank.filter(e => e.resolved).length;
-  const errorResolutionRate = totalErrors > 0 ? Math.round((resolvedErrors / totalErrors) * 100) : 100;
-
-  // Dynamic evolution rate formula combining topic mastery, error resolution, and study cycle consistency
-  const dynamicEvolutionRate = Math.min(
-    99,
-    Math.max(12, Math.round((overallPercentage * 0.5) + (errorResolutionRate * 0.3) + Math.min(30, fiveStepSessions.length * 3)))
+  questionHistory: QuestionEntry[];
+  onUpdateQuestions: (entries: QuestionEntry[]) => void;
+}) {
+  const [view, setView] = useState<"overview" | "subjects" | "errors">(
+    "overview",
   );
-
-  // Radar Chart Data for Performance Radar
-  const radarData = [
-    { subject: 'Matemática', Domínio: progressData.find(p => p.fullName === 'Matemática')?.Percentage || 40, Goal: 85 },
-    { subject: 'Biologia', Domínio: 75, Goal: 85 },
-    { subject: 'Física', Domínio: 60, Goal: 85 },
-    { subject: 'Química', Domínio: 65, Goal: 85 },
-    { subject: 'Humanas', Domínio: progressData.find(p => p.fullName === 'Ciências Humanas')?.Percentage || 80, Goal: 85 },
-    { subject: 'Linguagens', Domínio: progressData.find(p => p.fullName === 'Linguagens')?.Percentage || 70, Goal: 85 },
-    { subject: 'Redação', Domínio: progressData.find(p => p.fullName === 'Redação')?.Percentage || 90, Goal: 90 },
-  ];
-
-  const errorsData = subjects.map(subject => {
-    const subjectToArea: Record<string, string[]> = {
-      'Matemática': ['Matemática e suas Tecnologias'],
-      'Ciências da Natureza': ['Ciências da Natureza e suas Tecnologias'],
-      'Ciências Humanas': ['Ciências Humanas e suas Tecnologias'],
-      'Linguagens': ['Linguagens, Códigos e suas Tecnologias'],
-      'Redação': ['Redação'],
-      'Inglês': ['Linguagens, Códigos e suas Tecnologias']
-    };
-    
-    const areas = subjectToArea[subject] || [];
-    const subjectErrors = errorBank.filter(e => areas.includes(e.area));
-    const resolved = subjectErrors.filter(e => e.resolved).length;
-    const unresolved = subjectErrors.length - resolved;
+  const data = areas.map(({ area, label, short }) => {
+    const items = topics.filter((t) => t.area === area);
+    const mastered = items.filter((t) => t.status === "Dominado").length;
     return {
-      name: subject.split(' ')[0],
-      Resolvidos: resolved,
-      Pendentes: unresolved,
+      name: short,
+      label,
+      total: items.length,
+      mastered,
+      pending: items.length - mastered,
+      percentage: items.length
+        ? Math.round((mastered / items.length) * 100)
+        : 0,
+      errors: errorBank.filter((e) => e.area === area && !e.resolved).length,
     };
   });
-
+  const mastered = topics.filter((t) => t.status === "Dominado").length;
+  const mastery = topics.length
+    ? Math.round((mastered / topics.length) * 100)
+    : 0;
+  const resolved = errorBank.filter((e) => e.resolved).length;
+  const radarData = data.filter((d) => d.total > 0);
   return (
-    <div className="space-y-8">
-      {/* Dynamic Evolution Highlight Banner */}
-      <div className="screen-intro p-5 sm:p-7 bg-gradient-to-br from-red-950/40 via-zinc-950 to-zinc-900 border border-red-500/30 rounded-2xl shadow-sm relative overflow-hidden flex flex-col md:flex-row items-start md:items-center justify-between gap-5">
-        <div className="absolute top-0 right-0 w-80 h-80 bg-red-600/10 rounded-full blur-3xl pointer-events-none" />
-
-        <div className="space-y-2 z-10 max-w-xl">
-          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-red-500/15 text-red-400 border border-red-500/30 text-[10px] font-bold uppercase tracking-wider">
-            <Flame className="w-3.5 h-3.5 text-red-500 animate-pulse" /> Taxa de Crescimento e Constância
-          </div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white tracking-tight leading-tight">
-            Você está evoluindo <span className="text-red-500 tabular-nums">+{dynamicEvolutionRate}%</span>
-          </h1>
-          <p className="text-xs sm:text-sm text-zinc-400 font-medium leading-relaxed">
-            Veja o que está indo bem e o que precisa de mais atenção nos seus estudos.
-          </p>
-        </div>
-
-        <div className="z-10 bg-panel/90 border border-zinc-800 p-4 rounded-2xl text-center shadow-lg min-w-[170px] w-full md:w-auto shrink-0">
-          <div className="text-[10px] font-bold text-zinc-400 uppercase tracking-widest mb-0.5">Evolução Geral</div>
-          <div className="text-3xl sm:text-4xl font-bold text-white tabular-nums tracking-tight">
-            +{dynamicEvolutionRate}%
-          </div>
-          <div className="text-[10px] font-semibold text-emerald-400 mt-1.5 bg-emerald-950/80 border border-emerald-800/60 px-2 py-0.5 rounded-full inline-block">
-            ▲ Em Alta Constante
-          </div>
-        </div>
+    <div className="screen-stack">
+      <PageHeader
+        eyebrow="SEU DESEMPENHO"
+        title="Veja como seus estudos estão indo"
+        description="Aqui entram os conteúdos, as sessões e as questões que você registrou. Os números mudam junto com sua preparação."
+      />
+      <section className="metrics-grid four" aria-label="Resumo do desempenho">
+        <Metric
+          label="Conteúdos dominados"
+          value={`${mastery}%`}
+          detail={`${mastered} de ${topics.length} assuntos`}
+        />
+        <Metric
+          label="Sessões concluídas"
+          value={fiveStepSessions.length}
+          detail="sessões registradas"
+        />
+        <Metric
+          label="Erros revisados"
+          value={`${resolved}/${errorBank.length}`}
+          detail="erros marcados como resolvidos"
+        />
+        <Metric
+          label="Validações aprovadas"
+          value={fiveStepSessions.filter((s) => s.passedValidation).length}
+          detail="pelo menos 80% na validação"
+        />
+      </section>
+      <QuestionsTrackerModule
+        entries={questionHistory}
+        onChange={onUpdateQuestions}
+      />
+      <div
+        className="section-tabs"
+        role="group"
+        aria-label="Análises de desempenho"
+      >
+        {(
+          [
+            ["overview", "Visão geral"],
+            ["subjects", "Conteúdos por área"],
+            ["errors", "Erros por área"],
+          ] as const
+        ).map(([id, label]) => (
+          <button
+            key={id}
+            aria-pressed={view === id}
+            className={view === id ? "active" : ""}
+            onClick={() => setView(id)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
-
-      {/* Questions Tracker Module (Daily, Total & History) */}
-      <QuestionsTrackerModule />
-
-      {/* KPI Top Summary Cards */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-        <div className="p-4 rounded-2xl bg-canvas border border-zinc-800/80 flex items-center gap-3">
-          <div className="p-2.5 bg-red-600/10 text-red-500 rounded-xl border border-red-500/20 shrink-0">
-            <Target className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-bold text-white tabular-nums truncate">{overallDominado} Tópicos</div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 font-medium truncate">Dominados no Edital</div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-canvas border border-zinc-800/80 flex items-center gap-3">
-          <div className="p-2.5 bg-emerald-500/10 text-emerald-400 rounded-xl border border-emerald-500/20 shrink-0">
-            <ShieldCheck className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-bold text-white tabular-nums truncate">{resolvedErrors}/{totalErrors}</div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 font-medium truncate">Erros Corrigidos</div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-canvas border border-zinc-800/80 flex items-center gap-3">
-          <div className="p-2.5 bg-amber-500/10 text-amber-400 rounded-xl border border-amber-500/20 shrink-0">
-            <Zap className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-bold text-white tabular-nums truncate">{fiveStepSessions.length}</div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 font-medium truncate">Ciclos Concluídos</div>
-          </div>
-        </div>
-
-        <div className="p-4 rounded-2xl bg-canvas border border-zinc-800/80 flex items-center gap-3">
-          <div className="p-2.5 bg-blue-500/10 text-blue-400 rounded-xl border border-blue-500/20 shrink-0">
-            <BarChart3 className="w-4 h-4" />
-          </div>
-          <div className="min-w-0">
-            <div className="text-base sm:text-lg font-bold text-white tabular-nums truncate">80% Meta</div>
-            <div className="text-[10px] sm:text-[11px] text-zinc-400 font-medium truncate">Segurança Medicina</div>
-          </div>
-        </div>
-      </div>
-
-      {/* Navigation Tabs for Organized View */}
-      <div className="flex items-center gap-2 border-b border-zinc-800/80 pb-2 overflow-x-auto no-scrollbar">
-        <button
-          onClick={() => setActiveTab('overview')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'overview'
-              ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-              : 'bg-panel/80 text-zinc-400 hover:text-white border border-zinc-800'
-          }`}
-        >
-          Visão Geral
-        </button>
-        <button
-          onClick={() => setActiveTab('radar')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 whitespace-nowrap ${
-            activeTab === 'radar'
-              ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-              : 'bg-panel/80 text-zinc-400 hover:text-white border border-zinc-800'
-          }`}
-        >
-          <Compass className="w-3.5 h-3.5" /> Gráfico Radar de Competências
-        </button>
-        <button
-          onClick={() => setActiveTab('subjects')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'subjects'
-              ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-              : 'bg-panel/80 text-zinc-400 hover:text-white border border-zinc-800'
-          }`}
-        >
-          Domínio por Matéria
-        </button>
-        <button
-          onClick={() => setActiveTab('errors')}
-          className={`px-4 py-2 rounded-xl text-xs font-bold transition-all whitespace-nowrap ${
-            activeTab === 'errors'
-              ? 'bg-red-600 text-white shadow-lg shadow-red-600/20'
-              : 'bg-panel/80 text-zinc-400 hover:text-white border border-zinc-800'
-          }`}
-        >
-          Banco de Erros
-        </button>
-      </div>
-
-      {/* TAB 1: OVERVIEW */}
-      {activeTab === 'overview' && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-          {/* Progress Chart */}
-          <div className="bg-canvas border border-zinc-800 rounded-2xl p-6 relative overflow-hidden shadow-sm">
-            <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-              <Target className="w-5 h-5 text-red-500" /> Domínio por Matéria (%)
-            </h2>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={progressData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                  <XAxis dataKey="name" stroke="#a1a1aa" fontSize={11} tickLine={false} axisLine={false} />
-                  <YAxis stroke="#a1a1aa" fontSize={11} tickLine={false} axisLine={false} domain={[0, 100]} />
-                  <Tooltip 
-                    contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '12px' }}
-                    itemStyle={{ color: '#f4f4f5', fontWeight: 'bold' }}
-                  />
-                  <ReferenceLine y={80} stroke="#ef4444" strokeDasharray="3 3" label={{ position: 'top', value: 'Meta (80%)', fill: '#ef4444', fontSize: 11, fontWeight: 'bold' }} />
-                  <Bar dataKey="Percentage" name="Domínio %" fill="#ef4444" radius={[6, 6, 0, 0]} maxBarSize={36} />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          {/* Radar Preview in Overview */}
-          <div className="bg-canvas border border-zinc-800 rounded-2xl p-6 shadow-sm relative overflow-hidden">
-            <h2 className="text-base font-bold text-white mb-2 flex items-center gap-2">
-              <Compass className="w-5 h-5 text-red-500" /> Raio-X Radar de Competências
-            </h2>
-            <p className="text-xs text-neutral-400 mb-4">Equilíbrio de rendimento em todas as áreas do conhecimento ENEM.</p>
-            <div className="h-72 w-full">
-              <ResponsiveContainer width="100%" height="100%">
-                <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                  <PolarGrid stroke="#27272a" />
-                  <PolarAngleAxis dataKey="subject" stroke="#a1a1aa" fontSize={11} tickLine={false} />
-                  <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#3f3f46" fontSize={9} />
-                  <Radar name="Seu Domínio %" dataKey="Domínio" stroke="#ef4444" fill="#ef4444" fillOpacity={0.5} />
-                  <Radar name="Meta Medicina" dataKey="Goal" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.15} strokeDasharray="3 3" />
-                  <Tooltip contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '12px', fontSize: '11px' }} />
-                </RadarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
+      {view === "overview" && (
+        <div className="chart-grid">
+          <ChartPanel
+            title="Domínio por área"
+            description="Percentual de conteúdos marcados como dominados."
+          >
+            {topics.length ? (
+              <div className="chart-frame">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <BarChart
+                    data={data}
+                    layout="vertical"
+                    margin={{ left: 0, right: 24, top: 8, bottom: 8 }}
+                  >
+                    <CartesianGrid
+                      stroke="#29292f"
+                      horizontal={false}
+                      strokeDasharray="3 3"
+                    />
+                    <XAxis
+                      type="number"
+                      domain={[0, 100]}
+                      unit="%"
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fill: "#9696a4", fontSize: 11 }}
+                    />
+                    <YAxis
+                      type="category"
+                      dataKey="name"
+                      width={82}
+                      tickLine={false}
+                      axisLine={false}
+                      tick={{ fill: "#c3c3cd", fontSize: 11 }}
+                    />
+                    <Tooltip
+                      {...chartTooltip}
+                      formatter={(v) => [`${v}%`, "Domínio"]}
+                    />
+                    <Bar
+                      dataKey="percentage"
+                      name="Domínio"
+                      fill="#ee3c50"
+                      radius={[0, 5, 5, 0]}
+                      barSize={20}
+                      isAnimationActive={false}
+                    />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <EmptyState title="Adicione seus primeiros conteúdos">
+                O gráfico aparece quando você cadastrar as matérias.
+              </EmptyState>
+            )}
+          </ChartPanel>
+          <ChartPanel
+            title="Equilíbrio entre as áreas"
+            description="Conteúdos dominados: de 0% no centro a 100% na borda."
+          >
+            {radarData.length >= 3 ? (
+              <div className="chart-frame">
+                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                  <RadarChart
+                    data={radarData}
+                    outerRadius="62%"
+                    margin={{ left: 20, right: 20, top: 20, bottom: 20 }}
+                  >
+                    <PolarGrid stroke="#33333b" />
+                    <PolarAngleAxis
+                      dataKey="name"
+                      tick={{ fill: "#b7b7c4", fontSize: 11 }}
+                    />
+                    <PolarRadiusAxis
+                      domain={[0, 100]}
+                      tickCount={3}
+                      tick={false}
+                      axisLine={false}
+                    />
+                    <Radar
+                      dataKey="percentage"
+                      name="Domínio de conteúdos (%)"
+                      stroke="#f1485c"
+                      fill="#ed3544"
+                      fillOpacity={0.28}
+                      isAnimationActive={false}
+                    />
+                    <Tooltip
+                      {...chartTooltip}
+                      formatter={(v) => [`${v}%`, "Domínio"]}
+                    />
+                  </RadarChart>
+                </ResponsiveContainer>
+              </div>
+            ) : (
+              <EmptyState title="Ainda faltam áreas para comparar">
+                Adicione conteúdos de pelo menos três áreas para ver o radar.
+              </EmptyState>
+            )}
+          </ChartPanel>
         </div>
       )}
-
-      {/* TAB 2: RADAR CHART FOCUS */}
-      {activeTab === 'radar' && (
-        <div className="bg-canvas border border-zinc-800 rounded-2xl p-6 md:p-8 shadow-sm space-y-6">
-          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 border-b border-zinc-800 pb-4">
-            <div>
-              <h2 className="text-xl font-bold text-white flex items-center gap-2">
-                <Compass className="w-6 h-6 text-red-500" /> Análise Multidimensional (Gráfico Radar)
-              </h2>
-              <p className="text-xs text-neutral-400 mt-1">
-                Visualização radial do seu equilíbrio entre as matérias para evitar pontos cegos na prova.
-              </p>
-            </div>
-            <div className="flex items-center gap-4 text-xs font-bold">
-              <div className="flex items-center gap-1.5">
-                <span className="w-3 h-3 rounded bg-red-500/60 border border-red-500" /> Seu Rendimento
-              </div>
-              <div className="flex items-center gap-1.5 text-amber-400">
-                <span className="w-3 h-3 rounded bg-amber-500/20 border border-amber-500" /> Meta Medicina (85%+)
-              </div>
-            </div>
-          </div>
-
-          <div className="h-96 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <RadarChart cx="50%" cy="50%" outerRadius="80%" data={radarData}>
-                <PolarGrid stroke="#27272a" />
-                <PolarAngleAxis dataKey="subject" stroke="#e4e4e7" fontSize={12} tickLine={false} />
-                <PolarRadiusAxis angle={30} domain={[0, 100]} stroke="#52525b" fontSize={10} />
-                <Radar name="Seu Rendimento Atual %" dataKey="Domínio" stroke="#ef4444" fill="#ef4444" fillOpacity={0.6} />
-                <Radar name="Meta Recomendada" dataKey="Goal" stroke="#f59e0b" fill="#f59e0b" fillOpacity={0.2} strokeDasharray="3 3" />
-                <Tooltip contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '12px' }} />
-              </RadarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-      )}
-
-      {/* TAB 3: SUBJECTS DETAIL */}
-      {activeTab === 'subjects' && (
-        <div className="bg-canvas border border-zinc-800 rounded-2xl p-6 shadow-sm">
-          <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-            <BookOpen className="w-5 h-5 text-red-500" /> Detalhamento: Dominados vs Pendentes
-          </h2>
-          <div className="h-80 w-full">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={progressData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#27272a" vertical={false} />
-                <XAxis dataKey="fullName" stroke="#a1a1aa" fontSize={11} tickLine={false} axisLine={false} />
-                <YAxis stroke="#a1a1aa" fontSize={11} tickLine={false} axisLine={false} />
-                <Tooltip 
-                  contentStyle={{ backgroundColor: '#18181b', borderColor: '#3f3f46', borderRadius: '12px' }}
-                  itemStyle={{ fontWeight: 'bold' }}
+      {view === "subjects" && (
+        <ChartPanel
+          title="Conteúdos dominados e pendentes"
+          description="Contagem dos assuntos cadastrados em cada área."
+        >
+          <div className="chart-frame tall">
+            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+              <BarChart
+                data={data}
+                layout="vertical"
+                margin={{ left: 0, right: 24, bottom: 10, top: 10 }}
+              >
+                <CartesianGrid stroke="#29292f" horizontal={false} />
+                <XAxis
+                  type="number"
+                  allowDecimals={false}
+                  tick={{ fill: "#9999a7" }}
                 />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 11 }} />
-                <Bar dataKey="Dominado" stackId="a" fill="#ef4444" radius={[0, 0, 4, 4]} maxBarSize={45} />
-                <Bar dataKey="Pendente" stackId="a" fill="#3f3f46" radius={[4, 4, 0, 0]} maxBarSize={45} />
+                <YAxis
+                  type="category"
+                  dataKey="name"
+                  width={82}
+                  tick={{ fill: "#b7b7c4", fontSize: 11 }}
+                />
+                <Tooltip {...chartTooltip} />
+                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 14 }} />
+                <Bar
+                  dataKey="mastered"
+                  name="Dominados"
+                  stackId="a"
+                  fill="#ed3544"
+                  barSize={22}
+                  isAnimationActive={false}
+                />
+                <Bar
+                  dataKey="pending"
+                  name="Pendentes"
+                  stackId="a"
+                  fill="#45454f"
+                  barSize={22}
+                  radius={[0, 4, 4, 0]}
+                  isAnimationActive={false}
+                />
               </BarChart>
             </ResponsiveContainer>
           </div>
-        </div>
-      )}
-
-      {/* TAB 4: ERRORS DETAIL */}
-      {activeTab === 'errors' && (
-        <div className="bg-canvas border border-zinc-800 rounded-2xl p-6 shadow-sm space-y-4">
-          <h2 className="text-base font-bold text-white flex items-center gap-2">
-            <AlertTriangle className="w-5 h-5 text-red-500" /> Visão Completa de Resolução de Erros
-          </h2>
-          <p className="text-xs text-neutral-400">Total de lacunas catalogadas no Banco de Erros e status de superação.</p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-            <div className="p-4 bg-panel border border-zinc-800 rounded-2xl text-center">
-              <div className="text-2xl font-bold text-white">{totalErrors}</div>
-              <div className="text-xs text-neutral-400 mt-1">Erros Registrados</div>
-            </div>
-            <div className="p-4 bg-panel border border-zinc-800 rounded-2xl text-center">
-              <div className="text-2xl font-bold text-emerald-400">{resolvedErrors}</div>
-              <div className="text-xs text-neutral-400 mt-1">Erros Superados / Entendidos</div>
-            </div>
-            <div className="p-4 bg-panel border border-zinc-800 rounded-2xl text-center">
-              <div className="text-2xl font-bold text-red-400">{totalErrors - resolvedErrors}</div>
-              <div className="text-xs text-neutral-400 mt-1">Revisões Pendentes</div>
-            </div>
+          <div className="data-list">
+            {data.map((d) => (
+              <div key={d.name}>
+                <span>{d.label}</span>
+                <strong>
+                  {d.mastered}/{d.total} dominados
+                </strong>
+              </div>
+            ))}
           </div>
-        </div>
+        </ChartPanel>
       )}
-
+      {view === "errors" && (
+        <ChartPanel
+          title="O que precisa de revisão"
+          description="Erros ainda pendentes, separados por área."
+        >
+          {errorBank.length ? (
+            <div className="chart-frame">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <BarChart data={data} layout="vertical" margin={{ right: 24 }}>
+                  <XAxis
+                    type="number"
+                    allowDecimals={false}
+                    tick={{ fill: "#9292a0" }}
+                  />
+                  <YAxis
+                    type="category"
+                    dataKey="name"
+                    width={82}
+                    tick={{ fill: "#b7b7c4", fontSize: 11 }}
+                  />
+                  <Tooltip {...chartTooltip} />
+                  <Bar
+                    dataKey="errors"
+                    name="Erros pendentes"
+                    fill="#ed3544"
+                    barSize={20}
+                    radius={[0, 4, 4, 0]}
+                    isAnimationActive={false}
+                  />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          ) : (
+            <EmptyState title="Nenhum erro registrado">
+              Quando você adicionar um erro ao banco, ele aparece nesta análise.
+            </EmptyState>
+          )}
+        </ChartPanel>
+      )}
     </div>
   );
-};
+}

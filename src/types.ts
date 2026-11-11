@@ -178,9 +178,7 @@ export type ActiveTab =
   | 'pillars'
   | 'subjects' 
   | 'errors' 
-  | 'essay' 
   | 'mock-tests' 
-  | 'flashcards'
   | 'rewards'
   | 'editor';
 
