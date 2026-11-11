@@ -12,6 +12,7 @@ import {
   initialStudyTopics,
   defaultWeeklySchedule,
 } from "../utils/initialStudyData";
+import { supabase } from "../lib/supabase";
 export type QuestionEntry = {
   id: string;
   date: string;
@@ -145,7 +146,12 @@ export function useStudyData() {
   useEffect(() => {
     const controller = new AbortController();
     setLoadError("");
-    fetch("/api/study-data", { signal: controller.signal })
+    const load = async () => {
+      const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+      const headers = session ? { Authorization: `Bearer ${session.access_token}` } : undefined;
+      return fetch("/api/study-data", { signal: controller.signal, headers });
+    };
+    load()
       .then(async (response) => {
         if (!response.ok) throw new Error("load");
         const raw = await response.json();
@@ -168,9 +174,13 @@ export function useStudyData() {
     setSaving(true);
     queue.current = queue.current.then(async () => {
       try {
+        const session = supabase ? (await supabase.auth.getSession()).data.session : null;
         const response = await fetch("/api/study-data", {
           method: "POST",
-          headers: { "Content-Type": "application/json" },
+          headers: {
+            "Content-Type": "application/json",
+            ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+          },
           body: JSON.stringify(snapshot),
         });
         if (!response.ok) throw new Error("save");

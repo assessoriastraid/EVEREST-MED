@@ -3,6 +3,7 @@ import { ApplicationShell } from "./components/ApplicationShell";
 import { WelcomeHome } from "./components/WelcomeHome";
 import { useStudyData } from "./hooks/useStudyData";
 import { dateKey } from "./utils/dates";
+import { AuthGate } from "./components/AuthGate";
 import type {
   ActiveTab,
   StudyTopic,
@@ -48,7 +49,7 @@ function Loading() {
     </div>
   );
 }
-export default function App() {
+function AppContent() {
   const {
     data,
     update,
@@ -311,4 +312,8 @@ export default function App() {
       </main>
     </ApplicationShell>
   );
+}
+
+export default function App() {
+  return <AuthGate><AppContent /></AuthGate>;
 }
