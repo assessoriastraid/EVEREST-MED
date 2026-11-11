@@ -1,0 +1,3371 @@
+{
+  "1b9574c3-417c-46a8-9574-f467d4c9d409": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785055242382
+  },
+  "35ee5e0a-c6be-4e07-a054-382027776be8": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785055482708
+  },
+  "255ab2c5-3e9d-468d-adef-f590bf70a81b": {
+    "data": {
+      "clientName": "DAS AUTO",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled",
+              "recordingScheduled": true,
+              "recordingDate": "11/08",
+              "recordingStartTime": "14:00",
+              "recordingEndTime": "16:00"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785055786804
+  },
+  "9f85710e-b177-4a5d-b7f8-94078fb57a92": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted",
+              "recordingScheduled": true,
+              "recordingDate": "27/07",
+              "recordingStartTime": "14:00",
+              "recordingEndTime": "16:00"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled",
+              "recordingDate": "28/07",
+              "recordingStartTime": "20:00",
+              "recordingEndTime": "22:00"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785056176795
+  },
+  "b0495625-f20e-48d4-bf05-f50fef69f37f": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted",
+              "recordingScheduled": true
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled",
+              "recordingScheduled": true
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785056418994
+  },
+  "1032c0a3-a44c-4cbd-9431-4031aed42c1d": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted",
+              "recordingScheduled": true,
+              "recordingResponsible": "ZENARK",
+              "recordingDate": "10/07",
+              "recordingStartTime": "14;00",
+              "recordingEndTime": "16:00"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled",
+              "recordingResponsible": "ZENARK"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785056791823
+  },
+  "5e5ddb61-1ace-4d79-88c7-e88acb9e827c": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785056902940
+  },
+  "ca4a942d-d1e7-4c6c-bb04-dadd930a7f1c": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted",
+              "videoScript": "Oii! Tudo bem?\n\nSeu planejamento estratégico já está pronto. 🚀\n\nÉ só acessar o link abaixo, entrar com a senha informada e, em seguida, clicar no botão \"Aprovar\". A aprovação é automática e o acesso será liberado na hora.\n\nConfira com calma e, se tiver qualquer dúvida ou quiser solicitar algum ajuste, é só me chamar.\n\n🔗 [Seu link aqui]",
+              "recordingResponsible": "ZENARK",
+              "recordingDate": "10/07",
+              "recordingStartTime": "14:00",
+              "recordingEndTime": "16:00"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            },
+            {
+              "id": "2e7b5931-0576-4bea-9d6b-71f67a2a70ea",
+              "title": "O maior erro que cometi na minha jornada e o que aprendi com ele",
+              "description": "Um post humanizado compartilhando um bastidor real de falha e superação para gerar conexão profunda, empatia e autoridade perante o público.",
+              "type": "Reels",
+              "status": "to_produce",
+              "date": ""
+            },
+            {
+              "id": "c97d8c8b-8202-4334-a0b2-96b4ab7f1949",
+              "title": "3 Mitos sobre o nosso mercado que você precisa parar de acreditar hoje",
+              "description": "Conteúdo focado em desmistificar conceitos errados da área, posicionando a marca como especialista no assunto e gerando debates nos comentários.",
+              "type": "Reels",
+              "status": "to_produce",
+              "date": ""
+            },
+            {
+              "id": "1e74fe22-4499-4674-85f4-cd6d39d5e828",
+              "title": "Bastidores do processo: Como entregamos resultados de excelência",
+              "description": "Vídeo curto ou carrossel detalhando a metodologia e o passo a passo da prestação de serviço, transmitindo transparência, profissionalismo e confiança.",
+              "type": "Reels",
+              "status": "to_produce",
+              "date": ""
+            },
+            {
+              "id": "9135d117-7d3a-42f7-8eba-b8364538155b",
+              "title": "Qual destas duas abordagens combina mais com os seus objetivos atuais?",
+              "description": "Post interativo no formato de enquete ou comparação para incentivar o engajamento imediato e mapear as necessidades da audiência.",
+              "type": "Reels",
+              "status": "to_produce",
+              "date": ""
+            },
+            {
+              "id": "79bc6c4c-83a0-40d0-89a5-862ec83fa679",
+              "title": "Guia definitivo para resolver o principal problema do seu dia a dia",
+              "description": "Carrossel educativo oferecendo uma solução prática e acionável para a principal dor do cliente ideal, incentivando salvamentos e compartilhamentos.",
+              "type": "Reels",
+              "status": "to_produce",
+              "date": ""
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785057324667
+  },
+  "deaa1c52-e7dd-44dc-87eb-cca1e59d2ad7": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785057834822
+  },
+  "4c05bab6-ba9b-4d12-8351-d830f4d7c791": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785057879928
+  },
+  "de1026c4-4045-4488-b1f6-23ce177b08ad": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785058007916
+  },
+  "f3c35395-14b2-427e-860c-7f5b1d6946ef": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "week-1785058149817-x2j3u62tw",
+          "label": "Semana 1",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149817-50cwqvemi",
+              "title": "5 erros que fazem você perder dinheiro na compra de um carro.",
+              "description": "Conteúdo educativo para gerar autoridade e confiança. O objetivo é mostrar que a Das Auto orienta o cliente antes da venda, fortalecendo a credibilidade da marca.",
+              "date": "28/07",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149817-82onpo3hk",
+              "title": "Financie seu próximo carro com condições facilitadas.",
+              "description": "Vídeo focado em conversão, apresentando facilidade na aprovação de crédito e convidando o cliente para fazer uma simulação pelo WhatsApp.",
+              "date": "01/08",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        },
+        {
+          "id": "week-1785058149818-id2o3bu6p",
+          "label": "Semana 2",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149818-74mnyiy9s",
+              "title": "Como identificar um seminovo realmente de procedência.",
+              "description": "Conteúdo para eliminar objeções, mostrando os critérios utilizados pela Das Auto na seleção dos veículos e reforçando segurança na compra.",
+              "date": "04/08",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149818-tvufhe7vh",
+              "title": "Avaliamos seu usado na troca.",
+              "description": "Vídeo voltado para captação de clientes que desejam trocar de veículo, destacando avaliação justa e facilidade na negociação.",
+              "date": "08/08",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        },
+        {
+          "id": "week-1785058149818-tatjummtw",
+          "label": "Semana 3",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149818-hqoq1pugg",
+              "title": "Conheça os diferenciais que fazem a Das Auto.",
+              "description": "Conteúdo institucional mostrando atendimento, estrutura, qualidade dos veículos e compromisso com o cliente, fortalecendo a marca.",
+              "date": "11/08",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149818-qfjeurjk3",
+              "title": "Oferta da Semana: oportunidade por tempo limitado.",
+              "description": "Vídeo apresentando um veículo específico com condições especiais, utilizando escassez para acelerar a decisão de compra.",
+              "date": "15/08",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        },
+        {
+          "id": "week-1785058149818-gt9o4ovzg",
+          "label": "Semana 4",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149818-x31ur65jd",
+              "title": "Vale mais a pena comprar um seminovo ou um zero quilômetro?",
+              "description": "Conteúdo comparativo mostrando as vantagens financeiras dos seminovos e posicionando a Das Auto como especialista no segmento.",
+              "date": "18/08",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149818-etvg4dfd3",
+              "title": "Parcelas que cabem no seu bolso.",
+              "description": "Vídeo focado em quebrar a objeção do preço, destacando financiamento facilitado, parcelas acessíveis e aprovação rápida.",
+              "date": "22/08",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        },
+        {
+          "id": "week-1785058149818-t9z8ax4jh",
+          "label": "Semana 5",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149818-t56h0y2a1",
+              "title": "Entrega de mais um sonho realizado.",
+              "description": "Conteúdo de prova social mostrando um cliente recebendo seu veículo, reforçando confiança e credibilidade através de resultados reais.",
+              "date": "25/08",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149818-9lrg0opn0",
+              "title": "Feirão Das Auto: as melhores oportunidades do mês.",
+              "description": "Vídeo apresentando diversos veículos disponíveis e incentivando o contato imediato para aproveitar as condições especiais.",
+              "date": "29/08",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        },
+        {
+          "id": "week-1785058149818-i1cz6l2dj",
+          "label": "Semana 6",
+          "month": "MÊS",
+          "investment": "",
+          "collapsed": false,
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "item-1785058149818-6zlxbmzaa",
+              "title": "O que avaliar antes de fechar negócio em um carro.",
+              "description": "Conteúdo educativo ensinando os principais pontos de atenção na compra de um veículo e demonstrando a transparência da Das Auto.",
+              "date": "01/09",
+              "type": "Reels",
+              "videoScript": "",
+              "status": "to_produce"
+            },
+            {
+              "id": "item-1785058149818-uomsu8sb6",
+              "title": "Últimas oportunidades da campanha.",
+              "description": "Vídeo utilizando urgência para converter clientes indecisos, reforçando que as condições especiais estão chegando ao fim e incentivando o contato imediato pelo WhatsApp.",
+              "date": "05/09",
+              "type": "Tráfego Pago",
+              "videoScript": "",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ]
+    },
+    "updatedAt": 1785058173250
+  },
+  "a1adf632-f9d9-482c-b70d-b46138d99483": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      }
+    },
+    "updatedAt": 1785058452883
+  },
+  "c950aafd-8ab5-412b-a60c-548182efe104": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785058924026
+  },
+  "ee4ff693-11cd-4bcc-be7f-2a8737745d1b": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785059163788
+  },
+  "fa7d2609-37c9-48e7-b483-4e536bdd7170": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785059305883
+  },
+  "328109dc-3499-412f-a32c-4f482f29a23b": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785059348873
+  },
+  "bc254a6e-060c-45a5-954f-02278ed82fb8": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785059551525
+  },
+  "87d680ba-b0c3-418f-bf47-b7e5f9b716cd": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785059557898
+  },
+  "d06a4b3f-56ef-4fe7-96d8-0dc827001e5e": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785060119994
+  },
+  "432a3488-553e-4724-bd74-df46c7ae8253": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785060127847
+  },
+  "ab488fd9-cc13-4402-9f34-64c399d452da": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785060823883
+  },
+  "eed3b961-f17a-4b4f-bd47-7aa1b1887818": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785060841345
+  },
+  "b7711ae6-330f-4833-901c-460a68366f4b": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785061084726
+  },
+  "0d1bcd49-25b5-4852-84df-fca753c17471": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785061103970
+  },
+  "f5f04fee-2dcc-466d-a55e-d6345962b53a": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": false,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ],
+      "revenueLog": [
+        {
+          "id": "1785061374843",
+          "date": "JULHO 2026",
+          "amount": "R$1.0002,00"
+        }
+      ],
+      "isPartner": true
+    },
+    "updatedAt": 1785061440150
+  },
+  "ff632282-cfb3-4591-8e9f-58cdcf3a0245": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": false,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ],
+      "isPartner": true,
+      "contractMonths": 4,
+      "contractDuration": "4 meses",
+      "responsible": "zenark",
+      "paymentAmount": "R$1.00,00",
+      "paymentDueDate": "10"
+    },
+    "updatedAt": 1785061513372
+  },
+  "556787a7-326d-46db-a42e-1984c99a0674": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785061810547
+  },
+  "f278bb35-85b7-4243-b377-8097f40c3df4": {
+    "data": {
+      "clientName": "NOME DO CLIENTE",
+      "meetingDate": "15/06",
+      "meetingTime": "14:30",
+      "coverBadge": "PLANEJAMENTO ESTRATÉGICO",
+      "coverTitle": "Confira o planejamento estratégico de produção",
+      "coverSubtitle": "Abaixo você encontra o cronograma detalhado de ações e conteúdos preparados pela nossa equipe para os próximos dias.",
+      "coverCta": "APROVAR PLANEJAMENTO",
+      "approvalLink": "https://wa.me/61992475884?text=Ol%C3%A1%2C%20aprovo%20o%20planejamento%20estrat%C3%A9gico!",
+      "contractActive": true,
+      "paymentStatus": "Em dia",
+      "satisfaction": "Alta",
+      "weeks": [
+        {
+          "id": "w1",
+          "label": "SEMANA 1",
+          "month": "JUN",
+          "investment": "R$ 1.500,00",
+          "meetingDate": "17/06",
+          "meetingTime": "10:00",
+          "isExpanded": true,
+          "items": [
+            {
+              "id": "i1",
+              "date": "02/06",
+              "type": "Reels - Tráfego pago",
+              "title": "Acelere suas vendas",
+              "description": "Vídeo focado em resultados reais da assessoria.",
+              "status": "posted"
+            },
+            {
+              "id": "i3",
+              "date": "06/06",
+              "type": "Reels",
+              "title": "Case de Sucesso",
+              "description": "Vídeo curto compartilhando a redução do investimento.",
+              "status": "scheduled"
+            }
+          ]
+        },
+        {
+          "id": "w2",
+          "label": "SEMANA 2",
+          "month": "JUN",
+          "investment": "R$ 800,00",
+          "isExpanded": false,
+          "items": [
+            {
+              "id": "i4",
+              "date": "09/06",
+              "type": "Reels - Programa",
+              "title": "Exclusivo de Parceiros",
+              "description": "Detalhando o programa de parcerias para clientes.",
+              "status": "in_production"
+            },
+            {
+              "id": "i6",
+              "date": "13/06",
+              "type": "Story",
+              "title": "Bastidores da Straid",
+              "description": "Mostrando a equipe e a infraestrutura.",
+              "status": "to_produce"
+            }
+          ]
+        }
+      ],
+      "campaignData": {
+        "totalMonthlySpend": "3.500,00",
+        "activeCampaignsCount": 2,
+        "campaigns": [
+          {
+            "id": "c1",
+            "name": "Conversão Reels - Produto X",
+            "type": "Meta Ads",
+            "status": "Ativa",
+            "dailyBudget": "50,00",
+            "totalInvested": "1.200,00",
+            "startDate": "01/07"
+          },
+          {
+            "id": "c2",
+            "name": "Pesquisa Google - Institucional",
+            "type": "Google Ads",
+            "status": "Ativa",
+            "dailyBudget": "30,00",
+            "totalInvested": "850,00",
+            "startDate": "05/07"
+          }
+        ],
+        "performanceReport": "A performance do mês está acima da média com ROAS de 4.8x. O custo por lead no Meta Ads reduziu 15% após a implementação dos novos Reels."
+      },
+      "creativeRequests": [],
+      "achievements": [
+        {
+          "id": "0",
+          "title": "R$ 50 Mil Faturamento",
+          "description": "Primeira grande marca de faturamento alcançada.",
+          "iconType": "revenue_50k",
+          "isUnlocked": true,
+          "unlockedAt": "10/01/2026"
+        },
+        {
+          "id": "1",
+          "title": "R$ 100 Mil Faturamento",
+          "description": "Alcançou a marca de 100 mil reais em faturamento através das estratégias da agência.",
+          "iconType": "revenue_100k",
+          "isUnlocked": true,
+          "unlockedAt": "12/05/2026"
+        },
+        {
+          "id": "2",
+          "title": "1 Ano de Parceria",
+          "description": "Completou 365 dias de crescimento constante conosco.",
+          "iconType": "anniversary_1y",
+          "isUnlocked": true,
+          "unlockedAt": "15/06/2026"
+        },
+        {
+          "id": "3",
+          "title": "R$ 500 Mil Faturamento",
+          "description": "Meio milhão de faturamento atingido com sucesso.",
+          "iconType": "revenue_500k",
+          "isUnlocked": false
+        },
+        {
+          "id": "4",
+          "title": "R$ 1 Milhão Faturamento",
+          "description": "A marca de um milhão de reais em vendas.",
+          "iconType": "revenue_1m",
+          "isUnlocked": false
+        },
+        {
+          "id": "5",
+          "title": "Dobro de Faturamento",
+          "description": "Duplicou o faturamento mensal em relação ao início do contrato.",
+          "iconType": "double_revenue",
+          "isUnlocked": false
+        }
+      ]
+    },
+    "updatedAt": 1785062101310
+  }
+}

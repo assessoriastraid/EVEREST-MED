@@ -1,0 +1,8 @@
+{
+  "name": "STRAID Med - ENEM Medicina Study Tracker",
+  "description": "Um ecossistema inteligente de alta performance para vestibulandos de Medicina do ENEM, com cronogramas de matérias, simulados de TRI, correção de redação por IA e tutor de estudos integrado.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
