@@ -9,7 +9,7 @@ import {
   BookOpen,
   PenLine,
   Brain,
-  Trophy,
+  Layers,
   Check,
   ChevronDown,
   LayoutDashboard,
@@ -51,10 +51,10 @@ const shortcuts = [
     color: "lilac",
   },
   {
-    tab: "mock-tests" as const,
-    title: "Simulados",
-    text: "Veja como você está na prova.",
-    icon: Trophy,
+    tab: "pillars" as const,
+    title: "Trilha de estudos",
+    text: "Acompanhe os conteúdos de cada nível.",
+    icon: Layers,
     color: "sand",
   },
 ];

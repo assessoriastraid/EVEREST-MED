@@ -9,7 +9,6 @@ import {
   Brain,
   TrendingUp,
   AlertTriangle,
-  Trophy,
   Gift,
   SlidersHorizontal,
   ChevronRight,
@@ -46,7 +45,6 @@ export const navigationGroups: {
     label: "Desempenho",
     items: [
       { id: "analytics", label: "Seu desempenho", icon: TrendingUp },
-      { id: "mock-tests", label: "Simulados", icon: Trophy },
       { id: "errors", label: "Banco de erros", icon: AlertTriangle },
       { id: "rewards", label: "Conquistas", icon: Gift },
     ],

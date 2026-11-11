@@ -1,6 +1,6 @@
 # Everest Med
 
-Aplicativo de estudos em React e TypeScript. Inclui início, matérias, sessão de foco, trilha, desempenho, simulados, banco de erros, conquistas e planejamento.
+Aplicativo de estudos em React e TypeScript. Inclui início, matérias, sessão de foco, trilha, desempenho, banco de erros, conquistas e planejamento.
 
 ## Desenvolvimento
 
@@ -23,4 +23,4 @@ npm run build:hosted
 
 O build local gera o frontend e o servidor Express. O build hospedado gera `dist/server/index.js`, um Worker com os arquivos do frontend incorporados. `.openai/hosting.json` mantém a identidade do Site e o binding R2 `BUCKET`. A publicação usa o mesmo bucket e preserva os estudos já salvos.
 
-O salvamento mantém a ordem das alterações e informa falhas de conexão. Registros, preferências e progresso da trilha ficam no mesmo conjunto de dados. O backup preserva campos antigos de redação e flashcards, embora essas páginas tenham sido removidas.
+O salvamento mantém a ordem das alterações e informa falhas de conexão. Registros, preferências e progresso da trilha ficam no mesmo conjunto de dados. O backup preserva campos antigos de redação, flashcards e simulados, embora essas páginas tenham sido removidas.

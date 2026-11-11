@@ -32,11 +32,6 @@ const ErrorBankView = lazy(() =>
     default: m.ErrorBankView,
   })),
 );
-const MockTestTracker = lazy(() =>
-  import("./components/MockTestTracker").then((m) => ({
-    default: m.MockTestTracker,
-  })),
-);
 const ControlPanel = lazy(() =>
   import("./components/ControlPanel").then((m) => ({
     default: m.ControlPanel,
@@ -286,26 +281,6 @@ export default function App() {
                   update((c) => ({
                     ...c,
                     errorBank: c.errorBank.filter((e) => e.id !== id),
-                  }))
-                }
-              />
-            )}
-            {activeTab === "mock-tests" && (
-              <MockTestTracker
-                mockTests={data.mockTests}
-                onAddMockTest={(test) =>
-                  update((c) => ({
-                    ...c,
-                    mockTests: [
-                      { ...test, id: crypto.randomUUID() },
-                      ...c.mockTests,
-                    ],
-                  }))
-                }
-                onDeleteMockTest={(id) =>
-                  update((c) => ({
-                    ...c,
-                    mockTests: c.mockTests.filter((t) => t.id !== id),
                   }))
                 }
               />
