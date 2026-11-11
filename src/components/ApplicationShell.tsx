@@ -5,8 +5,6 @@ import {
   BookOpen,
   Zap,
   Layers,
-  PenTool,
-  Brain,
   TrendingUp,
   AlertTriangle,
   Gift,
@@ -15,13 +13,13 @@ import {
   ArrowUpRight,
   Menu,
   X,
-  MoreHorizontal,
   Check,
   LoaderCircle,
   Save,
   Crosshair,
 } from "lucide-react";
 import { ActiveTab } from "../types";
+import { MobileNavigation } from "./MobileNavigation";
 
 export const navigationGroups: {
   label: string;
@@ -283,32 +281,11 @@ export function ApplicationShell({
           </span>
         </footer>
       </div>
-      <nav className="mobile-navigation" aria-label="Acesso rápido">
-        {[
-          { id: "dashboard", label: "Início", icon: LayoutDashboard },
-          { id: "subjects", label: "Matérias", icon: BookOpen },
-          { id: "method", label: "Foco", icon: Zap },
-          { id: "analytics", label: "Evolução", icon: TrendingUp },
-        ].map(({ id, label, icon: Icon }) => (
-          <button
-            key={id}
-            aria-current={activeTab === id ? "page" : undefined}
-            className={activeTab === id ? "active" : ""}
-            onClick={() => navigate(id as ActiveTab)}
-          >
-            <Icon size={20} />
-            <span>{label}</span>
-          </button>
-        ))}
-        <button
-          onClick={() => setMenuOpen(true)}
-          aria-expanded={menuOpen}
-          aria-label="Mais áreas do aplicativo"
-        >
-          <MoreHorizontal size={21} />
-          <span>Mais</span>
-        </button>
-      </nav>
+      <MobileNavigation
+        items={navigationGroups.flatMap((group) => group.items)}
+        activeTab={activeTab}
+        onNavigate={navigate}
+      />
     </div>
   );
 }
