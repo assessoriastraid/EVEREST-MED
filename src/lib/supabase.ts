@@ -1,10 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 
-const url = import.meta.env.VITE_SUPABASE_URL as string | undefined;
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as
-  | string
-  | undefined;
+const url = "https://abmsupxfkeicsvzyuxkd.supabase.co";
+const publishableKey =
+  "sb_publishable_vDYTjvReXaSRUVkJM_XOPw_JkEjiDxf";
 
-export const supabase =
-  url && publishableKey ? createClient(url, publishableKey) : null;
+export const supabase = createClient(url, publishableKey);
 

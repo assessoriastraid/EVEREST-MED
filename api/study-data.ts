@@ -1,15 +1,13 @@
 import type { VercelRequest, VercelResponse } from "@vercel/node";
 
-const projectUrl =
-  process.env.VITE_SUPABASE_URL || "https://jsdqgfuzhsupflcmgbdc.supabase.co";
-const publicKey = process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
+const projectUrl = "https://abmsupxfkeicsvzyuxkd.supabase.co";
+const publicKey = "sb_publishable_vDYTjvReXaSRUVkJM_XOPw_JkEjiDxf";
 
 function reply(res: VercelResponse, status: number, body: unknown) {
   res.status(status).json(body);
 }
 
 export default async function handler(req: VercelRequest, res: VercelResponse) {
-  if (!publicKey) return reply(res, 500, { error: "Supabase não configurado." });
   const authorization = req.headers.authorization;
   if (!authorization?.startsWith("Bearer "))
     return reply(res, 401, { error: "Login necessário." });
