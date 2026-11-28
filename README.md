@@ -1,4 +1,4 @@
-# Everest Med
+# Everesty
 
 Aplicativo de estudos em React e TypeScript. Inclui início, matérias, sessão de foco, trilha, desempenho, banco de erros, conquistas e planejamento.
 

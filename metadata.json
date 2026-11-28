@@ -1,6 +1,6 @@
 {
-  "name": "STRAID Med - ENEM Medicina Study Tracker",
-  "description": "Um ecossistema inteligente de alta performance para vestibulandos de Medicina do ENEM, com cronogramas de matérias, simulados de TRI, correção de redação por IA e tutor de estudos integrado.",
+  "name": "Everesty - Estudos de Alta Performance",
+  "description": "Aplicativo de alta performance para preparação em Medicina, com matérias, sessões de foco, trilha de estudos, desempenho, banco de erros, conquistas e planejamento.",
   "requestFramePermissions": [],
   "majorCapabilities": [
     "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"

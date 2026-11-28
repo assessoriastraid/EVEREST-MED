@@ -152,15 +152,15 @@ export function ApplicationShell({
         <div className="sidebar-brand">
           <button
             onClick={() => navigate("dashboard")}
-            aria-label="Everest Med — início"
+            aria-label="Everesty — início"
           >
             <span className="brand-symbol">
               <Mountain size={24} />
             </span>
             <span className="brand-wordmark">
-              EVEREST
+              EVERESTY
               <span>
-                MED <i /> ALTA PERFORMANCE
+                MEDICINA <i /> ALTA PERFORMANCE
               </span>
             </span>
           </button>
@@ -215,7 +215,7 @@ export function ApplicationShell({
           <div className="sidebar-signature">
             <span className="signature-square">EM</span>
             <div>
-              Everest Med<span>Seu plano para Medicina.</span>
+              Everesty<span>Seu plano para Medicina.</span>
             </div>
           </div>
         </div>
@@ -274,7 +274,7 @@ export function ApplicationShell({
         {children}
         <footer className="workspace-footer">
           <span>
-            EVEREST MED <i /> FOCO. CONSTÂNCIA. APROVAÇÃO.
+            EVERESTY <i /> FOCO. CONSTÂNCIA. APROVAÇÃO.
           </span>
           <span>
             © {new Date().getFullYear()} · Seu espaço de alta performance
