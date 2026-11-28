@@ -52,132 +52,191 @@ export function EverestChooser({
     onCreate(objective.trim(), subject.trim(), names);
   };
 
+  const first = everests.length === 0;
   return (
     <section
       className="everest-chooser"
       aria-labelledby="everest-chooser-title"
     >
-      <div className="everest-chooser-heading">
-        <span className="brand-symbol">
-          <Mountain size={22} aria-hidden="true" />
-        </span>
-        <div>
-          <h1 id="everest-chooser-title">
-            {creating
-              ? everests.length
-                ? "Novo Everest"
-                : "Monte seu primeiro Everest"
-              : "Meus Everests"}
-          </h1>
-          <p>
-            {creating
-              ? "Dê um nome ao seu objetivo. Você pode adicionar os conteúdos agora ou depois."
-              : "Escolha o objetivo que você quer estudar agora."}
-          </p>
-        </div>
-      </div>
-      {creating ? (
-        <form className="surface-panel app-form everest-form" onSubmit={submit}>
-          <label>
-            Qual é o seu objetivo?
-            <input
-              required
-              maxLength={90}
-              value={objective}
-              placeholder="Ex.: Medicina, Psicologia ou inglês"
-              onChange={(event) => setObjective(event.target.value)}
-            />
-          </label>
-          <label>
-            Primeira matéria (opcional)
-            <input
-              maxLength={100}
-              value={subject}
-              placeholder="Ex.: Psicologia do desenvolvimento"
-              onChange={(event) => setSubject(event.target.value)}
-            />
-          </label>
-          <label>
-            Conteúdos (opcional, um por linha)
-            <textarea
-              rows={4}
-              maxLength={2500}
-              value={contents}
-              placeholder={"Ex.: Teoria do apego\nDesenvolvimento cognitivo"}
-              onChange={(event) => setContents(event.target.value)}
-            />
-          </label>
-          {error && (
-            <p className="form-error" role="alert">
-              {error}
+      <header className="summit-hero">
+        <div className="summit-frame">
+          <div className="summit-top">
+            <span className="summit-brand">
+              <Mountain size={24} strokeWidth={2} aria-hidden="true" /> Everesty
+            </span>
+            {!first && (
+              <button
+                className="summit-back"
+                type="button"
+                onClick={() => {
+                  if (creating) {
+                    setCreating(false);
+                    setError("");
+                  } else {
+                    onBack();
+                  }
+                }}
+              >
+                <ArrowLeft size={16} aria-hidden="true" />
+                {creating ? "Meus Everests" : "Voltar aos estudos"}
+              </button>
+            )}
+          </div>
+          <div className="summit-headline">
+            <h1 id="everest-chooser-title" tabIndex={-1}>
+              {creating ? (
+                <>
+                  {first ? "Monte seu" : "Crie um"}{" "}
+                  <em>{first ? "primeiro Everest" : "novo Everest"}</em>
+                </>
+              ) : (
+                <>
+                  Escolha sua <em>próxima subida.</em>
+                </>
+              )}
+            </h1>
+            <p>
+              {creating
+                ? "Defina o que quer estudar e adicione os primeiros conteúdos, se quiser."
+                : "Escolha o objetivo que você quer estudar agora."}
             </p>
-          )}
-          <div className="button-row">
-            <button className="button-primary" type="submit">
-              <Plus size={16} /> Criar Everest
-            </button>
-            {everests.length > 0 && (
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={() => setCreating(false)}
-              >
-                Voltar aos meus Everests
-              </button>
-            )}
           </div>
-        </form>
-      ) : (
-        <>
-          <ul className="everest-grid">
-            {everests.map(({ id, objective, data }) => (
-              <li key={id}>
-                <button
-                  className="everest-option"
-                  type="button"
-                  onClick={() => onSelect(id)}
-                >
-                  <Mountain size={23} strokeWidth={1.7} aria-hidden="true" />
-                  <span>
-                    <strong>{objective}</strong>
-                    <small>
-                      {data.topics.length}{" "}
-                      {data.topics.length === 1 ? "conteúdo" : "conteúdos"}
-                      {activeId === id ? " · Em uso" : ""}
-                    </small>
-                  </span>
-                  {activeId === id ? (
-                    <Check size={17} aria-hidden="true" />
-                  ) : (
-                    <ArrowUpRight size={17} aria-hidden="true" />
-                  )}
-                </button>
-              </li>
-            ))}
-          </ul>
-          <div className="button-row everest-actions">
-            <button
-              className="button-primary"
-              type="button"
-              onClick={() => setCreating(true)}
-            >
-              <Plus size={16} /> Novo Everest
+        </div>
+      </header>
+      <div className="summit-surface">
+        {creating ? (
+          <form className="summit-form" onSubmit={submit}>
+            <div className="summit-field">
+              <label htmlFor="everest-objective">Qual é o seu objetivo?</label>
+              <input
+                id="everest-objective"
+                required
+                maxLength={90}
+                value={objective}
+                placeholder="Ex.: Psicologia"
+                onChange={(event) => setObjective(event.target.value)}
+              />
+            </div>
+            <div className="summit-starting-content">
+              <div className="summit-field">
+                <label htmlFor="everest-subject">
+                  Primeira matéria <small>(opcional)</small>
+                </label>
+                <input
+                  id="everest-subject"
+                  maxLength={100}
+                  value={subject}
+                  placeholder="Ex.: Psicologia social"
+                  onChange={(event) => setSubject(event.target.value)}
+                />
+              </div>
+              <div className="summit-field">
+                <label htmlFor="everest-contents">
+                  Conteúdos <small>(opcional, um por linha)</small>
+                </label>
+                <textarea
+                  id="everest-contents"
+                  rows={3}
+                  maxLength={2500}
+                  value={contents}
+                  placeholder={
+                    "Ex.: Teoria do apego\nDesenvolvimento cognitivo"
+                  }
+                  onChange={(event) => setContents(event.target.value)}
+                />
+              </div>
+            </div>
+            {error && (
+              <p className="summit-error" role="alert">
+                {error}
+              </p>
+            )}
+            <button className="summit-primary summit-submit" type="submit">
+              Criar Everest <ArrowUpRight size={18} aria-hidden="true" />
             </button>
+          </form>
+        ) : (
+          <>
+            <div className="summit-list-heading">
+              <h2>Meus Everests</h2>
+              <button
+                className="summit-primary"
+                type="button"
+                onClick={() => {
+                  setCreating(true);
+                  requestAnimationFrame(() =>
+                    document.getElementById("everest-chooser-title")?.focus(),
+                  );
+                }}
+              >
+                <Plus size={17} aria-hidden="true" /> Novo Everest
+              </button>
+            </div>
+            <ul className="summit-grid">
+              {everests.map(({ id, objective, data }) => {
+                const total = data.topics.length;
+                const mastered = data.topics.filter(
+                  ({ status }) => status === "Dominado",
+                ).length;
+                return (
+                  <li key={id}>
+                    <button
+                      className={`summit-option ${id === activeId ? "is-current" : ""}`}
+                      type="button"
+                      onClick={() => onSelect(id)}
+                    >
+                      <span className="summit-option-top">
+                        <strong>{objective}</strong>
+                        <span className="summit-option-arrow">
+                          <ArrowUpRight size={19} aria-hidden="true" />
+                        </span>
+                      </span>
+                      {id === activeId && (
+                        <span className="summit-current">
+                          <Check size={13} aria-hidden="true" /> Em uso
+                        </span>
+                      )}
+                      <span className="summit-progress">
+                        {total > 0 ? (
+                          <>
+                            <span className="summit-track" aria-hidden="true">
+                              <span
+                                style={{
+                                  width: `${(100 * mastered) / total}%`,
+                                }}
+                              />
+                            </span>
+                            <small>
+                              {mastered} de {total}{" "}
+                              {total === 1
+                                ? "conteúdo dominado"
+                                : "conteúdos dominados"}
+                            </small>
+                          </>
+                        ) : (
+                          <small>Sem conteúdos cadastrados</small>
+                        )}
+                      </span>
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
             {activeId && (
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={onBackup}
-              >
-                <Archive size={16} /> Backup do Everest atual
-              </button>
+              <div className="summit-list-footer">
+                <button
+                  className="summit-backup"
+                  type="button"
+                  onClick={onBackup}
+                >
+                  <Archive size={15} aria-hidden="true" /> Backup do Everest
+                  atual
+                </button>
+              </div>
             )}
-            <button className="button-secondary" type="button" onClick={onBack}>
-              <ArrowLeft size={16} /> Voltar aos estudos
-            </button>
-          </div>
-        </>
-      )}
+          </>
+        )}
+      </div>
     </section>
   );
 }
