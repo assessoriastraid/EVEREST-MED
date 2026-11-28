@@ -83,11 +83,11 @@ export function AnalyticsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        eyebrow="SEU DESEMPENHO"
-        title="Veja como seus estudos estão indo"
-        description="Aqui entram os conteúdos, as sessões e as questões que você registrou. Os números mudam junto com sua preparação."
+        title="Sua evolução"
+        accent="em números"
+        description="Acompanhe os conteúdos dominados, as questões e as sessões concluídas."
       />
-      <section className="metrics-grid four" aria-label="Resumo do desempenho">
+      <section className="metrics-grid four workbench-light" aria-label="Resumo do desempenho">
         <Metric
           label="Conteúdos dominados"
           value={`${mastery}%`}
@@ -109,10 +109,6 @@ export function AnalyticsView({
           detail="pelo menos 80% na validação"
         />
       </section>
-      <QuestionsTrackerModule
-        entries={questionHistory}
-        onChange={onUpdateQuestions}
-      />
       <div
         className="section-tabs"
         role="group"
@@ -334,6 +330,7 @@ export function AnalyticsView({
           )}
         </ChartPanel>
       )}
+      <QuestionsTrackerModule entries={questionHistory} onChange={onUpdateQuestions} />
     </div>
   );
 }

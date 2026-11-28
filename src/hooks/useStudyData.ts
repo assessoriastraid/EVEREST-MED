@@ -8,10 +8,8 @@ import type {
 } from "../types";
 import type { SubjectInfo } from "../data/subjectPillarsData";
 import { SUBJECTS_PILLARS_DATA } from "../data/subjectPillarsData";
-import {
-  initialStudyTopics,
-  defaultWeeklySchedule,
-} from "../utils/initialStudyData";
+import { defaultWeeklySchedule } from "../utils/initialStudyData";
+import { restoreMedicine } from "../utils/restoreMedicine";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
@@ -107,7 +105,7 @@ export function normalizeStudyData(
     legacy ? readLocal(key, fallback) : fallback;
   return {
     ...raw,
-    topics: array(raw.topics, legacy ? initialStudyTopics : []),
+    topics: array(raw.topics, []),
     mockTests: array(raw.mockTests, []),
     errorBank: array(raw.errorBank, []),
     fiveStepSessions: array(raw.fiveStepSessions, []),
@@ -203,9 +201,17 @@ export function useStudyData() {
         const raw = await response.json();
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
+        let restored = false;
+        loaded.everests = loaded.everests.map((everest) => {
+          const data = restoreMedicine(everest.objective, everest.data);
+          if (data === everest.data) return everest;
+          restored = true;
+          return { ...everest, data };
+        });
         etag.current = response.headers.get("ETag");
         latest.current = loaded;
         setAccount(loaded);
+        if (restored) void persist(loaded);
       })
       .catch((error) => {
         if (!controller.signal.aborted && error.name !== "AbortError")
@@ -215,7 +221,7 @@ export function useStudyData() {
       });
     return () => controller.abort();
   }, [attempt]);
-  const persist = (snapshot: StudyAccount) => {
+  function persist(snapshot: StudyAccount) {
     pending.current++;
     setSaving(true);
     queue.current = queue.current.then(async () => {
@@ -257,7 +263,7 @@ export function useStudyData() {
       }
     });
     return queue.current;
-  };
+  }
   const commit = (next: StudyAccount) => {
     latest.current = next;
     setAccount(next);
@@ -305,27 +311,30 @@ export function useStudyData() {
           notes: "",
         }))
       : [];
-    const data = normalizeStudyData({
-      topics,
-      pillarsData: subject
-        ? [
-            {
-              id: crypto.randomUUID(),
-              name: subject,
-              area: "Geral",
-              iconName: "BookOpen",
-              levels: [
-                {
-                  level: 1,
-                  title: "Fundamentos",
-                  desc: "",
-                  sublevels: contents,
-                },
-              ],
-            },
-          ]
-        : [],
-    });
+    const data = restoreMedicine(
+      objective,
+      normalizeStudyData({
+        topics,
+        pillarsData: subject
+          ? [
+              {
+                id: crypto.randomUUID(),
+                name: subject,
+                area: "Geral",
+                iconName: "BookOpen",
+                levels: [
+                  {
+                    level: 1,
+                    title: "Fundamentos",
+                    desc: "",
+                    sublevels: contents,
+                  },
+                ],
+              },
+            ]
+          : [],
+      }),
+    );
     commit({
       ...current,
       activeId: id,

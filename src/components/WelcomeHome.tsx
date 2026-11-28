@@ -162,10 +162,9 @@ export function WelcomeHome({
         </div>
       </section>
       <div className="home-columns">
-        <section className="home-agenda">
+        <section className="home-agenda workbench-light">
           <div className="section-heading">
             <div>
-              <span className="home-eyebrow">PARA HOJE</span>
               <h2>Seu plano de hoje</h2>
             </div>
             <span className="task-count">
@@ -216,8 +215,7 @@ export function WelcomeHome({
         <section className="home-tools">
           <div className="section-heading">
             <div>
-              <span className="home-eyebrow">SEUS ESTUDOS</span>
-              <h2>O que você quer estudar agora?</h2>
+              <h2>Escolha por onde seguir</h2>
             </div>
           </div>
           <div className="shortcut-grid">

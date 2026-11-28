@@ -112,9 +112,9 @@ export function PillarsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        eyebrow="TRILHA DE ESTUDOS"
-        title="Sua ascensão"
-        description="Marque os conteúdos que você já viu e abra uma sessão quando quiser aprofundar um assunto."
+        title="Sua"
+        accent="ascensão"
+        description="Escolha uma matéria e acompanhe os degraus que já percorreu."
         action={
           <button
             className="button-secondary"
@@ -152,7 +152,7 @@ export function PillarsView({
         </EmptyState>
       ) : (
         <>
-          <div className="surface-panel trail-controls">
+          <div className="surface-panel trail-controls workbench-light">
             <label>
               Matéria
               <select

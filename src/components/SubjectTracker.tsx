@@ -22,6 +22,7 @@ import {
   SubjectStatus,
   COMPLEXITY_LEVELS,
 } from "../types";
+import { PageHeader } from "./ui/WorkspaceUI";
 
 type SubjectTrackerProps = {
   topics: StudyTopic[];
@@ -213,25 +214,18 @@ export function SubjectTracker({
 
   return (
     <div className="space-y-6 text-neutral-100">
-      {/* Header and Add button */}
-      <div className="screen-intro flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-white flex items-center gap-2">
-            <BookOpen className="w-6 h-6 text-red-500" /> Matérias e conteúdos
-          </h1>
-          <p className="text-xs text-neutral-400 mt-1">
-            Veja os assuntos de cada matéria e escolha o que estudar agora.
-          </p>
-        </div>
-        <button
-          onClick={() => setShowAddForm(!showAddForm)}
-          className="px-4 py-2 bg-red-600 hover:bg-red-700 active:scale-95 text-white rounded-lg text-xs font-bold transition flex items-center justify-center gap-2 shadow-lg shadow-red-600/10"
-        >
-          <Plus className="w-4 h-4" /> Novo conteúdo
-        </button>
-      </div>
+      <PageHeader
+        title="Matérias e"
+        accent="conteúdos"
+        description="Organize os assuntos e veja o que falta estudar."
+        action={
+          <button type="button" className="button-primary" aria-expanded={showAddForm} onClick={() => setShowAddForm(!showAddForm)}>
+            <Plus size={16} /> {showAddForm ? "Fechar formulário" : "Novo conteúdo"}
+          </button>
+        }
+      />
 
-      <section className="content-summary" aria-label="Resumo dos conteúdos">
+      <section className="content-summary workbench-light" aria-label="Resumo dos conteúdos">
         <div>
           <span>Conteúdos no plano</span>
           <strong>

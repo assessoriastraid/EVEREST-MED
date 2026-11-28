@@ -47,9 +47,9 @@ export function RewardsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        eyebrow="CONQUISTAS"
-        title="Reconheça o que você já fez"
-        description="Acompanhe seus marcos de estudo e escolha recompensas que façam sentido para você."
+        title="Marcos"
+        accent="da subida"
+        description="Acompanhe suas conquistas e as recompensas que você definiu."
         action={
           <button
             className="button-primary"
@@ -68,7 +68,7 @@ export function RewardsView({
           </button>
         }
       />
-      <section className="metrics-grid three">
+      <section className="metrics-grid three workbench-light">
         <Metric label="Dias de constância" value={streakDays} />
         <Metric label="Sessões concluídas" value={completedSessions} />
         <Metric

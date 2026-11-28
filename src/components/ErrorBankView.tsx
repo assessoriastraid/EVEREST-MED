@@ -54,9 +54,9 @@ export function ErrorBankView({
   return (
     <div className="screen-stack">
       <PageHeader
-        eyebrow="BANCO DE ERROS"
-        title="Vamos entender seus erros"
-        description="Anote o que você errou, entenda a causa e decida o que revisar na próxima sessão."
+        title="Banco"
+        accent="de erros"
+        description="Registre o que levou ao erro e escolha o que revisar."
         action={
           <button
             className="button-primary"
@@ -90,7 +90,7 @@ export function ErrorBankView({
           value={errors.filter((e) => e.resolved).length}
         />
       </section>
-      <section className="filter-grid surface-panel">
+      <section className="filter-grid surface-panel workbench-light">
         <label>
           Buscar
           <input

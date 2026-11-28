@@ -4,19 +4,21 @@ import { X } from "lucide-react";
 export function PageHeader({
   eyebrow,
   title,
+  accent,
   description,
   action,
 }: {
   eyebrow?: string;
   title: string;
+  accent?: string;
   description: string;
   action?: React.ReactNode;
 }) {
   return (
     <header className="section-header">
-      <div>
+      <div className="section-headline">
         {eyebrow && <span className="section-eyebrow">{eyebrow}</span>}
-        <h1>{title}</h1>
+        <h1>{title}{accent && <> <em>{accent}</em></>}</h1>
         <p>{description}</p>
       </div>
       {action && <div className="section-actions">{action}</div>}

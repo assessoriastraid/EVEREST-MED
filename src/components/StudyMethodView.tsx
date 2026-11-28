@@ -159,9 +159,9 @@ export function StudyMethodView({
   return (
     <div className="screen-stack">
       <PageHeader
-        eyebrow="SESSÃO DE FOCO"
-        title="Cinco passos até a validação"
-        description="Estude a teoria, explique com suas palavras e confira o que ficou claro ao resolver questões."
+        title="Cinco passos"
+        accent="até a validação"
+        description="Escolha um conteúdo e avance da teoria à prática."
         action={
           <button className="button-secondary" onClick={onOpenPreferences}>
             <Settings2 size={16} />
@@ -206,7 +206,7 @@ export function StudyMethodView({
         </section>
       ) : (
         <>
-          <section className="surface-panel session-selection">
+          <section className="surface-panel session-selection workbench-light">
             <label>
               Buscar conteúdo
               <input
