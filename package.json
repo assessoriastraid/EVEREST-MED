@@ -13,6 +13,8 @@
     "build:hosted": "node scripts/build-hosted.mjs"
   },
   "dependencies": {
+    "@fontsource-variable/geist": "^5.3.0",
+    "@fontsource/barlow-condensed": "^5.3.0",
     "@google/genai": "^2.4.0",
     "@supabase/supabase-js": "^2.119.0",
     "@tailwindcss/vite": "^4.1.14",

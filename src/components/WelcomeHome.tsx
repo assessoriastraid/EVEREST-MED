@@ -2,17 +2,11 @@ import React, { useState } from "react";
 import {
   ArrowUpRight,
   ArrowRight,
-  Mountain,
   Play,
-  Clock3,
   Flame,
   BookOpen,
-  PenLine,
-  Brain,
   Layers,
   Check,
-  ChevronDown,
-  LayoutDashboard,
   Target,
 } from "lucide-react";
 import { ActiveTab, StudyTopic, WeeklySchedule } from "../types";
@@ -102,13 +96,9 @@ export function WelcomeHome({
     <div className="welcome-home">
       <div className="home-heading">
         <div>
-          <div className="home-eyebrow">
-            <span className="caption-dot" /> PREPARAÇÃO DE ALTA PERFORMANCE
-          </div>
           <h1>
             Olá, <span className="kevin-name">futuro doutor Kevin.</span>
           </h1>
-          <p>Vamos continuar? Seu plano de hoje está aqui.</p>
         </div>
         <div className="home-date">
           <span>{now.toLocaleDateString("pt-BR", { weekday: "long" })}</span>
@@ -117,104 +107,16 @@ export function WelcomeHome({
           </strong>
         </div>
       </div>
-      <section className="home-hero" aria-labelledby="hero-title">
+      <section className="home-hero ascent-hero" aria-labelledby="hero-title">
         <div className="hero-copy">
-          <div className="hero-tag">
-            <Mountain size={15} /> SEU PRÓXIMO PASSO
-          </div>
-          <h2 id="hero-title">
-            Vamos escolher
-            <br />
-            <em>o foco de hoje?</em>
-          </h2>
-          <p>
-            Escolha um assunto e separe um tempo para estudar.
-            <br className="desktop-break" /> Você pode seguir o método e
-            acompanhar seu progresso por aqui.
-          </p>
+          <span className="ascent-kicker"><span className="caption-dot" /> Próxima sessão</span>
+          <h2 id="hero-title">Um passo<br /><em>mais alto.</em></h2>
+          <p>{nextTopic ? `${nextTopic.subjectName} · ${nextTopic.name}` : "Escolha um assunto para começar sua sessão de foco."}</p>
           <button className="home-primary" onClick={start}>
             <Play size={16} fill="currentColor" />
             {nextTopic ? "Continuar estudando" : "Começar a estudar"}
             <ArrowRight size={18} />
           </button>
-          <div className="hero-footnote">
-            <Clock3 size={14} /> Sessão guiada · 1 hora de foco
-          </div>
-        </div>
-        <div className="hero-art" aria-hidden="true">
-          <svg viewBox="0 0 520 380" fill="none">
-            <defs>
-              <linearGradient
-                id="mountain-back"
-                x1="280"
-                y1="40"
-                x2="280"
-                y2="380"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#e45d70" stopOpacity=".55" />
-                <stop offset="1" stopColor="#4b1420" stopOpacity=".1" />
-              </linearGradient>
-              <linearGradient
-                id="mountain-front"
-                x1="300"
-                y1="100"
-                x2="240"
-                y2="370"
-                gradientUnits="userSpaceOnUse"
-              >
-                <stop stopColor="#f77b87" stopOpacity=".7" />
-                <stop offset="1" stopColor="#4b1722" />
-              </linearGradient>
-            </defs>
-            <circle
-              cx="300"
-              cy="166"
-              r="118"
-              stroke="#f28a97"
-              strokeOpacity=".12"
-            />
-            <circle
-              cx="300"
-              cy="166"
-              r="158"
-              stroke="#f28a97"
-              strokeOpacity=".07"
-            />
-            <path
-              d="M20 360 190 145 260 229 352 98 530 360"
-              fill="url(#mountain-back)"
-            />
-            <path d="M90 380 280 80 470 380" fill="url(#mountain-front)" />
-            <path
-              d="m280 80-56 89 42-20 16 12 19-16 28 15-49-80Z"
-              fill="#ffe1e5"
-              fillOpacity=".85"
-            />
-            <path
-              d="m280 80 13 120-30 38 40 65-28 77"
-              stroke="#ff9eac"
-              strokeOpacity=".38"
-              strokeDasharray="5 7"
-            />
-            <path
-              d="M280 80V47m0 0 32 9-32 12"
-              stroke="#ff6479"
-              strokeWidth="2"
-              strokeLinejoin="round"
-            />
-            <circle cx="297" cy="288" r="5" fill="#ff6479" />
-            <circle
-              cx="297"
-              cy="288"
-              r="12"
-              stroke="#ff6479"
-              strokeOpacity=".3"
-            />
-          </svg>
-          <div className="mountain-caption">
-            <span className="caption-dot" /> UM PASSO DE CADA VEZ <span>↑</span>
-          </div>
         </div>
       </section>
       <section className="home-stats" aria-label="Seu progresso">
@@ -258,41 +160,6 @@ export function WelcomeHome({
         </div>
       </section>
       <div className="home-columns">
-        <section className="home-tools">
-          <div className="section-heading">
-            <div>
-              <span className="home-eyebrow">SEUS ESTUDOS</span>
-              <h2>O que você quer estudar agora?</h2>
-            </div>
-          </div>
-          <div className="shortcut-grid">
-            {shortcuts.map(({ tab, title, text, icon: Icon, color }) => (
-              <button
-                key={tab}
-                className="shortcut-card"
-                onClick={() => onNavigate(tab)}
-              >
-                <span className={`shortcut-icon ${color}`}>
-                  <Icon size={22} />
-                </span>
-                <ArrowUpRight className="shortcut-arrow" size={18} />
-                <h3>{title}</h3>
-                <p>{text}</p>
-              </button>
-            ))}
-          </div>
-          <button
-            className="home-evolution"
-            onClick={() => onNavigate("analytics")}
-          >
-            <span>
-              <Target size={19} /> Veja como seus estudos estão indo
-            </span>
-            <span>
-              Ver evolução <ArrowRight size={16} />
-            </span>
-          </button>
-        </section>
         <section className="home-agenda">
           <div className="section-heading">
             <div>
@@ -344,22 +211,42 @@ export function WelcomeHome({
             Organizar a semana <ArrowUpRight size={16} />
           </button>
         </section>
-      </div>
-      {nextTopic && (
-        <div className="next-topic">
-          <span className="next-topic-label">
-            <span className="caption-dot" /> PRÓXIMO CONTEÚDO
-          </span>
-          <p>
-            <strong>{nextTopic.subjectName}</strong>
-            <span> / </span>
-            {nextTopic.name}
-          </p>
-          <button onClick={start}>
-            Estudar agora <ArrowRight size={16} />
+        <section className="home-tools">
+          <div className="section-heading">
+            <div>
+              <span className="home-eyebrow">SEUS ESTUDOS</span>
+              <h2>O que você quer estudar agora?</h2>
+            </div>
+          </div>
+          <div className="shortcut-grid">
+            {shortcuts.map(({ tab, title, text, icon: Icon, color }) => (
+              <button
+                key={tab}
+                className="shortcut-card"
+                onClick={() => onNavigate(tab)}
+              >
+                <span className={`shortcut-icon ${color}`}>
+                  <Icon size={22} />
+                </span>
+                <ArrowUpRight className="shortcut-arrow" size={18} />
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </button>
+            ))}
+          </div>
+          <button
+            className="home-evolution"
+            onClick={() => onNavigate("analytics")}
+          >
+            <span>
+              <Target size={19} /> Veja como seus estudos estão indo
+            </span>
+            <span>
+              Ver evolução <ArrowRight size={16} />
+            </span>
           </button>
-        </div>
-      )}
+        </section>
+      </div>
       <div className="home-checkin">
         <div>
           <strong>

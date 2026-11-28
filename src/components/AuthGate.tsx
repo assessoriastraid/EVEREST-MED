@@ -1,48 +1,100 @@
-import { FormEvent, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import type { FormEvent, ReactNode } from "react";
+import type { Session } from "@supabase/supabase-js";
+import { ArrowRight, Eye, EyeOff, Mountain } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-export function AuthGate({ children }: { children: React.ReactNode }) {
+export function AuthGate({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [visible, setVisible] = useState(false);
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
-  const [session, setSession] = useState<unknown>(null);
+  const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const client = supabase;
+
   useEffect(() => {
     if (!client) return;
-    void client.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+    const { data } = client.auth.onAuthStateChange((_event, next) => {
+      setSession(next);
       setChecking(false);
     });
-    const listener = client.auth.onAuthStateChange((_event, next) => setSession(next));
-    return () => listener.data.subscription.unsubscribe();
-  }, []);
-  if (!client) return children;
-  if (checking) {
-    return <div className="page-loading">Conectando ao Everesty…</div>;
-  }
-  if (session) return children;
-  const submit = async (event: FormEvent) => {
+    return () => data.subscription.unsubscribe();
+  }, [client]);
+
+  if (!client || session) return children;
+
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError("");
-    const result = await client.auth.signInWithPassword({ email, password });
-    if (result.error) setError("E-mail ou senha inválidos.");
-    else setSession(result.data.session);
-    setLoading(false);
+    try {
+      const { data, error: failure } = await client.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (data.session) {
+        setPassword("");
+        setVisible(false);
+        setSession(data.session);
+      } else if (failure?.code === "invalid_credentials") {
+        setError("Confira o e-mail e a senha e tente de novo.");
+      } else if (failure?.code === "email_not_confirmed") {
+        setError("Confirme seu e-mail antes de entrar.");
+      } else {
+        setError("Não deu para entrar agora. Tente novamente em instantes.");
+      }
+    } catch {
+      setError("Não deu para conectar. Confira sua internet e tente de novo.");
+    } finally {
+      setLoading(false);
+    }
   };
+
   return (
-    <main className="page-loading auth-screen">
-      <form className="panel auth-card" onSubmit={submit}>
-        <p className="eyebrow">Everesty</p>
-        <h1>Bem-vindo de volta, Kevin.</h1>
-        <p>Entre para continuar seus estudos.</p>
-        <label>E-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>
-        <label>Senha<input type="password" required value={password} onChange={(e) => setPassword(e.target.value)} /></label>
-        {error && <p role="alert">{error}</p>}
-        <button className="button-primary" disabled={loading}>{loading ? "Entrando…" : "Entrar"}</button>
-      </form>
+    <main className="auth-screen">
+      <section className="auth-layout" aria-labelledby="auth-title">
+        <div className="auth-workspace">
+          <div className="auth-brand">
+            <span className="brand-symbol"><Mountain size={23} aria-hidden="true" /></span>
+            <span>Everesty</span>
+          </div>
+          <div className="auth-content">
+            <h1 id="auth-title">A subida<br /><em>continua.</em></h1>
+            <p>Entre para continuar seu plano de estudos para Medicina.</p>
+            {checking ? (
+              <p className="auth-checking" role="status">Verificando sua sessão…</p>
+            ) : (
+              <form className="auth-form" onSubmit={submit}>
+                <label htmlFor="auth-email">E-mail</label>
+                <input id="auth-email" type="email" autoComplete="username"
+                  autoCapitalize="none" spellCheck={false} inputMode="email"
+                  placeholder="Seu e-mail" required value={email}
+                  onChange={(event) => setEmail(event.target.value)} />
+                <label htmlFor="auth-password">Senha</label>
+                <div className="auth-password">
+                  <input id="auth-password" type={visible ? "text" : "password"}
+                    autoComplete="current-password" placeholder="Sua senha"
+                    required value={password}
+                    onChange={(event) => setPassword(event.target.value)} />
+                  <button type="button" onClick={() => setVisible(!visible)}
+                    aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+                    aria-controls="auth-password">
+                    {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                  </button>
+                </div>
+                {error && <p className="auth-error" role="alert">{error}</p>}
+                <button className="auth-submit" disabled={loading} type="submit">
+                  {loading ? "Entrando…" : "Entrar"}<ArrowRight size={19} aria-hidden="true" />
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+        <div className="auth-art" aria-hidden="true" />
+      </section>
     </main>
   );
 }

@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Pencil, Play, ChevronDown, Trash2 } from "lucide-react";
+import { Plus, Pencil, Play, ChevronDown, Trash2, Mountain } from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -51,6 +51,7 @@ export function PillarsView({
   const [showChart, setShowChart] = useState(false);
   const [editing, setEditing] = useState<SubjectInfo | null>(null);
   const subject = subjects.find((s) => s.id === selected) ?? subjects[0];
+  const levels = [...(subject?.levels ?? [])].sort((a, b) => a.level - b.level);
   const key = (s: SubjectInfo, level: number, name: string) =>
     `${s.id}::${level}::${name}`;
   const keys = (s: SubjectInfo) =>
@@ -62,8 +63,10 @@ export function PillarsView({
   const progress = selectedKeys.length
     ? Math.round((selectedSeen / selectedKeys.length) * 100)
     : 0;
-  const chart =
-    subject?.levels.map((l) => ({
+  const chart = subject
+    ? levels.map((l) => ({
+      level: l.level,
+      title: l.title,
       name: `N${l.level}`,
       seen: l.sublevels.filter((n) => seen[key(subject, l.level, n)]).length,
       total: l.sublevels.length,
@@ -74,15 +77,15 @@ export function PillarsView({
               100,
           )
         : 0,
-    })) ?? [];
+    })) : [];
   const matches =
-    subject?.levels.filter(
+    levels.filter(
       (l) =>
         !search ||
         [l.title, ...l.sublevels].some((t) =>
           t.toLowerCase().includes(search.toLowerCase()),
         ),
-    ) ?? [];
+    );
   const save = (event: React.FormEvent) => {
     event.preventDefault();
     if (!editing?.name.trim()) return;
@@ -109,7 +112,7 @@ export function PillarsView({
     <div className="screen-stack">
       <PageHeader
         eyebrow="TRILHA DE ESTUDOS"
-        title="Um caminho claro para cada matéria"
+        title="Sua ascensão"
         description="Marque os conteúdos que você já viu e abra uma sessão quando quiser aprofundar um assunto."
         action={
           <button
@@ -182,8 +185,9 @@ export function PillarsView({
               Editar matéria
             </button>
           </div>
-          <div className="trail-summary">
+          <div className="surface-panel trail-summary ascent-trail">
             <div>
+              <span className="ascent-kicker"><Mountain size={16} /> Subida por nível</span>
               <h2>{subject.name}</h2>
               <p>
                 {selectedSeen} de {selectedKeys.length} conteúdos vistos
@@ -207,6 +211,29 @@ export function PillarsView({
               {showChart ? "Fechar gráfico" : "Ver progresso por nível"}
               <ChevronDown size={16} />
             </button>
+            {!search && chart.length > 0 && (
+              <ol className="trail-ascent-steps" aria-label="Abra um nível da trilha">
+                {chart.map(({ level, title, seen, total }, index) => (
+                  <li key={level} style={{ "--step-rise": `${index * 4}px` } as React.CSSProperties}>
+                    <button
+                      type="button"
+                      className={total && seen === total ? "summited" : seen > 0 ? "started" : ""}
+                      aria-label={`Nível ${level}, ${title}, ${seen} de ${total} conteúdos vistos`}
+                      onClick={() => {
+                        const details = document.getElementById(`trail-level-${level}`) as HTMLDetailsElement | null;
+                        if (!details) return;
+                        details.open = true;
+                        details.querySelector("summary")?.focus({ preventScroll: true });
+                        details.scrollIntoView({ block: "start" });
+                      }}
+                    >
+                      <span>N{level}</span>
+                      <small>{seen}/{total}</small>
+                    </button>
+                  </li>
+                ))}
+              </ol>
+            )}
           </div>
           {showChart && (
             <ChartPanel
@@ -252,6 +279,7 @@ export function PillarsView({
               matches.map((level, index) => (
                 <details
                   className="trail-level"
+                  id={`trail-level-${level.level}`}
                   key={`${subject.id}-${level.level}`}
                   open={!!search || index === 0}
                 >

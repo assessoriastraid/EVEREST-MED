@@ -10,7 +10,6 @@ import {
   Gift,
   SlidersHorizontal,
   ChevronRight,
-  ArrowUpRight,
   Menu,
   X,
   Check,
@@ -160,7 +159,7 @@ export function ApplicationShell({
             <span className="brand-wordmark">
               Everesty
               <span>
-                MEDICINA <i /> ALTA PERFORMANCE
+                PREPARAÇÃO PARA MEDICINA
               </span>
             </span>
           </button>
@@ -201,24 +200,6 @@ export function ApplicationShell({
             </div>
           ))}
         </nav>
-        <div className="sidebar-bottom">
-          <div className="focus-note">
-            <span>UM ASSUNTO DE CADA VEZ</span>
-            <p>
-              Escolha por onde começar.
-              <br />A gente acompanha o progresso.
-            </p>
-            <button onClick={() => navigate("method")}>
-              Iniciar sessão <ArrowUpRight size={15} />
-            </button>
-          </div>
-          <div className="sidebar-signature">
-            <span className="signature-square">EM</span>
-            <div>
-              Everesty<span>Seu plano para Medicina.</span>
-            </div>
-          </div>
-        </div>
       </aside>
       <div className="app-workspace">
         <header className="workspace-header">
@@ -274,10 +255,10 @@ export function ApplicationShell({
         {children}
         <footer className="workspace-footer">
           <span>
-            Everesty <i /> FOCO. CONSTÂNCIA. APROVAÇÃO.
+            Everesty
           </span>
           <span>
-            © {new Date().getFullYear()} · Seu espaço de alta performance
+            Preparação para Medicina
           </span>
         </footer>
       </div>

@@ -160,7 +160,7 @@ export function StudyMethodView({
     <div className="screen-stack">
       <PageHeader
         eyebrow="SESSÃO DE FOCO"
-        title="Um assunto, cinco etapas"
+        title="Cinco passos até a validação"
         description="Estude a teoria, explique com suas palavras e confira o que ficou claro ao resolver questões."
         action={
           <button className="button-secondary" onClick={onOpenPreferences}>
@@ -247,10 +247,11 @@ export function StudyMethodView({
               · Nível {topic.level || 1}
             </p>
           </section>
-          <ol className="method-steps" aria-label="Etapas da sessão">
+          <ol className="method-steps ascent-method" aria-label="Etapas da sessão">
             {steps.map((name, i) => (
               <li
                 key={name}
+                style={{ "--step-rise": `${i * 5}px` } as React.CSSProperties}
                 className={
                   i + 1 === step ? "active" : i + 1 < step ? "completed" : ""
                 }

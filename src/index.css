@@ -2,7 +2,7 @@
 @theme {
   --color-canvas: #0b0b0e;
   --color-panel: #131316;
-  --font-sans: "Plus Jakarta Sans", system-ui, sans-serif;
+  --font-sans: "Geist Variable", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", monospace;
 }
 @layer base {
