@@ -2,6 +2,10 @@ import React, { lazy, Suspense, useEffect, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
 import { WelcomeHome } from "./components/WelcomeHome";
 import { useStudyData } from "./hooks/useStudyData";
+import type { StudyData } from "./hooks/useStudyData";
+import { EverestChooser } from "./components/EverestChooser";
+import { Modal } from "./components/ui/WorkspaceUI";
+import { ArrowLeft } from "lucide-react";
 import { dateKey } from "./utils/dates";
 import { AuthGate } from "./components/AuthGate";
 import type {
@@ -51,24 +55,24 @@ function Loading() {
 }
 function AppContent() {
   const {
-    data,
+    account,
+    selectEverest,
+    createEverest,
     update,
     save,
     replace,
     isSaving,
-    lastSavedAt,
+    conflict,
     loadError,
     saveError,
     retryLoad,
   } = useStudyData();
-  const [activeTab, setTab] = useState<ActiveTab>("dashboard");
-  const [editorSection, setEditorSection] = useState<
-    "schedule" | "preferences" | "backup"
-  >("schedule");
-  const [topicId, setTopicId] = useState<string | null>(null);
+  const [choosing, setChoosing] = useState(false);
+  const [backupOpen, setBackupOpen] = useState(false);
+  const active = account?.everests.find(({ id }) => id === account.activeId);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [activeTab]);
+  }, [choosing, active?.id]);
   if (loadError)
     return (
       <div className="page-loading">
@@ -79,7 +83,91 @@ function AppContent() {
         </button>
       </div>
     );
-  if (!data) return <Loading />;
+  if (!account) return <Loading />;
+  const notice = saveError && (
+    <div className="save-error" role="alert">
+      <span>{saveError}</span>
+      {!conflict && (
+        <button onClick={save} disabled={isSaving}>
+          Tentar salvar novamente
+        </button>
+      )}
+    </div>
+  );
+  if (choosing || !active)
+    return (
+      <main className="everest-portal">
+        {notice}
+        <EverestChooser
+          everests={account.everests}
+          activeId={account.activeId}
+          onSelect={(id) => {
+            selectEverest(id);
+            setChoosing(false);
+          }}
+          onCreate={(...fields) => {
+            createEverest(...fields);
+            setChoosing(false);
+          }}
+          onBack={() => setChoosing(false)}
+          onBackup={() => setBackupOpen(true)}
+        />
+        {backupOpen && active && (
+          <Modal
+            title={`Backup · ${active.objective}`}
+            onClose={() => setBackupOpen(false)}
+          >
+            <Suspense fallback={<Loading />}>
+              <ControlPanel
+                section="backup"
+                data={active.data}
+                onUpdate={(change) => update(active.id, change)}
+                onImport={(raw) => replace(active.id, raw)}
+              />
+            </Suspense>
+          </Modal>
+        )}
+      </main>
+    );
+  return (
+    <StudyWorkspace
+      key={active.id}
+      objective={active.objective}
+      data={active.data}
+      update={(change) => update(active.id, change)}
+      replace={(raw) => replace(active.id, raw)}
+      onChooseEverest={() => setChoosing(true)}
+      notice={notice}
+    />
+  );
+}
+
+function StudyWorkspace({
+  objective,
+  data,
+  update,
+  replace,
+  onChooseEverest,
+  notice,
+}: {
+  objective: string;
+  data: StudyData;
+  update: (change: (current: StudyData) => StudyData) => void;
+  replace: (raw: Record<string, unknown>) => void;
+  onChooseEverest: () => void;
+  notice: React.ReactNode;
+}) {
+  const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
+  const [planning, setPlanning] = useState(false);
+  const [preferences, setPreferences] = useState(false);
+  const [topicId, setTopicId] = useState<string | null>(null);
+  const setTab = (tab: ActiveTab) => {
+    setPlanning(false);
+    setActiveTab(tab);
+  };
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [activeTab, planning]);
   const startTopic = (id: string) => {
     setTopicId(id);
     setTab("method");
@@ -155,42 +243,50 @@ function AppContent() {
         ],
       };
     });
-  const openPlanner = () => {
-    setEditorSection("schedule");
-    setTab("editor");
-  };
   return (
     <ApplicationShell
       activeTab={activeTab}
       onNavigate={setTab}
-      onSave={save}
-      isSaving={isSaving}
-      lastSavedAt={lastSavedAt}
-      saveError={saveError}
+      objective={objective}
+      onChooseEverest={onChooseEverest}
     >
       <main
         id="main-content"
         className={`app-main page-${activeTab}`}
         tabIndex={-1}
       >
-        {saveError && (
-          <div className="save-error" role="alert">
-            <span>{saveError}</span>
-            <button onClick={save} disabled={isSaving}>
-              Tentar salvar novamente
-            </button>
-          </div>
-        )}
+        {notice}
         <Suspense fallback={<Loading />}>
           <div className="page-content" key={activeTab}>
-            {activeTab === "dashboard" && (
+            {activeTab === "dashboard" && planning && (
+              <div className="screen-stack">
+                <div className="weekly-heading">
+                  <button
+                    type="button"
+                    className="button-secondary"
+                    onClick={() => setPlanning(false)}
+                  >
+                    <ArrowLeft size={16} /> Voltar ao início
+                  </button>
+                  <h1>Plano semanal</h1>
+                </div>
+                <ControlPanel
+                  section="schedule"
+                  data={data}
+                  onUpdate={update}
+                  onImport={replace}
+                />
+              </div>
+            )}
+            {activeTab === "dashboard" && !planning && (
               <WelcomeHome
+                objective={objective}
                 topics={data.topics}
                 streakDays={data.streakDays}
                 weeklySchedule={data.weeklySchedule}
                 onNavigate={setTab}
                 onStartTopic={startTopic}
-                onOpenPlanner={openPlanner}
+                onOpenPlanner={() => setPlanning(true)}
                 onUpdateSchedule={(schedule) =>
                   update((c) => ({ ...c, weeklySchedule: schedule }))
                 }
@@ -232,10 +328,7 @@ function AppContent() {
                 preselectedTopicId={topicId}
                 onCompleteSession={completeSession}
                 stepDurations={data.stepDurations}
-                onOpenPreferences={() => {
-                  setEditorSection("preferences");
-                  setTab("editor");
-                }}
+                onOpenPreferences={() => setPreferences(true)}
                 onOpenSubjects={() => setTab("subjects")}
               />
             )}
@@ -299,21 +392,32 @@ function AppContent() {
                 }
               />
             )}
-            {activeTab === "editor" && (
-              <ControlPanel
-                initialSection={editorSection}
-                data={data}
-                onUpdate={update}
-                onImport={replace}
-              />
-            )}
           </div>
         </Suspense>
       </main>
+      {preferences && (
+        <Modal
+          title="Tempos da sessão de foco"
+          onClose={() => setPreferences(false)}
+        >
+          <Suspense fallback={<Loading />}>
+            <ControlPanel
+              section="preferences"
+              data={data}
+              onUpdate={update}
+              onImport={replace}
+            />
+          </Suspense>
+        </Modal>
+      )}
     </ApplicationShell>
   );
 }
 
 export default function App() {
-  return <AuthGate><AppContent /></AuthGate>;
+  return (
+    <AuthGate>
+      <AppContent />
+    </AuthGate>
+  );
 }

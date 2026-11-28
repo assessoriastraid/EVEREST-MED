@@ -20,6 +20,7 @@ import {
 } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./AnalyticsView";
 const areas: StudyArea[] = [
+  "Geral",
   "Ciências da Natureza",
   "Matemática",
   "Ciências Humanas",
@@ -121,7 +122,7 @@ export function PillarsView({
               setEditing({
                 id: crypto.randomUUID(),
                 name: "",
-                area: "Ciências da Natureza",
+                area: "Geral",
                 iconName: "BookOpen",
                 levels: [
                   { level: 1, title: "Fundamentos", desc: "", sublevels: [] },

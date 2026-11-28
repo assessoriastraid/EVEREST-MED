@@ -30,6 +30,7 @@ export const chartTooltip = {
   labelStyle: { color: "#f5f5f7" },
 };
 const areas = [
+  { area: "Geral", label: "Geral", short: "Geral" },
   { area: "Matemática", label: "Matemática", short: "Matemática" },
   {
     area: "Ciências da Natureza",
@@ -39,6 +40,8 @@ const areas = [
   { area: "Ciências Humanas", label: "Ciências Humanas", short: "Humanas" },
   { area: "Linguagens", label: "Linguagens", short: "Linguagens" },
   { area: "Inglês", label: "Inglês", short: "Inglês" },
+  { area: "Redação", label: "Redação", short: "Redação" },
+  { area: "Macetes & Estratégia", label: "Macetes & Estratégia", short: "Estratégia" },
 ];
 export function AnalyticsView({
   topics,
@@ -70,7 +73,7 @@ export function AnalyticsView({
         : 0,
       errors: errorBank.filter((e) => e.area === area && !e.resolved).length,
     };
-  });
+  }).filter((area) => area.total > 0 || area.errors > 0);
   const mastered = topics.filter((t) => t.status === "Dominado").length;
   const mastery = topics.length
     ? Math.round((mastered / topics.length) * 100)

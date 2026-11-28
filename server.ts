@@ -4,6 +4,7 @@ import fs from "node:fs";
 import dotenv from "dotenv";
 import { createServer as createViteServer } from "vite";
 import { handleAI } from "./worker/ai";
+import { isStudySnapshot } from "./shared/everests";
 dotenv.config({ path: ".env.local", quiet: true });
 dotenv.config({ quiet: true });
 const app = express();
@@ -23,7 +24,7 @@ app.get("/api/study-data", (_req, res) => {
   }
 });
 app.post("/api/study-data", (req, res) => {
-  if (!req.body || !Array.isArray(req.body.topics))
+  if (!isStudySnapshot(req.body))
     return res.status(400).json({ error: "Dados de estudo inválidos." });
   try {
     fs.writeFileSync(

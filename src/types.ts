@@ -1,4 +1,5 @@
 export type StudyArea = 
+  | 'Geral'
   | 'Ciências da Natureza' 
   | 'Matemática' 
   | 'Ciências Humanas' 
@@ -178,6 +179,5 @@ export type ActiveTab =
   | 'pillars'
   | 'subjects' 
   | 'errors' 
-  | 'rewards'
-  | 'editor';
+  | 'rewards';
 

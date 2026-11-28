@@ -82,7 +82,7 @@ export function SubjectTracker({
   const [newTopicName, setNewTopicName] = useState("");
   const [newTopicSubject, setNewTopicSubject] = useState("");
   const [newTopicArea, setNewTopicArea] = useState<StudyArea>(
-    "Ciências da Natureza",
+    "Geral",
   );
   const [newTopicIncidence, setNewTopicIncidence] = useState<
     "Alta" | "Média" | "Baixa"
@@ -99,6 +99,7 @@ export function SubjectTracker({
 
   const areas: (StudyArea | "Todos")[] = [
     "Todos",
+    "Geral",
     "Linguagens",
     "Matemática",
     "Ciências Humanas",
@@ -308,7 +309,7 @@ export function SubjectTracker({
                   className="text-[11px] font-bold text-neutral-400 uppercase"
                   htmlFor="subject-field-3"
                 >
-                  Área do ENEM
+                  Área
                 </label>
                 <select
                   id="subject-field-3"
@@ -316,6 +317,7 @@ export function SubjectTracker({
                   onChange={(e) => setNewTopicArea(e.target.value as StudyArea)}
                   className="w-full px-3 py-2 bg-canvas border border-zinc-800 rounded-lg text-xs text-white focus:outline-none focus:border-red-500"
                 >
+                  <option value="Geral">Geral</option>
                   <option value="Linguagens">Linguagens</option>
                   <option value="Matemática">Matemática</option>
                   <option value="Ciências Humanas">Ciências Humanas</option>
@@ -335,7 +337,7 @@ export function SubjectTracker({
                   className="text-[11px] font-bold text-neutral-400 uppercase"
                   htmlFor="subject-field-4"
                 >
-                  Incidência no ENEM
+                  Prioridade
                 </label>
                 <select
                   id="subject-field-4"

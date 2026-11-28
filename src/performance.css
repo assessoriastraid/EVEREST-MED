@@ -1998,7 +1998,7 @@ button:disabled {
     grid-template-columns: minmax(0, 1fr) 220px;
   }
 }
-@media (max-width: 1099px) {
+@media (max-width: 1099px), (orientation: portrait), (hover: none) and (pointer: coarse) and (max-width: 1400px) {
   .app-sidebar {
     width: 280px;
     z-index: 70;

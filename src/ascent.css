@@ -256,3 +256,193 @@
   .performance-app :is(input[type="search"], input[type="text"], input[type="number"], select, textarea),
   .app-modal :is(input[type="text"], input[type="number"], select, textarea) { font-size: 16px; }
 }
+
+.study-shell .app-sidebar {
+  padding: 26px 15px;
+}
+.study-brand {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  margin: 0 6px 30px;
+  text-align: left;
+}
+.study-shell .sidebar-navigation {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.study-shell .sidebar-link {
+  min-height: 47px;
+  margin: 0;
+  font-size: 13px;
+}
+.study-shell .workspace-header {
+  justify-content: space-between;
+  gap: 14px;
+}
+.study-page-label {
+  font-size: 14px;
+  font-weight: 650;
+  color: #e9e2e7;
+}
+.everest-switch {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  max-width: 64%;
+  padding: 0 13px;
+  border: 1px solid #443139;
+  border-radius: 999px;
+  background: #21171d;
+  color: #fff1f5;
+  font-size: 13px;
+  font-weight: 600;
+}
+.everest-switch-copy {
+  display: grid;
+  min-width: 0;
+  text-align: left;
+  line-height: 1.2;
+}
+.everest-switch-copy > small {
+  color: #c7b5bf;
+  font-size: 10px;
+  font-weight: 500;
+}
+.everest-switch-copy > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.everest-switch > svg {
+  color: #f68b96;
+  flex-shrink: 0;
+}
+.everest-switch:hover {
+  border-color: #a45060;
+}
+.study-shell .home-heading h1 {
+  overflow-wrap: anywhere;
+}
+.weekly-heading {
+  display: grid;
+  justify-items: start;
+  gap: 16px;
+}
+.weekly-heading h1 {
+  font-size: clamp(28px, 4vw, 42px);
+  font-weight: 700;
+  letter-spacing: -0.045em;
+}
+.everest-portal {
+  display: grid;
+  align-content: start;
+  gap: 20px;
+  min-height: 100svh;
+  padding: clamp(24px, 7vw, 100px) max(16px, calc((100% - 850px) / 2));
+  background: radial-gradient(ellipse at 75% 0%, #291017, transparent 60%);
+}
+.everest-chooser {
+  display: grid;
+  gap: 24px;
+  min-width: 0;
+}
+.everest-chooser-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.everest-chooser-heading h1 {
+  line-height: 1.05;
+  font-size: clamp(29px, 6vw, 52px);
+  letter-spacing: -0.06em;
+  font-weight: 700;
+}
+.everest-chooser-heading p {
+  color: var(--app-muted);
+  margin-top: 10px;
+}
+.everest-form {
+  width: min(100%, 610px);
+}
+.everest-form :is(input, textarea) {
+  font-size: 16px;
+}
+.everest-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 12px;
+}
+.everest-option {
+  width: 100%;
+  min-height: 88px;
+  display: grid;
+  grid-template-columns: 24px minmax(0, 1fr) 17px;
+  align-items: center;
+  gap: 13px;
+  padding: 16px;
+  border: 1px solid var(--app-border);
+  border-radius: 13px;
+  background: var(--app-panel);
+  text-align: left;
+}
+.everest-option:hover {
+  border-color: #a45060;
+}
+.everest-option > svg {
+  color: #ff8997;
+}
+.everest-option strong {
+  display: block;
+  font-size: 16px;
+  overflow-wrap: anywhere;
+}
+.everest-option small {
+  color: var(--app-muted);
+  font-size: 12px;
+}
+
+@media (max-width: 1099px),
+  (orientation: portrait),
+  (hover: none) and (pointer: coarse) and (max-width: 1400px) {
+  .study-shell .app-sidebar {
+    display: none;
+  }
+  .study-shell .app-main {
+    padding-bottom: calc(94px + env(safe-area-inset-bottom, 0px));
+  }
+  .study-shell .mobile-navigation {
+    max-width: 568px;
+    border-color: #524047;
+    background: #1a151bef;
+  }
+  .study-shell .mobile-navigation-scroll {
+    padding: 6px;
+    gap: 3px;
+    user-select: none;
+  }
+  .study-shell .mobile-navigation-scroll:active {
+    cursor: grabbing;
+  }
+  .study-shell .mobile-navigation button {
+    min-width: 81px;
+    min-height: 46px;
+    padding: 8px 13px;
+    gap: 6px;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .study-shell .mobile-navigation button.active {
+    border-color: #f14d60;
+    color: #fff;
+    background: var(--action-red);
+  }
+  .study-shell .mobile-navigation::before {
+    background: linear-gradient(to right, #1a151b, transparent);
+  }
+  .study-shell .mobile-navigation::after {
+    background: linear-gradient(to left, #1a151b, transparent);
+  }
+}

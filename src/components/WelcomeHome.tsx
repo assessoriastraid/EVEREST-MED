@@ -12,6 +12,7 @@ import {
 import { ActiveTab, StudyTopic, WeeklySchedule } from "../types";
 
 type Props = {
+  objective: string;
   topics: StudyTopic[];
   streakDays: number;
   weeklySchedule: WeeklySchedule;
@@ -53,6 +54,7 @@ const shortcuts = [
   },
 ];
 export function WelcomeHome({
+  objective,
   topics,
   streakDays,
   weeklySchedule,
@@ -97,7 +99,7 @@ export function WelcomeHome({
       <div className="home-heading">
         <div>
           <h1>
-            Olá, <span className="kevin-name">futuro doutor Kevin.</span>
+            <span className="kevin-name">{objective}</span>
           </h1>
         </div>
         <div className="home-date">

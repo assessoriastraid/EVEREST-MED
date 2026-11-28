@@ -13,6 +13,8 @@ import {
   defaultWeeklySchedule,
 } from "../utils/initialStudyData";
 import { supabase } from "../lib/supabase";
+import { isEverestAccount, isRecord } from "../../shared/everests";
+import type { EverestAccount } from "../../shared/everests";
 export type QuestionEntry = {
   id: string;
   date: string;
@@ -95,33 +97,38 @@ export function validateBackup(
         "O backup contém dados inválidos. Confira o arquivo antes de importar.",
       );
 }
-export function normalizeStudyData(raw: Record<string, unknown>): StudyData {
+export function normalizeStudyData(
+  raw: Record<string, unknown>,
+  legacy = false,
+): StudyData {
   const array = <T>(value: unknown, fallback: T[]): T[] =>
     Array.isArray(value) ? value : fallback;
+  const local = <T>(key: string, fallback: T): T =>
+    legacy ? readLocal(key, fallback) : fallback;
   return {
     ...raw,
-    topics: array(raw.topics, initialStudyTopics),
+    topics: array(raw.topics, legacy ? initialStudyTopics : []),
     mockTests: array(raw.mockTests, []),
     errorBank: array(raw.errorBank, []),
     fiveStepSessions: array(raw.fiveStepSessions, []),
     weeklySchedule: array(
       raw.weeklySchedule,
-      defaultWeeklySchedule as WeeklySchedule,
+      legacy ? (defaultWeeklySchedule as WeeklySchedule) : [],
     ),
     streakDays: Math.max(0, Number(raw.streakDays) || 0),
     attendanceHistory: (raw.attendanceHistory ??
-      readLocal("everest_attendance_history", {})) as Record<string, string>,
+      local("everest_attendance_history", {})) as Record<string, string>,
     questionHistory: array(
       raw.questionHistory,
-      readLocal<QuestionEntry[]>("everest_questions_history_v2", []),
+      local<QuestionEntry[]>("everest_questions_history_v2", []),
     ),
-    rewards: array(raw.rewards, readLocal<Reward[]>("everest_rewards_v5", [])),
+    rewards: array(raw.rewards, local<Reward[]>("everest_rewards_v5", [])),
     pillarsData: array(
       raw.pillarsData,
-      readLocal("everest_pillars_data", SUBJECTS_PILLARS_DATA),
+      local("everest_pillars_data", legacy ? SUBJECTS_PILLARS_DATA : []),
     ),
     seenSublevels: (raw.seenSublevels ??
-      readLocal("everest_seen_sublevels", {})) as Record<string, boolean>,
+      local("everest_seen_sublevels", {})) as Record<string, boolean>,
     stepDurations: {
       1: 720,
       2: 360,
@@ -129,17 +136,51 @@ export function normalizeStudyData(raw: Record<string, unknown>): StudyData {
       4: 600,
       5: 1200,
       ...((raw.stepDurations ??
-        readLocal("everest_5step_durations_v1", {})) as Record<number, number>),
+        local("everest_5step_durations_v1", {})) as Record<number, number>),
     },
   };
 }
+
+type StudyAccount = Omit<EverestAccount, "everests"> & {
+  everests: { id: string; objective: string; data: StudyData }[];
+};
+
+function normalizeAccount(raw: unknown): StudyAccount {
+  if (isEverestAccount(raw)) {
+    return {
+      ...raw,
+      everests: raw.everests.map((everest) => ({
+        ...everest,
+        data: normalizeStudyData(everest.data),
+      })),
+    };
+  }
+  if (!isRecord(raw) || "everestyVersion" in raw)
+    throw Error("Formato de dados inválido");
+  if (!Object.keys(raw).length)
+    return { everestyVersion: 1, activeId: null, everests: [] };
+  return {
+    everestyVersion: 1,
+    activeId: "medicina",
+    everests: [
+      {
+        id: "medicina",
+        objective: "Medicina",
+        data: normalizeStudyData(raw, true),
+      },
+    ],
+  };
+}
+
 export function useStudyData() {
-  const [data, setData] = useState<StudyData | null>(null);
-  const latest = useRef<StudyData | null>(null);
+  const [account, setAccount] = useState<StudyAccount | null>(null);
+  const latest = useRef<StudyAccount | null>(null);
+  const userId = useRef<string | null>(null);
+  const etag = useRef<string | null>(null);
   const queue = useRef(Promise.resolve());
   const pending = useRef(0);
   const [isSaving, setSaving] = useState(false);
-  const [lastSavedAt, setLastSavedAt] = useState("");
+  const [conflict, setConflict] = useState(false);
   const [loadError, setLoadError] = useState("");
   const [saveError, setSaveError] = useState("");
   const [attempt, setAttempt] = useState(0);
@@ -147,49 +188,64 @@ export function useStudyData() {
     const controller = new AbortController();
     setLoadError("");
     const load = async () => {
-      const session = supabase ? (await supabase.auth.getSession()).data.session : null;
-      const headers = session ? { Authorization: `Bearer ${session.access_token}` } : undefined;
+      const session = supabase
+        ? (await supabase.auth.getSession()).data.session
+        : null;
+      userId.current = session?.user.id ?? null;
+      const headers = session
+        ? { Authorization: `Bearer ${session.access_token}` }
+        : undefined;
       return fetch("/api/study-data", { signal: controller.signal, headers });
     };
     load()
       .then(async (response) => {
         if (!response.ok) throw new Error("load");
         const raw = await response.json();
-        if (!raw || typeof raw !== "object" || Array.isArray(raw))
-          throw new Error("load");
         if (controller.signal.aborted) return;
-        latest.current = normalizeStudyData(raw);
-        setData(latest.current);
+        const loaded = normalizeAccount(raw);
+        etag.current = response.headers.get("ETag");
+        latest.current = loaded;
+        setAccount(loaded);
       })
       .catch((error) => {
-        if (error.name !== "AbortError")
+        if (!controller.signal.aborted && error.name !== "AbortError")
           setLoadError(
             "Não foi possível carregar seus estudos. Tente novamente para continuar.",
           );
       });
     return () => controller.abort();
   }, [attempt]);
-  const persist = (snapshot: StudyData) => {
+  const persist = (snapshot: StudyAccount) => {
     pending.current++;
     setSaving(true);
     queue.current = queue.current.then(async () => {
       try {
-        const session = supabase ? (await supabase.auth.getSession()).data.session : null;
+        const session = supabase
+          ? (await supabase.auth.getSession()).data.session
+          : null;
+        if (supabase && (!session || session.user.id !== userId.current))
+          throw Error("Sessão encerrada");
         const response = await fetch("/api/study-data", {
           method: "POST",
           headers: {
             "Content-Type": "application/json",
-            ...(session ? { Authorization: `Bearer ${session.access_token}` } : {}),
+            ...(session
+              ? { Authorization: `Bearer ${session.access_token}` }
+              : {}),
+            ...(etag.current ? { "If-Match": etag.current } : {}),
           },
           body: JSON.stringify(snapshot),
         });
+        if (response.status === 412) {
+          setConflict(true);
+          setSaveError(
+            "Outra tela salvou antes. Baixe um backup dos estudos que você alterou antes de recarregar.",
+          );
+          return;
+        }
         if (!response.ok) throw new Error("save");
-        setLastSavedAt(
-          new Date().toLocaleTimeString("pt-BR", {
-            hour: "2-digit",
-            minute: "2-digit",
-          }),
-        );
+        etag.current = response.headers.get("ETag") ?? etag.current;
+        setConflict(false);
         setSaveError("");
       } catch {
         setSaveError(
@@ -202,24 +258,90 @@ export function useStudyData() {
     });
     return queue.current;
   };
-  const update = (change: (current: StudyData) => StudyData) => {
-    if (!latest.current) return;
-    const next = change(latest.current);
+  const commit = (next: StudyAccount) => {
     latest.current = next;
-    setData(next);
+    setAccount(next);
     void persist(next);
+  };
+  const update = (id: string, change: (current: StudyData) => StudyData) => {
+    const current = latest.current;
+    if (!current) return;
+    commit({
+      ...current,
+      everests: current.everests.map((everest) =>
+        everest.id === id
+          ? { ...everest, data: change(everest.data) }
+          : everest,
+      ),
+    });
+  };
+  const selectEverest = (id: string) => {
+    const current = latest.current;
+    if (
+      !current ||
+      current.activeId === id ||
+      !current.everests.some((e) => e.id === id)
+    )
+      return;
+    commit({ ...current, activeId: id });
+  };
+  const createEverest = (
+    objective: string,
+    subject: string,
+    contents: string[],
+  ) => {
+    const current = latest.current;
+    if (!current) return;
+    const id = crypto.randomUUID();
+    const topics: StudyTopic[] = subject
+      ? contents.map((name) => ({
+          id: crypto.randomUUID(),
+          name,
+          subjectName: subject,
+          area: "Geral",
+          level: 1,
+          status: "Pendente",
+          incidence: "Média",
+          notes: "",
+        }))
+      : [];
+    const data = normalizeStudyData({
+      topics,
+      pillarsData: subject
+        ? [
+            {
+              id: crypto.randomUUID(),
+              name: subject,
+              area: "Geral",
+              iconName: "BookOpen",
+              levels: [
+                {
+                  level: 1,
+                  title: "Fundamentos",
+                  desc: "",
+                  sublevels: contents,
+                },
+              ],
+            },
+          ]
+        : [],
+    });
+    commit({
+      ...current,
+      activeId: id,
+      everests: [...current.everests, { id, objective, data }],
+    });
   };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
-  const replace = (raw: Record<string, unknown>) => {
+  const replace = (id: string, raw: Record<string, unknown>) => {
     validateBackup(raw);
-    const next = normalizeStudyData({
-      ...raw,
-      weeklySchedule: raw.weeklySchedule ?? [],
-    });
-    latest.current = next;
-    setData(next);
-    void persist(next);
+    update(id, () =>
+      normalizeStudyData({
+        ...raw,
+        weeklySchedule: raw.weeklySchedule ?? [],
+      }),
+    );
   };
   useEffect(() => {
     const warn = (event: BeforeUnloadEvent) => {
@@ -232,12 +354,14 @@ export function useStudyData() {
     return () => window.removeEventListener("beforeunload", warn);
   }, [saveError]);
   return {
-    data,
+    account,
+    selectEverest,
+    createEverest,
     update,
     save,
     replace,
     isSaving,
-    lastSavedAt,
+    conflict,
     loadError,
     saveError,
     retryLoad: () => setAttempt((n) => n + 1),

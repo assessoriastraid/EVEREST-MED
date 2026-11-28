@@ -16,6 +16,7 @@ const categories: ErrorCategory[] = [
   "Erro Estratégico",
 ];
 const areas: StudyArea[] = [
+  "Geral",
   "Ciências da Natureza",
   "Matemática",
   "Ciências Humanas",
@@ -63,7 +64,7 @@ export function ErrorBankView({
               setForm({
                 id: crypto.randomUUID(),
                 topicName: "",
-                area: "Ciências da Natureza",
+                area: "Geral",
                 category: "Erro Conceitual",
                 questionContext: "",
                 causeAnalysis: "",

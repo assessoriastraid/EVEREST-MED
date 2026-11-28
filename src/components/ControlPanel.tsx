@@ -3,7 +3,7 @@ import { Plus, Trash2, Download, Upload } from "lucide-react";
 import { validateBackup } from "../hooks/useStudyData";
 import type { StudyData } from "../hooks/useStudyData";
 import type { StudyArea, ScheduleTask } from "../types";
-import { PageHeader, Modal, EmptyState } from "./ui/WorkspaceUI";
+import { Modal, EmptyState } from "./ui/WorkspaceUI";
 import { dateKey } from "../utils/dates";
 const week = [
   ["seg", "Segunda"],
@@ -15,6 +15,7 @@ const week = [
   ["dom", "Domingo"],
 ] as const;
 const areas: StudyArea[] = [
+  "Geral",
   "Ciências da Natureza",
   "Matemática",
   "Ciências Humanas",
@@ -23,22 +24,20 @@ const areas: StudyArea[] = [
   "Macetes & Estratégia",
 ];
 export function ControlPanel({
-  initialSection = "schedule",
+  section,
   data,
   onUpdate,
   onImport,
 }: {
-  initialSection?: "schedule" | "preferences" | "backup";
+  section: "schedule" | "preferences" | "backup";
   data: StudyData;
   onUpdate: (change: (data: StudyData) => StudyData) => void;
   onImport: (raw: Record<string, unknown>) => void;
 }) {
-  const [section, setSection] = useState(initialSection);
   const [day, setDay] = useState("seg");
   const [task, setTask] = useState<ScheduleTask | null>(null);
   const [feedback, setFeedback] = useState("");
   const [error, setError] = useState("");
-  const [streak, setStreak] = useState(data.streakDays);
   const upload = useRef<HTMLInputElement>(null);
   const dayTasks =
     data.weeklySchedule.find((d) => d.dayId === day)?.tasks ?? [];
@@ -96,12 +95,12 @@ export function ControlPanel({
       validateBackup(raw);
       if (
         !confirm(
-          "Importar este backup vai substituir os dados atuais. Deseja continuar?",
+          "Importar este backup vai substituir os dados deste Everest. Deseja continuar?",
         )
       )
         return;
       onImport(raw);
-      setFeedback("Backup carregado. Confira o status de salvamento no topo.");
+      setFeedback("Backup importado neste Everest.");
     } catch (e) {
       setError(
         e instanceof Error ? e.message : "Não foi possível importar o arquivo.",
@@ -112,37 +111,6 @@ export function ControlPanel({
   };
   return (
     <div className="screen-stack">
-      <PageHeader
-        eyebrow="PLANEJAMENTO"
-        title="Organize sua semana"
-        description="Ajuste os horários, personalize suas sessões e mantenha uma cópia dos seus estudos."
-      />
-      <div
-        className="section-tabs"
-        role="group"
-        aria-label="Opções de planejamento"
-      >
-        {(
-          [
-            ["schedule", "Plano semanal"],
-            ["preferences", "Preferências"],
-            ["backup", "Backup dos estudos"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            aria-pressed={section === id}
-            className={section === id ? "active" : ""}
-            onClick={() => {
-              setSection(id);
-              setFeedback("");
-              setError("");
-            }}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
       {section === "schedule" && (
         <>
           <div
@@ -178,7 +146,7 @@ export function ControlPanel({
                     time: "08:00 - 09:00",
                     subject: "",
                     topic: "",
-                    area: "Ciências da Natureza",
+                    area: "Geral",
                     completed: false,
                   })
                 }
@@ -244,7 +212,7 @@ export function ControlPanel({
         </>
       )}
       {section === "preferences" && (
-        <div className="settings-grid">
+        <div>
           <section className="surface-panel">
             <div className="panel-heading">
               <h2>Duração das etapas</h2>
@@ -281,45 +249,6 @@ export function ControlPanel({
                 </label>
               ))}
             </div>
-          </section>
-          <section className="surface-panel">
-            <div className="panel-heading">
-              <h2>Dias de constância</h2>
-              <p>
-                Se você já estudava antes de usar o aplicativo, pode ajustar seu
-                contador aqui.
-              </p>
-            </div>
-            <form
-              className="app-form"
-              onSubmit={(e) => {
-                e.preventDefault();
-                onUpdate((c) => ({
-                  ...c,
-                  streakDays: Math.max(0, Math.floor(streak)),
-                }));
-                setFeedback("Contador atualizado.");
-              }}
-            >
-              <label>
-                Dias seguidos
-                <input
-                  required
-                  type="number"
-                  min="0"
-                  max="36500"
-                  step="1"
-                  value={streak}
-                  onChange={(e) => setStreak(Number(e.target.value))}
-                />
-              </label>
-              <button className="button-secondary" type="submit">
-                Atualizar contador
-              </button>
-            </form>
-            <p className="settings-note">
-              A presença diária é registrada na tela inicial.
-            </p>
           </section>
         </div>
       )}

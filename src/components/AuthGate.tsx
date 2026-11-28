@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { ArrowRight, Eye, EyeOff, Mountain } from "lucide-react";
@@ -23,7 +23,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [client]);
 
-  if (!client || session) return children;
+  if (!client) return children;
+  if (session) return <Fragment key={session.user.id}>{children}</Fragment>;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -63,7 +64,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
           </div>
           <div className="auth-content">
             <h1 id="auth-title">A subida<br /><em>continua.</em></h1>
-            <p>Entre para continuar seu plano de estudos para Medicina.</p>
+            <p>Entre para escolher seu Everest e continuar seus estudos.</p>
             {checking ? (
               <p className="auth-checking" role="status">Verificando sua sessão…</p>
             ) : (

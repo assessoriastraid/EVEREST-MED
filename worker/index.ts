@@ -7,6 +7,8 @@ type Bucket = {
   put(key: string, value: string, options?: unknown): Promise<unknown>;
 };
 type Env = { BUCKET?: Bucket; GEMINI_API_KEY?: string };
+import { isStudySnapshot } from "../shared/everests";
+
 const headers = { "Cache-Control": "no-store" };
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
@@ -40,7 +42,7 @@ export default {
               { status: 413, headers },
             );
           const data = JSON.parse(body);
-          if (!data || typeof data !== "object" || !Array.isArray(data.topics))
+          if (!isStudySnapshot(data))
             return Response.json(
               { error: "Dados de estudo inválidos." },
               { status: 400, headers },

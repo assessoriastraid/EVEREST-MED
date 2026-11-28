@@ -3,26 +3,6 @@ import type { LucideIcon } from "lucide-react";
 import type { ActiveTab } from "../types";
 
 type Item = { id: ActiveTab; label: string; icon: LucideIcon };
-const order: ActiveTab[] = [
-  "dashboard",
-  "subjects",
-  "method",
-  "analytics",
-  "pillars",
-  "errors",
-  "rewards",
-  "editor",
-];
-const labels: Record<ActiveTab, string> = {
-  dashboard: "Início",
-  subjects: "Matérias",
-  method: "Foco",
-  analytics: "Evolução",
-  pillars: "Trilha",
-  errors: "Erros",
-  rewards: "Conquistas",
-  editor: "Plano",
-};
 function revealActive(element: HTMLDivElement, smooth: boolean) {
   if (!element.clientWidth) return;
   const current = element.querySelector<HTMLElement>('[aria-current="page"]');
@@ -52,6 +32,8 @@ export function MobileNavigation({
   onNavigate: (tab: ActiveTab) => void;
 }) {
   const scroller = useRef<HTMLDivElement>(null);
+  const drag = useRef<{ x: number; left: number; moved: boolean } | null>(null);
+  const suppressClick = useRef(false);
   const [edges, setEdges] = useState({ left: false, right: false });
   useEffect(() => {
     const element = scroller.current;
@@ -92,23 +74,54 @@ export function MobileNavigation({
       <span id="mobile-navigation-hint" className="sr-only">
         Deslize para os lados para ver todas as abas.
       </span>
-      <div className="mobile-navigation-scroll" ref={scroller}>
-        {[...items]
-          .sort((a, b) => order.indexOf(a.id) - order.indexOf(b.id))
-          .map(({ id, label, icon: Icon }) => (
-            <button
-              key={id}
-              type="button"
-              data-mobile-nav={id}
-              aria-label={label}
-              aria-current={activeTab === id ? "page" : undefined}
-              className={activeTab === id ? "active" : ""}
-              onClick={() => onNavigate(id)}
-            >
-              <Icon size={18} aria-hidden="true" />
-              <span>{labels[id]}</span>
-            </button>
-          ))}
+      <div
+        className="mobile-navigation-scroll"
+        ref={scroller}
+        onPointerDown={(event) => {
+          suppressClick.current = false;
+          if (event.pointerType !== "mouse" || event.button !== 0) return;
+          drag.current = {
+            x: event.clientX,
+            left: event.currentTarget.scrollLeft,
+            moved: false,
+          };
+        }}
+        onPointerMove={(event) => {
+          if (!drag.current || !(event.buttons & 1)) return;
+          const distance = event.clientX - drag.current.x;
+          if (!drag.current.moved && Math.abs(distance) < 6) return;
+          drag.current.moved = true;
+          event.currentTarget.setPointerCapture(event.pointerId);
+          event.currentTarget.scrollLeft = drag.current.left - distance;
+        }}
+        onPointerUp={() => {
+          suppressClick.current = Boolean(drag.current?.moved);
+          drag.current = null;
+        }}
+        onPointerCancel={() => {
+          drag.current = null;
+        }}
+        onClickCapture={(event) => {
+          if (event.detail && suppressClick.current) {
+            event.stopPropagation();
+            suppressClick.current = false;
+          }
+        }}
+      >
+        {items.map(({ id, label, icon: Icon }) => (
+          <button
+            key={id}
+            type="button"
+            data-mobile-nav={id}
+            aria-label={label}
+            aria-current={activeTab === id ? "page" : undefined}
+            className={activeTab === id ? "active" : ""}
+            onClick={() => onNavigate(id)}
+          >
+            <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
+            <span>{id === "errors" ? "Erros" : label}</span>
+          </button>
+        ))}
       </div>
     </nav>
   );
