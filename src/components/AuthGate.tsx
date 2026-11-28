@@ -35,7 +35,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   return (
     <main className="page-loading auth-screen">
       <form className="panel auth-card" onSubmit={submit}>
-        <p className="eyebrow">EVERESTY</p>
+        <p className="eyebrow">Everesty</p>
         <h1>Bem-vindo de volta, Kevin.</h1>
         <p>Entre para continuar seus estudos.</p>
         <label>E-mail<input type="email" required value={email} onChange={(e) => setEmail(e.target.value)} /></label>

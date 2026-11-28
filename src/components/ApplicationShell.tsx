@@ -158,7 +158,7 @@ export function ApplicationShell({
               <Mountain size={24} />
             </span>
             <span className="brand-wordmark">
-              EVERESTY
+              Everesty
               <span>
                 MEDICINA <i /> ALTA PERFORMANCE
               </span>
@@ -274,7 +274,7 @@ export function ApplicationShell({
         {children}
         <footer className="workspace-footer">
           <span>
-            EVERESTY <i /> FOCO. CONSTÂNCIA. APROVAÇÃO.
+            Everesty <i /> FOCO. CONSTÂNCIA. APROVAÇÃO.
           </span>
           <span>
             © {new Date().getFullYear()} · Seu espaço de alta performance
