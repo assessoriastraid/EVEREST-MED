@@ -289,7 +289,9 @@ export function JourneyPortal({
                       >
                         <span className="summit-option-top">
                           <strong>{j.objective}</strong>
-                          <ArrowUpRight />
+                          <span className="summit-option-arrow" aria-hidden="true">
+                            <ArrowUpRight size={20} strokeWidth={2.2} />
+                          </span>
                         </span>
                         <span>
                           {j.data.plan
