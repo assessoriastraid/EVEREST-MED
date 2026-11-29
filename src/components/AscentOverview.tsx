@@ -95,7 +95,7 @@ export function Overview({
       <header className="v1-hero">
         <div className="v1-hero-copy">
           <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
-          <h1>UM PASSO<br /><em>MAIS ALTO.</em></h1>
+          <h1>Um passo<br /><em>mais alto.</em></h1>
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
           <button onClick={() => data.topics[0] && start(data.topics[0].id)} disabled={!data.topics.length}>
             Continuar estudando
