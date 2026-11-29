@@ -16,6 +16,7 @@ import {
   Mountain,
   Route,
   Timer,
+  Trophy,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ActiveTab } from "../types";
@@ -30,6 +31,7 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },
   { id: "errors", label: "Banco de erros", icon: ClipboardCheck },
+  { id: "rewards", label: "Conquistas", icon: Trophy },
   { id: "reviews", label: "Revisões", icon: History },
   { id: "analytics", label: "Dashboard Geral", icon: ChartNoAxesCombined },
   { id: "admin", label: "Administrador", icon: Shield },

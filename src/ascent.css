@@ -1242,3 +1242,152 @@ body { background: var(--k-bg); }
   font-weight: 480;
   letter-spacing: -.015em;
 }
+
+/* Shared visual canvas: every authenticated tab uses the same blurred artwork. */
+.performance-app.study-shell {
+  position: relative;
+  isolation: isolate;
+  background: #070708;
+}
+
+.study-shell .app-workspace {
+  position: relative;
+  isolation: isolate;
+  background: transparent;
+}
+
+.study-shell .app-workspace::before,
+.study-shell .app-workspace::after {
+  content: "";
+  position: fixed;
+  pointer-events: none;
+}
+
+.study-shell .app-workspace::before {
+  inset: 58px -30px -30px 220px;
+  z-index: -2;
+  background:
+    linear-gradient(90deg, rgba(5,5,6,.88), rgba(5,5,6,.52) 52%, rgba(5,5,6,.62)),
+    var(--ascent-art) 70% center / cover no-repeat;
+  filter: blur(18px) saturate(.82);
+  transform: scale(1.055);
+  opacity: .78;
+}
+
+.study-shell .app-workspace::after {
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(circle at 82% 12%, rgba(237,28,46,.16), transparent 30rem),
+    linear-gradient(180deg, rgba(5,5,6,.30), rgba(5,5,6,.78));
+}
+
+.study-shell .app-main,
+.study-shell .page-content {
+  position: relative;
+  z-index: 1;
+}
+
+/* Remove the old white workbench exception and use one glass system everywhere. */
+.study-shell .workbench-light {
+  --app-panel: rgba(18, 18, 20, .58);
+  --app-text: #f6f4f2;
+  --app-muted: #aaa4aa;
+  --app-border: rgba(255, 255, 255, .13);
+  --study-field-bg: rgba(4, 4, 5, .36);
+  --study-field-border: rgba(255, 255, 255, .16);
+  --study-field-text: #f6f4f2;
+  color: var(--app-text);
+  color-scheme: dark;
+}
+
+.study-shell :is(
+  .v1-panel,
+  .surface-panel,
+  .chart-panel,
+  .metric-card,
+  .home-stats,
+  .shortcut-card,
+  .home-agenda,
+  .home-checkin,
+  .error-card,
+  .reward-card,
+  .subject-collection,
+  .content-summary,
+  .milestone,
+  .session-work,
+  .session-timer,
+  .workbench-light
+) {
+  border-color: rgba(255,255,255,.13);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.085), rgba(255,255,255,.025)),
+    rgba(13,13,15,.56);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 22px 70px rgba(0,0,0,.24);
+  backdrop-filter: blur(26px) saturate(125%);
+  -webkit-backdrop-filter: blur(26px) saturate(125%);
+}
+
+.study-shell .metrics-grid.workbench-light {
+  gap: 16px;
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+.study-shell .metrics-grid.workbench-light .metric-card {
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 18px;
+}
+
+.study-shell .workbench-light :is(
+  label,
+  .metric-card > span,
+  .metric-card small,
+  .agenda-task span,
+  .agenda-empty p
+),
+.study-shell .content-summary.workbench-light :is(span, small),
+.study-shell .session-selection.workbench-light > p {
+  color: var(--app-muted);
+}
+
+.study-shell .workbench-light .session-selection > p strong,
+.study-shell .session-selection.workbench-light > p strong,
+.study-shell .workbench-light :is(h1, h2, h3, strong) {
+  color: var(--app-text);
+}
+
+.study-shell .workbench-light input::placeholder,
+.study-shell .workbench-light textarea::placeholder {
+  color: #817b82;
+}
+
+.study-shell .workbench-light :is(.agenda-footer, .agenda-empty button, .task-count) {
+  color: #ff7783;
+}
+
+.study-shell .workbench-light .task-count,
+.study-shell .workbench-light .button-secondary {
+  border-color: rgba(255,255,255,.16);
+  background: rgba(255,255,255,.06);
+  color: #f6f4f2;
+}
+
+.study-shell .workbench-light .button-secondary:hover {
+  border-color: rgba(237,28,46,.58);
+  background: rgba(237,28,46,.14);
+}
+
+@media (max-width: 1099px),
+  (orientation: portrait),
+  (hover: none) and (pointer: coarse) and (max-width: 1400px) {
+  .study-shell .app-workspace::before {
+    inset-inline: -30px;
+  }
+}
