@@ -1762,3 +1762,106 @@ body { background: var(--k-bg); }
     animation: none;
   }
 }
+
+/* Journey chooser follows the same black/red glass system as the workspace. */
+.everest-portal .summit-surface {
+  border: 1px solid rgba(255,255,255,.13);
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.018)),
+    rgba(8,8,10,.78);
+  color: #f7f4f5;
+  color-scheme: dark;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 24px 80px rgba(0,0,0,.42);
+  backdrop-filter: blur(24px) saturate(122%);
+  -webkit-backdrop-filter: blur(24px) saturate(122%);
+}
+
+.everest-portal .summit-list-heading h2 {
+  color: #fff;
+}
+
+.everest-portal .summit-option {
+  min-height: 156px;
+  padding: 20px;
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 18px;
+  background:
+    linear-gradient(135deg, rgba(255,255,255,.055), rgba(255,255,255,.015)),
+    rgba(5,5,7,.72);
+  color: #f8f5f6;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.055);
+  cursor: pointer;
+  transition:
+    transform .18s ease,
+    border-color .18s ease,
+    background .18s ease,
+    box-shadow .18s ease;
+}
+
+.everest-portal .summit-option:hover,
+.everest-portal .summit-option:focus-visible,
+.everest-portal .summit-option:active {
+  border-color: rgba(237,28,46,.72);
+  background:
+    linear-gradient(135deg, rgba(237,28,46,.14), rgba(255,255,255,.025)),
+    rgba(7,7,9,.88);
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,.08),
+    0 16px 42px rgba(142,5,23,.18);
+  transform: translateY(-2px);
+}
+
+.everest-portal .summit-option > span:not(.summit-option-top) {
+  color: #d5cfd4;
+  font-size: 15px;
+}
+
+.everest-portal .summit-option > small {
+  color: #99939a;
+  font-size: 13px;
+}
+
+.everest-portal .summit-option-arrow {
+  display: grid;
+  place-items: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border: 1px solid rgba(237,28,46,.58);
+  border-radius: 50%;
+  background: rgba(237,28,46,.16);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.1);
+  transition: transform .18s ease, background .18s ease, color .18s ease;
+}
+
+.everest-portal .summit-option:hover .summit-option-arrow,
+.everest-portal .summit-option:focus-visible .summit-option-arrow,
+.everest-portal .summit-option:active .summit-option-arrow {
+  background: var(--k-red);
+  color: #fff;
+  transform: translate(2px, -2px);
+}
+
+.everest-portal .summit-backup {
+  color: #a9a2a8;
+}
+
+.everest-portal .summit-backup:hover,
+.everest-portal .summit-backup:focus-visible {
+  color: #ff6875;
+}
+
+.everest-portal .journey-form :is(input, select, textarea) {
+  border-color: rgba(255,255,255,.16);
+  background: rgba(0,0,0,.28);
+  color: #f7f4f5;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .everest-portal .summit-option:active {
+    transform: scale(.992);
+  }
+}
