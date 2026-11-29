@@ -6,6 +6,8 @@ export type Everest = {
 
 export type EverestAccount = {
   everestyVersion: 1;
+  profileName?: string;
+  draft?: import("../src/utils/journey").Draft;
   activeId: string | null;
   everests: Everest[];
 };

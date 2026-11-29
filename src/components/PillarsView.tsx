@@ -1,5 +1,13 @@
+import { PillarOrder } from "./PillarOrder";
 import React, { useState } from "react";
-import { Plus, Pencil, Play, ChevronDown, Trash2, Mountain } from "lucide-react";
+import {
+  Plus,
+  Pencil,
+  Play,
+  ChevronDown,
+  Trash2,
+  Mountain,
+} from "lucide-react";
 import {
   BarChart,
   Bar,
@@ -66,27 +74,28 @@ export function PillarsView({
     : 0;
   const chart = subject
     ? levels.map((l) => ({
-      level: l.level,
-      title: l.title,
-      name: `N${l.level}`,
-      seen: l.sublevels.filter((n) => seen[key(subject, l.level, n)]).length,
-      total: l.sublevels.length,
-      percentage: l.sublevels.length
-        ? Math.round(
-            (l.sublevels.filter((n) => seen[key(subject, l.level, n)]).length /
-              l.sublevels.length) *
-              100,
-          )
-        : 0,
-    })) : [];
-  const matches =
-    levels.filter(
-      (l) =>
-        !search ||
-        [l.title, ...l.sublevels].some((t) =>
-          t.toLowerCase().includes(search.toLowerCase()),
-        ),
-    );
+        level: l.level,
+        title: l.title,
+        name: `N${l.level}`,
+        seen: l.sublevels.filter((n) => seen[key(subject, l.level, n)]).length,
+        total: l.sublevels.length,
+        percentage: l.sublevels.length
+          ? Math.round(
+              (l.sublevels.filter((n) => seen[key(subject, l.level, n)])
+                .length /
+                l.sublevels.length) *
+                100,
+            )
+          : 0,
+      }))
+    : [];
+  const matches = levels.filter(
+    (l) =>
+      !search ||
+      [l.title, ...l.sublevels].some((t) =>
+        t.toLowerCase().includes(search.toLowerCase()),
+      ),
+  );
   const save = (event: React.FormEvent) => {
     event.preventDefault();
     if (!editing?.name.trim()) return;
@@ -124,9 +133,12 @@ export function PillarsView({
                 name: "",
                 area: "Geral",
                 iconName: "BookOpen",
-                levels: [
-                  { level: 1, title: "Fundamentos", desc: "", sublevels: [] },
-                ],
+                levels: Array.from({ length: 10 }, (_, i) => ({
+                  level: i + 1,
+                  title: "Pilar " + String(i + 1).padStart(2, "0"),
+                  desc: "",
+                  sublevels: [],
+                })),
               })
             }
           >
@@ -188,7 +200,9 @@ export function PillarsView({
           </div>
           <div className="surface-panel trail-summary ascent-trail">
             <div>
-              <span className="ascent-kicker"><Mountain size={16} /> Subida por nível</span>
+              <span className="ascent-kicker">
+                <Mountain size={16} /> Subida por nível
+              </span>
               <h2>{subject.name}</h2>
               <p>
                 {selectedSeen} de {selectedKeys.length} conteúdos vistos
@@ -213,23 +227,43 @@ export function PillarsView({
               <ChevronDown size={16} />
             </button>
             {!search && chart.length > 0 && (
-              <ol className="trail-ascent-steps" aria-label="Abra um nível da trilha">
+              <ol
+                className="trail-ascent-steps"
+                aria-label="Abra um nível da trilha"
+              >
                 {chart.map(({ level, title, seen, total }, index) => (
-                  <li key={level} style={{ "--step-rise": `${index * 4}px` } as React.CSSProperties}>
+                  <li
+                    key={level}
+                    style={
+                      { "--step-rise": `${index * 4}px` } as React.CSSProperties
+                    }
+                  >
                     <button
                       type="button"
-                      className={total && seen === total ? "summited" : seen > 0 ? "started" : ""}
+                      className={
+                        total && seen === total
+                          ? "summited"
+                          : seen > 0
+                            ? "started"
+                            : ""
+                      }
                       aria-label={`Nível ${level}, ${title}, ${seen} de ${total} conteúdos vistos`}
                       onClick={() => {
-                        const details = document.getElementById(`trail-level-${level}`) as HTMLDetailsElement | null;
+                        const details = document.getElementById(
+                          `trail-level-${level}`,
+                        ) as HTMLDetailsElement | null;
                         if (!details) return;
                         details.open = true;
-                        details.querySelector("summary")?.focus({ preventScroll: true });
+                        details
+                          .querySelector("summary")
+                          ?.focus({ preventScroll: true });
                         details.scrollIntoView({ block: "start" });
                       }}
                     >
                       <span>N{level}</span>
-                      <small>{seen}/{total}</small>
+                      <small>
+                        {seen}/{total}
+                      </small>
                     </button>
                   </li>
                 ))}
@@ -446,6 +480,19 @@ export function PillarsView({
                       }
                     />
                   </label>
+                  <PillarOrder
+                    names={l.sublevels}
+                    move={(from, to) => {
+                      const sublevels = [...l.sublevels];
+                      sublevels.splice(to, 0, sublevels.splice(from, 1)[0]);
+                      setEditing({
+                        ...editing,
+                        levels: editing.levels.map((v, j) =>
+                          j === i ? { ...v, sublevels } : v,
+                        ),
+                      });
+                    }}
+                  />
                   <button
                     type="button"
                     className="button-secondary danger"
@@ -470,7 +517,7 @@ export function PillarsView({
             <button
               type="button"
               className="button-secondary"
-              disabled={editing.levels.length >= 11}
+
               onClick={() =>
                 setEditing({
                   ...editing,
@@ -478,9 +525,7 @@ export function PillarsView({
                     ...editing.levels,
                     {
                       level:
-                        Array.from({ length: 11 }, (_, i) => i + 1).find(
-                          (n) => !editing.levels.some((l) => l.level === n),
-                        ) ?? 11,
+                        Math.max(0, ...editing.levels.map((l) => l.level)) + 1,
                       title: "Novo nível",
                       desc: "",
                       sublevels: [],

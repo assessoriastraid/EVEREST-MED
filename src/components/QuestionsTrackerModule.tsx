@@ -4,9 +4,11 @@ import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { Modal, Metric, EmptyState } from "./ui/WorkspaceUI";
 export function QuestionsTrackerModule({
+  topics = [],
   entries,
   onChange,
 }: {
+  topics?: import("../types").StudyTopic[];
   entries: QuestionEntry[];
   onChange: (entries: QuestionEntry[]) => void;
 }) {
@@ -47,15 +49,6 @@ export function QuestionsTrackerModule({
       setError("Escolha hoje ou uma data anterior.");
       return;
     }
-    const sameDay = entries.find(
-      (e) => e.date === form.date && e.id !== form.id,
-    );
-    if (sameDay) {
-      setError(
-        "Já existe um registro nessa data. Edite o registro do dia no histórico.",
-      );
-      return;
-    }
     onChange(
       [form, ...entries.filter((e) => e.id !== form.id)].sort((a, b) =>
         b.date.localeCompare(a.date),
@@ -81,16 +74,18 @@ export function QuestionsTrackerModule({
           >
             {showHistory ? "Fechar histórico" : "Ver histórico"}
           </button>
-          <button className="button-primary" onClick={() => open(today)}>
+          <button className="button-primary" onClick={() => open()}>
             <Plus size={16} />
-            {today ? "Atualizar hoje" : "Registrar questões"}
+            Registrar questões
           </button>
         </div>
       </div>
       <div className="metrics-grid three">
         <Metric
           label="Hoje"
-          value={today?.count ?? 0}
+          value={entries
+            .filter((e) => e.date === dateKey())
+            .reduce((n, e) => n + e.count, 0)}
           detail="questões registradas"
         />
         <Metric
@@ -126,12 +121,14 @@ export function QuestionsTrackerModule({
                     <button
                       className="icon-button"
                       aria-label={`Editar questões de ${displayDate(entry.date)}`}
+                      disabled={entry.method}
                       onClick={() => open(entry)}
                     >
                       <Pencil size={16} />
                     </button>
                     <button
                       className="icon-button danger"
+                      disabled={entry.method}
                       aria-label={`Excluir questões de ${displayDate(entry.date)}`}
                       onClick={() => {
                         if (confirm("Excluir este registro de questões?"))
@@ -199,6 +196,45 @@ export function QuestionsTrackerModule({
                 />
               </label>
             </div>
+            <label>
+              Conteúdo
+              <select
+                value={form.topicId ?? ""}
+                onChange={(e) => setForm({ ...form, topicId: e.target.value })}
+              >
+                <option value="">Sem vínculo</option>
+                {topics.map((t) => (
+                  <option key={t.id} value={t.id}>
+                    {t.subjectName} · {t.name}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Fonte
+              <input
+                value={form.source ?? ""}
+                onChange={(e) => setForm({ ...form, source: e.target.value })}
+              />
+            </label>
+            <label>
+              Omissões
+              <input
+                type="number"
+                min="0"
+                value={form.omitted ?? 0}
+                onChange={(e) => setForm({ ...form, omitted: +e.target.value })}
+              />
+            </label>
+            <label>
+              Minutos investidos
+              <input
+                min="0"
+                type="number"
+                value={form.minutes ?? 0}
+                onChange={(e) => setForm({ ...form, minutes: +e.target.value })}
+              />
+            </label>
             <label>
               Anotações (opcional)
               <textarea

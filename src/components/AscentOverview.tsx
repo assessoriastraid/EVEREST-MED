@@ -1,0 +1,490 @@
+import { useState } from "react";
+import type { StudyData } from "../hooks/useStudyData";
+import type { Update } from "./Protocol";
+import {
+  attendance,
+  capacity,
+  fromOrdinal,
+  indicators,
+  ordinal,
+  weekday,
+  weekdays,
+  type Plan,
+} from "../utils/journey";
+import { dateKey, displayDate } from "../utils/dates";
+const fmt = (n: number | null) =>
+  n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+export function Metrics({ data }: { data: StudyData }) {
+  const m = indicators(data);
+  return (
+    <div className="journey-numbers">
+      {[
+        [
+          "MA",
+          "Motor de Ascensão",
+          m.estimate,
+          "h",
+          "Carga preliminar para os ciclos restantes. Duração do ciclo × tentativas estimadas por complexidade.",
+        ],
+        [
+          "IVT",
+          "Índice de Viabilidade Temporal",
+          m.ivt,
+          "%",
+          "100 × horas futuras disponíveis ÷ carga estimada.",
+        ],
+        [
+          "RDA",
+          "Ritmo de Domínio Acadêmico",
+          m.rda,
+          "/sem",
+          "Subpilares restantes ÷ semanas de estudo equivalentes.",
+        ],
+        [
+          "IPC",
+          "Índice de Preparação Competitiva",
+          m.ipc,
+          "/200",
+          "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
+        ],
+        [
+          "IDV",
+          "Índice de Desempenho Validado",
+          m.idv,
+          "%",
+          "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
+        ],
+      ].map(([sig, name, value, unit, text]) => (
+        <details key={String(sig)}>
+          <summary>
+            {sig}
+            <strong>
+              {fmt(value as number | null)}{" "}
+              <small>{value != null ? unit : ""}</small>
+            </strong>
+          </summary>
+          <b>{name}</b>
+          <p>{text}</p>
+          {value == null && <p>Aguardando registros.</p>}
+        </details>
+      ))}
+    </div>
+  );
+}
+export function Overview({
+  data,
+  objective,
+  name,
+  update,
+  openCalendar,
+  start,
+}: {
+  data: StudyData;
+  objective: string;
+  name?: string;
+  update: Update;
+  openCalendar: () => void;
+  start: (id: string) => void;
+}) {
+  const today = dateKey(),
+    a = attendance(data),
+    checked = data.attendanceHistory[today] === "present";
+  const [mood, setMood] = useState(data.moods?.[today] ?? 0);
+  return (
+    <div className="screen-stack">
+      <header className="v1-hero">
+        <span>EVERWESTY</span>
+        <h1>{name ? "Olá, " + name + "." : "Sua jornada."}</h1>
+        <p>
+          {objective}
+          {data.plan ? " · " + displayDate(data.plan.end) : ""}
+        </p>
+        {data.plan && (
+          <strong>
+            {Math.max(0, ordinal(data.plan.end) - ordinal(today))} dias até o
+            topo
+          </strong>
+        )}
+      </header>
+      <section className="v1-panel">
+        <h2>Frequência</h2>
+        {data.portraits?.[a.level - 1]?.startsWith("https://") && (
+          <img
+            key={a.level}
+            className="level-portrait"
+            src={data.portraits[a.level - 1]}
+            alt={"Samurai · " + a.stage}
+          />
+        )}
+        <strong key={a.level} className="v1-stage">
+          Nível {a.level} · {a.stage}
+        </strong>
+        <p>
+          {a.current} dias de sequência · Recorde de {a.best} · {a.total}{" "}
+          presenças
+          {a.next !== null ? " · " + a.next + " para o próximo nível" : ""}
+        </p>
+        <label>
+          Como você está hoje?
+          <select value={mood} onChange={(e) => setMood(+e.target.value)}>
+            {[
+              "Sem registro",
+              "Muito ruim",
+              "Ruim",
+              "Regular",
+              "Bom",
+              "Excelente",
+            ].map((m, i) => (
+              <option key={m} value={i}>
+                {m}
+              </option>
+            ))}
+          </select>
+        </label>
+        <button
+          disabled={checked && mood === (data.moods?.[today] ?? 0)}
+          onClick={() =>
+            update((c) => ({
+              ...c,
+              attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
+              moods: { ...c.moods, [today]: mood },
+            }))
+          }
+        >
+          {checked
+            ? "Frequência registrada · atualizar humor"
+            : "Registrar frequência"}
+        </button>
+      </section>
+      <Metrics data={data} />
+      <section className="v1-panel">
+        <h2>Planejamento do dia</h2>
+        {!(data.activities ?? []).some((a) => a.date === today) && (
+          <p>Nenhuma atividade agendada para hoje.</p>
+        )}
+        {data.activities
+          ?.filter((a) => a.date === today)
+          .map((a) => (
+            <p key={a.id}>
+              {a.title}{" "}
+              {a.topicId && (
+                <button onClick={() => start(a.topicId)}>
+                  Iniciar treinamento
+                </button>
+              )}
+            </p>
+          ))}
+        <button onClick={openCalendar}>Abrir calendário</button>
+      </section>
+    </div>
+  );
+}
+export function Calendar({
+  data,
+  update,
+}: {
+  data: StudyData;
+  update: Update;
+}) {
+  const [day, setDay] = useState(dateKey()),
+    [title, setTitle] = useState(""),
+    [topic, setTopic] = useState(""),
+    [editing, setEditing] = useState(""),
+    [kind, setKind] = useState("estudo"),
+    [minutes, setMinutes] = useState(0);
+  const [plan, setPlan] = useState<Plan>(
+    data.plan ?? {
+      start: dateKey(),
+      end: "",
+      mode: "prova",
+      minutes: Array(7).fill(0),
+    },
+  );
+  const month = day.slice(0, 7),
+    start = ordinal(month + "-01"),
+    today = dateKey();
+  const dates = Array.from({ length: 31 }, (_, i) =>
+    fromOrdinal(start + i),
+  ).filter((d) => d.startsWith(month));
+  const list = (data.activities ?? []).filter((a) => a.date === day);
+  const year = day.slice(0, 4),
+    ys = ordinal(year + "-01-01"),
+    yd = ordinal(year + "-12-31") - ys + 1;
+  return (
+    <section className="v1-panel">
+      <h1>Calendário</h1>
+      <label>
+        Mês
+        <input
+          type="month"
+          value={month}
+          onChange={(e) => {
+            if (e.target.value) setDay(e.target.value + "-01");
+          }}
+        />
+      </label>
+      <div className="month-grid">
+        {weekdays.map((w) => (
+          <small key={w}>{w.slice(0, 3)}</small>
+        ))}
+        {Array.from({ length: weekday(start) }, (_, i) => (
+          <span key={i} />
+        ))}
+        {dates.map((d) => (
+          <button key={d} aria-pressed={d === day} onClick={() => setDay(d)}>
+            {+d.slice(-2)}
+            {data.activities?.some((a) => a.date === d) ? " •" : ""}
+          </button>
+        ))}
+      </div>
+      <h2>{displayDate(day)}</h2>
+      {!list.length && <p>Sem atividades planejadas.</p>}
+      {data.fiveStepSessions
+        .filter((s) => s.date === day)
+        .map((s) => (
+          <p key={s.id}>
+            Realizado · {s.topicName} ·{" "}
+            {s.interrupted
+              ? "Interrompido"
+              : s.passedValidation
+                ? "Validado"
+                : "Em aprendizagem"}
+          </p>
+        ))}
+      {data.essays
+        ?.filter((s) => s.date === day)
+        .map((s) => (
+          <p key={s.id}>Redação · {s.theme}</p>
+        ))}
+      {data.assessments
+        ?.filter((s) => s.date === day)
+        .map((s) => (
+          <p key={s.id}>Simulado · {s.name}</p>
+        ))}
+      {data.reviewLog
+        ?.filter((s) => s.date === day)
+        .map((s) => (
+          <p key={s.id}>Revisão · {s.notes}</p>
+        ))}
+      {list.map((a) => (
+        <div className="activity-row" key={a.id}>
+          <label>
+            <input
+              type="checkbox"
+              checked={a.done}
+              onChange={() =>
+                update((c) => ({
+                  ...c,
+                  activities: c.activities?.map((x) =>
+                    x.id === a.id ? { ...x, done: !x.done } : x,
+                  ),
+                }))
+              }
+            />
+            {a.title}
+          </label>
+          <button
+            onClick={() => {
+              setTitle(a.title);
+              setTopic(a.topicId);
+              setEditing(a.id);
+              setKind(a.kind ?? "estudo");
+              setMinutes(a.minutes ?? 0);
+            }}
+          >
+            Editar
+          </button>
+          <button
+            onClick={() => {
+              if (confirm("Excluir esta atividade?"))
+                update((c) => ({
+                  ...c,
+                  activities: c.activities?.filter((x) => x.id !== a.id),
+                }));
+            }}
+          >
+            Excluir
+          </button>
+        </div>
+      ))}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const id = editing || crypto.randomUUID();
+          update((c) => ({
+            ...c,
+            activities: [
+              ...(c.activities ?? []).filter((a) => a.id !== id),
+              {
+                id,
+                date: day,
+                title: title.trim(),
+                kind,
+                minutes,
+                topicId: topic,
+                done: c.activities?.find((a) => a.id === id)?.done ?? false,
+              },
+            ],
+          }));
+          setTitle("");
+          setEditing("");
+        }}
+      >
+        <label>
+          Atividade
+          <input
+            required
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+          />
+        </label>
+        <label>
+          Conteúdo vinculado
+          <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <option value="">Atividade geral</option>
+            {data.topics.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.subjectName} · {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Tipo de atividade
+          <select value={kind} onChange={(e) => setKind(e.target.value)}>
+            {["estudo", "revisão", "avaliação"].map((k) => (
+              <option key={k}>{k}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Duração planejada em minutos
+          <input
+            type="number"
+            min="0"
+            max="1440"
+            value={minutes}
+            onChange={(e) => setMinutes(+e.target.value)}
+          />
+        </label>
+        <button>{editing ? "Salvar atividade" : "Adicionar atividade"}</button>
+      </form>
+      {["Frequência anual", "Humor anual"].map((label, i) => (
+        <details key={label}>
+          <summary>
+            {label} · {year}
+          </summary>
+          <div className="heat-grid">
+            {Array.from({ length: yd }, (_, k) => {
+              const d = fromOrdinal(ys + k),
+                m = data.moods?.[d],
+                present = data.attendanceHistory[d] === "present",
+                required =
+                  data.plan &&
+                  d >= data.plan.start &&
+                  d <= data.plan.end &&
+                  data.plan.minutes[weekday(ys + k)] > 0;
+              const status = i
+                ? m
+                  ? "Humor " + m
+                  : "Sem registro"
+                : present
+                  ? "Presença"
+                  : d > today
+                    ? "Futuro"
+                    : required && d < today
+                      ? "Falta"
+                      : data.plan && !required
+                        ? "Descanso"
+                        : "Sem registro";
+              return (
+                <button
+                  key={d}
+                  title={d + " · " + status}
+                  aria-label={d + " · " + status}
+                  data-state={status}
+                  style={
+                    i && m
+                      ? { opacity: 0.3 + 0.14 * m, background: "#ef3851" }
+                      : {}
+                  }
+                  onClick={() => setDay(d)}
+                />
+              );
+            })}
+          </div>
+          <small>
+            {i
+              ? "Humor de 1 (muito ruim) a 5 (excelente). Quadrado vazio indica ausência de registro."
+              : "Presença, falta, descanso, futuro ou sem registro. Selecione um dia para consultar."}
+          </small>
+          <p>
+            {displayDate(day)} ·{" "}
+            {i
+              ? data.moods?.[day] || "Sem registro"
+              : data.attendanceHistory[day] === "present"
+                ? "Presença registrada"
+                : "Sem presença registrada"}
+          </p>
+        </details>
+      ))}
+      <details>
+        <summary>Disponibilidade e prazo</summary>
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            update((c) => ({
+              ...c,
+              plan,
+              planHistory: c.plan
+                ? [...(c.planHistory ?? []), { until: today, plan: c.plan }]
+                : c.planHistory,
+            }));
+          }}
+        >
+          <label>
+            Início
+            <input
+              type="date"
+              required
+              value={plan.start}
+              onChange={(e) => setPlan({ ...plan, start: e.target.value })}
+            />
+          </label>
+          <label>
+            Data-alvo
+            <input
+              type="date"
+              required
+              min={plan.start}
+              value={plan.end}
+              onChange={(e) => setPlan({ ...plan, end: e.target.value })}
+            />
+          </label>
+          {weekdays.map((w, i) => (
+            <label key={w}>
+              {w} · minutos
+              <input
+                type="number"
+                min="0"
+                max="1440"
+                required
+                value={plan.minutes[i]}
+                onChange={(e) =>
+                  setPlan({
+                    ...plan,
+                    minutes: plan.minutes.map((n, j) =>
+                      i === j ? +e.target.value : n,
+                    ),
+                  })
+                }
+              />
+            </label>
+          ))}
+          <p>{fmt(capacity(plan).minutes / 60)} horas disponíveis</p>
+          <button>Salvar planejamento</button>
+        </form>
+      </details>
+    </section>
+  );
+}

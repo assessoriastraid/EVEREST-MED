@@ -1,0 +1,158 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import {
+  attendance,
+  capacity,
+  fromOrdinal,
+  indicators,
+  ordinal,
+} from "../src/utils/journey";
+import { parseCurriculum, template } from "../src/utils/importCurriculum";
+import type { StudyData } from "../src/hooks/useStudyData";
+const plan = {
+  mode: "prova" as const,
+  start: "2024-02-26",
+  end: "2024-03-03",
+  minutes: [0, 60, 60, 60, 60, 60, 0],
+};
+const data = {
+  plan,
+  attendanceHistory: {},
+  pillarsData: [],
+  topics: [],
+  fiveStepSessions: [],
+  stepDurations: { 1: 1200, 2: 600, 3: 600, 4: 600, 5: 1200 },
+} as unknown as StudyData;
+test("calendário real com ano bissexto e prazo vencido", () => {
+  assert.deepEqual(capacity(plan), {
+    days: 7,
+    studyDays: 5,
+    week: 300,
+    minutes: 300,
+  });
+  assert.equal(capacity(plan, "2024-03-04").minutes, 0);
+});
+test("todos os níveis, perda de sequência e descanso", () => {
+  const d = { ...data, attendanceHistory: {} as Record<string, string> };
+  const start = ordinal("2024-02-01");
+  for (let i = 0; i < 40; i++) {
+    const day = fromOrdinal(start + i);
+    d.attendanceHistory[day] = "present";
+    assert.equal(
+      attendance(d, day).level,
+      Math.min(11, Math.ceil((i + 1) / 3)),
+    );
+  }
+  const broken = attendance(d, fromOrdinal(start + 50));
+  assert.equal(broken.current, 0);
+  assert.equal(broken.best, 40);
+  assert.equal(broken.total, 40);
+  const rest = {
+    ...data,
+    attendanceHistory: { "2024-03-01": "present", "2024-03-04": "present" },
+  };
+  assert.equal(attendance(rest, "2024-03-04").current, 2);
+  assert.equal(
+    attendance({ ...rest, calendarDaysRequired: true }, "2024-03-04").current,
+    1,
+  );
+});
+test("marcação manual e frequência não alteram domínio; revalidação reprovada revoga evidência", () => {
+  const t = {
+    id: "a",
+    level: 1,
+    status: "Dominado" as const,
+    area: "Geral" as const,
+    incidence: "Média" as const,
+    name: "Algebra",
+    subjectName: "Matemática",
+  };
+  const d = {
+    ...data,
+    topics: [t],
+    attendanceHistory: { "2024-03-01": "present" },
+  } as StudyData;
+  assert.equal(indicators(d).ipc, 0);
+  const passed = { topicId: "a", passedValidation: true };
+  assert.equal(
+    indicators({ ...d, fiveStepSessions: [passed] } as StudyData).ipc,
+    200,
+  );
+  assert.equal(
+    indicators({
+      ...d,
+      fiveStepSessions: [{ ...passed, passedValidation: false }, passed],
+    } as StudyData).ipc,
+    0,
+  );
+  assert.equal(indicators(data).ivt, null);
+  assert.equal(indicators(data).idv, null);
+  assert.equal(
+    indicators({
+      ...d,
+      assessments: [{ unit: "segundos", score: 8, date: "2024-03-01" }],
+      targetScore: 10,
+      targetUnit: "pontos",
+    } as StudyData).idv,
+    null,
+  );
+});
+test("importação sinaliza ambiguidades e duplicatas", () => {
+  const parsed = parseCurriculum(template, []);
+  assert.deepEqual(parsed.errors, []);
+  assert.equal(parsed.subjects[0].levels[0].sublevels.length, 2);
+  assert(parseCurriculum(template, parsed.subjects).errors.length);
+  assert(parseCurriculum("Subpilar 1 — sem pilar", []).errors.length);
+  assert.equal(
+    parseCurriculum(template + "\nSubpilar 3 — Frações", []).errors.length,
+    1,
+  );
+});
+test("uma revisão encerra apenas um compromisso; retenção declarada não concede domínio", async () => {
+  const { reviewQueue, masteryEvidence } =
+    await import("../src/utils/retention");
+  const s = {
+    id: "c",
+    topicId: "t",
+    topicName: "Matemática",
+    date: "2026-01-01",
+    passedValidation: true,
+    reviewIntervals: [7, 30],
+    recordedAt: 1,
+  };
+  const r = {
+    id: "r",
+    topicId: "t",
+    date: "2026-02-01",
+    due: "",
+    count: 0,
+    notes: "",
+    outcome: "revalidate" as const,
+    recordedAt: 2,
+  };
+  const d = { ...data, fiveStepSessions: [s], reviewLog: [r] } as StudyData;
+  assert.deepEqual(
+    reviewQueue(d).map((q) => q.due),
+    ["2026-01-31"],
+  );
+  assert.equal(masteryEvidence(d).get("t"), false);
+  const next = { ...s, id: "next", date: r.date, recordedAt: 3 };
+  assert.equal(
+    masteryEvidence({
+      ...d,
+      fiveStepSessions: [
+        next as (typeof d.fiveStepSessions)[number],
+        ...d.fiveStepSessions,
+      ],
+    }).get("t"),
+    true,
+  );
+  assert.equal(
+    masteryEvidence({
+      ...d,
+      fiveStepSessions: [],
+      reviewLog: [{ ...r, outcome: "retained" }],
+    }).get("t"),
+    undefined,
+  );
+});

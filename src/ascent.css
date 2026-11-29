@@ -719,3 +719,52 @@
     background: linear-gradient(to left, #1a151b, transparent);
   }
 }
+
+/* Superfícies de trabalho e números da jornada */
+.v1-panel,.v1-hero {padding:clamp(1rem,3vw,2.5rem);border:1px solid #383237;border-radius:18px;background:#171519;color:#faf7f3;margin-block:.8rem}
+.v1-hero,.v1-splash {background:linear-gradient(90deg,#100e10ed,#100e1040),url('/images/ascent.webp') center 53% / cover}
+.v1-hero {min-height:16rem;display:grid;align-content:center;justify-items:start}
+.v1-hero>span,.v1-splash strong,.brand-wordmark,.summit-brand {letter-spacing:.19em}
+.v1-hero h1,.v1-stage,.v1-panel h1 {font-family:Georgia,serif;font-weight:500}
+.v1-hero h1,.v1-panel h1 {font-size:clamp(2rem,5vw,4.5rem);line-height:1.08;margin:.5rem 0}
+.v1-splash {min-height:100dvh;display:grid;align-content:center;justify-content:center;gap:3rem;text-align:center}
+.v1-splash progress {accent-color:#ca2036}
+.v1-panel :is(label,form),.journey-form,.journey-form label {display:grid;gap:.55rem}
+.v1-panel form,.journey-form {gap:1rem;margin-block:1rem}
+.v1-panel label:has(input[type=checkbox]) {display:flex;align-items:center}
+.v1-panel :is(input,select,textarea):not([type=checkbox]),.journey-form :is(input,select) {width:100%;min-width:0;padding:.75rem;border:1px solid #71646b;border-radius:8px;color:inherit;background:transparent;font:inherit}
+.v1-panel select option {background:#18171b}
+.v1-panel button,.journey-form button,.day-buttons button {min-height:44px;padding:.55rem 1rem;border:1px solid #726369;border-radius:9px}
+.v1-panel form>button,.journey-form .summit-primary {background:#a71b32;color:white;justify-self:start}
+.v1-panel :is(h2,h3,details),.v1-panel p {margin-block:.85rem}
+.v1-panel summary,.journey-numbers summary {cursor:pointer}
+.day-buttons,.activity-row {display:flex;align-items:center;flex-wrap:wrap;gap:.5rem}
+.day-buttons [aria-pressed=true],.month-grid [aria-pressed=true] {background:#9d1531;color:white}
+.journey-numbers {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:.75rem}
+.journey-numbers>*,.clock-face {padding:1rem;border:1px solid #6b5a60;border-radius:12px}
+.journey-numbers strong,.clock-face {display:block;font:500 clamp(1.5rem,3vw,2.5rem)/1.3 'Geist Variable',sans-serif;font-variant-numeric:tabular-nums}
+.journey-numbers small {font-size:.8rem}.month-grid,.heat-grid {display:grid;gap:.25rem;grid-template-columns:repeat(7,minmax(0,1fr))}
+.month-grid button {padding:.3rem}.heat-grid {grid-template-columns:repeat(auto-fill,minmax(14px,1fr))}
+.heat-grid button {min-height:14px;padding:0;aspect-ratio:1;background:#333;border-radius:3px}
+.heat-grid [data-state=Presença]{background:#db3551}.heat-grid [data-state=Falta]{border-color:#cc9299}.heat-grid [data-state=Descanso]{background:#65545d}.heat-grid [data-state=Futuro]{opacity:.4}
+@media(prefers-reduced-motion:no-preference){.v1-hero h1,.v1-stage,.v1-splash strong {animation:v1Reveal .42s ease-out both}@keyframes v1Reveal{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}}
+
+.pillar-order li {display:flex;align-items:center;gap:.5rem;border-bottom:1px solid #51494a}
+.pillar-order li span {flex:1}.pillar-order button {min-width:40px;min-height:44px}
+.pillar-order .grip {touch-action:none;cursor:grab}.grip[data-active=true]{background:#9b2536}
+.level-portrait {width:min(100%,300px);aspect-ratio:3/4;object-fit:cover;border-radius:14px;border:1px solid #792332}
+@media(prefers-reduced-motion:no-preference){.level-portrait{animation:v1Reveal .65s ease-out}}
+.v1-brand {display:inline-flex;align-items:center;gap:.7em;font:600 clamp(.85rem,1.2vw,1.15rem)/1 'Geist Variable',sans-serif;letter-spacing:.21em;color:#faf8f5}.v1-brand b{font-weight:inherit;color:#ee3c51}
+.v1-splash .v1-brand,.auth-brand .v1-brand {flex-direction:column}.v1-splash .v1-brand svg,.auth-brand .v1-brand svg {width:4.75rem;height:auto}
+.v1-splash {background-position:60% center;min-height:100svh}
+.summit-headline h1 {max-width:22ch;text-wrap:balance}
+.v1-panel h2,.v1-stage {text-wrap:balance}
+.v1-panel .clock-face {font-size:clamp(2.8rem,10vw,6rem);color:#fbf9f4;letter-spacing:-.05em}
+.v1-stage,.v1-hero h1 {font-family:'Cinzel Variable',Georgia,serif}
+.v1-stage {font-size:clamp(1.35rem,3vw,2.15rem);letter-spacing:.05em}
+.v1-splash {position:relative;isolation:isolate;overflow:hidden}
+.v1-splash::before {content:"";position:absolute;inset:40% -15% -8%;z-index:-1;background:radial-gradient(ellipse at 36% 75%,#a690981f,transparent 56%),radial-gradient(ellipse at 72% 82%,#c119242b,transparent 52%);pointer-events:none}
+.save-working {display:block;color:inherit;padding:.4rem 1rem}
+.workspace-signout {display:inline-flex;align-items:center;gap:.45rem;margin-left:.65rem;padding:.55rem .75rem;border:1px solid #51454b;border-radius:999px;background:transparent;color:#e9e2df;cursor:pointer}
+.workspace-signout:hover {border-color:#e4314b;color:#ff6374}
+@media(prefers-reduced-motion:no-preference){.v1-splash::before {animation:fogIn 2.8s ease-out both}@keyframes fogIn{from{opacity:0;transform:translateX(-4%)}to{opacity:1;transform:none}}}

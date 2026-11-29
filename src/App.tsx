@@ -1,13 +1,30 @@
+import { masteryEvidence } from "./utils/retention";
+import { ContentDetails } from "./components/ContentDetails";
+import { questionEntries } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
-import { WelcomeHome } from "./components/WelcomeHome";
+
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
-import { EverestChooser } from "./components/EverestChooser";
+import { JourneyReport } from "./components/JourneyReport";
+import { MethodParameters } from "./components/MethodParameters";
+import { AdminUsers } from "./components/AdminUsers";
+import { JourneyPortal } from "./components/JourneyPortal";
+import { useJourneyAccess } from "./components/JourneyAccess";
+import { Protocol } from "./components/Protocol";
+import { Calendar, Overview, Metrics } from "./components/AscentOverview";
+import {
+  ImportCurriculum,
+  Essays,
+  Assessments,
+  Reviews,
+} from "./components/JourneyRecords";
+import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
-import { ArrowLeft } from "lucide-react";
+
 import { dateKey } from "./utils/dates";
 import { AuthGate } from "./components/AuthGate";
+import { supabase } from "./lib/supabase";
 import type {
   ActiveTab,
   StudyTopic,
@@ -17,11 +34,6 @@ import type {
 const SubjectTracker = lazy(() =>
   import("./components/SubjectTracker").then((m) => ({
     default: m.SubjectTracker,
-  })),
-);
-const StudyMethodView = lazy(() =>
-  import("./components/StudyMethodView").then((m) => ({
-    default: m.StudyMethodView,
   })),
 );
 const PillarsView = lazy(() =>
@@ -42,9 +54,6 @@ const ControlPanel = lazy(() =>
     default: m.ControlPanel,
   })),
 );
-const RewardsView = lazy(() =>
-  import("./components/RewardsView").then((m) => ({ default: m.RewardsView })),
-);
 function Loading() {
   return (
     <div className="page-loading" role="status">
@@ -56,6 +65,7 @@ function Loading() {
 function AppContent() {
   const {
     account,
+    setDraft,
     selectEverest,
     createEverest,
     update,
@@ -67,7 +77,7 @@ function AppContent() {
     saveError,
     retryLoad,
   } = useStudyData();
-  const [choosing, setChoosing] = useState(false);
+  const [choosing, setChoosing] = useState(true);
   const [backupOpen, setBackupOpen] = useState(false);
   const active = account?.everests.find(({ id }) => id === account.activeId);
   useEffect(() => {
@@ -84,32 +94,40 @@ function AppContent() {
       </div>
     );
   if (!account) return <Loading />;
-  const notice = saveError && (
-    <div className="save-error" role="alert">
-      <span>{saveError}</span>
-      {!conflict && (
-        <button onClick={save} disabled={isSaving}>
-          Tentar salvar novamente
-        </button>
-      )}
-    </div>
-  );
+  const notice =
+    !saveError && isSaving ? (
+      <small className="save-working" role="status">
+        Salvando…
+      </small>
+    ) : (
+      saveError && (
+        <div className="save-error" role="alert">
+          <span>{saveError}</span>
+          {!conflict && (
+            <button onClick={save} disabled={isSaving}>
+              Tentar salvar novamente
+            </button>
+          )}
+        </div>
+      )
+    );
   if (choosing || !active)
     return (
       <main className="everest-portal">
         {notice}
-        <EverestChooser
-          everests={account.everests}
-          activeId={account.activeId}
+        <JourneyPortal
+          name={account.profileName}
+          draft={account.draft}
+          journeys={account.everests}
+          onDraft={setDraft}
           onSelect={(id) => {
             selectEverest(id);
             setChoosing(false);
           }}
-          onCreate={(...fields) => {
-            createEverest(...fields);
+          onCreate={(...args) => {
+            createEverest(...args);
             setChoosing(false);
           }}
-          onBack={() => setChoosing(false)}
           onBackup={() => setBackupOpen(true)}
         />
         {backupOpen && active && (
@@ -132,61 +150,52 @@ function AppContent() {
   return (
     <StudyWorkspace
       key={active.id}
+      journeyId={active.id}
+      name={account.profileName}
       objective={active.objective}
       data={active.data}
       update={(change) => update(active.id, change)}
       replace={(raw) => replace(active.id, raw)}
       onChooseEverest={() => setChoosing(true)}
+      onSignOut={() => void supabase?.auth.signOut()}
       notice={notice}
     />
   );
 }
 
 function StudyWorkspace({
+  journeyId,
+  name,
   objective,
   data,
   update,
   replace,
   onChooseEverest,
+  onSignOut,
   notice,
 }: {
+  journeyId: string;
+  name?: string;
   objective: string;
   data: StudyData;
   update: (change: (current: StudyData) => StudyData) => void;
   replace: (raw: Record<string, unknown>) => void;
   onChooseEverest: () => void;
+  onSignOut: () => void;
   notice: React.ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
-  const [planning, setPlanning] = useState(false);
-  const [preferences, setPreferences] = useState(false);
+
   const [topicId, setTopicId] = useState<string | null>(null);
   const setTab = (tab: ActiveTab) => {
-    setPlanning(false);
     setActiveTab(tab);
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [activeTab, planning]);
+  }, [activeTab]);
   const startTopic = (id: string) => {
     setTopicId(id);
     setTab("method");
-  };
-  const checkIn = () => {
-    update((current) => {
-      const today = dateKey();
-      if (current.attendanceHistory[today] === "present") return current;
-      const yesterday = new Date();
-      yesterday.setDate(yesterday.getDate() - 1);
-      const history = { ...current.attendanceHistory, [today]: "present" };
-      const hasOlderRecords = Object.keys(current.attendanceHistory).length > 0;
-      const streakDays =
-        current.attendanceHistory[dateKey(yesterday)] === "present" ||
-        !hasOlderRecords
-          ? current.streakDays + 1
-          : 1;
-      return { ...current, attendanceHistory: history, streakDays };
-    });
   };
   const startSublevel = (
     name: string,
@@ -213,42 +222,28 @@ function StudyWorkspace({
     update((current) => ({ ...current, topics: [...current.topics, topic] }));
     startTopic(topic.id);
   };
-  const completeSession = (topic: StudyTopic, session: FiveStepSession) =>
-    update((current) => {
-      const existing = current.questionHistory.find(
-        (entry) => entry.date === session.date,
-      );
-      const correct =
-        session.step3Correct + session.step4Correct + session.step5Correct;
-      const entry = existing
-        ? {
-            ...existing,
-            count: existing.count + 40,
-            correct: (existing.correct || 0) + correct,
-          }
-        : {
-            id: crypto.randomUUID(),
-            date: session.date,
-            count: 40,
-            correct,
-            notes: "Sessão de foco",
-          };
-      return {
-        ...current,
-        topics: current.topics.map((t) => (t.id === topic.id ? topic : t)),
-        fiveStepSessions: [session, ...current.fiveStepSessions],
-        questionHistory: [
-          entry,
-          ...current.questionHistory.filter((e) => e.id !== entry.id),
-        ],
-      };
-    });
+  const access = useJourneyAccess(journeyId);
+  const settings = access.settings;
+  data = {
+    ...data,
+    stepDurations: settings.durations
+      ? Object.fromEntries(settings.durations.map((v, i) => [i + 1, v]))
+      : data.stepDurations,
+    threshold: settings.threshold ?? 0.8,
+    expectedCycles: settings.expectedCycles ?? 1,
+    calendarDaysRequired: settings.calendarDaysRequired ?? false,
+    reviewIntervals: settings.reviewIntervals ?? [7, 30],
+    portraits: settings.portraits,
+  };
   return (
     <ApplicationShell
+      owner={access.owner}
+      essays={access.essays}
       activeTab={activeTab}
       onNavigate={setTab}
       objective={objective}
       onChooseEverest={onChooseEverest}
+      onSignOut={onSignOut}
     >
       <main
         id="main-content"
@@ -258,41 +253,84 @@ function StudyWorkspace({
         {notice}
         <Suspense fallback={<Loading />}>
           <div className="page-content" key={activeTab}>
-            {activeTab === "dashboard" && planning && (
-              <div className="screen-stack">
-                <div className="weekly-heading">
-                  <button
-                    type="button"
-                    className="button-secondary"
-                    onClick={() => setPlanning(false)}
-                  >
-                    <ArrowLeft size={16} /> Voltar ao início
-                  </button>
-                  <h1>Plano semanal</h1>
-                </div>
-                <ControlPanel
-                  section="schedule"
-                  data={data}
-                  onUpdate={update}
-                  onImport={replace}
-                />
-              </div>
-            )}
-            {activeTab === "dashboard" && !planning && (
-              <WelcomeHome
+            {activeTab === "dashboard" && (
+              <Overview
+                data={data}
+                update={update}
                 objective={objective}
-                topics={data.topics}
-                streakDays={data.streakDays}
-                weeklySchedule={data.weeklySchedule}
-                onNavigate={setTab}
-                onStartTopic={startTopic}
-                onOpenPlanner={() => setPlanning(true)}
-                onUpdateSchedule={(schedule) =>
-                  update((c) => ({ ...c, weeklySchedule: schedule }))
-                }
-                checkedIn={data.attendanceHistory[dateKey()] === "present"}
-                onCheckIn={checkIn}
+                name={name}
+                openCalendar={() => setTab("calendar")}
+                start={startTopic}
               />
+            )}
+            {activeTab === "calendar" && (
+              <>
+                <Calendar data={data} update={update} />
+                <details className="v1-panel">
+                  <summary>Plano semanal recorrente</summary>
+                  <ControlPanel
+                    section="schedule"
+                    data={data}
+                    onUpdate={update}
+                    onImport={replace}
+                  />
+                </details>
+              </>
+            )}
+            {activeTab === "essays" && access.essays && (
+              <Essays data={data} update={update} />
+            )}
+            {activeTab === "mocks" && (
+              <Assessments data={data} update={update} />
+            )}
+            {activeTab === "reviews" && <Reviews data={data} update={update} />}
+            {activeTab === "questions" && (
+              <>
+                <h1>Questões</h1>
+                <QuestionsTrackerModule
+                  topics={data.topics}
+                  entries={questionEntries(data)}
+                  onChange={(rows) =>
+                    update((c) => ({
+                      ...c,
+                      questionHistory: rows.filter((r) => !r.method),
+                    }))
+                  }
+                />
+              </>
+            )}
+            {activeTab === "analytics" && (
+              <>
+                <Metrics data={data} />
+                <JourneyReport data={data} />
+              </>
+            )}
+            {activeTab === "admin" && access.owner && (
+              <section className="v1-panel">
+                <h1>Administrador</h1>
+                <AdminUsers />
+                <MethodParameters
+                  settings={settings}
+                  save={access.saveSettings}
+                />
+                <h2>Módulos de {objective}</h2>
+                <button onClick={access.toggle}>
+                  {access.essays ? "Desativar" : "Ativar"} redações
+                </button>
+                <p role="status">{access.message}</p>
+              </section>
+            )}
+            {activeTab === "pillars" && (
+              <>
+                <ImportCurriculum data={data} update={update} />
+                <ContentDetails data={data} update={update} />
+                <button
+                  className="button-secondary"
+                  onClick={() => setTab("subjects")}
+                >
+                  Gerenciar conteúdos
+                </button>
+              </>
             )}
             {activeTab === "subjects" && (
               <SubjectTracker
@@ -323,14 +361,7 @@ function StudyWorkspace({
               />
             )}
             {activeTab === "method" && (
-              <StudyMethodView
-                topics={data.topics}
-                preselectedTopicId={topicId}
-                onCompleteSession={completeSession}
-                stepDurations={data.stepDurations}
-                onOpenPreferences={() => setPreferences(true)}
-                onOpenSubjects={() => setTab("subjects")}
-              />
+              <Protocol data={data} selected={topicId} update={update} />
             )}
             {activeTab === "pillars" && (
               <PillarsView
@@ -347,12 +378,21 @@ function StudyWorkspace({
             )}
             {activeTab === "analytics" && (
               <AnalyticsView
+                evidence={masteryEvidence(data)}
                 topics={data.topics}
                 errorBank={data.errorBank}
                 fiveStepSessions={data.fiveStepSessions}
-                questionHistory={data.questionHistory}
+                questionHistory={questionEntries(data)}
                 onUpdateQuestions={(history) =>
-                  update((c) => ({ ...c, questionHistory: history }))
+                  update((c) => ({
+                    ...c,
+                    questionHistory: history.filter(
+                      (row) =>
+                        !(data.assessments ?? []).some((a) =>
+                          row.id.startsWith(a.id + "."),
+                        ),
+                    ),
+                  }))
                 }
               />
             )}
@@ -361,7 +401,13 @@ function StudyWorkspace({
                 errors={data.errorBank}
                 topics={data.topics}
                 onAddError={(entry) =>
-                  update((c) => ({ ...c, errorBank: [entry, ...c.errorBank] }))
+                  update((c) => ({
+                    ...c,
+                    errorBank: [
+                      entry,
+                      ...c.errorBank.filter((e) => e.id !== entry.id),
+                    ],
+                  }))
                 }
                 onToggleResolveError={(id) =>
                   update((c) => ({
@@ -379,37 +425,9 @@ function StudyWorkspace({
                 }
               />
             )}
-            {activeTab === "rewards" && (
-              <RewardsView
-                streakDays={data.streakDays}
-                completedSessions={data.fiveStepSessions.length}
-                masteredTopics={
-                  data.topics.filter((t) => t.status === "Dominado").length
-                }
-                rewards={data.rewards}
-                onUpdateRewards={(rewards) =>
-                  update((c) => ({ ...c, rewards }))
-                }
-              />
-            )}
           </div>
         </Suspense>
       </main>
-      {preferences && (
-        <Modal
-          title="Tempos da sessão de foco"
-          onClose={() => setPreferences(false)}
-        >
-          <Suspense fallback={<Loading />}>
-            <ControlPanel
-              section="preferences"
-              data={data}
-              onUpdate={update}
-              onImport={replace}
-            />
-          </Suspense>
-        </Modal>
-      )}
     </ApplicationShell>
   );
 }

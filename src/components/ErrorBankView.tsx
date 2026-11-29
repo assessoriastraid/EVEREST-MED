@@ -9,11 +9,11 @@ import type {
 import { PageHeader, Metric, EmptyState, Modal } from "./ui/WorkspaceUI";
 import { dateKey, displayDate } from "../utils/dates";
 const categories: ErrorCategory[] = [
-  "Erro Conceitual",
-  "Erro de Interpretação",
-  "Erro de Atenção",
-  "Erro de Cálculo",
-  "Erro Estratégico",
+  "Não sabia o conteúdo",
+  "Sabia, mas não consegui aplicar",
+  "Interpretei a questão incorretamente",
+  "Errei por falta de atenção",
+  "Não consegui resolver dentro do tempo",
 ];
 const areas: StudyArea[] = [
   "Geral",
@@ -42,8 +42,12 @@ export function ErrorBankView({
   const [category, setCategory] = useState("Todas");
   const [status, setStatus] = useState("all");
   const [form, setForm] = useState<ErrorEntry | null>(null);
+  const [flashOnly, setFlashOnly] = useState(false),
+    [selected, setSelected] = useState<string[]>([]),
+    [copied, setCopied] = useState("");
   const filtered = errors.filter(
     (e) =>
+      (!flashOnly || e.flashcard) &&
       (category === "Todas" || e.category === category) &&
       (status === "all" ||
         (status === "resolved" ? e.resolved : !e.resolved)) &&
@@ -65,7 +69,7 @@ export function ErrorBankView({
                 id: crypto.randomUUID(),
                 topicName: "",
                 area: "Geral",
-                category: "Erro Conceitual",
+                category: categories[0],
                 questionContext: "",
                 causeAnalysis: "",
                 correctionAction: "",
@@ -121,9 +125,64 @@ export function ErrorBankView({
           </select>
         </label>
       </section>
+      <section className="v1-panel">
+        <label>
+          <input
+            type="checkbox"
+            checked={flashOnly}
+            onChange={(e) => setFlashOnly(e.target.checked)}
+          />{" "}
+          Apenas erros para flashcards
+        </label>
+        <button
+          disabled={!selected.length}
+          onClick={() =>
+            navigator.clipboard
+              .writeText(
+                filtered
+                  .filter((e) => selected.includes(e.id))
+                  .map((e) =>
+                    [
+                      e.date,
+                      e.topicName,
+                      e.category,
+                      e.questionContext,
+                      e.causeAnalysis,
+                      e.correctionAction,
+                    ].join("\n"),
+                  )
+                  .join("\n\n"),
+              )
+              .then(
+                () => setCopied("Erros copiados."),
+                () => setCopied("Falha ao copiar."),
+              )
+          }
+        >
+          Copiar selecionados
+        </button>
+        <p role="status">{copied}</p>
+      </section>
       <div className="error-grid">
         {filtered.map((entry) => (
           <article className="surface-panel error-card" key={entry.id}>
+            <label>
+              <input
+                type="checkbox"
+                checked={selected.includes(entry.id)}
+                onChange={(e) =>
+                  setSelected(
+                    e.target.checked
+                      ? [...selected, entry.id]
+                      : selected.filter((id) => id !== entry.id),
+                  )
+                }
+              />{" "}
+              Selecionar
+            </label>
+            <button className="button-secondary" onClick={() => setForm(entry)}>
+              Editar erro
+            </button>
             <header>
               <span
                 className={
@@ -261,6 +320,37 @@ export function ErrorBankView({
                 </select>
               </label>
             </div>
+            <label>
+              Fonte
+              <input
+                value={form.source ?? ""}
+                onChange={(e) => setForm({ ...form, source: e.target.value })}
+              />
+            </label>
+            <label>
+              Resposta fornecida
+              <input
+                value={form.given ?? ""}
+                onChange={(e) => setForm({ ...form, given: e.target.value })}
+              />
+            </label>
+            <label>
+              Resposta correta
+              <input
+                value={form.expected ?? ""}
+                onChange={(e) => setForm({ ...form, expected: e.target.value })}
+              />
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                checked={!!form.flashcard}
+                onChange={(e) =>
+                  setForm({ ...form, flashcard: e.target.checked })
+                }
+              />{" "}
+              Encaminhar para flashcard
+            </label>
             <label>
               Contexto (opcional)
               <textarea
