@@ -281,13 +281,22 @@ export function useStudyData() {
           );
           return;
         }
-        if (!response.ok) throw new Error("save");
+        if (!response.ok) {
+          const details = await response.json().catch(() => null);
+          throw new Error(
+            typeof details?.details === "string"
+              ? details.details
+              : `save:${response.status}`,
+          );
+        }
         etag.current = response.headers.get("ETag") ?? etag.current;
         setConflict(false);
         setSaveError("");
-      } catch {
+      } catch (error) {
         setSaveError(
-          "Suas últimas alterações ainda não foram salvas. Verifique a conexão e tente novamente.",
+          error instanceof Error && error.message.includes("42501")
+            ? "O banco bloqueou este salvamento por causa de uma permissão. Tente novamente após atualizar a página."
+            : "Suas últimas alterações ainda não foram salvas. Verifique a conexão e tente novamente.",
         );
       } finally {
         pending.current--;

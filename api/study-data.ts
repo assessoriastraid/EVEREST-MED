@@ -70,7 +70,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
           updated_at: updatedAt,
         }),
       });
-      if (!response.ok) return reply(res, response.status, { error: "save" });
+      if (!response.ok) {
+        const details = await response.text();
+        return reply(res, response.status, {
+          error: "save",
+          details: details.slice(0, 500),
+        });
+      }
       const rows = (await response.json()) as { updated_at: string }[];
       if (!rows[0])
         return reply(res, 412, { error: "Os dados mudaram em outra tela." });

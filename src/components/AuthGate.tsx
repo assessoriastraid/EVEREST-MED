@@ -5,6 +5,28 @@ import type { Session } from "@supabase/supabase-js";
 import { ArrowRight, Eye, EyeOff, Mountain } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
+function OpeningSequence({ onComplete }: { onComplete: () => void }) {
+  useEffect(() => {
+    const timer = window.setTimeout(onComplete, 2850);
+    return () => window.clearTimeout(timer);
+  }, [onComplete]);
+
+  return (
+    <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
+      <div className="opening-mist opening-mist-one" />
+      <div className="opening-mist opening-mist-two" />
+      <div className="opening-content">
+        <Brand />
+        <p>Uma subida por vez.</p>
+        <div className="opening-loader" aria-hidden="true">
+          <span />
+        </div>
+        <small>PREPARANDO SUA ASCENSÃO</small>
+      </div>
+    </main>
+  );
+}
+
 export function AuthGate({ children }: { children: ReactNode }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -13,6 +35,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
+  const [opening, setOpening] = useState(true);
   const client = supabase;
   const [newPassword, setNewPassword] = useState(() =>
     ["invite", "recovery"].includes(
@@ -32,7 +55,18 @@ export function AuthGate({ children }: { children: ReactNode }) {
     return () => data.subscription.unsubscribe();
   }, [client]);
 
+  useEffect(() => {
+    const load = async () => {
+      const next = (await client?.auth.getSession())?.data.session ?? null;
+      setSession(next);
+      setChecking(false);
+    };
+    void load();
+  }, [client]);
+
   if (!client) return <p role="alert">Autenticação indisponível.</p>;
+  if (opening)
+    return <OpeningSequence onComplete={() => setOpening(false)} />;
   if (checking)
     return (
       <main className="v1-splash" role="status">
