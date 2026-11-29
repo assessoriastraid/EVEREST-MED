@@ -24,6 +24,7 @@ import { Modal } from "./components/ui/WorkspaceUI";
 
 import { dateKey } from "./utils/dates";
 import { AuthGate } from "./components/AuthGate";
+import { supabase } from "./lib/supabase";
 import type {
   ActiveTab,
   StudyTopic,
@@ -156,6 +157,7 @@ function AppContent() {
       update={(change) => update(active.id, change)}
       replace={(raw) => replace(active.id, raw)}
       onChooseEverest={() => setChoosing(true)}
+      onSignOut={() => void supabase?.auth.signOut()}
       notice={notice}
     />
   );
@@ -169,6 +171,7 @@ function StudyWorkspace({
   update,
   replace,
   onChooseEverest,
+  onSignOut,
   notice,
 }: {
   journeyId: string;
@@ -178,6 +181,7 @@ function StudyWorkspace({
   update: (change: (current: StudyData) => StudyData) => void;
   replace: (raw: Record<string, unknown>) => void;
   onChooseEverest: () => void;
+  onSignOut: () => void;
   notice: React.ReactNode;
 }) {
   const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
@@ -239,6 +243,7 @@ function StudyWorkspace({
       onNavigate={setTab}
       objective={objective}
       onChooseEverest={onChooseEverest}
+      onSignOut={onSignOut}
     >
       <main
         id="main-content"

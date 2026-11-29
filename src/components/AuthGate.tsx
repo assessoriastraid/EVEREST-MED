@@ -80,7 +80,12 @@ export function AuthGate({ children }: { children: ReactNode }) {
         </form>
       </main>
     );
-  if (session) return <Fragment key={session.user.id}>{children}</Fragment>;
+  if (session)
+    return (
+      <Fragment key={session.user.id}>
+        {children}
+      </Fragment>
+    );
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();

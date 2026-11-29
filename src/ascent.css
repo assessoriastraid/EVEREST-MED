@@ -765,4 +765,6 @@
 .v1-splash {position:relative;isolation:isolate;overflow:hidden}
 .v1-splash::before {content:"";position:absolute;inset:40% -15% -8%;z-index:-1;background:radial-gradient(ellipse at 36% 75%,#a690981f,transparent 56%),radial-gradient(ellipse at 72% 82%,#c119242b,transparent 52%);pointer-events:none}
 .save-working {display:block;color:inherit;padding:.4rem 1rem}
+.workspace-signout {display:inline-flex;align-items:center;gap:.45rem;margin-left:.65rem;padding:.55rem .75rem;border:1px solid #51454b;border-radius:999px;background:transparent;color:#e9e2df;cursor:pointer}
+.workspace-signout:hover {border-color:#e4314b;color:#ff6374}
 @media(prefers-reduced-motion:no-preference){.v1-splash::before {animation:fogIn 2.8s ease-out both}@keyframes fogIn{from{opacity:0;transform:translateX(-4%)}to{opacity:1;transform:none}}}

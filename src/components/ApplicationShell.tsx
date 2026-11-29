@@ -7,6 +7,7 @@ import {
   ScrollText,
   History,
   Shield,
+  LogOut,
   ChartNoAxesCombined,
   ChevronsUpDown,
   ClipboardCheck,
@@ -41,6 +42,7 @@ export function ApplicationShell({
   onNavigate,
   objective,
   onChooseEverest,
+  onSignOut,
   children,
 }: {
   owner: boolean;
@@ -49,6 +51,7 @@ export function ApplicationShell({
   onNavigate: (tab: ActiveTab) => void;
   objective: string;
   onChooseEverest: () => void;
+  onSignOut: () => void;
   children: ReactNode;
 }) {
   const navigation = allTabs.filter(
@@ -101,6 +104,15 @@ export function ApplicationShell({
               <span>{objective}</span>
             </span>
             <ChevronsUpDown size={14} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            className="workspace-signout"
+            onClick={onSignOut}
+            aria-label="Sair da conta"
+          >
+            <LogOut size={16} aria-hidden="true" />
+            <span>Sair</span>
           </button>
         </header>
         {children}
