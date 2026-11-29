@@ -89,6 +89,8 @@ export type FiveStepSession = {
   elapsedSeconds?: number;
   answered?: number[];
   stageSeconds?: number[];
+  recordedAt?: number;
+  reviewIntervals?: number[];
   interrupted?: string;
   promotedLevel?: number;
 };

@@ -1,3 +1,4 @@
+import { reviewQueue } from "../utils/retention";
 import {
   LineChart,
   Line,
@@ -528,32 +529,36 @@ export function Assessments({
   );
 }
 export function Reviews({ data, update }: { data: StudyData; update: Update }) {
+  const [topic, selectTopic] = useState(data.topics[0]?.id ?? ""),
+    [checkpoint, selectCheckpoint] = useState(""),
+    [error, setError] = useState("");
+  const queue = reviewQueue(data),
+    nameOf = (id: string) =>
+      data.topics.find((t) => t.id === id)?.name ?? "Conteúdo arquivado";
   return (
     <section className="v1-panel">
       <h1>Revisões</h1>
       <h2>Verificações de retenção</h2>
-      {data.fiveStepSessions
-        .filter((s) => s.passedValidation)
-        .flatMap((s) =>
-          (data.reviewIntervals ?? [7, 30]).map((days) => ({
-            id: s.id + "-" + days,
-            topicId: s.topicId,
-            name: s.topicName,
-            due: fromOrdinal(ordinal(s.date) + days),
-          })),
-        )
-        .filter(
-          (r) =>
-            !data.reviewLog?.some(
-              (v) => v.topicId === r.topicId && v.date >= r.due,
-            ),
-        )
-        .sort((a, b) => a.due.localeCompare(b.due))
-        .map((r) => (
-          <p key={r.id}>
-            {r.name} · {r.due} · {r.due < dateKey() ? "Atrasada" : "Prevista"}
-          </p>
-        ))}
+      {!queue.length && <p>Nenhuma revisão prevista.</p>}
+      {queue.map((r) => (
+        <p key={r.id}>
+          {r.name || nameOf(r.topicId)} · {r.due} ·{" "}
+          {r.due < dateKey() ? "Atrasada" : "Prevista"}{" "}
+          {r.due <= dateKey() &&
+            data.topics.some((t) => t.id === r.topicId) && (
+              <button
+                type="button"
+                aria-pressed={checkpoint === r.id}
+                onClick={() => {
+                  selectTopic(r.topicId);
+                  selectCheckpoint(r.id);
+                }}
+              >
+                {checkpoint === r.id ? "Selecionada" : "Registrar esta revisão"}
+              </button>
+            )}
+        </p>
+      ))}
       <ExternalFolder
         label="ferramenta de revisão"
         value={data.reviewUrl}
@@ -563,8 +568,24 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
+          const day = String(f.get("date")),
+            due = String(f.get("due"));
+          if (
+            (due && due <= day) ||
+            (checkpoint &&
+              (queue.find((q) => q.id === checkpoint)?.due ?? "") > day)
+          ) {
+            setError("Confira a data da revisão e a próxima verificação.");
+            return;
+          }
+          setError("");
           const record = {
             id: crypto.randomUUID(),
+            topicName: nameOf(topic),
+            checkpoint,
+            recordedAt: Date.now(),
+            outcome: String(f.get("outcome")) as
+              "practice" | "retained" | "revalidate",
             date: String(f.get("date")),
             due: String(f.get("due")),
             topicId: String(f.get("topic")),
@@ -575,12 +596,21 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
             ...c,
             reviewLog: [record, ...(c.reviewLog ?? [])],
           }));
+          selectCheckpoint("");
           e.currentTarget.reset();
         }}
       >
         <label>
           Conteúdo
-          <select name="topic" required>
+          <select
+            name="topic"
+            value={topic}
+            onChange={(e) => {
+              selectTopic(e.target.value);
+              selectCheckpoint("");
+            }}
+            required
+          >
             {data.topics.map((t) => (
               <option key={t.id} value={t.id}>
                 {t.name}
@@ -602,6 +632,17 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
           Flashcards revisados
           <input required name="count" type="number" min={0} />
         </label>
+        <label>
+          Retenção
+          <select name="outcome">
+            <option value="practice">Prática sem verificação</option>
+            <option value="retained">Retenção confirmada na revisão</option>
+            <option value="revalidate">
+              Dificuldade identificada · revalidar domínio
+            </option>
+          </select>
+        </label>
+        <p role="alert">{error}</p>
         <label>
           Resultado
           <textarea name="notes" required />

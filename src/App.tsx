@@ -1,3 +1,4 @@
+import { masteryEvidence } from "./utils/retention";
 import { ContentDetails } from "./components/ContentDetails";
 import { questionEntries } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useState } from "react";
@@ -372,6 +373,7 @@ function StudyWorkspace({
             )}
             {activeTab === "analytics" && (
               <AnalyticsView
+                evidence={masteryEvidence(data)}
                 topics={data.topics}
                 errorBank={data.errorBank}
                 fiveStepSessions={data.fiveStepSessions}

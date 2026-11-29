@@ -108,3 +108,51 @@ test("importação sinaliza ambiguidades e duplicatas", () => {
     1,
   );
 });
+test("uma revisão encerra apenas um compromisso; retenção declarada não concede domínio", async () => {
+  const { reviewQueue, masteryEvidence } =
+    await import("../src/utils/retention");
+  const s = {
+    id: "c",
+    topicId: "t",
+    topicName: "Matemática",
+    date: "2026-01-01",
+    passedValidation: true,
+    reviewIntervals: [7, 30],
+    recordedAt: 1,
+  };
+  const r = {
+    id: "r",
+    topicId: "t",
+    date: "2026-02-01",
+    due: "",
+    count: 0,
+    notes: "",
+    outcome: "revalidate" as const,
+    recordedAt: 2,
+  };
+  const d = { ...data, fiveStepSessions: [s], reviewLog: [r] } as StudyData;
+  assert.deepEqual(
+    reviewQueue(d).map((q) => q.due),
+    ["2026-01-31"],
+  );
+  assert.equal(masteryEvidence(d).get("t"), false);
+  const next = { ...s, id: "next", date: r.date, recordedAt: 3 };
+  assert.equal(
+    masteryEvidence({
+      ...d,
+      fiveStepSessions: [
+        next as (typeof d.fiveStepSessions)[number],
+        ...d.fiveStepSessions,
+      ],
+    }).get("t"),
+    true,
+  );
+  assert.equal(
+    masteryEvidence({
+      ...d,
+      fiveStepSessions: [],
+      reviewLog: [{ ...r, outcome: "retained" }],
+    }).get("t"),
+    undefined,
+  );
+});

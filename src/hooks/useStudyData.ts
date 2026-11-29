@@ -65,6 +65,10 @@ export type StudyData = {
     done: boolean;
   }[];
   reviewLog?: {
+    topicName?: string;
+    outcome?: "practice" | "retained" | "revalidate";
+    checkpoint?: string;
+    recordedAt?: number;
     id: string;
     topicId: string;
     date: string;

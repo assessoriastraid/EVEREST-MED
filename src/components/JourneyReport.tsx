@@ -17,13 +17,30 @@ export function JourneyReport({ data }: { data: StudyData }) {
   const [from, setFrom] = useState(""),
     [to, setTo] = useState(dateKey()),
     [subject, setSubject] = useState(""),
+    [pillar, setPillar] = useState(""),
+    [complexity, setComplexity] = useState(""),
+    [topic, setTopic] = useState(""),
     [unit, setUnit] = useState(data.targetUnit ?? ""),
     [message, setMessage] = useState("");
   const inPeriod = (date: string) =>
     (!from || date >= from) && (!to || date <= to);
+  const scoped = data.topics.filter(
+    (t) =>
+      (!subject || t.subjectName === subject) &&
+      (!pillar || t.level === Number(pillar)) &&
+      (!complexity ||
+        (t.complexity ?? Math.min(10, t.level)) === Number(complexity)) &&
+      (!topic || t.id === topic),
+  );
+  const ids = new Set(scoped.map((t) => t.id));
   const matches = (id?: string) =>
-    !subject ||
-    data.topics.some((t) => t.id === id && t.subjectName === subject);
+    (!subject && !pillar && !complexity && !topic) || ids.has(id ?? "");
+  const reviews = (data.reviewLog ?? []).filter(
+    (r) => inPeriod(r.date) && matches(r.topicId),
+  );
+  const checked = reviews.filter(
+    (r) => r.outcome === "retained" || r.outcome === "revalidate",
+  );
   const sessions = data.fiveStepSessions.filter(
     (s) => inPeriod(s.date) && matches(s.topicId),
   );
@@ -35,6 +52,25 @@ export function JourneyReport({ data }: { data: StudyData }) {
   const metrics = indicators(data);
   const rows = [
     ["Ciclos registrados", sessions.length],
+    ["Revisões registradas", reviews.length],
+    ["Verificações de retenção", checked.length],
+    [
+      "Retenção confirmada",
+      checked.filter((r) => r.outcome === "retained").length,
+    ],
+    [
+      "Revalidação indicada",
+      checked.filter((r) => r.outcome === "revalidate").length,
+    ],
+    [
+      "Retenção nas verificações",
+      checked.length
+        ? Math.round(
+            (100 * checked.filter((r) => r.outcome === "retained").length) /
+              checked.length,
+          ) + "%"
+        : "Sem verificação",
+    ],
     ["Aprovados", sessions.filter((s) => s.passedValidation).length],
     [
       "Reprovados",
@@ -98,11 +134,78 @@ export function JourneyReport({ data }: { data: StudyData }) {
         </label>
         <label>
           Matéria dos ciclos
-          <select value={subject} onChange={(e) => setSubject(e.target.value)}>
+          <select
+            value={subject}
+            onChange={(e) => {
+              setSubject(e.target.value);
+              setTopic("");
+              setPillar("");
+            }}
+          >
             <option value="">Todas</option>
             {[...new Set(data.topics.map((t) => t.subjectName))].map((s) => (
               <option key={s}>{s}</option>
             ))}
+          </select>
+        </label>
+      </div>
+      <div className="journey-numbers">
+        <label>
+          Pilar dos ciclos e revisões
+          <select
+            value={pillar}
+            onChange={(e) => {
+              setPillar(e.target.value);
+              setTopic("");
+            }}
+          >
+            <option value="">Todos</option>
+            {[
+              ...new Set(
+                data.topics
+                  .filter((t) => !subject || t.subjectName === subject)
+                  .map((t) => t.level),
+              ),
+            ]
+              .sort((a, b) => a - b)
+              .map((p) => (
+                <option key={p}>{p}</option>
+              ))}
+          </select>
+        </label>
+        <label>
+          Complexidade
+          <select
+            value={complexity}
+            onChange={(e) => {
+              setComplexity(e.target.value);
+              setTopic("");
+            }}
+          >
+            <option value="">Todas</option>
+            {Array.from({ length: 10 }, (_, i) => (
+              <option key={i}>{i + 1}</option>
+            ))}
+          </select>
+        </label>
+        <label>
+          Subpilar
+          <select value={topic} onChange={(e) => setTopic(e.target.value)}>
+            <option value="">Todos</option>
+            {data.topics
+              .filter(
+                (t) =>
+                  (!subject || subject === t.subjectName) &&
+                  (!pillar || t.level === Number(pillar)) &&
+                  (!complexity ||
+                    (t.complexity ?? Math.min(10, t.level)) ===
+                      Number(complexity)),
+              )
+              .map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}
+                </option>
+              ))}
           </select>
         </label>
       </div>

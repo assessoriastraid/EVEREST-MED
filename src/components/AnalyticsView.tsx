@@ -52,8 +52,10 @@ export function AnalyticsView({
   errorBank,
   fiveStepSessions,
   questionHistory,
+  evidence,
   onUpdateQuestions,
 }: {
+  evidence: Map<string, boolean>;
   topics: StudyTopic[];
   errorBank: ErrorEntry[];
   fiveStepSessions: FiveStepSession[];
@@ -66,11 +68,7 @@ export function AnalyticsView({
   const data = areas
     .map(({ area, label, short }) => {
       const items = topics.filter((t) => t.area === area);
-      const mastered = items.filter(
-        (t) =>
-          fiveStepSessions.find((s) => s.topicId === t.id && !s.interrupted)
-            ?.passedValidation,
-      ).length;
+      const mastered = items.filter((t) => evidence.get(t.id)).length;
       return {
         name: short,
         label,
@@ -84,11 +82,7 @@ export function AnalyticsView({
       };
     })
     .filter((area) => area.total > 0 || area.errors > 0);
-  const mastered = topics.filter(
-    (t) =>
-      fiveStepSessions.find((s) => s.topicId === t.id && !s.interrupted)
-        ?.passedValidation,
-  ).length;
+  const mastered = topics.filter((t) => evidence.get(t.id)).length;
   const mastery = topics.length
     ? Math.round((mastered / topics.length) * 100)
     : 0;

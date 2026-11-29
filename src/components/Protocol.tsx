@@ -107,6 +107,8 @@ export function Protocol({
           topicId: topic.id,
           topicName: topic.name,
           passedValidation: passed,
+          recordedAt: stamp,
+          reviewIntervals: [...(data.reviewIntervals ?? [7, 30])],
           elapsedSeconds: times.reduce((a, b) => a + b, 0),
           stageSeconds: times,
           answered: x.answered,

@@ -1,3 +1,4 @@
+import { masteryEvidence, reviewQueue } from "./retention";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey } from "./dates";
 export type Plan = {
@@ -121,9 +122,7 @@ export function curriculum(data: StudyData) {
 }
 export function indicators(data: StudyData, today = dateKey()) {
   const items = curriculum(data);
-  const evidence = new Map<string, boolean>();
-  for (const s of [...data.fiveStepSessions].reverse())
-    if (!s.interrupted) evidence.set(s.topicId, s.passedValidation);
+  const evidence = masteryEvidence(data);
   const pending = items.filter((t) => !t.id || !evidence.get(t.id));
   const total = items.length,
     mastered = total - pending.length;
@@ -145,13 +144,8 @@ export function indicators(data: StudyData, today = dateKey()) {
     observed.length >= 3
       ? observed.reduce((n, r) => n + r.count, 0) / observed.length
       : (data.expectedCycles ?? 1);
-  const pendingReviews = (data.reviewLog ?? []).filter(
-    (r) =>
-      r.due &&
-      r.due >= today &&
-      !(data.reviewLog ?? []).some(
-        (done) => done.topicId === r.topicId && done.date >= r.due,
-      ),
+  const pendingReviews = reviewQueue(data).filter(
+    (r) => !data.plan || r.due <= data.plan.end,
   ).length;
   const reviewHours = (pendingReviews * (data.reviewMinutes ?? 15)) / 60;
   const assessmentHours = (data.activities ?? [])
