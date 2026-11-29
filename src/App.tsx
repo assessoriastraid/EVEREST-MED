@@ -88,9 +88,17 @@ function AppContent() {
       <div className="page-loading">
         <h1>Vamos tentar de novo?</h1>
         <p role="alert">{loadError}</p>
-        <button className="button-primary" onClick={retryLoad}>
-          Tentar novamente
-        </button>
+        <div className="button-row">
+          <button className="button-primary" onClick={retryLoad}>
+            Tentar novamente
+          </button>
+          <button
+            className="button-secondary"
+            onClick={() => void supabase?.auth.signOut()}
+          >
+            Sair e entrar novamente
+          </button>
+        </div>
       </div>
     );
   if (!account) return <Loading />;
