@@ -1,4 +1,12 @@
 import { useState } from "react";
+import {
+  Angry,
+  CheckCircle2,
+  Focus,
+  ShieldCheck,
+  Smile,
+  Target,
+} from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import {
@@ -14,6 +22,13 @@ import {
 import { dateKey, displayDate } from "../utils/dates";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const moodOptions = [
+  { value: 1, label: "Determinado", icon: Target },
+  { value: 2, label: "Focado", icon: Focus },
+  { value: 3, label: "De boa", icon: Smile },
+  { value: 4, label: "Na disciplina", icon: ShieldCheck },
+  { value: 5, label: "Puto", icon: Angry },
+] as const;
 export function Metrics({ data }: { data: StudyData }) {
   const m = indicators(data);
   return (
@@ -89,7 +104,7 @@ export function Overview({
   const today = dateKey(),
     a = attendance(data),
     checked = data.attendanceHistory[today] === "present";
-  const [mood, setMood] = useState(data.moods?.[today] ?? 0);
+  const [mood, setMood] = useState(data.moods?.[today] ?? 3);
   return (
     <div className="screen-stack">
       <header className="v1-hero">
@@ -111,14 +126,19 @@ export function Overview({
         <div className="frequency-character">
           <div
             className="frequency-character-art"
+            data-level={a.level}
             style={
               data.portraits?.[a.level - 1]?.startsWith("https://")
-                ? { backgroundImage: `url(${data.portraits[a.level - 1]})` }
+                ? {
+                    backgroundImage: `linear-gradient(0deg, rgba(7,7,8,.82), rgba(7,7,8,.04) 72%), url(${data.portraits[a.level - 1]})`,
+                  }
                 : undefined
             }
             role="img"
             aria-label={"Samurai · " + a.stage}
-          />
+          >
+            <span className="frequency-level-badge">Nível {a.level}</span>
+          </div>
           <div>
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
             <strong>NÍVEL {a.level}</strong>
@@ -130,24 +150,35 @@ export function Overview({
           presenças
           {a.next !== null ? " · " + a.next + " para o próximo nível" : ""}
         </p>
-        <label>
-          Como você está hoje?
-          <select value={mood} onChange={(e) => setMood(+e.target.value)}>
-            {[
-              "Sem registro",
-              "Muito ruim",
-              "Ruim",
-              "Regular",
-              "Bom",
-              "Excelente",
-            ].map((m, i) => (
-              <option key={m} value={i}>
-                {m}
-              </option>
+        <fieldset className="mood-selector">
+          <legend>Como você está hoje?</legend>
+          <div className="mood-options">
+            {moodOptions.map(({ value, label, icon: Icon }) => (
+              <button
+                type="button"
+                key={value}
+                className={mood === value ? "active" : ""}
+                onClick={() => setMood(value)}
+                tabIndex={-1}
+              >
+                <Icon size={19} strokeWidth={1.8} />
+                <span>{label}</span>
+              </button>
             ))}
-          </select>
-        </label>
+          </div>
+          <input
+            type="range"
+            min="1"
+            max="5"
+            step="1"
+            value={mood}
+            aria-label={`Estado atual: ${moodOptions[mood - 1]?.label}`}
+            onChange={(event) => setMood(Number(event.target.value))}
+          />
+          <output>{moodOptions[mood - 1]?.label}</output>
+        </fieldset>
         <button
+          className="frequency-register"
           disabled={checked && mood === (data.moods?.[today] ?? 0)}
           onClick={() =>
             update((c) => ({
@@ -157,6 +188,7 @@ export function Overview({
             }))
           }
         >
+          <CheckCircle2 size={18} aria-hidden="true" />
           {checked
             ? "Frequência registrada · atualizar humor"
             : "Registrar frequência"}

@@ -278,22 +278,66 @@ export function useStudyData() {
     setSaving(true);
     queue.current = queue.current.then(async () => {
       try {
-        const session = supabase
+        let session = supabase
           ? (await supabase.auth.getSession()).data.session
           : null;
+        if (
+          supabase &&
+          session?.expires_at &&
+          session.expires_at * 1000 < Date.now() + 60_000
+        ) {
+          session = (await supabase.auth.refreshSession()).data.session;
+        }
         if (supabase && (!session || session.user.id !== userId.current))
           throw Error("Sessão encerrada");
-        const response = await fetch("/api/study-data", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            ...(session
-              ? { Authorization: `Bearer ${session.access_token}` }
-              : {}),
-            ...(etag.current ? { "If-Match": etag.current } : {}),
-          },
-          body: JSON.stringify(snapshot),
-        });
+        const send = (token?: string) =>
+          fetch("/api/study-data", {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              ...(etag.current ? { "If-Match": etag.current } : {}),
+            },
+            body: JSON.stringify(snapshot),
+          });
+        let response: Response | null = null;
+        let lastFailure: unknown = null;
+        for (let retry = 0; retry < 3; retry++) {
+          try {
+            response = await send(session?.access_token);
+          } catch (error) {
+            lastFailure = error;
+            if (retry < 2)
+              await new Promise((resolve) =>
+                window.setTimeout(resolve, 450 * (retry + 1)),
+              );
+            continue;
+          }
+          if (response.status === 401 && supabase && retry === 0) {
+            session = (await supabase.auth.refreshSession()).data.session;
+            if (!session) throw Error("Sessão encerrada");
+            continue;
+          }
+          if (response.status === 428 && retry === 0) {
+            const revision = await fetch("/api/study-data", {
+              headers: session
+                ? { Authorization: `Bearer ${session.access_token}` }
+                : undefined,
+            });
+            if (revision.ok) {
+              etag.current = revision.headers.get("ETag");
+              continue;
+            }
+          }
+          if ([429, 500, 502, 503, 504].includes(response.status) && retry < 2) {
+            await new Promise((resolve) =>
+              window.setTimeout(resolve, 450 * (retry + 1)),
+            );
+            continue;
+          }
+          break;
+        }
+        if (!response) throw lastFailure ?? Error("Falha de conexão");
         if (response.status === 412) {
           setConflict(true);
           setSaveError(
@@ -305,7 +349,7 @@ export function useStudyData() {
           const details = await response.json().catch(() => null);
           throw new Error(
             typeof details?.details === "string"
-              ? details.details
+              ? `${details.details}:save:${response.status}`
               : `save:${response.status}`,
           );
         }
@@ -313,9 +357,14 @@ export function useStudyData() {
         setConflict(false);
         setSaveError("");
       } catch (error) {
+        const message = error instanceof Error ? error.message : "";
         setSaveError(
-          error instanceof Error && error.message.includes("42501")
+          message.includes("42501")
             ? "O banco bloqueou este salvamento por causa de uma permissão. Tente novamente após atualizar a página."
+            : message.includes("Sessão encerrada") || message.includes("save:401")
+              ? "Sua sessão expirou. Entre novamente para salvar suas alterações."
+              : message.includes("save:413")
+                ? "Seus dados ficaram grandes demais para este salvamento. Faça um backup antes de continuar."
             : "Suas últimas alterações ainda não foram salvas. Verifique a conexão e tente novamente.",
         );
       } finally {
@@ -374,6 +423,13 @@ export function useStudyData() {
   };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
+  useEffect(() => {
+    const retryWhenOnline = () => {
+      if (latest.current) void persist(latest.current);
+    };
+    window.addEventListener("online", retryWhenOnline);
+    return () => window.removeEventListener("online", retryWhenOnline);
+  }, []);
   const replace = (id: string, raw: Record<string, unknown>) => {
     validateBackup(raw);
     update(id, () =>

@@ -47,9 +47,9 @@ export function RewardsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        title="Marcos"
+        title="Conquistas"
         accent="da subida"
-        description="Acompanhe suas conquistas e as recompensas que você definiu."
+        description="Acompanhe os marcos da sua jornada e celebre cada avanço."
         action={
           <button
             className="button-primary"
@@ -101,6 +101,12 @@ export function RewardsView({
           </article>
         ))}
       </section>
+      <div className="section-heading rewards-heading">
+        <div>
+          <h2>Recompensas</h2>
+          <p>Registre como você vai se presentear por cada conquista.</p>
+        </div>
+      </div>
       <div
         className="section-tabs"
         role="group"
