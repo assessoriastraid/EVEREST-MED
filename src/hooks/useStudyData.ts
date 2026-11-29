@@ -13,10 +13,24 @@ import { restoreMedicine } from "../utils/restoreMedicine";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
+export type EssayRecord = {
+  categories?: string[];
+  id: string;
+  date: string;
+  theme: string;
+  scores: number[] | null;
+  feedback: string[];
+  notes: string;
+};
 export type QuestionEntry = {
   id: string;
   date: string;
   count: number;
+  source?: string;
+  topicId?: string;
+  omitted?: number;
+  minutes?: number;
+  method?: boolean;
   correct: number;
   notes?: string;
 };
@@ -29,6 +43,40 @@ export type Reward = {
   claimedAt?: string;
 };
 export type StudyData = {
+  plan?: import("../utils/journey").Plan;
+  planHistory?: { until: string; plan: import("../utils/journey").Plan }[];
+  moods?: Record<string, number>;
+  calendarDaysRequired?: boolean;
+  expectedCycles?: number;
+  portraits?: string[];
+  threshold?: number;
+  reviewIntervals?: number[];
+  reviewMinutes?: number;
+  targetScore?: number;
+  targetUnit?: string;
+  assessments?: import("../components/AssessmentForm").Assessment[];
+  activities?: {
+    id: string;
+    date: string;
+    title: string;
+    topicId: string;
+    kind?: string;
+    minutes?: number;
+    done: boolean;
+  }[];
+  reviewLog?: {
+    id: string;
+    topicId: string;
+    date: string;
+    due: string;
+    count: number;
+    notes: string;
+  }[];
+  reviewUrl?: string;
+  essays?: EssayRecord[];
+  driveUrl?: string;
+  methodDraft?: import("../components/Protocol").ProtocolDraft;
+
   topics: StudyTopic[];
   mockTests: MockTest[];
   errorBank: ErrorEntry[];
@@ -42,13 +90,6 @@ export type StudyData = {
   seenSublevels: Record<string, boolean>;
   stepDurations: Record<number, number>;
   [key: string]: unknown;
-};
-const readLocal = <T>(key: string, fallback: T): T => {
-  try {
-    return JSON.parse(localStorage.getItem(key) ?? "null") ?? fallback;
-  } catch {
-    return fallback;
-  }
 };
 export function validateBackup(
   raw: unknown,
@@ -101,40 +142,27 @@ export function normalizeStudyData(
 ): StudyData {
   const array = <T>(value: unknown, fallback: T[]): T[] =>
     Array.isArray(value) ? value : fallback;
-  const local = <T>(key: string, fallback: T): T =>
-    legacy ? readLocal(key, fallback) : fallback;
+
   return {
     ...raw,
     topics: array(raw.topics, []),
     mockTests: array(raw.mockTests, []),
     errorBank: array(raw.errorBank, []),
     fiveStepSessions: array(raw.fiveStepSessions, []),
-    weeklySchedule: array(
-      raw.weeklySchedule,
-      legacy ? (defaultWeeklySchedule as WeeklySchedule) : [],
-    ),
+    weeklySchedule: array(raw.weeklySchedule, []),
     streakDays: Math.max(0, Number(raw.streakDays) || 0),
-    attendanceHistory: (raw.attendanceHistory ??
-      local("everest_attendance_history", {})) as Record<string, string>,
-    questionHistory: array(
-      raw.questionHistory,
-      local<QuestionEntry[]>("everest_questions_history_v2", []),
-    ),
-    rewards: array(raw.rewards, local<Reward[]>("everest_rewards_v5", [])),
-    pillarsData: array(
-      raw.pillarsData,
-      local("everest_pillars_data", legacy ? SUBJECTS_PILLARS_DATA : []),
-    ),
-    seenSublevels: (raw.seenSublevels ??
-      local("everest_seen_sublevels", {})) as Record<string, boolean>,
+    attendanceHistory: (raw.attendanceHistory ?? {}) as Record<string, string>,
+    questionHistory: array(raw.questionHistory, []),
+    rewards: array(raw.rewards, []),
+    pillarsData: array(raw.pillarsData, legacy ? SUBJECTS_PILLARS_DATA : []),
+    seenSublevels: (raw.seenSublevels ?? {}) as Record<string, boolean>,
     stepDurations: {
-      1: 720,
-      2: 360,
+      1: 1200,
+      2: 600,
       3: 600,
       4: 600,
       5: 1200,
-      ...((raw.stepDurations ??
-        local("everest_5step_durations_v1", {})) as Record<number, number>),
+      ...((raw.stepDurations ?? {}) as Record<number, number>),
     },
   };
 }
@@ -293,51 +321,21 @@ export function useStudyData() {
   };
   const createEverest = (
     objective: string,
-    subject: string,
-    contents: string[],
+    plan: import("../utils/journey").Plan,
+    name: string,
   ) => {
     const current = latest.current;
     if (!current) return;
     const id = crypto.randomUUID();
-    const topics: StudyTopic[] = subject
-      ? contents.map((name) => ({
-          id: crypto.randomUUID(),
-          name,
-          subjectName: subject,
-          area: "Geral",
-          level: 1,
-          status: "Pendente",
-          incidence: "Média",
-          notes: "",
-        }))
-      : [];
     const data = restoreMedicine(
       objective,
-      normalizeStudyData({
-        topics,
-        pillarsData: subject
-          ? [
-              {
-                id: crypto.randomUUID(),
-                name: subject,
-                area: "Geral",
-                iconName: "BookOpen",
-                levels: [
-                  {
-                    level: 1,
-                    title: "Fundamentos",
-                    desc: "",
-                    sublevels: contents,
-                  },
-                ],
-              },
-            ]
-          : [],
-      }),
+      normalizeStudyData({ topics: [], plan }),
     );
     commit({
       ...current,
       activeId: id,
+      profileName: name,
+      draft: undefined,
       everests: [...current.everests, { id, objective, data }],
     });
   };
@@ -364,6 +362,9 @@ export function useStudyData() {
   }, [saveError]);
   return {
     account,
+    setDraft: (draft: import("../utils/journey").Draft | undefined) => {
+      if (latest.current) commit({ ...latest.current, draft });
+    },
     selectEverest,
     createEverest,
     update,

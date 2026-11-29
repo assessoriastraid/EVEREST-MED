@@ -1,0 +1,246 @@
+import type { StudyData } from "../hooks/useStudyData";
+import { dateKey } from "./dates";
+export type Plan = {
+  start: string;
+  end: string;
+  minutes: number[];
+  mode: "prova" | "habilidade";
+};
+export type Draft = {
+  step: number;
+  name: string;
+  objective: string;
+  plan: Plan;
+};
+export const weekdays = [
+  "Domingo",
+  "Segunda",
+  "Terça",
+  "Quarta",
+  "Quinta",
+  "Sexta",
+  "Sábado",
+];
+export const stages = [
+  "Sobrevivência",
+  "Recuperação",
+  "Estabilização",
+  "Disciplina",
+  "Evolução",
+  "Adaptação",
+  "Resistência",
+  "Domínio",
+  "Excelência",
+  "Elite",
+  "Lendário",
+];
+const dayMs = 86400000;
+export const ordinal = (iso: string) => Date.parse(iso + "T00:00:00Z") / dayMs;
+export const fromOrdinal = (day: number) =>
+  new Date(day * dayMs).toISOString().slice(0, 10);
+export const weekday = (day: number) => (((day + 4) % 7) + 7) % 7;
+export function capacity(plan: Plan, since = plan.start) {
+  const start = Math.max(ordinal(since), ordinal(plan.start));
+  const days = Math.max(0, ordinal(plan.end) - start + 1) || 0;
+  const week = plan.minutes.reduce((a, b) => a + b, 0);
+  const weeks = Math.floor(days / 7);
+  let minutes = weeks * week,
+    studyDays = weeks * plan.minutes.filter(Boolean).length;
+  for (let i = 0; i < days % 7; i++) {
+    const n = plan.minutes[weekday(start + i)] || 0;
+    minutes += n;
+    if (n) studyDays++;
+  }
+  return { days, studyDays, week, minutes };
+}
+export function attendance(data: StudyData, today = dateKey()) {
+  const days = Object.keys(data.attendanceHistory)
+    .filter(
+      (d) =>
+        data.attendanceHistory[d] === "present" &&
+        Number.isInteger(ordinal(d)) &&
+        d <= today,
+    )
+    .sort();
+  let current = 0,
+    best = 0,
+    previous: number | undefined;
+  const requiredBetween = (a: number, b: number) => {
+    for (let n = a + 1; n < b; n++) {
+      const day = fromOrdinal(n);
+      const schedule =
+        data.planHistory?.find((entry) => day < entry.until)?.plan ?? data.plan;
+      if (
+        data.calendarDaysRequired ||
+        !schedule ||
+        schedule.minutes[weekday(n)] > 0
+      )
+        return true;
+    }
+    return false;
+  };
+  for (const day of days) {
+    const n = ordinal(day);
+    current =
+      previous === undefined || requiredBetween(previous, n) ? 1 : current + 1;
+    best = Math.max(best, current);
+    previous = n;
+  }
+  if (previous !== undefined && requiredBetween(previous, ordinal(today)))
+    current = 0;
+  const level = Math.min(11, Math.max(1, Math.ceil(current / 3)));
+  return {
+    current,
+    best,
+    total: days.length,
+    level,
+    stage: stages[level - 1],
+    next: level === 11 ? null : level * 3 + 1 - current,
+  };
+}
+export function curriculum(data: StudyData) {
+  const normalize = (s: string) =>
+    s.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
+  const key = (s: string, n: string) =>
+    JSON.stringify([normalize(s), normalize(n)]);
+  const items = new Map<
+    string,
+    { id?: string; level: number; weight: number }
+  >();
+  for (const subject of data.pillarsData)
+    for (const pillar of subject.levels)
+      for (const name of pillar.sublevels)
+        items.set(key(subject.name, name), { level: pillar.level, weight: 1 });
+  for (const t of data.topics)
+    items.set(key(t.subjectName, t.name), {
+      id: t.id,
+      level: t.complexity ?? t.level,
+      weight: t.weight && t.weight > 0 ? t.weight : 1,
+    });
+  return [...items.values()];
+}
+export function indicators(data: StudyData, today = dateKey()) {
+  const items = curriculum(data);
+  const evidence = new Map<string, boolean>();
+  for (const s of [...data.fiveStepSessions].reverse())
+    if (!s.interrupted) evidence.set(s.topicId, s.passedValidation);
+  const pending = items.filter((t) => !t.id || !evidence.get(t.id));
+  const total = items.length,
+    mastered = total - pending.length;
+  const weight = items.reduce((n, t) => n + t.weight, 0),
+    remainingWeight = pending.reduce((n, t) => n + t.weight, 0);
+  const time = data.plan ? capacity(data.plan, today) : null;
+  const cycle =
+    Object.values(data.stepDurations).reduce((a, b) => a + b, 0) / 3600;
+  const attempts = new Map<string, { count: number; approved: boolean }>();
+  for (const s of data.fiveStepSessions) {
+    if (s.interrupted) continue;
+    const row = attempts.get(s.topicId) ?? { count: 0, approved: false };
+    row.count++;
+    row.approved ||= s.passedValidation;
+    attempts.set(s.topicId, row);
+  }
+  const observed = [...attempts.values()].filter((row) => row.approved);
+  const cycles =
+    observed.length >= 3
+      ? observed.reduce((n, r) => n + r.count, 0) / observed.length
+      : (data.expectedCycles ?? 1);
+  const pendingReviews = (data.reviewLog ?? []).filter(
+    (r) =>
+      r.due &&
+      r.due >= today &&
+      !(data.reviewLog ?? []).some(
+        (done) => done.topicId === r.topicId && done.date >= r.due,
+      ),
+  ).length;
+  const reviewHours = (pendingReviews * (data.reviewMinutes ?? 15)) / 60;
+  const assessmentHours = (data.activities ?? [])
+    .filter((a) => !a.done && a.date >= today && a.kind === "avaliação")
+    .reduce((sum, a) => sum + (a.minutes ?? 0) / 60, 0);
+  const estimate = total
+    ? pending.reduce(
+        (sum, item) =>
+          sum +
+          cycle *
+            (1 + (Math.min(10, Math.max(1, item.level)) - 1) / 9) *
+            cycles,
+        0,
+      ) +
+      reviewHours +
+      assessmentHours
+    : null;
+  const previousWeek = fromOrdinal(ordinal(today) - 6);
+  const firstPass = new Map<string, string>();
+  for (const s of data.fiveStepSessions)
+    if (
+      s.passedValidation &&
+      (!firstPass.has(s.topicId) || firstPass.get(s.topicId)! > s.date)
+    )
+      firstPass.set(s.topicId, s.date);
+  const realized = [...firstPass.values()].filter(
+    (d) => d >= previousWeek && d <= today,
+  ).length;
+  const weeks = time && time.week > 0 ? time.minutes / time.week : 0;
+  const assessment = data.assessments
+    ?.filter((a) => a.unit === data.targetUnit && a.date <= today)
+    .sort((a, b) => b.date.localeCompare(a.date))[0];
+  return {
+    total,
+    mastered,
+    pending: pending.length,
+    estimate,
+    realized,
+    observed: observed.length >= 3,
+    balance: time && estimate !== null ? time.minutes / 60 - estimate : null,
+    time,
+    ipc: weight ? (200 * (weight - remainingWeight)) / weight : null,
+    ivt: estimate && time ? (100 * time.minutes) / 60 / estimate : null,
+    rda: weeks && total ? pending.length / weeks : null,
+    weighted: weeks && total ? remainingWeight / weeks : null,
+    idv:
+      assessment && data.targetScore && data.targetScore > 0
+        ? (100 * assessment.score) / data.targetScore
+        : null,
+  };
+}
+
+export function questionEntries(data: StudyData) {
+  const cycles = data.fiveStepSessions
+    .filter((s) => Array.isArray(s.answered))
+    .map((s) => {
+      const answered = s.answered!.reduce((sum, n) => sum + n, 0);
+      const attemptedSteps = s.stageSeconds?.length ?? 5;
+      const planned =
+        (attemptedSteps >= 3 ? 10 : 0) +
+        (attemptedSteps >= 4 ? 10 : 0) +
+        (attemptedSteps >= 5 ? 20 : 0);
+      return {
+        id: s.id,
+        date: s.date,
+        topicId: s.topicId,
+        count: answered,
+        correct: s.step3Correct + s.step4Correct + s.step5Correct,
+        omitted: Math.max(0, planned - answered),
+        method: true,
+        notes: "Método · " + s.topicName,
+      };
+    })
+    .filter((s) => s.count + s.omitted > 0);
+  const assessments = (data.assessments ?? []).flatMap((a) =>
+    (a.areas ?? []).map((area, i) => ({
+      id: a.id + "." + i,
+      date: a.date,
+      count: area.total - area.omitted,
+      correct: area.correct,
+      omitted: area.omitted,
+      method: true,
+      notes: a.name + " · " + area.name,
+    })),
+  );
+  const derived = new Set([...cycles, ...assessments].map((r) => r.id));
+  return [
+    ...data.questionHistory.filter((r) => !derived.has(r.id)),
+    ...cycles,
+    ...assessments,
+  ].sort((a, b) => b.date.localeCompare(a.date));
+}

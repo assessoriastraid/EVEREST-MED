@@ -1,3 +1,4 @@
+import { Brand } from "./Brand";
 import { Fragment, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
@@ -13,17 +14,72 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const client = supabase;
+  const [newPassword, setNewPassword] = useState(() =>
+    ["invite", "recovery"].includes(
+      new URLSearchParams(location.hash.slice(1)).get("type") ?? "",
+    ),
+  );
+  const [recovery, setRecovery] = useState(false);
+  const [message, setMessage] = useState("");
 
   useEffect(() => {
     if (!client) return;
     const { data } = client.auth.onAuthStateChange((_event, next) => {
+      if (_event === "PASSWORD_RECOVERY") setNewPassword(true);
       setSession(next);
       setChecking(false);
     });
     return () => data.subscription.unsubscribe();
   }, [client]);
 
-  if (!client) return children;
+  if (!client) return <p role="alert">Autenticação indisponível.</p>;
+  if (checking)
+    return (
+      <main className="v1-splash" role="status">
+        <Brand />
+        <progress aria-label="Verificando sessão" />
+      </main>
+    );
+  if (session && newPassword)
+    return (
+      <main className="auth-screen">
+        <form
+          className="v1-panel"
+          onSubmit={async (e) => {
+            e.preventDefault();
+            setLoading(true);
+            try {
+              const result = await client.auth.updateUser({ password });
+              if (result.error) {
+                setError("Confira a senha e a validade do link.");
+                return;
+              }
+              setPassword("");
+              setNewPassword(false);
+            } catch {
+              setError("Falha de conexão.");
+            } finally {
+              setLoading(false);
+            }
+          }}
+        >
+          <Brand />
+          <label>
+            Defina sua senha
+            <input
+              type="password"
+              autoComplete="new-password"
+              minLength={8}
+              required
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+            />
+          </label>
+          <button disabled={loading}>Salvar senha</button>
+          <p role="alert">{error}</p>
+        </form>
+      </main>
+    );
   if (session) return <Fragment key={session.user.id}>{children}</Fragment>;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
@@ -32,6 +88,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
     setLoading(true);
     setError("");
     try {
+      if (recovery) {
+        const result = await client.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo: location.origin,
+        });
+        if (result.error) setError("Não foi possível enviar o link agora.");
+        else
+          setMessage(
+            "Se o e-mail estiver autorizado, você receberá o link de recuperação.",
+          );
+        return;
+      }
       const { data, error: failure } = await client.auth.signInWithPassword({
         email: email.trim(),
         password,
@@ -59,37 +126,82 @@ export function AuthGate({ children }: { children: ReactNode }) {
       <section className="auth-layout" aria-labelledby="auth-title">
         <div className="auth-workspace">
           <div className="auth-brand">
-            <span className="brand-symbol"><Mountain size={23} aria-hidden="true" /></span>
-            <span>Everesty</span>
+            <Brand />
           </div>
           <div className="auth-content">
-            <h1 id="auth-title">A subida<br /><em>continua.</em></h1>
-            <p>Entre para escolher seu Everest e continuar seus estudos.</p>
+            <h1 id="auth-title">
+              A subida
+              <br />
+              <em>continua.</em>
+            </h1>
+            <p>Entre para acessar suas jornadas.</p>
             {checking ? (
-              <p className="auth-checking" role="status">Verificando sua sessão…</p>
+              <p className="auth-checking" role="status">
+                Verificando sua sessão…
+              </p>
             ) : (
               <form className="auth-form" onSubmit={submit}>
                 <label htmlFor="auth-email">E-mail</label>
-                <input id="auth-email" type="email" autoComplete="username"
-                  autoCapitalize="none" spellCheck={false} inputMode="email"
-                  placeholder="Seu e-mail" required value={email}
-                  onChange={(event) => setEmail(event.target.value)} />
-                <label htmlFor="auth-password">Senha</label>
-                <div className="auth-password">
-                  <input id="auth-password" type={visible ? "text" : "password"}
-                    autoComplete="current-password" placeholder="Sua senha"
-                    required value={password}
-                    onChange={(event) => setPassword(event.target.value)} />
-                  <button type="button" onClick={() => setVisible(!visible)}
-                    aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
-                    aria-controls="auth-password">
-                    {visible ? <EyeOff size={19} /> : <Eye size={19} />}
-                  </button>
-                </div>
-                {error && <p className="auth-error" role="alert">{error}</p>}
-                <button className="auth-submit" disabled={loading} type="submit">
-                  {loading ? "Entrando…" : "Entrar"}<ArrowRight size={19} aria-hidden="true" />
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="username"
+                  autoCapitalize="none"
+                  spellCheck={false}
+                  inputMode="email"
+                  placeholder="Seu e-mail"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                {!recovery && (
+                  <>
+                    <label htmlFor="auth-password">Senha</label>
+                    <div className="auth-password">
+                      <input
+                        id="auth-password"
+                        type={visible ? "text" : "password"}
+                        autoComplete="current-password"
+                        placeholder="Sua senha"
+                        required
+                        value={password}
+                        onChange={(event) => setPassword(event.target.value)}
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setVisible(!visible)}
+                        aria-label={visible ? "Ocultar senha" : "Mostrar senha"}
+                        aria-controls="auth-password"
+                      >
+                        {visible ? <EyeOff size={19} /> : <Eye size={19} />}
+                      </button>
+                    </div>
+                  </>
+                )}
+                {error && (
+                  <p className="auth-error" role="alert">
+                    {error}
+                  </p>
+                )}
+                <button
+                  className="auth-submit"
+                  disabled={loading}
+                  type="submit"
+                >
+                  {loading ? "Aguarde…" : recovery ? "Enviar link" : "Entrar"}
+                  <ArrowRight size={19} aria-hidden="true" />
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRecovery(!recovery);
+                    setMessage("");
+                    setError("");
+                  }}
+                >
+                  {recovery ? "Voltar ao login" : "Esqueceu a senha?"}
+                </button>
+                <p role="status">{message}</p>
               </form>
             )}
           </div>

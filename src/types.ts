@@ -1,27 +1,27 @@
-export type StudyArea = 
-  | 'Geral'
-  | 'Ciências da Natureza' 
-  | 'Matemática' 
-  | 'Ciências Humanas' 
-  | 'Linguagens' 
-  | 'Inglês' 
-  | 'Redação' 
-  | 'Macetes & Estratégia';
+export type StudyArea =
+  | "Geral"
+  | "Ciências da Natureza"
+  | "Matemática"
+  | "Ciências Humanas"
+  | "Linguagens"
+  | "Inglês"
+  | "Redação"
+  | "Macetes & Estratégia";
 
-export type SubjectStatus = 'Pendente' | 'Estudando' | 'Revisado' | 'Dominado';
+export type SubjectStatus = "Pendente" | "Estudando" | "Revisado" | "Dominado";
 
 export const COMPLEXITY_LEVELS: { [key: number]: string } = {
-  1: 'Fundamentos Absolutos',
-  2: 'Fundamentos',
-  3: 'Básico',
-  4: 'Básico Avançado',
-  5: 'Intermediário',
-  6: 'Intermediário Avançado',
-  7: 'Avançado',
-  8: 'Avançado Integrado',
-  9: 'Especializado',
-  10: 'Domínio Operacional',
-  11: 'Mestre ENEM'
+  1: "Fundamentos Absolutos",
+  2: "Fundamentos",
+  3: "Básico",
+  4: "Básico Avançado",
+  5: "Intermediário",
+  6: "Intermediário Avançado",
+  7: "Avançado",
+  8: "Avançado Integrado",
+  9: "Especializado",
+  10: "Domínio Operacional",
+  11: "Mestre ENEM",
 };
 
 export type StudyTopic = {
@@ -29,7 +29,10 @@ export type StudyTopic = {
   name: string;
   subjectName: string; // e.g., "Biologia", "Eletrodinâmica", "Geografia"
   area: StudyArea;
-  incidence: 'Alta' | 'Média' | 'Baixa';
+  weight?: number;
+  complexity?: number;
+  prerequisites?: string[];
+  incidence: "Alta" | "Média" | "Baixa";
   status: SubjectStatus;
   level: number; // Nível 1 a 10
   lastStudyDate?: string;
@@ -41,14 +44,24 @@ export type StudyTopic = {
   sublevels?: string[];
 };
 
-export type ErrorCategory = 
-  | 'Erro Conceitual' 
-  | 'Erro de Interpretação' 
-  | 'Erro de Atenção' 
-  | 'Erro de Cálculo' 
-  | 'Erro Estratégico';
+export type ErrorCategory =
+  | "Não sabia o conteúdo"
+  | "Sabia, mas não consegui aplicar"
+  | "Interpretei a questão incorretamente"
+  | "Errei por falta de atenção"
+  | "Não consegui resolver dentro do tempo"
+  | "Erro Conceitual"
+  | "Erro de Interpretação"
+  | "Erro de Atenção"
+  | "Erro de Cálculo"
+  | "Erro Estratégico";
 
 export type ErrorEntry = {
+  flashcard?: boolean;
+  source?: string;
+  given?: string;
+  expected?: string;
+  sessionId?: string;
   id: string;
   topicId?: string;
   topicName: string;
@@ -73,6 +86,10 @@ export type FiveStepSession = {
   step4Correct: number; // Out of 10
   step5Correct: number; // Out of 20 (Validation)
   passedValidation: boolean; // step5Correct >= 16 (80%)
+  elapsedSeconds?: number;
+  answered?: number[];
+  stageSeconds?: number[];
+  interrupted?: string;
   promotedLevel?: number;
 };
 
@@ -91,7 +108,7 @@ export type EssayDraft = {
   title: string;
   theme: string;
   date: string;
-  status: 'Rascunho' | 'Enviado para Correção' | 'Corrigido';
+  status: "Rascunho" | "Enviado para Correção" | "Corrigido";
   content: string;
   imageUrl?: string; // Optional uploaded image of handwritten essay
   score?: number; // 0 - 1000
@@ -140,7 +157,7 @@ export type ScheduleTask = {
 };
 
 export type DaySchedule = {
-  dayId: 'seg' | 'ter' | 'qua' | 'qui' | 'sex' | 'sab' | 'dom';
+  dayId: "seg" | "ter" | "qua" | "qui" | "sex" | "sab" | "dom";
   dayName: string; // e.g. "Segunda-feira"
   shortName: string; // e.g. "SEG"
   tasks: ScheduleTask[];
@@ -172,12 +189,17 @@ export type StudySession = {
   focusScore?: number; // 1-5
 };
 
-export type ActiveTab = 
-  | 'dashboard' 
-  | 'analytics'
-  | 'method' 
-  | 'pillars'
-  | 'subjects' 
-  | 'errors' 
-  | 'rewards';
-
+export type ActiveTab =
+  | "dashboard"
+  | "analytics"
+  | "method"
+  | "pillars"
+  | "subjects"
+  | "errors"
+  | "rewards"
+  | "calendar"
+  | "questions"
+  | "essays"
+  | "mocks"
+  | "reviews"
+  | "admin";

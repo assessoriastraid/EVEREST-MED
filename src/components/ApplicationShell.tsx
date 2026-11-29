@@ -1,6 +1,12 @@
+import { Brand } from "./Brand";
 import type { ReactNode } from "react";
 import {
-  Award,
+  CalendarDays,
+  ListChecks,
+  PenLine,
+  ScrollText,
+  History,
+  Shield,
   ChartNoAxesCombined,
   ChevronsUpDown,
   ClipboardCheck,
@@ -14,29 +20,40 @@ import type { LucideIcon } from "lucide-react";
 import type { ActiveTab } from "../types";
 import { MobileNavigation } from "./MobileNavigation";
 
-const navigation: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
+const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Início", icon: House },
-  { id: "pillars", label: "Trilha", icon: Route },
-  { id: "method", label: "Foco", icon: Timer },
-  { id: "subjects", label: "Matérias", icon: LibraryBig },
-  { id: "analytics", label: "Evolução", icon: ChartNoAxesCombined },
+  { id: "calendar", label: "Calendário", icon: CalendarDays },
+  { id: "pillars", label: "Pilares", icon: Route },
+  { id: "method", label: "Método", icon: Timer },
+  { id: "questions", label: "Questões", icon: ListChecks },
+  { id: "essays", label: "Redações", icon: PenLine },
+  { id: "mocks", label: "Simulados", icon: ScrollText },
   { id: "errors", label: "Banco de erros", icon: ClipboardCheck },
-  { id: "rewards", label: "Conquistas", icon: Award },
+  { id: "reviews", label: "Revisões", icon: History },
+  { id: "analytics", label: "Dashboard Geral", icon: ChartNoAxesCombined },
+  { id: "admin", label: "Administrador", icon: Shield },
 ];
 
 export function ApplicationShell({
+  owner,
+  essays,
   activeTab,
   onNavigate,
   objective,
   onChooseEverest,
   children,
 }: {
+  owner: boolean;
+  essays: boolean;
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
   objective: string;
   onChooseEverest: () => void;
   children: ReactNode;
 }) {
+  const navigation = allTabs.filter(
+    (t) => (t.id !== "admin" || owner) && (t.id !== "essays" || essays),
+  );
   return (
     <div className="performance-app study-shell">
       <a href="#main-content" className="skip-content">
@@ -47,12 +64,9 @@ export function ApplicationShell({
           type="button"
           className="study-brand"
           onClick={() => onNavigate("dashboard")}
-          aria-label="Everesty — início"
+          aria-label="EVERWESTY — início"
         >
-          <span className="brand-symbol">
-            <Mountain size={22} aria-hidden="true" />
-          </span>
-          <span className="brand-wordmark">Everesty</span>
+          <Brand />
         </button>
         <nav className="sidebar-navigation" aria-label="Navegação principal">
           {navigation.map(({ id, label, icon: Icon }) => (
@@ -79,11 +93,11 @@ export function ApplicationShell({
             className="everest-switch"
             type="button"
             onClick={onChooseEverest}
-            aria-label={`Meus Everests. Objetivo atual: ${objective}`}
+            aria-label={`Minhas jornadas. Objetivo atual: ${objective}`}
           >
             <Mountain size={17} strokeWidth={1.7} aria-hidden="true" />
             <span className="everest-switch-copy">
-              <small>Meus Everests</small>
+              <small>Minhas jornadas</small>
               <span>{objective}</span>
             </span>
             <ChevronsUpDown size={14} aria-hidden="true" />

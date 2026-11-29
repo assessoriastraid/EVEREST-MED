@@ -41,7 +41,11 @@ const areas = [
   { area: "Linguagens", label: "Linguagens", short: "Linguagens" },
   { area: "Inglês", label: "Inglês", short: "Inglês" },
   { area: "Redação", label: "Redação", short: "Redação" },
-  { area: "Macetes & Estratégia", label: "Macetes & Estratégia", short: "Estratégia" },
+  {
+    area: "Macetes & Estratégia",
+    label: "Macetes & Estratégia",
+    short: "Estratégia",
+  },
 ];
 export function AnalyticsView({
   topics,
@@ -59,22 +63,32 @@ export function AnalyticsView({
   const [view, setView] = useState<"overview" | "subjects" | "errors">(
     "overview",
   );
-  const data = areas.map(({ area, label, short }) => {
-    const items = topics.filter((t) => t.area === area);
-    const mastered = items.filter((t) => t.status === "Dominado").length;
-    return {
-      name: short,
-      label,
-      total: items.length,
-      mastered,
-      pending: items.length - mastered,
-      percentage: items.length
-        ? Math.round((mastered / items.length) * 100)
-        : 0,
-      errors: errorBank.filter((e) => e.area === area && !e.resolved).length,
-    };
-  }).filter((area) => area.total > 0 || area.errors > 0);
-  const mastered = topics.filter((t) => t.status === "Dominado").length;
+  const data = areas
+    .map(({ area, label, short }) => {
+      const items = topics.filter((t) => t.area === area);
+      const mastered = items.filter(
+        (t) =>
+          fiveStepSessions.find((s) => s.topicId === t.id && !s.interrupted)
+            ?.passedValidation,
+      ).length;
+      return {
+        name: short,
+        label,
+        total: items.length,
+        mastered,
+        pending: items.length - mastered,
+        percentage: items.length
+          ? Math.round((mastered / items.length) * 100)
+          : 0,
+        errors: errorBank.filter((e) => e.area === area && !e.resolved).length,
+      };
+    })
+    .filter((area) => area.total > 0 || area.errors > 0);
+  const mastered = topics.filter(
+    (t) =>
+      fiveStepSessions.find((s) => s.topicId === t.id && !s.interrupted)
+        ?.passedValidation,
+  ).length;
   const mastery = topics.length
     ? Math.round((mastered / topics.length) * 100)
     : 0;
@@ -87,7 +101,10 @@ export function AnalyticsView({
         accent="em números"
         description="Acompanhe os conteúdos dominados, as questões e as sessões concluídas."
       />
-      <section className="metrics-grid four workbench-light" aria-label="Resumo do desempenho">
+      <section
+        className="metrics-grid four workbench-light"
+        aria-label="Resumo do desempenho"
+      >
         <Metric
           label="Conteúdos dominados"
           value={`${mastery}%`}
@@ -330,7 +347,6 @@ export function AnalyticsView({
           )}
         </ChartPanel>
       )}
-      <QuestionsTrackerModule entries={questionHistory} onChange={onUpdateQuestions} />
     </div>
   );
 }
