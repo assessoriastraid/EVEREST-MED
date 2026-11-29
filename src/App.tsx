@@ -49,6 +49,11 @@ const ErrorBankView = lazy(() =>
     default: m.ErrorBankView,
   })),
 );
+const RewardsView = lazy(() =>
+  import("./components/RewardsView").then((m) => ({
+    default: m.RewardsView,
+  })),
+);
 const ControlPanel = lazy(() =>
   import("./components/ControlPanel").then((m) => ({
     default: m.ControlPanel,
@@ -431,6 +436,20 @@ function StudyWorkspace({
                     ...c,
                     errorBank: c.errorBank.filter((e) => e.id !== id),
                   }))
+                }
+              />
+            )}
+            {activeTab === "rewards" && (
+              <RewardsView
+                streakDays={data.streakDays}
+                completedSessions={data.fiveStepSessions.length}
+                masteredTopics={
+                  data.topics.filter((topic) => topic.status === "Dominado")
+                    .length
+                }
+                rewards={data.rewards}
+                onUpdateRewards={(rewards) =>
+                  update((current) => ({ ...current, rewards }))
                 }
               />
             )}
