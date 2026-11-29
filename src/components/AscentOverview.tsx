@@ -98,7 +98,7 @@ export function Overview({
           <h1>UM PASSO<br /><em>MAIS ALTO.</em></h1>
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
           <button onClick={() => data.topics[0] && start(data.topics[0].id)} disabled={!data.topics.length}>
-            Continuar estudando <span aria-hidden="true">→</span>
+            Continuar estudando
           </button>
         </div>
         <div className="v1-hero-meta">
