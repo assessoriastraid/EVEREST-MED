@@ -229,7 +229,12 @@ export function useStudyData() {
     };
     load()
       .then(async (response) => {
-        if (!response.ok) throw new Error("load");
+        if (!response.ok) {
+          const details = await response.json().catch(() => null);
+          throw new Error(
+            `load:${response.status}:${typeof details?.error === "string" ? details.error : ""}`,
+          );
+        }
         const raw = await response.json();
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
@@ -246,10 +251,25 @@ export function useStudyData() {
         if (restored) void persist(loaded);
       })
       .catch((error) => {
-        if (!controller.signal.aborted && error.name !== "AbortError")
+        if (controller.signal.aborted || error.name === "AbortError") return;
+        const message = error instanceof Error ? error.message : "";
+        if (message.startsWith("load:401")) {
+          setLoadError(
+            "Sua sessão expirou ou não foi reconhecida pelo Supabase. Saia da conta e entre novamente.",
+          );
+        } else if (message.startsWith("load:404")) {
+          setLoadError(
+            "A tabela de estudos não foi encontrada no Supabase. É necessário aplicar a estrutura do banco.",
+          );
+        } else if (message.startsWith("load:42501") || message.startsWith("load:403")) {
+          setLoadError(
+            "O Supabase recusou o acesso aos seus estudos. Verifique as permissões da tabela study_states.",
+          );
+        } else {
           setLoadError(
             "Não foi possível carregar seus estudos. Tente novamente para continuar.",
           );
+        }
       });
     return () => controller.abort();
   }, [attempt]);
