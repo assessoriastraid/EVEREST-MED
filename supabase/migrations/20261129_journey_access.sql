@@ -57,8 +57,10 @@ begin
         select value into previous from jsonb_array_elements(coalesce(old.data->'everests','[]'::jsonb)) where value->>'id'=j->>'id';
       end if;
     end if;
-    if coalesce(previous->'data'->'essays','[]'::jsonb) is distinct from coalesce(j->'data'->'essays','[]'::jsonb)
-      or previous->'data'->'driveUrl' is distinct from j->'data'->'driveUrl' then
+    if previous is not null and (
+      coalesce(previous->'data'->'essays','[]'::jsonb) is distinct from coalesce(j->'data'->'essays','[]'::jsonb)
+      or previous->'data'->'driveUrl' is distinct from j->'data'->'driveUrl'
+    ) then
       if not exists(select 1 from public.journey_modules m where m.user_id=new.user_id and m.journey_id=j->>'id' and m.essays) then raise exception 'Módulo de redações desativado' using errcode='42501'; end if;
     end if;
   end loop;

@@ -93,32 +93,38 @@ export function Overview({
   return (
     <div className="screen-stack">
       <header className="v1-hero">
-        <span>EVERWESTY</span>
-        <h1>{name ? "Olá, " + name + "." : "Sua jornada."}</h1>
-        <p>
-          {objective}
-          {data.plan ? " · " + displayDate(data.plan.end) : ""}
-        </p>
-        {data.plan && (
-          <strong>
-            {Math.max(0, ordinal(data.plan.end) - ordinal(today))} dias até o
-            topo
-          </strong>
-        )}
+        <div className="v1-hero-copy">
+          <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
+          <h1>UM PASSO<br /><em>MAIS ALTO.</em></h1>
+          <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
+          <button onClick={() => data.topics[0] && start(data.topics[0].id)} disabled={!data.topics.length}>
+            Continuar estudando <span aria-hidden="true">→</span>
+          </button>
+        </div>
+        <div className="v1-hero-meta">
+          {data.plan && <strong>{Math.max(0, ordinal(data.plan.end) - ordinal(today))}<small> DIAS ATÉ O TOPO</small></strong>}
+          <span>{data.plan ? displayDate(data.plan.end) : "Prazo em aberto"}</span>
+        </div>
       </header>
       <section className="v1-panel">
         <h2>Frequência</h2>
-        {data.portraits?.[a.level - 1]?.startsWith("https://") && (
-          <img
-            key={a.level}
-            className="level-portrait"
-            src={data.portraits[a.level - 1]}
-            alt={"Samurai · " + a.stage}
+        <div className="frequency-character">
+          <div
+            className="frequency-character-art"
+            style={
+              data.portraits?.[a.level - 1]?.startsWith("https://")
+                ? { backgroundImage: `url(${data.portraits[a.level - 1]})` }
+                : undefined
+            }
+            role="img"
+            aria-label={"Samurai · " + a.stage}
           />
-        )}
-        <strong key={a.level} className="v1-stage">
-          Nível {a.level} · {a.stage}
-        </strong>
+          <div>
+            <small>EVOLUÇÃO DA FREQUÊNCIA</small>
+            <strong>NÍVEL {a.level}</strong>
+            <span>{a.stage}</span>
+          </div>
+        </div>
         <p>
           {a.current} dias de sequência · Recorde de {a.best} · {a.total}{" "}
           presenças
