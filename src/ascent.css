@@ -1061,6 +1061,19 @@ body { background: var(--k-bg); }
 .study-shell .mobile-navigation button { color: #9a959d; font-weight: 500; }
 .study-shell .mobile-navigation button.active { border-color: rgba(237,28,46,.55); background: rgba(237,28,46,.2); color: #fff; }
 .study-shell .mobile-navigation button.active svg { color: #ff5b69; }
+.summit-signout {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  min-height: 42px;
+  padding: .6rem .85rem;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background: rgba(255,255,255,.06);
+  color: #f4eeee;
+  font-size: .78rem;
+}
+.summit-signout:hover { border-color: rgba(237,28,46,.72); background: rgba(237,28,46,.16); }
 
 /* Login and the opening sequence share the same glass language. */
 .auth-screen { background: radial-gradient(circle at 78% 22%, rgba(142, 7, 25, .23), transparent 26rem), var(--k-bg); }

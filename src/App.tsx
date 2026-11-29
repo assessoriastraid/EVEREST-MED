@@ -137,6 +137,7 @@ function AppContent() {
             setChoosing(false);
           }}
           onBackup={() => setBackupOpen(true)}
+          onSignOut={() => void supabase?.auth.signOut()}
         />
         {backupOpen && active && (
           <Modal
