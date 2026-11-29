@@ -1438,3 +1438,327 @@ body { background: var(--k-bg); }
     inset-inline: -30px;
   }
 }
+
+/* Frequency portrait: keep the evolving character in frame on every viewport. */
+.study-shell .frequency-character-art {
+  position: relative;
+  width: clamp(220px, 31vw, 360px);
+  min-height: clamp(260px, 34vw, 390px);
+  overflow: hidden;
+  background-image:
+    linear-gradient(0deg, rgba(6,6,7,.86), rgba(6,6,7,.03) 68%),
+    url('/images/everwesty-login-dark.png');
+  background-position: center, 88% center;
+  background-size: cover, cover;
+  background-repeat: no-repeat;
+  border-color: rgba(237,28,46,.48);
+}
+
+.study-shell .frequency-character-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(135deg, rgba(237,28,46,.08), transparent 48%);
+  box-shadow: inset 0 0 50px rgba(0,0,0,.34);
+}
+
+.study-shell .frequency-level-badge {
+  position: absolute;
+  z-index: 1;
+  right: 14px;
+  bottom: 14px;
+  padding: 7px 11px;
+  border: 1px solid rgba(255,255,255,.16);
+  border-radius: 999px;
+  background: rgba(8,8,9,.58);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 650;
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+/* Five-step horizontal mood control. */
+.study-shell .mood-selector {
+  display: grid;
+  gap: 13px;
+  margin-top: 22px;
+  padding: 0;
+  border: 0;
+}
+
+.study-shell .mood-selector legend {
+  margin-bottom: 4px;
+  color: #d7d2d6;
+  font-size: 14px;
+  font-weight: 650;
+}
+
+.study-shell .mood-options {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.study-shell .mood-options button {
+  display: grid;
+  min-width: 0;
+  min-height: 72px;
+  place-items: center;
+  align-content: center;
+  gap: 7px;
+  padding: 9px 5px;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  background: rgba(255,255,255,.035);
+  color: #817c83;
+}
+
+.study-shell .mood-options button span {
+  overflow: hidden;
+  width: 100%;
+  font-size: clamp(9px, 1.3vw, 12px);
+  text-align: center;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.study-shell .mood-options button.active {
+  border-color: rgba(237,28,46,.58);
+  background: rgba(237,28,46,.16);
+  color: #fff;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08), 0 10px 28px rgba(157,8,27,.18);
+}
+
+.study-shell .mood-selector input[type="range"] {
+  width: 100%;
+  min-height: 30px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  accent-color: var(--k-red);
+  touch-action: pan-x;
+}
+
+.study-shell .mood-selector input[type="range"]::-webkit-slider-runnable-track {
+  height: 5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #7d1421, var(--k-red), #ff6170);
+}
+
+.study-shell .mood-selector input[type="range"]::-webkit-slider-thumb {
+  width: 24px;
+  height: 24px;
+  margin-top: -10px;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: var(--k-red);
+  box-shadow: 0 5px 18px rgba(237,28,46,.38);
+  -webkit-appearance: none;
+}
+
+.study-shell .mood-selector output {
+  justify-self: center;
+  color: #ff9ba4;
+  font-size: 13px;
+  font-weight: 650;
+}
+
+.study-shell .frequency-register {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-height: 48px;
+  margin-top: 15px;
+  padding: 11px 18px;
+  border: 1px solid #ff5866;
+  border-radius: 999px;
+  background: var(--k-red);
+  color: #fff;
+  box-shadow: 0 10px 28px rgba(237,28,46,.2);
+}
+
+.study-shell .frequency-register:disabled {
+  opacity: .54;
+}
+
+/* Make the official artwork recognizable behind every glass page. */
+.study-shell .workspace-art-backdrop {
+  background:
+    linear-gradient(180deg, rgba(5,5,6,.12), rgba(5,5,6,.42)),
+    var(--ascent-art) 78% center / cover no-repeat;
+  filter: blur(9px) saturate(.96);
+  opacity: .98;
+}
+
+.study-shell :is(.section-header, .v1-hero, .ascent-hero) {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: rgba(10,10,12,.32);
+}
+
+.study-shell :is(.section-header, .v1-hero, .ascent-hero)::before {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: -18px;
+  background:
+    linear-gradient(100deg, rgba(5,5,6,.82), rgba(5,5,6,.28) 58%, rgba(5,5,6,.18)),
+    var(--ascent-art) 78% center / cover no-repeat;
+  filter: blur(7px) saturate(.94);
+  transform: scale(1.04);
+}
+
+.study-shell :is(.section-header, .v1-hero, .ascent-hero)::after {
+  content: "";
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  background: radial-gradient(circle at 82% 18%, rgba(237,28,46,.12), transparent 40%);
+}
+
+.study-shell :is(.section-header, .v1-hero, .ascent-hero) > * {
+  position: relative;
+  z-index: 1;
+}
+
+.study-shell :is(
+  .v1-panel,
+  .surface-panel,
+  .chart-panel,
+  .metric-card,
+  .home-stats,
+  .shortcut-card,
+  .home-agenda,
+  .home-checkin,
+  .error-card,
+  .reward-card,
+  .subject-collection,
+  .content-summary,
+  .milestone,
+  .session-work,
+  .session-timer,
+  .workbench-light
+) {
+  background:
+    linear-gradient(145deg, rgba(255,255,255,.075), rgba(255,255,255,.02)),
+    rgba(10,10,12,.46);
+  backdrop-filter: blur(20px) saturate(122%);
+  -webkit-backdrop-filter: blur(20px) saturate(122%);
+}
+
+.study-shell .rewards-heading {
+  margin-top: 6px;
+}
+
+.study-shell .rewards-heading p {
+  margin-top: 7px;
+  color: #a6a0a6;
+  font-size: 14px;
+}
+
+/* Full-bleed iPad login instead of a fixed square card. */
+@media (max-width: 1180px),
+  (hover: none) and (pointer: coarse) and (max-width: 1400px) {
+  .auth-screen {
+    align-items: stretch;
+    padding: 0;
+  }
+
+  .auth-layout {
+    width: 100%;
+    min-height: 100svh;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background-position: 72% center;
+  }
+
+  .auth-workspace {
+    width: min(100%, 560px);
+    min-height: 100svh;
+    padding:
+      max(30px, env(safe-area-inset-top))
+      clamp(24px, 6vw, 64px)
+      max(30px, env(safe-area-inset-bottom));
+  }
+
+  .auth-form {
+    width: min(100%, 420px);
+  }
+}
+
+@media (max-width: 680px) {
+  .study-shell .frequency-character {
+    display: grid;
+    align-items: stretch;
+  }
+
+  .study-shell .frequency-character-art {
+    width: 100%;
+    min-height: 330px;
+    background-position: center, 88% 42%;
+  }
+
+  .study-shell .mood-options button {
+    min-height: 62px;
+  }
+
+  .study-shell .mood-options button span {
+    display: none;
+  }
+}
+
+/* Cinematic but restrained opening: logo first, then the moon and mountain pull back. */
+.opening-sequence {
+  background: #030304;
+}
+
+.opening-scene {
+  position: absolute;
+  z-index: 0;
+  inset: -8%;
+  background:
+    linear-gradient(180deg, rgba(3,3,4,.06), rgba(3,3,4,.54)),
+    url('/images/everwesty-opening-dark.png') center 44% / cover no-repeat;
+  opacity: 0;
+  transform: scale(1.28) translateY(-4%);
+  animation: openingCamera 3.8s cubic-bezier(.18,.72,.18,1) forwards;
+}
+
+.opening-content {
+  position: relative;
+  z-index: 2;
+  margin-top: 34vh;
+}
+
+.opening-sequence .opening-mist {
+  z-index: 1;
+}
+
+.opening-content .v1-brand {
+  animation: openingLogoCinematic .9s .2s cubic-bezier(.18,.8,.18,1) forwards;
+}
+
+@keyframes openingCamera {
+  0%, 12% { opacity: 0; transform: scale(1.34) translateY(-7%); }
+  32% { opacity: 1; }
+  58% { transform: scale(1.15) translateY(-2%); }
+  100% { opacity: 1; transform: scale(1) translateY(0); }
+}
+
+@keyframes openingLogoCinematic {
+  from { opacity: 0; transform: scale(1.7) translateY(12px); }
+  to { opacity: 1; transform: scale(1.35) translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .opening-scene {
+    opacity: 1;
+    transform: none;
+    animation: none;
+  }
+}
