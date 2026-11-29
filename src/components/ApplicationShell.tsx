@@ -90,6 +90,7 @@ export function ApplicationShell({
         </nav>
       </aside>
       <div className="app-workspace">
+        <div className="workspace-art-backdrop" aria-hidden="true" />
         <header className="workspace-header">
           <strong className="study-page-label">
             {navigation.find(({ id }) => id === activeTab)?.label}
