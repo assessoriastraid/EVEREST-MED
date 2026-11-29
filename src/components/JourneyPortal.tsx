@@ -1,6 +1,6 @@
 import { Brand } from "./Brand";
 import { useState } from "react";
-import { ArrowUpRight, Mountain, Plus } from "lucide-react";
+import { ArrowUpRight, LogOut, Mountain, Plus } from "lucide-react";
 import {
   capacity,
   indicators,
@@ -19,6 +19,7 @@ type Props = {
   onSelect: (id: string) => void;
   onCreate: (objective: string, plan: Plan, name: string) => void;
   onBackup: () => void;
+  onSignOut: () => void;
 };
 export function JourneyPortal({
   name,
@@ -28,6 +29,7 @@ export function JourneyPortal({
   onSelect,
   onCreate,
   onBackup,
+  onSignOut,
 }: Props) {
   const fresh = (): Draft => ({
     step: name ? 1 : 0,
@@ -65,6 +67,10 @@ export function JourneyPortal({
               <span className="summit-brand">
                 <Brand />
               </span>
+              <button className="summit-signout" type="button" onClick={onSignOut}>
+                <LogOut size={15} aria-hidden="true" />
+                Sair da conta
+              </button>
             </div>
             <div className="summit-headline">
               <h1>
