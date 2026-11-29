@@ -2,7 +2,7 @@ import { Brand } from "./Brand";
 import { Fragment, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { ArrowRight, Eye, EyeOff, Mountain } from "lucide-react";
+import { Eye, EyeOff, Mountain } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 function OpeningSequence({ onComplete }: { onComplete: () => void }) {
@@ -228,7 +228,6 @@ export function AuthGate({ children }: { children: ReactNode }) {
                   type="submit"
                 >
                   {loading ? "Aguarde…" : recovery ? "Enviar link" : "Entrar"}
-                  <ArrowRight size={19} aria-hidden="true" />
                 </button>
                 <button
                   type="button"
