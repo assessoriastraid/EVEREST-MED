@@ -1663,7 +1663,7 @@ body { background: var(--k-bg); }
 /* Pilares: a continuous learning path in the core black, white and red palette. */
 .study-shell .trail-controls {
   display: grid;
-  grid-template-columns: minmax(180px, .8fr) minmax(220px, 1fr) auto auto;
+  grid-template-columns: minmax(180px, .8fr) minmax(220px, 1fr);
   align-items: end;
   gap: 14px;
   padding: 20px;
@@ -1675,7 +1675,14 @@ body { background: var(--k-bg); }
   color: #fff;
 }
 
-.study-shell .trail-controls > details.v1-panel {
+.study-shell .pillar-header-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 10px;
+}
+
+.study-shell .pillar-header-actions > details.v1-panel {
   min-height: 46px;
   margin: 0;
   padding: 0;
@@ -1684,7 +1691,7 @@ body { background: var(--k-bg); }
   background: rgba(12,12,14,.66);
 }
 
-.study-shell .trail-controls > details.v1-panel > summary {
+.study-shell .pillar-header-actions > details.v1-panel > summary {
   display: flex;
   align-items: center;
   min-height: 44px;
@@ -1695,8 +1702,8 @@ body { background: var(--k-bg); }
   white-space: nowrap;
 }
 
-.study-shell .trail-controls > details.v1-panel > summary::-webkit-details-marker { display: none; }
-.study-shell .trail-controls > details.v1-panel[open] { grid-column: 1 / -1; border-radius: 18px; padding: 18px; }
+.study-shell .pillar-header-actions > details.v1-panel > summary::-webkit-details-marker { display: none; }
+.study-shell .pillar-header-actions > details.v1-panel[open] { flex-basis: 100%; border-radius: 18px; padding: 18px; }
 
 .study-shell .ascent-trail {
   display: grid;
@@ -1790,13 +1797,15 @@ body { background: var(--k-bg); }
 
 @media (max-width: 850px) {
   .study-shell .trail-controls { grid-template-columns: 1fr 1fr; }
+  .study-shell .pillar-header-actions { justify-content: flex-start; }
   .study-shell .ascent-trail { grid-template-columns: 1fr; gap: 18px; }
   .study-shell .pillar-weekly-target { min-width: 0; }
 }
 
 @media (max-width: 560px) {
   .study-shell .trail-controls { grid-template-columns: 1fr; }
-  .study-shell .trail-controls .button-secondary { width: 100%; justify-content: center; }
+  .study-shell .pillar-header-actions > :is(button, details) { width: 100%; }
+  .study-shell .pillar-header-actions button { justify-content: center; }
   .study-shell .pillar-level-progress i { width: min(100%, 280px); }
 }
 
