@@ -1731,6 +1731,63 @@ body { background: var(--k-bg); }
 
 .study-shell .chart-panel .recharts-area-area { filter: drop-shadow(0 0 5px rgba(255,23,44,.26)); }
 
+/* Strong red hierarchy for the learning pillars. */
+.study-shell .trail-level {
+  border-color: rgba(255, 23, 44, .34);
+  background: linear-gradient(100deg, rgba(20,20,23,.96), rgba(20,20,23,.8) 74%, rgba(126,0,16,.24));
+  box-shadow: inset 3px 0 0 transparent, 0 12px 34px rgba(0,0,0,.14);
+}
+
+.study-shell .trail-level:hover {
+  border-color: #ff172c;
+  box-shadow: inset 3px 0 0 #ff172c, 0 16px 38px rgba(120,0,16,.22);
+}
+
+.study-shell .trail-level[open] {
+  border-color: #ff172c;
+  background: linear-gradient(110deg, rgba(27,10,13,.98), rgba(18,18,21,.94) 64%, rgba(135,0,18,.3));
+  box-shadow: inset 4px 0 0 #ff172c, 0 20px 48px rgba(113,0,15,.27);
+}
+
+.study-shell .trail-level summary { padding: 21px 22px; }
+.study-shell .trail-level summary strong { color: #fff; font-size: 16px; font-weight: 680; }
+.study-shell .trail-level summary > svg { color: #ff3a4d; }
+
+.study-shell .trail-level .level-number {
+  min-width: 42px;
+  min-height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #ff3044;
+  border-radius: 12px;
+  background: rgba(255, 23, 44, .14);
+  color: #fff;
+  font-weight: 800;
+  box-shadow: 0 0 18px rgba(255,23,44,.19), inset 0 0 12px rgba(255,23,44,.11);
+}
+
+.study-shell .trail-level[open] .level-number {
+  background: #e50920;
+  border-color: #ff7280;
+  box-shadow: 0 0 24px rgba(255,23,44,.58);
+}
+
+.study-shell .trail-level .pillar-level-progress i { background: #35353d; }
+.study-shell .trail-level .pillar-level-progress b { background: linear-gradient(90deg, #c90019, #ff172c); }
+.study-shell .trail-level .pillar-level-progress small { color: #eee8eb; }
+
+.study-shell .trail-level .level-content { border-top-color: rgba(255,255,255,.1); }
+.study-shell .trail-topic { border-bottom-color: rgba(255,255,255,.1); }
+.study-shell .trail-topic label span { color: #fff; font-weight: 560; }
+.study-shell .trail-topic input { accent-color: #ff172c; }
+.study-shell .trail-topic .button-secondary.compact {
+  border-color: #ff3044;
+  background: rgba(224, 0, 24, .18);
+  color: #fff;
+  font-weight: 700;
+}
+.study-shell .trail-topic .button-secondary.compact:hover { background: #e50920; box-shadow: 0 0 18px rgba(255,23,44,.35); }
+
 @media (max-width: 850px) {
   .study-shell .trail-controls { grid-template-columns: 1fr 1fr; }
   .study-shell .ascent-trail { grid-template-columns: 1fr; gap: 18px; }
