@@ -1766,28 +1766,6 @@ body { background: var(--k-bg); }
   line-height: 1.55;
 }
 
-/* The module itself owns the main headline. This line only identifies the journey. */
-.study-shell .workspace-page-title {
-  display: block;
-  min-height: 0;
-  margin: 0 0 12px;
-  padding: 0 2px;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
-}
-
-.study-shell .workspace-page-title::before,
-.study-shell .workspace-page-title::after { display: none; }
-
-.study-shell .workspace-page-title > span {
-  display: block;
-  margin: 0;
-}
-
 @media (max-width: 760px) {
   .study-shell .workspace-brand .v1-brand span { display: none; }
   .study-shell .workspace-brand .v1-brand svg { width: 34px; }
@@ -1795,7 +1773,8 @@ body { background: var(--k-bg); }
   .study-shell .workspace-actions .everest-switch { max-width: min(56vw, 260px); min-height: 40px; padding-inline: 10px; }
   .study-shell .workspace-signout { min-height: 40px; padding-inline: 10px; }
   .study-shell .workspace-signout span { display: none; }
-  .study-shell .workspace-page-title { min-height: 0; padding: 0 2px; border-radius: 0; }
+  .study-shell .workspace-page-title { min-height: 180px; padding: 25px 22px; border-radius: 20px; }
+  .study-shell .workspace-page-title h1 { font-size: clamp(40px, 12vw, 60px); }
 }
 
 /* Full-bleed iPad login instead of a fixed square card. */

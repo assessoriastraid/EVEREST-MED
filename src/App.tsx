@@ -68,6 +68,17 @@ function Loading() {
   );
 }
 
+const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
+  calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
+  method: { title: "Método", description: "Execute seu ciclo de aprendizado." },
+  questions: { title: "Questões", description: "Registre prática e acertos." },
+  essays: { title: "Redações", description: "Treine e acompanhe sua escrita." },
+  mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
+  reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
+  admin: { title: "Administrador", description: "Gerencie acesso e módulos." },
+  subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
+};
+
 function AppContent() {
   const {
     account,
@@ -272,6 +283,13 @@ function StudyWorkspace({
         tabIndex={-1}
       >
         {notice}
+        {moduleTitles[activeTab] && (
+          <header className="workspace-page-title">
+            <span>EVERESTY · {objective}</span>
+            <h1>{moduleTitles[activeTab].title}</h1>
+            <p>{moduleTitles[activeTab].description}</p>
+          </header>
+        )}
         <Suspense fallback={<Loading />}>
           <div className="page-content" key={activeTab}>
             {activeTab === "dashboard" && (
