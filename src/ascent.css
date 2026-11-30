@@ -1989,6 +1989,183 @@ body { background: var(--k-bg); }
   line-height: .92;
 }
 
+.study-shell .workspace-page-title-row {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+}
+
+.study-shell .workspace-calendar-edit,
+.study-shell .calendar-edit-plan {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 43px;
+  padding: 10px 15px;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 999px;
+  background: rgba(12,12,14,.62);
+  color: #fff;
+  font-size: 13px;
+  white-space: nowrap;
+}
+
+.study-shell .workspace-calendar-edit:hover,
+.study-shell .calendar-edit-plan:hover {
+  border-color: #ed1c2e;
+  background: rgba(237,28,46,.18);
+}
+
+/* Calendar: a daily planning board, sized for the journey instead of a full month grid. */
+.study-shell .calendar-board { display: grid; gap: 18px; }
+
+.study-shell .calendar-overview,
+.study-shell .calendar-day-planner,
+.study-shell .calendar-tracking,
+.study-shell .calendar-plan-editor {
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 20px;
+  background: linear-gradient(135deg, rgba(26,25,29,.9), rgba(13,13,16,.76));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.07), 0 20px 64px rgba(0,0,0,.2);
+  backdrop-filter: blur(22px);
+  -webkit-backdrop-filter: blur(22px);
+}
+
+.study-shell .calendar-overview {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  gap: 20px;
+  padding: clamp(22px, 3vw, 34px);
+}
+
+.study-shell .calendar-overview .section-eyebrow,
+.study-shell .calendar-plan-editor .section-eyebrow,
+.study-shell .calendar-day-planner .section-eyebrow,
+.study-shell .calendar-tracking .section-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: #ff6371;
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: .16em;
+}
+
+.study-shell .calendar-overview h2,
+.study-shell .calendar-day-planner h2,
+.study-shell .calendar-tracking h2,
+.study-shell .calendar-plan-editor h3 {
+  margin: 8px 0 0;
+  color: #fff;
+  font-family: "Geist Variable", Geist, system-ui, sans-serif;
+  font-weight: 730 !important;
+  letter-spacing: -.055em;
+}
+
+.study-shell .calendar-overview h2 { font-size: clamp(29px, 4vw, 48px); text-transform: capitalize; }
+.study-shell .calendar-overview p,
+.study-shell .calendar-tracking p { margin: 7px 0 0; color: #aaa4aa; font-size: 14px; }
+
+.study-shell .calendar-plan-editor { padding: 24px; border-color: rgba(237,28,46,.45); }
+.study-shell .calendar-plan-editor > div { margin-bottom: 20px; }
+.study-shell .calendar-plan-editor h3 { font-size: 25px; }
+.study-shell .calendar-plan-editor form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+.study-shell .calendar-plan-editor label,
+.study-shell .calendar-activity-form label { display: grid; gap: 7px; color: #cec8ce; font-size: 13px; }
+.study-shell .calendar-plan-editor input,
+.study-shell .calendar-activity-form input,
+.study-shell .calendar-activity-form select {
+  width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
+  border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
+  background: rgba(5,5,7,.54); color: #fff; font: inherit;
+}
+.study-shell .calendar-week-hours { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
+.study-shell .calendar-week-hours legend { width: 100%; margin-bottom: 9px; color: #cec8ce; font-size: 13px; }
+.study-shell .calendar-week-hours label { grid-template-columns: 1fr; gap: 5px; }
+.study-shell .calendar-week-hours label > span { color: #f0e9ed; font-size: 12px; text-transform: capitalize; }
+.study-shell .calendar-week-hours label > small { display: none; }
+.study-shell .calendar-week-hours input { padding-inline: 7px; text-align: center; }
+.study-shell .calendar-save-plan { justify-self: start; min-height: 44px; padding: 10px 18px; border: 0; border-radius: 999px; background: #ed1c2e; color: #fff; }
+
+.study-shell .calendar-rhythm { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.study-shell .calendar-rhythm article { position: relative; display: grid; gap: 5px; min-height: 142px; padding: 21px; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 17px; background: rgba(20,19,23,.82); }
+.study-shell .calendar-rhythm article::after { content: ""; position: absolute; right: -30px; bottom: -55px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(237,28,46,.22), transparent 68%); pointer-events: none; }
+.study-shell .calendar-rhythm svg { width: 20px; color: #ff5968; }
+.study-shell .calendar-rhythm span { color: #aaa4aa; font-size: 13px; }
+.study-shell .calendar-rhythm strong { color: #fff; font-size: clamp(28px, 3vw, 39px); font-variant-numeric: tabular-nums; line-height: 1; }
+.study-shell .calendar-rhythm small { color: #807b82; font-size: 12px; }
+
+.study-shell .calendar-day-planner { padding: clamp(20px, 3vw, 30px); }
+.study-shell .calendar-day-planner > header,
+.study-shell .calendar-tracking > header,
+.study-shell .calendar-charts article > header { display: flex; align-items: end; justify-content: space-between; gap: 18px; }
+.study-shell .calendar-day-planner h2,
+.study-shell .calendar-tracking h2 { font-size: clamp(27px, 3vw, 37px); }
+.study-shell .calendar-day-planner > header > button { display: inline-flex; align-items: center; gap: 8px; min-height: 43px; padding: 9px 15px; border: 0; border-radius: 999px; background: #ed1c2e; color: #fff; }
+.study-shell .calendar-week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin-top: 23px; }
+.study-shell .calendar-week-strip button { position: relative; display: grid; min-height: 75px; place-items: center; gap: 3px; padding: 9px 5px; border: 1px solid rgba(255,255,255,.11); border-radius: 13px; background: rgba(5,5,7,.38); color: #bdb7bc; text-transform: capitalize; }
+.study-shell .calendar-week-strip button strong { color: #fff; font-size: 21px; font-variant-numeric: tabular-nums; }
+.study-shell .calendar-week-strip button[data-today=true] { border-color: rgba(237,28,46,.56); }
+.study-shell .calendar-week-strip button[data-selected=true] { border-color: #ed1c2e; background: linear-gradient(145deg, #ed1c2e, #9c1020); box-shadow: 0 9px 25px rgba(237,28,46,.25); }
+.study-shell .calendar-week-strip i { position: absolute; bottom: 8px; width: 4px; height: 4px; border-radius: 50%; background: #fff; }
+.study-shell .calendar-agenda { display: grid; grid-template-columns: minmax(150px, .7fr) 2fr; gap: 22px; margin-top: 16px; padding: 20px; border: 1px solid rgba(255,255,255,.08); border-radius: 16px; background: rgba(5,5,7,.3); }
+.study-shell .calendar-agenda > div:first-child > span { color: #ff6371; font-size: 11px; font-weight: 700; letter-spacing: .13em; }
+.study-shell .calendar-agenda h3 { margin: 6px 0; color: #fff; font-size: 18px; }
+.study-shell .calendar-agenda-items { display: grid; gap: 9px; }
+.study-shell .calendar-agenda-items > p { margin: 4px 0; color: #aaa4aa; font-size: 14px; }
+.study-shell .calendar-agenda-items article { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 10px 0; border-bottom: 1px solid rgba(255,255,255,.08); }
+.study-shell .calendar-agenda-items article:last-child { border-bottom: 0; }
+.study-shell .calendar-agenda-items article label { display: flex; min-width: 0; align-items: center; gap: 10px; color: #fff; }
+.study-shell .calendar-agenda-items article label input { width: 18px; height: 18px; accent-color: #ed1c2e; }
+.study-shell .calendar-agenda-items article span { display: grid; gap: 3px; }
+.study-shell .calendar-agenda-items article small { color: #99929a; font-size: 12px; text-transform: capitalize; }
+.study-shell .calendar-agenda-items article[data-done=true] strong { color: #918b92; text-decoration: line-through; }
+.study-shell .calendar-agenda-items article > button { padding: 7px 10px; border: 1px solid rgba(255,255,255,.16); border-radius: 999px; background: transparent; color: #fff; font-size: 12px; }
+.study-shell .calendar-activity-form { display: grid; grid-template-columns: 1.7fr 1.4fr 1fr .7fr auto; gap: 10px; margin-top: 17px; padding-top: 17px; border-top: 1px solid rgba(255,255,255,.08); }
+.study-shell .calendar-activity-form > button { align-self: end; min-height: 44px; padding: 10px 16px; border: 0; border-radius: 10px; background: #ed1c2e; color: #fff; }
+
+.study-shell .calendar-tracking { padding: clamp(20px, 3vw, 30px); }
+.study-shell .calendar-tracking > header > strong { display: grid; place-items: center; min-width: 84px; min-height: 72px; border: 1px solid rgba(237,28,46,.45); border-radius: 15px; color: #fff; font-size: 28px; line-height: .9; }
+.study-shell .calendar-tracking > header > strong small { margin-top: 6px; color: #ff7f8a; font-size: 10px; font-weight: 650; text-transform: uppercase; }
+.study-shell .calendar-day-map { display: grid; grid-template-columns: repeat(auto-fill, minmax(10px, 1fr)); gap: 5px; margin: 21px 0; }
+.study-shell .calendar-day-map button { aspect-ratio: 1; min-width: 0; min-height: 10px; padding: 0; border: 1px solid transparent; border-radius: 2px; background: #242329; }
+.study-shell .calendar-day-map button[data-status=present] { background: #38c87a; box-shadow: 0 0 10px rgba(56,200,122,.2); }
+.study-shell .calendar-day-map button[data-status=missed] { background: #ed1c2e; }
+.study-shell .calendar-day-map button[data-status=rest] { background: #59555c; }
+.study-shell .calendar-day-map button[data-status=future] { background: #242329; border-color: rgba(255,255,255,.07); }
+.study-shell .calendar-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.study-shell .calendar-charts article { padding: 17px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: rgba(5,5,7,.34); }
+.study-shell .calendar-charts article > header { align-items: center; }
+.study-shell .calendar-charts header span { display: block; color: #cac4ca; font-size: 13px; }
+.study-shell .calendar-charts header strong { color: #fff; font-size: 25px; font-variant-numeric: tabular-nums; }
+.study-shell .calendar-charts header small { color: #918b92; font-size: 11px; }
+.study-shell .calendar-charts header i { display: inline-block; width: 7px; height: 7px; margin: 0 4px 1px 8px; border-radius: 50%; background: #38c87a; }
+.study-shell .calendar-charts header i[data-line=missed] { background: #ed1c2e; }
+.study-shell .calendar-charts svg { width: 100%; height: 102px; margin-top: 10px; overflow: visible; }
+.study-shell .chart-grid { fill: none; stroke: rgba(255,255,255,.12); stroke-width: .8; stroke-dasharray: 2 2; }
+.study-shell .chart-line { fill: none; stroke-width: 2.1; vector-effect: non-scaling-stroke; stroke-linecap: round; stroke-linejoin: round; }
+.study-shell .chart-line.good { stroke: #38c87a; }.study-shell .chart-line.missed { stroke: #ed1c2e; }.study-shell .chart-line.mood { stroke: #ff5968; }
+
+@media (max-width: 760px) {
+  .study-shell .workspace-page-title-row { align-items: start; flex-direction: column; gap: 14px; }
+  .study-shell .workspace-calendar-edit { min-height: 38px; padding: 8px 12px; }
+  .study-shell .calendar-overview { align-items: start; flex-direction: column; }
+  .study-shell .calendar-rhythm { grid-template-columns: 1fr; }
+  .study-shell .calendar-rhythm article { min-height: 110px; }
+  .study-shell .calendar-plan-editor form { grid-template-columns: 1fr; }
+  .study-shell .calendar-week-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .study-shell .calendar-agenda { grid-template-columns: 1fr; gap: 9px; }
+  .study-shell .calendar-activity-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-shell .calendar-activity-form label:first-child { grid-column: 1 / -1; }
+  .study-shell .calendar-activity-form > button { grid-column: 1 / -1; }
+  .study-shell .calendar-charts { grid-template-columns: 1fr; }
+}
+
 .study-shell .workspace-page-title p {
   max-width: 54ch;
   margin: 14px 0 0;

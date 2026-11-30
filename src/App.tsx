@@ -12,7 +12,8 @@ import { AdminUsers } from "./components/AdminUsers";
 import { JourneyPortal } from "./components/JourneyPortal";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
-import { Calendar, Overview, Metrics } from "./components/AscentOverview";
+import { Overview, Metrics } from "./components/AscentOverview";
+import { CalendarPlanner } from "./components/CalendarPlanner";
 import {
   Essays,
   Assessments,
@@ -226,6 +227,7 @@ function StudyWorkspace({
     workspaceHistory,
     initialWorkspaceHistory,
   );
+  const [calendarPlanningOpen, setCalendarPlanningOpen] = useState(false);
   const { tab: activeTab, topicId, panel } = history[history.length - 1];
   const togglePillarsPanel = (next: PillarsPanel) => {
     if (panel === next) navigate({ type: "back" });
@@ -299,7 +301,18 @@ function StudyWorkspace({
         {moduleTitles[activeTab] && (
           <header className="workspace-page-title">
             <span>EVERESTY · {objective}</span>
-            <h1>{moduleTitles[activeTab].title}</h1>
+            <div className="workspace-page-title-row">
+              <h1>{moduleTitles[activeTab].title}</h1>
+              {activeTab === "calendar" && (
+                <button
+                  type="button"
+                  className="workspace-calendar-edit"
+                  onClick={() => setCalendarPlanningOpen((open) => !open)}
+                >
+                  Editar planejamento
+                </button>
+              )}
+            </div>
             <p>{moduleTitles[activeTab].description}</p>
           </header>
         )}
@@ -317,16 +330,12 @@ function StudyWorkspace({
             )}
             {activeTab === "calendar" && (
               <>
-                <Calendar data={data} update={update} />
-                <details className="v1-panel">
-                  <summary>Plano semanal recorrente</summary>
-                  <ControlPanel
-                    section="schedule"
-                    data={data}
-                    onUpdate={update}
-                    onImport={replace}
-                  />
-                </details>
+                <CalendarPlanner
+                  data={data}
+                  update={update}
+                  planningOpen={calendarPlanningOpen}
+                  onPlanningOpenChange={setCalendarPlanningOpen}
+                />
               </>
             )}
             {activeTab === "essays" && access.essays && (
