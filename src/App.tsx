@@ -281,7 +281,6 @@ function StudyWorkspace({
   return (
     <ApplicationShell
       owner={access.owner}
-      essays={access.essays}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}
@@ -336,8 +335,24 @@ function StudyWorkspace({
                 />
               </>
             )}
-            {activeTab === "essays" && access.essays && (
-              <Essays data={data} update={update} />
+            {activeTab === "essays" && (
+              access.essays ? (
+                <Essays data={data} update={update} />
+              ) : (
+                <section className="v1-panel">
+                  {access.checking ? (
+                    <p role="status">Carregando Redações…</p>
+                  ) : access.loadError ? (
+                    <p role="alert">{access.loadError}</p>
+                  ) : (
+                    <>
+                      <h2>Módulo desativado nesta jornada</h2>
+                      <p>O administrador pode ativar Redações nas configurações da jornada.</p>
+                      {access.owner && <button type="button" onClick={() => setTab("admin")}>Abrir Administrador</button>}
+                    </>
+                  )}
+                </section>
+              )
             )}
             {activeTab === "mocks" && (
               <Assessments data={data} update={update} />
@@ -430,7 +445,7 @@ function StudyWorkspace({
               <Protocol key={topicId} data={data} selected={topicId} update={update} />
             )}
             {activeTab === "analytics" && (
-              <AnalyticsView data={data} objective={objective} essaysEnabled={access.essays} />
+              <AnalyticsView data={data} objective={objective} />
             )}
             {activeTab === "errors" && (
               <ErrorBankView

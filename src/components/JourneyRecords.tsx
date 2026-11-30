@@ -1,13 +1,6 @@
 import { reviewQueue } from "../utils/retention";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  Tooltip,
-  ResponsiveContainer,
-} from "recharts";
 import { AssessmentForm } from "./AssessmentForm";
+import { EssayProgress } from "./AssessmentCharts";
 import { useState } from "react";
 import type { StudyData, EssayRecord } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
@@ -86,7 +79,6 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
     [filter, setFilter] = useState(""),
     [message, setMessage] = useState("");
   const [selection, select] = useState<string[]>([]),
-    [competence, setCompetence] = useState(-1),
     [from, setFrom] = useState(""),
     [until, setUntil] = useState(""),
     [min, setMin] = useState(""),
@@ -104,17 +96,13 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
   const graded = list
     .filter((x) => x.scores)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const series = graded.map((x) => ({
-    date: x.date,
-    nota: competence < 0 ? total(x) : x.scores![competence],
-  }));
   const frequencies = new Map<string, number>();
   for (const x of list)
     for (const tag of x.categories ?? [])
       frequencies.set(tag, (frequencies.get(tag) ?? 0) + 1);
-  return (
+  const training = (
     <section className="v1-panel">
-      <h1>Treino de redação</h1>
+      <h2>Treino de redação</h2>
       <div className="journey-numbers">
         {[
           ["Realizadas", list.length],
@@ -139,32 +127,6 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
           </div>
         ))}
       </div>
-      <label>
-        Evolução
-        <select
-          value={competence}
-          onChange={(e) => setCompetence(+e.target.value)}
-        >
-          <option value="-1">Nota total</option>
-          {[0, 1, 2, 3, 4].map((i) => (
-            <option key={i} value={i}>
-              Competência {i + 1}
-            </option>
-          ))}
-        </select>
-      </label>
-      {series.length > 0 && (
-        <div style={{ height: 220 }}>
-          <ResponsiveContainer>
-            <LineChart data={series}>
-              <XAxis dataKey="date" />
-              <YAxis domain={[0, competence < 0 ? 1000 : 200]} />
-              <Tooltip />
-              <Line dataKey="nota" stroke="#e32f48" />
-            </LineChart>
-          </ResponsiveContainer>
-        </div>
-      )}
       {Array.from(frequencies.entries()).map(([tag, n]) => (
         <p key={tag}>
           {tag} · {n} ocorrências
@@ -365,6 +327,14 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
       </button>
       <p role="status">{message}</p>
     </section>
+  );
+  return (
+    <div className="screen-stack">
+      <div className="dashboard-board">
+        <EssayProgress records={list} today={dateKey()} />
+      </div>
+      {training}
+    </div>
   );
 }
 export function Assessments({

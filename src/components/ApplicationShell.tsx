@@ -31,17 +31,16 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "questions", label: "Questões", icon: ListChecks },
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },
-  { id: "errors", label: "Banco de erros", icon: ClipboardCheck },
+  { id: "errors", label: "Erros", icon: ClipboardCheck },
+  { id: "reviews", label: "Revisões", icon: History },
+  { id: "analytics", label: "Dashboards", icon: ChartNoAxesCombined },
   { id: "achievements", label: "Conquistas", icon: Trophy },
   { id: "rewards", label: "Recompensas", icon: Gift },
-  { id: "reviews", label: "Revisões", icon: History },
-  { id: "analytics", label: "Dashboard", icon: ChartNoAxesCombined },
   { id: "admin", label: "Administrador", icon: Shield },
 ];
 
 export function ApplicationShell({
   owner,
-  essays,
   activeTab,
   onNavigate,
   canGoBack,
@@ -52,7 +51,6 @@ export function ApplicationShell({
   children,
 }: {
   owner: boolean;
-  essays: boolean;
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
   canGoBack: boolean;
@@ -62,9 +60,7 @@ export function ApplicationShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
-  const navigation = allTabs.filter(
-    (t) => (t.id !== "admin" || owner) && (t.id !== "essays" || essays),
-  );
+  const navigation = allTabs.filter((tab) => tab.id !== "admin" || owner);
   return (
     <div className="performance-app study-shell">
       <a href="#main-content" className="skip-content">

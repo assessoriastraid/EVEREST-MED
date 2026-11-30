@@ -15,15 +15,19 @@ export function useJourneyAccess(journeyId: string) {
       settings: {} as MethodSettings,
     }),
     [message, setMessage] = useState("");
+  const [checking, setChecking] = useState(true);
+  const [loadError, setLoadError] = useState("");
   const [version, setVersion] = useState(0);
   useEffect(() => {
     let current = true;
+    setChecking(true);
+    setLoadError("");
     set({ owner: false, essays: false, settings: {} as MethodSettings });
     (async () => {
       const client = supabase;
-      if (!client) return;
+      if (!client) throw new Error("Supabase indisponível");
       const session = (await client.auth.getSession()).data.session;
-      if (!session) return;
+      if (!session) throw new Error("Sessão indisponível");
       const [owner, modules] = await Promise.all([
         client
           .from("everwesty_owner")
@@ -43,9 +47,14 @@ export function useJourneyAccess(journeyId: string) {
           essays: !!modules.data?.essays,
           settings: (modules.data?.settings ?? {}) as MethodSettings,
         });
-    })().catch(() => {
-      if (current) setMessage("Falha ao consultar permissões.");
-    });
+      if (modules.error) throw new Error("Permissões indisponíveis");
+    })()
+      .catch(() => {
+        if (current) setLoadError("Não foi possível consultar as permissões de Redações.");
+      })
+      .finally(() => {
+        if (current) setChecking(false);
+      });
     return () => {
       current = false;
     };
@@ -72,6 +81,8 @@ export function useJourneyAccess(journeyId: string) {
   }
   return {
     ...access,
+    checking,
+    loadError,
     message,
     saveSettings,
     toggle: () => saveSettings(access.settings, !access.essays),
