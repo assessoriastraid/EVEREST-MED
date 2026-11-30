@@ -1,5 +1,5 @@
 import { PillarOrder } from "./PillarOrder";
-import React, { useState } from "react";
+import React, { useState, type ReactNode } from "react";
 import {
   Plus,
   Pencil,
@@ -9,8 +9,8 @@ import {
   Mountain,
 } from "lucide-react";
 import {
-  BarChart,
-  Bar,
+  AreaChart,
+  Area,
   XAxis,
   YAxis,
   CartesianGrid,
@@ -43,6 +43,8 @@ export function PillarsView({
   onUpdateSeen,
   onUpdateSubjects,
   onStartTopic,
+  onManageContents,
+  managementActions,
 }: {
   subjects: SubjectInfo[];
   seen: Record<string, boolean>;
@@ -54,6 +56,8 @@ export function PillarsView({
     level: number,
     area: StudyArea,
   ) => void;
+  onManageContents: () => void;
+  managementActions?: ReactNode;
 }) {
   const [selected, setSelected] = useState(subjects[0]?.id ?? "");
   const [search, setSearch] = useState("");
@@ -72,6 +76,7 @@ export function PillarsView({
   const progress = selectedKeys.length
     ? Math.round((selectedSeen / selectedKeys.length) * 100)
     : 0;
+  const weeklyTarget = Math.max(1, Math.ceil(selectedKeys.length / 12));
   const chart = subject
     ? levels.map((l) => ({
         level: l.level,
@@ -121,9 +126,9 @@ export function PillarsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        title="Sua"
-        accent="ascensão"
-        description="Escolha uma matéria e acompanhe os degraus que já percorreu."
+        title="Pilares"
+        accent="de aprendizado"
+        description="Estruture matérias, organize subpilares e acompanhe o domínio do conteúdo."
         action={
           <button
             className="button-secondary"
@@ -197,6 +202,10 @@ export function PillarsView({
               <Pencil size={16} />
               Editar matéria
             </button>
+            <button className="button-secondary" onClick={onManageContents}>
+              Gerenciar conteúdos
+            </button>
+            {managementActions}
           </div>
           <div className="surface-panel trail-summary ascent-trail">
             <div>
@@ -204,9 +213,7 @@ export function PillarsView({
                 <Mountain size={16} /> Subida por nível
               </span>
               <h2>{subject.name}</h2>
-              <p>
-                {selectedSeen} de {selectedKeys.length} conteúdos vistos
-              </p>
+              <p>{selectedSeen} de {selectedKeys.length} conteúdos vistos</p>
             </div>
             <div
               className="progress-track"
@@ -226,49 +233,11 @@ export function PillarsView({
               {showChart ? "Fechar gráfico" : "Ver progresso por nível"}
               <ChevronDown size={16} />
             </button>
-            {!search && chart.length > 0 && (
-              <ol
-                className="trail-ascent-steps"
-                aria-label="Abra um nível da trilha"
-              >
-                {chart.map(({ level, title, seen, total }, index) => (
-                  <li
-                    key={level}
-                    style={
-                      { "--step-rise": `${index * 4}px` } as React.CSSProperties
-                    }
-                  >
-                    <button
-                      type="button"
-                      className={
-                        total && seen === total
-                          ? "summited"
-                          : seen > 0
-                            ? "started"
-                            : ""
-                      }
-                      aria-label={`Nível ${level}, ${title}, ${seen} de ${total} conteúdos vistos`}
-                      onClick={() => {
-                        const details = document.getElementById(
-                          `trail-level-${level}`,
-                        ) as HTMLDetailsElement | null;
-                        if (!details) return;
-                        details.open = true;
-                        details
-                          .querySelector("summary")
-                          ?.focus({ preventScroll: true });
-                        details.scrollIntoView({ block: "start" });
-                      }}
-                    >
-                      <span>N{level}</span>
-                      <small>
-                        {seen}/{total}
-                      </small>
-                    </button>
-                  </li>
-                ))}
-              </ol>
-            )}
+            <div className="pillar-weekly-target">
+              <span>Ritmo para ficar no eixo</span>
+              <strong>{weeklyTarget} conteúdos por semana</strong>
+              <small>Meta calculada para concluir esta matéria em 12 semanas.</small>
+            </div>
           </div>
           {showChart && (
             <ChartPanel
@@ -277,11 +246,17 @@ export function PillarsView({
             >
               <div className="chart-frame">
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart
+                  <AreaChart
                     data={chart}
                     margin={{ left: -22, right: 12, top: 8, bottom: 8 }}
                   >
-                    <CartesianGrid stroke="#29292f" vertical={false} />
+                    <defs>
+                      <linearGradient id="pillarProgress" x1="0" x2="0" y1="0" y2="1">
+                        <stop offset="0%" stopColor="#ff172c" stopOpacity={.9} />
+                        <stop offset="100%" stopColor="#ff172c" stopOpacity={.04} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />
                     <XAxis
                       dataKey="name"
                       interval={0}
@@ -296,15 +271,16 @@ export function PillarsView({
                       {...chartTooltip}
                       formatter={(value) => [`${value}%`, "Conteúdos vistos"]}
                     />
-                    <Bar
+                    <Area
                       name="Conteúdos vistos"
                       dataKey="percentage"
-                      fill="#ed3544"
-                      radius={[4, 4, 0, 0]}
-                      maxBarSize={42}
+                      type="monotone"
+                      stroke="#ff172c"
+                      strokeWidth={3}
+                      fill="url(#pillarProgress)"
                       isAnimationActive={false}
                     />
-                  </BarChart>
+                  </AreaChart>
                 </ResponsiveContainer>
               </div>
             </ChartPanel>
@@ -324,14 +300,18 @@ export function PillarsView({
                     </span>
                     <span>
                       <strong>{level.title}</strong>
-                      <small>
-                        {
-                          level.sublevels.filter(
-                            (n) => seen[key(subject, level.level, n)],
-                          ).length
-                        }
-                        /{level.sublevels.length} conteúdos vistos
-                      </small>
+                      {(() => {
+                        const completed = level.sublevels.filter(
+                          (n) => seen[key(subject, level.level, n)],
+                        ).length;
+                        const levelProgress = level.sublevels.length
+                          ? Math.round((completed / level.sublevels.length) * 100)
+                          : 0;
+                        return <span className="pillar-level-progress">
+                          <i><b style={{ width: `${levelProgress}%` }} /></i>
+                          <small>{levelProgress}% concluído · {completed} conteúdos</small>
+                        </span>;
+                      })()}
                     </span>
                     <ChevronDown size={17} />
                   </summary>

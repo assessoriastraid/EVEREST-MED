@@ -364,16 +364,22 @@ function StudyWorkspace({
               </section>
             )}
             {activeTab === "pillars" && (
-              <>
-                <ImportCurriculum data={data} update={update} />
-                <ContentDetails data={data} update={update} />
-                <button
-                  className="button-secondary"
-                  onClick={() => setTab("subjects")}
-                >
-                  Gerenciar conteúdos
-                </button>
-              </>
+              <PillarsView
+                subjects={data.pillarsData}
+                seen={data.seenSublevels}
+                onUpdateSeen={(seen) =>
+                  update((c) => ({ ...c, seenSublevels: seen }))
+                }
+                onUpdateSubjects={(subjects) =>
+                  update((c) => ({ ...c, pillarsData: subjects }))
+                }
+                onStartTopic={startSublevel}
+                onManageContents={() => setTab("subjects")}
+                managementActions={<>
+                  <ImportCurriculum data={data} update={update} />
+                  <ContentDetails data={data} update={update} />
+                </>}
+              />
             )}
             {activeTab === "subjects" && (
               <SubjectTracker
@@ -405,19 +411,6 @@ function StudyWorkspace({
             )}
             {activeTab === "method" && (
               <Protocol data={data} selected={topicId} update={update} />
-            )}
-            {activeTab === "pillars" && (
-              <PillarsView
-                subjects={data.pillarsData}
-                seen={data.seenSublevels}
-                onUpdateSeen={(seen) =>
-                  update((c) => ({ ...c, seenSublevels: seen }))
-                }
-                onUpdateSubjects={(subjects) =>
-                  update((c) => ({ ...c, pillarsData: subjects }))
-                }
-                onStartTopic={startSublevel}
-              />
             )}
             {activeTab === "analytics" && (
               <AnalyticsView
