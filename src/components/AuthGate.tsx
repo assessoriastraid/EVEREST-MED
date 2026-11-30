@@ -7,31 +7,16 @@ import { supabase } from "../lib/supabase";
 
 function OpeningSequence({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
-    const timer = window.setTimeout(onComplete, 6800);
+    const timer = window.setTimeout(onComplete, 4000);
     return () => window.clearTimeout(timer);
   }, [onComplete]);
 
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true" />
-      <video
-        className="opening-video"
-        autoPlay
-        muted
-        playsInline
-        preload="auto"
-        aria-hidden="true"
-      >
-        <source src="/videos/everwesty-opening-motion.mp4" type="video/mp4" />
-      </video>
       <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
-        <p>Uma subida por vez.</p>
-        <div className="opening-loader" aria-hidden="true">
-          <span />
-        </div>
-        <small>PREPARANDO SUA ASCENSÃO</small>
       </div>
     </main>
   );
