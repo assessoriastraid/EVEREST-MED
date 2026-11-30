@@ -1660,6 +1660,89 @@ body { background: var(--k-bg); }
   font-size: 14px;
 }
 
+/* Pilares: a continuous learning path in the core black, white and red palette. */
+.study-shell .trail-controls {
+  display: grid;
+  grid-template-columns: minmax(180px, .8fr) minmax(220px, 1fr) auto auto;
+  align-items: end;
+  gap: 14px;
+  padding: 20px;
+}
+
+.study-shell .trail-controls .button-secondary {
+  min-height: 46px;
+  border-color: rgba(255, 23, 44, .5);
+  color: #fff;
+}
+
+.study-shell .trail-controls > details.v1-panel {
+  min-height: 46px;
+  margin: 0;
+  padding: 0;
+  border-color: rgba(255, 23, 44, .5);
+  border-radius: 999px;
+  background: rgba(12,12,14,.66);
+}
+
+.study-shell .trail-controls > details.v1-panel > summary {
+  display: flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  color: #fff;
+  cursor: pointer;
+  list-style: none;
+  white-space: nowrap;
+}
+
+.study-shell .trail-controls > details.v1-panel > summary::-webkit-details-marker { display: none; }
+.study-shell .trail-controls > details.v1-panel[open] { grid-column: 1 / -1; border-radius: 18px; padding: 18px; }
+
+.study-shell .ascent-trail {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(220px, .8fr) auto;
+  gap: 24px;
+  align-items: center;
+  padding: clamp(22px, 3vw, 32px);
+}
+
+.study-shell .ascent-trail h2 { color: #fff; font-size: clamp(28px, 3vw, 40px); }
+.study-shell .ascent-trail .progress-track { height: 8px; background: rgba(255,255,255,.12); }
+.study-shell .ascent-trail .progress-track span { background: linear-gradient(90deg, #d7071c, #ff172c); box-shadow: 0 0 18px rgba(255,23,44,.6); }
+
+.study-shell .pillar-weekly-target {
+  display: grid;
+  gap: 5px;
+  min-width: 190px;
+  padding: 15px 17px;
+  border: 1px solid rgba(255, 23, 44, .4);
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,23,44,.17), rgba(9,9,11,.54));
+}
+.study-shell .pillar-weekly-target span { color: #ff6675; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+.study-shell .pillar-weekly-target strong { color: #fff; font-size: 17px; letter-spacing: -.04em; }
+.study-shell .pillar-weekly-target small { color: #c7c1c5; line-height: 1.35; }
+
+.study-shell .trail-level summary { align-items: center; }
+.study-shell .pillar-level-progress { display: grid; gap: 6px; margin-top: 8px; }
+.study-shell .pillar-level-progress i { display: block; width: min(320px, 42vw); height: 5px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.12); }
+.study-shell .pillar-level-progress b { display: block; height: 100%; border-radius: inherit; background: #ff172c; box-shadow: 0 0 12px rgba(255,23,44,.58); }
+.study-shell .pillar-level-progress small { color: #bcb4b9; font-size: 12px; }
+
+.study-shell .chart-panel .recharts-area-area { filter: drop-shadow(0 0 5px rgba(255,23,44,.26)); }
+
+@media (max-width: 850px) {
+  .study-shell .trail-controls { grid-template-columns: 1fr 1fr; }
+  .study-shell .ascent-trail { grid-template-columns: 1fr; gap: 18px; }
+  .study-shell .pillar-weekly-target { min-width: 0; }
+}
+
+@media (max-width: 560px) {
+  .study-shell .trail-controls { grid-template-columns: 1fr; }
+  .study-shell .trail-controls .button-secondary { width: 100%; justify-content: center; }
+  .study-shell .pillar-level-progress i { width: min(100%, 280px); }
+}
+
 /* A single cinematic title treatment for every workspace module. */
 .study-shell .workspace-header {
   justify-content: space-between;
