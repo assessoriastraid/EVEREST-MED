@@ -25,7 +25,7 @@ export function RewardsView({ mode, objective, data, update }: {
   update: Update;
 }) {
   const [form, setForm] = useState<MilestoneForm | null>(null);
-  const [filter, setFilter] = useState<"all" | "middle" | "done">("all");
+  const [filter, setFilter] = useState<"all" | "pending" | "done">("all");
   const achievements = mode === "achievements";
   const noun = achievements ? "conquista" : "recompensa";
   const createLabel = achievements ? "Criar nova conquista" : "Criar recompensa";
@@ -47,12 +47,12 @@ export function RewardsView({ mode, objective, data, update }: {
         available: !reward.isClaimed && streak >= reward.requiredLevel,
         icon: Trophy,
       }));
-  const visible = cards.filter((card) =>
-    filter === "all" || (filter === "done" ? card.done : achievements ? !card.done : card.available),
-  );
+  const doneCount = cards.filter((card) => card.done).length;
+  const pendingCount = cards.length - doneCount;
+  const visible = filter === "all" ? cards : cards.filter((card) => card.done === (filter === "done"));
   const filters = [
     ["all", "Todas"],
-    ["middle", achievements ? "Em andamento" : "Disponíveis"],
+    ["pending", achievements ? "Em andamento" : "Pendentes"],
     ["done", achievements ? "Concluídas" : "Resgatadas"],
   ] as const;
 
@@ -96,10 +96,25 @@ export function RewardsView({ mode, objective, data, update }: {
           </button>
         )}
       />
-      <section className="metrics-grid three workbench-light" aria-label="Resumo">
-        <Metric label="Dias de constância" value={streak} />
-        <Metric label={achievements ? "Sessões concluídas" : "Disponíveis"} value={achievements ? sessions : cards.filter((card) => card.available).length} />
-        <Metric label={achievements ? "Conteúdos dominados" : "Resgatadas"} value={achievements ? mastery : cards.filter((card) => card.done).length} />
+      <section className={`metrics-grid ${achievements ? "four" : "three"} workbench-light`} aria-label="Resumo">
+        {achievements ? (
+          <>
+            <Metric label="Dias de constância" value={streak} />
+            <Metric label="Sessões concluídas" value={sessions} />
+            <Metric label="Conteúdos dominados" value={mastery} />
+            <Metric
+              label="Total de conquistas"
+              value={cards.length}
+              detail={`${doneCount} ${doneCount === 1 ? "concluída" : "concluídas"} · ${pendingCount} em andamento`}
+            />
+          </>
+        ) : (
+          <>
+            <Metric label="Recompensas criadas" value={cards.length} />
+            <Metric label="Pendentes" value={pendingCount} />
+            <Metric label="Resgatadas" value={doneCount} />
+          </>
+        )}
       </section>
       <div className="section-tabs awards-filters" role="group" aria-label={`Filtrar ${noun}s`}>
         {filters.map(([id, label]) => (
@@ -110,7 +125,9 @@ export function RewardsView({ mode, objective, data, update }: {
         <section className="awards-grid" aria-label={achievements ? "Conquistas" : "Recompensas"}>
           {visible.map((card) => {
             const current = Math.max(0, Math.min(card.value, card.target));
-            const status = card.done ? achievements ? "Concluído" : "Resgatada" : card.available ? "Disponível" : "Em andamento";
+            const status = card.done
+              ? (achievements ? "Concluído" : "Resgatada")
+              : (card.available ? "Pronta para resgatar" : "Em andamento");
             const Icon = card.icon;
             return (
               <article className="surface-panel award-card" data-reached={card.done || card.available} key={card.id}>
@@ -135,7 +152,7 @@ export function RewardsView({ mode, objective, data, update }: {
                     <span className="award-status" data-reached={card.done || card.available}>
                       {card.done && <Check size={14} aria-hidden="true" />}{current}/{card.target} · {status}
                     </span>
-                    {!achievements && <small>{card.target} {card.target === 1 ? "dia" : "dias"} de constância</small>}
+                    {!achievements && <small>Meta de {card.target} {card.target === 1 ? "dia de estudo" : "dias seguidos de estudo"}</small>}
                   </div>
                 </div>
                 {card.available && (
