@@ -5,10 +5,10 @@ import {
 import type { EssayRecord, StudyData } from "../hooks/useStudyData";
 import type { EssayDraft } from "../types";
 import { dateKey, displayDate, parseStudyDate } from "../utils/dates";
-import { normalizeEssay } from "../utils/essays";
 import { fromOrdinal, ordinal } from "../utils/journey";
 import { ChartPanel } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
+import "./dashboard.css";
 
 const tick = { fill: "#c5bfc4", fontSize: 12 };
 const dateDomain = [(min: number) => min - 1, (max: number) => max + 1] as const;
@@ -56,23 +56,14 @@ function Grades({ grades, unit, ceiling, target }: {
   );
 }
 
-export function EssayDashboard({ records, enabled, today }: {
+export function EssayProgress({ records, today }: {
   records: EssayRecord[];
-  enabled: boolean;
   today: string;
 }) {
   const [competence, setCompetence] = useState(-1);
-  if (!enabled) {
-    return (
-      <ChartPanel title="Redação">
-        <p className="dashboard-note">O módulo de Redação está desativado nesta jornada.</p>
-      </ChartPanel>
-    );
-  }
-  const grades = records.flatMap((raw) => {
-    const row = normalizeEssay(raw);
+  const grades = records.flatMap((row) => {
     const day = normalizeDay(row.date);
-    const legacyScore = (raw as unknown as EssayDraft).score;
+    const legacyScore = (row as unknown as EssayDraft).score;
     const score = competence === -1
       ? (row.scores?.reduce((total, value) => total + value, 0) ?? legacyScore)
       : row.scores?.[competence];
@@ -81,7 +72,7 @@ export function EssayDashboard({ records, enabled, today }: {
       : [];
   }).sort((a, b) => a.day - b.day);
   return (
-    <ChartPanel title="Redação" description="Evolução da nota total e das cinco competências.">
+    <ChartPanel title="Evolução das notas" description="Acompanhe a nota total e as cinco competências.">
       <label className="dashboard-unit">
         Nota exibida
         <select value={competence} onChange={(event) => setCompetence(Number(event.target.value))}>

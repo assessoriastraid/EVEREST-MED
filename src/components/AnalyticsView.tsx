@@ -8,10 +8,9 @@ import { dateKey, displayDate } from "../utils/dates";
 import { curriculum, indicators, questionSeries } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
 import { MethodDashboard } from "./MethodDashboard";
-import { EssayDashboard, MockDashboard } from "./DashboardAssessments";
+import { MockDashboard } from "./AssessmentCharts";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
-import "./dashboard.css";
 
 const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const format = (value: number) => number.format(value);
@@ -40,10 +39,9 @@ function LegendKey({ variant, children }: {
   return <span><i data-legend={variant} aria-hidden="true" />{children}</span>;
 }
 
-export function AnalyticsView({ data, objective, essaysEnabled }: {
+export function AnalyticsView({ data, objective }: {
   data: StudyData;
   objective: string;
-  essaysEnabled: boolean;
 }) {
   const [period, setPeriod] = useState<(typeof periods)[number]>(30);
   const [allSubjects, setAllSubjects] = useState(false);
@@ -71,14 +69,11 @@ export function AnalyticsView({ data, objective, essaysEnabled }: {
     <div className="dashboard-board screen-stack">
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
-        title="Dashboard"
-        description="Redação, Simulados, Questões, Método e Pilares."
+        title="Dashboards"
+        description="Simulados, Questões, Método e Pilares."
       />
 
-      <div className="dashboard-grid">
-        <EssayDashboard records={data.essays ?? []} enabled={essaysEnabled} today={today} />
-        <MockDashboard data={data} today={today} />
-      </div>
+      <MockDashboard data={data} today={today} />
 
       <section className="chart-panel dashboard-practice">
         <header className="dashboard-panel-header">
