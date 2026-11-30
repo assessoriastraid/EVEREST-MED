@@ -12,11 +12,11 @@ import {
   ChevronsUpDown,
   ClipboardCheck,
   House,
-  LibraryBig,
-  Mountain,
+  Layers3,
   Route,
   Timer,
   Trophy,
+  Gift,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ActiveTab } from "../types";
@@ -31,7 +31,8 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },
   { id: "errors", label: "Banco de erros", icon: ClipboardCheck },
-  { id: "rewards", label: "Conquistas", icon: Trophy },
+  { id: "achievements", label: "Conquistas", icon: Trophy },
+  { id: "rewards", label: "Recompensas", icon: Gift },
   { id: "reviews", label: "Revisões", icon: History },
   { id: "analytics", label: "Dashboard Geral", icon: ChartNoAxesCombined },
   { id: "admin", label: "Administrador", icon: Shield },
@@ -92,31 +93,38 @@ export function ApplicationShell({
       <div className="app-workspace">
         <div className="workspace-art-backdrop" aria-hidden="true" />
         <header className="workspace-header">
-          <strong className="study-page-label">
-            {navigation.find(({ id }) => id === activeTab)?.label}
-          </strong>
-          <button
-            className="everest-switch"
-            type="button"
-            onClick={onChooseEverest}
-            aria-label={`Minhas jornadas. Objetivo atual: ${objective}`}
-          >
-            <Mountain size={17} strokeWidth={1.7} aria-hidden="true" />
-            <span className="everest-switch-copy">
-              <small>Minhas jornadas</small>
-              <span>{objective}</span>
-            </span>
-            <ChevronsUpDown size={14} aria-hidden="true" />
-          </button>
           <button
             type="button"
-            className="workspace-signout"
-            onClick={onSignOut}
-            aria-label="Sair da conta"
+            className="workspace-brand"
+            onClick={() => onNavigate("dashboard")}
+            aria-label="EVERWESTY — início"
           >
-            <LogOut size={16} aria-hidden="true" />
-            <span>Sair</span>
+            <Brand />
           </button>
+          <div className="workspace-actions">
+            <button
+              className="everest-switch"
+              type="button"
+              onClick={onChooseEverest}
+              aria-label={`Minhas jornadas. Objetivo atual: ${objective}`}
+            >
+              <Layers3 size={17} strokeWidth={1.7} aria-hidden="true" />
+              <span className="everest-switch-copy">
+                <small>Minhas jornadas</small>
+                <span>{objective}</span>
+              </span>
+              <ChevronsUpDown size={14} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="workspace-signout"
+              onClick={onSignOut}
+              aria-label="Sair da conta"
+            >
+              <LogOut size={16} aria-hidden="true" />
+              <span>Sair</span>
+            </button>
+          </div>
         </header>
         {children}
       </div>

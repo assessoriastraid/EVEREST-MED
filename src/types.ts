@@ -198,6 +198,7 @@ export type ActiveTab =
   | "pillars"
   | "subjects"
   | "errors"
+  | "achievements"
   | "rewards"
   | "calendar"
   | "questions"
