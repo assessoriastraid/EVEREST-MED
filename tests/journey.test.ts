@@ -32,6 +32,15 @@ test("calendário real com ano bissexto e prazo vencido", () => {
   });
   assert.equal(capacity(plan, "2024-03-04").minutes, 0);
 });
+test("interpreta cabeçalhos Markdown e listas simples abaixo do pilar", () => {
+  const result = parseCurriculum(
+    "## **Matéria: Astronomia**\r\n### Pilar 1: Observação\r\n- Lua\r\n• Planetas\r\n2. Estrelas",
+    [],
+  );
+  assert.deepEqual(result.errors, []);
+  assert.deepEqual(result.subjects[0].levels[0].sublevels, ["Lua", "Planetas", "Estrelas"]);
+  assert.equal(parseCurriculum("- Lua\n" + template, []).errors.length, 1);
+});
 test("todos os níveis, perda de sequência e descanso", () => {
   const d = { ...data, attendanceHistory: {} as Record<string, string> };
   const start = ordinal("2024-02-01");

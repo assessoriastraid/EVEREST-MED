@@ -1,28 +1,36 @@
 import type { SubjectInfo } from "../data/subjectPillarsData";
 export const template =
-  "Matéria: Matemática\nPilar 1 — Fundamentos aritméticos\nSubpilar 1 — Operações básicas\nSubpilar 2 — Frações";
+  "Matéria: Aritmética prática\nPilar 1 — Fundamentos aritméticos\n- Operações básicas\n- Frações";
 export function parseCurriculum(text: string, existing: SubjectInfo[]) {
   const subjects: SubjectInfo[] = [],
     errors: string[] = [];
   let subject: SubjectInfo | undefined,
     pillar: SubjectInfo["levels"][number] | undefined;
   for (const [index, raw] of text.split(/\r?\n/).entries()) {
-    const line = raw
-      .trim()
-      .replace(/^(?:#{1,6}\s+|[-*+]\s+|\d+[.)]\s+)/, "")
+    const marker = /^(#{1,6}|[-*+•]|\d+[.)])\s+/.exec(raw.trim());
+    const line = raw.trim()
+      .slice(marker?.[0].length ?? 0)
       .replace(/\*\*/g, "")
       .trim();
     if (!line) continue;
-    const match =
-      /^(mat[ée]ria|pilar|subpilar)\s*(\d+)?\s*[:—–-]\s*(.+)$/i.exec(line);
+    const labeled =
+      /^(mat[ée]ria|pilar|subpilar)\s*(\d+)?\s*[:—–-]\s*(\S.*)$/i.exec(line);
+    const isListItem = marker && !marker[1].startsWith("#");
+    const canUseListItem =
+      isListItem && pillar && !/^(mat[ée]ria|pilar|subpilar)\b/i.test(line);
+    const item = labeled
+      ? { tag: labeled[1], order: labeled[2], title: labeled[3] }
+      : canUseListItem
+        ? { tag: "subpilar", order: undefined, title: line }
+        : null;
     const fail = (message: string) =>
       errors.push("Linha " + (index + 1) + " · " + message);
-    if (!match) {
-      fail("Formato desconhecido");
+    if (!item) {
+      fail("Use Matéria:, Pilar ou Subpilar. Listas entram como subpilares após um pilar.");
       pillar = undefined;
       continue;
     }
-    const [, tag, order, title] = match;
+    const { tag, order, title } = item;
     if (/^mat/i.test(tag)) {
       pillar = undefined;
       if (
@@ -49,7 +57,7 @@ export function parseCurriculum(text: string, existing: SubjectInfo[]) {
         continue;
       }
       const level = Number(order || subject.levels.length + 1);
-      if (level < 1 || subject.levels.some((p) => p.level === level)) {
+      if (!Number.isSafeInteger(level) || level < 1 || subject.levels.some((p) => p.level === level)) {
         fail("Posição de pilar inválida ou duplicada");
         continue;
       }

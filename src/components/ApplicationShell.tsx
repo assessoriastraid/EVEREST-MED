@@ -2,7 +2,6 @@ import { Brand } from "./Brand";
 import type { ReactNode } from "react";
 import {
   ArrowLeft,
-  ArrowRight,
   CalendarDays,
   ListChecks,
   PenLine,
@@ -46,9 +45,7 @@ export function ApplicationShell({
   activeTab,
   onNavigate,
   canGoBack,
-  canGoForward,
   onBack,
-  onForward,
   objective,
   onChooseEverest,
   onSignOut,
@@ -59,9 +56,7 @@ export function ApplicationShell({
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
   canGoBack: boolean;
-  canGoForward: boolean;
   onBack: () => void;
-  onForward: () => void;
   objective: string;
   onChooseEverest: () => void;
   onSignOut: () => void;
@@ -112,30 +107,16 @@ export function ApplicationShell({
             <Brand />
           </button>
           <div className="workspace-actions">
-            <div
-              className="workspace-history"
-              role="group"
-              aria-label="Histórico de telas"
+            <button
+              type="button"
+              className="workspace-back"
+              aria-label="Voltar"
+              title="Voltar"
+              onClick={onBack}
+              disabled={!canGoBack}
             >
-              <button
-                type="button"
-                aria-label="Voltar"
-                title="Voltar"
-                onClick={onBack}
-                disabled={!canGoBack}
-              >
-                <ArrowLeft size={18} aria-hidden="true" />
-              </button>
-              <button
-                type="button"
-                aria-label="Avançar"
-                title="Avançar"
-                onClick={onForward}
-                disabled={!canGoForward}
-              >
-                <ArrowRight size={18} aria-hidden="true" />
-              </button>
-            </div>
+              <ArrowLeft size={18} aria-hidden="true" />
+            </button>
             <button
               className="everest-switch"
               type="button"

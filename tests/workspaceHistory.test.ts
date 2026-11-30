@@ -5,25 +5,30 @@ import {
   workspaceHistory,
 } from "../src/utils/workspaceHistory";
 
-test("volta de Conteúdos para Pilares e avança para Conteúdos", () => {
+test("volta uma tela por toque e mantém o Início como limite", () => {
   const start = initialWorkspaceHistory;
   assert.equal(workspaceHistory(start, { type: "back" }), start);
   const pillars = workspaceHistory(start, { type: "open", tab: "pillars" });
   const contents = workspaceHistory(pillars, { type: "open", tab: "subjects" });
   const back = workspaceHistory(contents, { type: "back" });
-  assert.equal(back.entries[back.index].tab, "pillars");
-  assert.deepEqual(workspaceHistory(back, { type: "forward" }), contents);
-  assert.equal(workspaceHistory(contents, { type: "forward" }), contents);
+  assert.deepEqual(back, pillars);
+  assert.deepEqual(workspaceHistory(back, { type: "back" }), start);
 });
 
-test("reabrir a aba atual preserva o histórico e uma nova aba troca o destino", () => {
+test("voltar fecha a importação primeiro e mantém a aba Pilares", () => {
   const pillars = workspaceHistory(initialWorkspaceHistory, { type: "open", tab: "pillars" });
-  const contents = workspaceHistory(pillars, { type: "open", tab: "subjects" });
-  const back = workspaceHistory(contents, { type: "back" });
-  assert.equal(workspaceHistory(back, { type: "open", tab: "pillars" }), back);
-  const calendar = workspaceHistory(back, { type: "open", tab: "calendar" });
-  assert.equal(calendar.entries[calendar.index].tab, "calendar");
-  assert.equal(workspaceHistory(calendar, { type: "forward" }), calendar);
+  const importing = workspaceHistory(pillars, { type: "open-pillar-panel", panel: "import" });
+  assert.equal(importing.at(-1)?.panel, "import");
+  assert.equal(workspaceHistory(importing, { type: "open", tab: "pillars" }), importing);
+  assert.deepEqual(workspaceHistory(importing, { type: "back" }), pillars);
+});
+
+test("fecha primeiro o painel de Pilares aberto mais recentemente", () => {
+  const pillars = workspaceHistory(initialWorkspaceHistory, { type: "open", tab: "pillars" });
+  const importing = workspaceHistory(pillars, { type: "open-pillar-panel", panel: "import" });
+  const chart = workspaceHistory(importing, { type: "open-pillar-panel", panel: "chart" });
+  assert.equal(chart.at(-1)?.panel, "chart");
+  assert.deepEqual(workspaceHistory(chart, { type: "back" }), importing);
 });
 
 test("restaura o conteúdo original ao voltar no Método", () => {
@@ -38,6 +43,6 @@ test("restaura o conteúdo original ao voltar no Método", () => {
     topicId: "second-topic",
   });
   const back = workspaceHistory(second, { type: "back" });
-  assert.equal(back.entries[back.index].topicId, "first-topic");
-  assert.deepEqual(workspaceHistory(back, { type: "forward" }), second);
+  assert.equal(back.at(-1)?.topicId, "first-topic");
+  assert.deepEqual(back, first);
 });
