@@ -272,11 +272,6 @@ function StudyWorkspace({
         tabIndex={-1}
       >
         {notice}
-        {activeTab !== "dashboard" && (
-          <div className="workspace-page-title">
-            <span>EVERESTY · {objective}</span>
-          </div>
-        )}
         <Suspense fallback={<Loading />}>
           <div className="page-content" key={activeTab}>
             {activeTab === "dashboard" && (
@@ -312,6 +307,9 @@ function StudyWorkspace({
             {activeTab === "reviews" && <Reviews data={data} update={update} />}
             {activeTab === "questions" && (
               <>
+                <span className="section-eyebrow workspace-module-eyebrow">
+                  EVERWESTY · {objective}
+                </span>
                 <h1>Prática e desempenho</h1>
                 <QuestionsTrackerModule
                   topics={data.topics}
@@ -333,6 +331,7 @@ function StudyWorkspace({
             )}
             {activeTab === "admin" && access.owner && (
               <section className="v1-panel">
+                <span className="section-eyebrow">EVERESTY · {objective}</span>
                 <h1>Gestão da jornada</h1>
                 <AdminUsers />
                 <MethodParameters
