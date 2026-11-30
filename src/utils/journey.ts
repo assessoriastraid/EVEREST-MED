@@ -1,6 +1,7 @@
 import { masteryEvidence, reviewQueue } from "./retention";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey } from "./dates";
+import { currentPacDraft, pacDuration, pacStages, studyContentKey } from "./pac";
 export type Plan = {
   start: string;
   end: string;
@@ -100,10 +101,7 @@ export function attendance(data: StudyData, today = dateKey()) {
   };
 }
 export function curriculum(data: StudyData) {
-  const normalize = (s: string) =>
-    s.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
-  const key = (s: string, n: string) =>
-    JSON.stringify([normalize(s), normalize(n)]);
+  const key = studyContentKey;
   const items = new Map<
     string,
     { id?: string; subjectName: string; level: number; weight: number }
@@ -130,8 +128,7 @@ export function indicators(data: StudyData, today = dateKey()) {
   const weight = items.reduce((n, t) => n + t.weight, 0),
     remainingWeight = pending.reduce((n, t) => n + t.weight, 0);
   const time = data.plan ? capacity(data.plan, today) : null;
-  const cycle =
-    Object.values(data.stepDurations).reduce((a, b) => a + b, 0) / 3600;
+  const cycle = pacDuration / 3600;
   const attempts = new Map<string, { count: number; approved: boolean }>();
   for (const s of data.fiveStepSessions) {
     if (s.interrupted) continue;
@@ -168,7 +165,7 @@ export function indicators(data: StudyData, today = dateKey()) {
   const firstPass = new Map<string, string>();
   for (const s of data.fiveStepSessions)
     if (
-      s.passedValidation &&
+      s.passedValidation && !s.interrupted &&
       (!firstPass.has(s.topicId) || firstPass.get(s.topicId)! > s.date)
     )
       firstPass.set(s.topicId, s.date);
@@ -201,7 +198,7 @@ export function indicators(data: StudyData, today = dateKey()) {
 
 export function questionEntries(data: StudyData) {
   const cycles = data.fiveStepSessions
-    .filter((s) => Array.isArray(s.answered))
+    .filter((s) => !s.pac && Array.isArray(s.answered))
     .map((s) => {
       const answered = s.answered!.reduce((sum, n) => sum + n, 0);
       const attemptedSteps = s.stageSeconds?.length ?? 5;
@@ -217,10 +214,39 @@ export function questionEntries(data: StudyData) {
         correct: s.step3Correct + s.step4Correct + s.step5Correct,
         omitted: Math.max(0, planned - answered),
         method: true,
-        notes: "Método · " + s.topicName,
+        notes: "Ciclo de estudo · " + s.topicName,
       };
     })
     .filter((s) => s.count + s.omitted > 0);
+  const draft = currentPacDraft(data);
+  const pacAttempts = data.fiveStepSessions.flatMap((session) => session.pac ? [{
+    id: session.id, topicId: session.topicId, topicName: session.topicName, date: session.date, stages: session.pac.stages,
+  }] : []);
+  // Confirmed stages are visible immediately, using the same IDs once archived.
+  if (draft && data.methodDraft?.version === 1) {
+    pacAttempts.push({
+      id: draft.id,
+      topicId: draft.topicId,
+      topicName: data.topics.find((topic) => topic.id === draft.topicId)?.name ?? "Conteúdo arquivado",
+      date: dateKey(),
+      stages: draft.records,
+    });
+  }
+  const pacQuestions = pacAttempts.flatMap((attempt) => attempt.stages.flatMap((record, step) => {
+    if (!record.questions || !pacStages[step]?.goal) return [];
+    return [{
+      id: `${attempt.id}:etapa:${step + 1}`,
+      date: record.date ?? attempt.date,
+      topicId: attempt.topicId,
+      count: record.questions.answered,
+      correct: record.questions.correct,
+      omitted: pacStages[step].goal - record.questions.answered,
+      minutes: record.elapsed / 60,
+      source: `PAC · ${pacStages[step].name}`,
+      method: true,
+      notes: record.notes || attempt.topicName,
+    }];
+  }));
   const assessments = (data.assessments ?? []).flatMap((a) =>
     (a.areas ?? []).map((area, i) => ({
       id: a.id + "." + i,
@@ -232,10 +258,11 @@ export function questionEntries(data: StudyData) {
       notes: a.name + " · " + area.name,
     })),
   );
-  const derived = new Set([...cycles, ...assessments].map((r) => r.id));
+  const derived = new Set([...cycles, ...pacQuestions, ...assessments].map((r) => r.id));
   return [
     ...data.questionHistory.filter((r) => !derived.has(r.id)),
     ...cycles,
+    ...pacQuestions,
     ...assessments,
   ].sort((a, b) => b.date.localeCompare(a.date));
 }

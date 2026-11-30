@@ -1,274 +1,381 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import {
+  BookOpen, Check, CircleAlert, Focus, PauseOctagon, Play, RotateCcw,
+  ScanLine, ShieldCheck, Swords, Workflow,
+} from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { FiveStepSession } from "../types";
-import { dateKey } from "../utils/dates";
-export type ProtocolDraft = {
-  id: string;
-  topicId: string;
+import { displayDate } from "../utils/dates";
+import {
+  currentPacDraft, pacAttempt, pacClock, pacContent, pacDuration, pacStages, pacValidation,
+  type PacAction, type PacStageInput,
+} from "../utils/pac";
+import { Modal } from "./ui/WorkspaceUI";
+import { clearPacInput, PacStageForm, savedPacInput } from "./PacStageForm";
+import "./pac.css";
+
+export type Update = (fn: (data: StudyData) => StudyData) => void;
+
+const icons = [BookOpen, Workflow, ScanLine, Focus, ShieldCheck];
+const stageNumber = (index: number) => String(index + 1).padStart(2, "0");
+const timerText = (seconds: number) =>
+  `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+const percent = (correct: number, answered: number | undefined) =>
+  answered ? `${(100 * correct / answered).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";
+const resultText = (session: FiveStepSession) => session.interrupted
+  ? "Ciclo interrompido"
+  : session.passedValidation ? "Conhecimento validado" : "Validação não alcançada";
+
+function Progression({ step, state, interrupted }: {
   step: number;
-  started: number;
-  stageStart: number;
-  durations: number[];
-  times: number[];
-  notes: string;
-  answered: number[];
-  correct: number[];
-  strict: boolean;
-  threshold?: number;
-};
-const labels = [
-  "Aquisição",
-  "Compreensão",
-  "Diagnóstico",
-  "Recuperação",
-  "Validação",
-];
-const prompts = [
-  "Estude o conteúdo com seus materiais.",
-  "Explique o que aprendeu com suas palavras.",
-  "Registre as 10 questões de diagnóstico.",
-  "Trabalhe nas dificuldades com 10 questões direcionadas.",
-  "Resolva 20 questões inéditas sem consulta.",
-];
-export type Update = (fn: (d: StudyData) => StudyData) => void;
-export function Protocol({
-  data,
-  update,
-  selected,
-}: {
-  data: StudyData;
-  update: Update;
-  selected: string | null;
+  state: "ready" | "running" | "recording";
+  interrupted?: number;
 }) {
-  const d = data.methodDraft;
-  const [id, setId] = useState(selected ?? data.topics[0]?.id ?? "");
-  const [strict, setStrict] = useState(true);
-  const [now, setNow] = useState(Date.now);
-  const [reason, setReason] = useState("");
-  useEffect(() => {
-    if (!d) return;
-    const timer = setInterval(() => setNow(Date.now()), 500);
-    return () => clearInterval(timer);
-  }, [d?.id]);
-  const begin = () => {
-    if (!id) return;
-    const t = Date.now();
-    setNow(t);
-    update((c) =>
-      c.methodDraft
-        ? c
-        : {
-            ...c,
-            methodDraft: {
-              id: crypto.randomUUID(),
-              topicId: id,
-              step: 0,
-              started: t,
-              stageStart: t,
-              durations: [1, 2, 3, 4, 5].map((k) => data.stepDurations[k]),
-              times: [],
-              notes: "",
-              answered: [0, 0, 0],
-              correct: [0, 0, 0],
-              threshold: data.threshold ?? 0.8,
-              strict,
-            },
-          },
-    );
-  };
-  const change = (patch: Partial<ProtocolDraft>) =>
-    update((c) =>
-      c.methodDraft?.id === d?.id
-        ? { ...c, methodDraft: { ...d!, ...patch } }
-        : c,
-    );
-  const advance = (interrupted?: string) =>
-    update((c) => {
-      const x = c.methodDraft;
-      if (!x || x.id !== d?.id || x.step !== d.step) return c;
-      const stamp = Date.now(),
-        elapsed = Math.max(0, Math.floor((stamp - x.stageStart) / 1000)),
-        times = [...x.times, elapsed];
-      if (!interrupted && x.step < 4)
-        return {
-          ...c,
-          methodDraft: { ...x, times, stageStart: stamp, step: x.step + 1 },
-        };
-      const topic = c.topics.find((t) => t.id === x.topicId);
-      if (!topic) return c;
-      const passed =
-        !interrupted &&
-        x.correct[2] / 20 >= (x.threshold ?? 0.8) &&
-        (!x.strict || (x.answered[2] === 20 && elapsed <= x.durations[4]));
-      const date = dateKey(),
-        session: FiveStepSession = {
-          id: x.id,
-          date,
-          topicId: topic.id,
-          topicName: topic.name,
-          passedValidation: passed,
-          recordedAt: stamp,
-          reviewIntervals: [...(data.reviewIntervals ?? [7, 30])],
-          elapsedSeconds: times.reduce((a, b) => a + b, 0),
-          stageSeconds: times,
-          answered: x.answered,
-          step3Correct: x.correct[0],
-          step4Correct: x.correct[1],
-          step5Correct: x.correct[2],
-          feynmanNotes: x.notes,
-          interrupted,
-          ...{
-            parameters: {
-              strict: x.strict,
-              durations: x.durations,
-              minimum: x.threshold ?? 0.8,
-            },
-          },
-        };
-      const count = x.answered.reduce((a, b) => a + b, 0),
-        correct = x.correct.reduce((a, b) => a + b, 0);
-      return {
-        ...c,
-        methodDraft: undefined,
-        fiveStepSessions: [session, ...c.fiveStepSessions],
-        topics: c.topics.map((t) =>
-          t.id !== x.topicId
-            ? t
-            : {
-                ...t,
-                status: interrupted
-                  ? t.status
-                  : passed
-                    ? "Dominado"
-                    : "Estudando",
-                lastStudyDate: date,
-                feynmanExplanation: x.notes,
-                questionsSolved: (t.questionsSolved || 0) + count,
-                questionsCorrect: (t.questionsCorrect || 0) + correct,
-              },
-        ),
-      };
-    });
-  const ix = (d?.step ?? 0) - 2,
-    max = ix === 2 ? 20 : 10;
-  const left = d
-    ? Math.max(0, d.durations[d.step] - Math.floor((now - d.stageStart) / 1000))
-    : 0;
   return (
-    <section className="v1-panel">
-      <span className="section-eyebrow">EVERESTY · MEDICINA</span>
-      <h1>Ciclo de treinamento</h1>
-      {!d ? (
-        <>
-          <label>
-            Conteúdo
-            <select value={id} onChange={(e) => setId(e.target.value)}>
-              {data.topics.map((t) => (
-                <option value={t.id} key={t.id}>
-                  {t.subjectName} · {t.name}
-                </option>
-              ))}
-            </select>
-          </label>
-          <label>
-            <input
-              type="checkbox"
-              checked={strict}
-              onChange={(e) => setStrict(e.target.checked)}
-            />{" "}
-            Validação em modo rígido
-          </label>
-          <button disabled={!id} onClick={begin}>
-            Iniciar treinamento
-          </button>
-        </>
-      ) : (
-        <form
-          onSubmit={(e) => {
-            e.preventDefault();
-            advance();
-          }}
-        >
-          <small>
-            Etapa {d.step + 1} de 5 ·{" "}
-            {data.topics.find((t) => t.id === d.topicId)?.name}
-          </small>
-          <h2>{labels[d.step]}</h2>
-          <p>{prompts[d.step]}</p>
-          <strong className="clock-face">
-            {Math.floor(left / 60)}:{String(left % 60).padStart(2, "0")}
-          </strong>
-          {d.step === 1 && (
-            <label>
-              Autoexplicação
-              <textarea
-                required
-                value={d.notes}
-                onChange={(e) => change({ notes: e.target.value })}
-              />
-            </label>
-          )}
-          {ix >= 0 && (
-            <>
-              {(["answered", "correct"] as const).map((key, i) => (
-                <label key={key}>
-                  {i ? "Acertos" : "Questões respondidas"}
-                  <input
-                    type="number"
-                    min={0}
-                    max={i ? d.answered[ix] : max}
-                    required
-                    value={d[key][ix]}
-                    onChange={(e) =>
-                      change({
-                        [key]: d[key].map((v, j) =>
-                          j === ix ? Number(e.target.value) : v,
-                        ),
-                      })
-                    }
-                  />
-                </label>
-              ))}
-              <p>{max - d.answered[ix]} omissões</p>
-            </>
-          )}
-          <button>
-            {d.step === 4 ? "Validar conhecimento" : "Concluir etapa"}
-          </button>
-          <details>
-            <summary>Interromper sessão</summary>
-            <label>
-              Motivo
-              <input
-                value={reason}
-                onChange={(e) => setReason(e.target.value)}
-              />
-            </label>
-            <button
-              type="button"
-              disabled={!reason.trim()}
-              onClick={() => {
-                advance(reason.trim());
-                setReason("");
-              }}
-            >
-              Registrar interrupção
-            </button>
-          </details>
-        </form>
+    <ol className="pac-progression" aria-label="Etapas do protocolo">
+      {pacStages.map((stage, index) => {
+        const status = index === interrupted ? "interrupted"
+          : index < step ? "done" : index === step ? state : "future";
+        const label = {
+          interrupted: "Interrompida", done: "Concluída", ready: "Aguardando início",
+          running: "Em execução", recording: "Aguardando registro", future: "Aguardando vez",
+        }[status];
+        const Icon = status === "done" ? Check : status === "interrupted" ? PauseOctagon : icons[index];
+        return (
+          <li key={stage.name} data-state={status} aria-current={index === step ? "step" : undefined}>
+            <span className="pac-step-mark"><Icon size={17} aria-hidden="true" /></span>
+            <div><span>{stage.name}</span><small>{label}</small></div>
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+function Result({ session, attempt, onRetry, onClose }: {
+  session: FiveStepSession;
+  attempt: number;
+  onRetry?: () => void;
+  onClose: () => void;
+}) {
+  const answered = session.answered?.reduce((total, value) => total + value, 0);
+  const correct = session.step3Correct + session.step4Correct + session.step5Correct;
+  const metrics = [
+    ["Tempo líquido investido", session.elapsedSeconds == null ? "—" : timerText(session.elapsedSeconds)],
+    ["Questões respondidas", answered ?? "—"],
+    ["Acertos", correct],
+    ["Erros", answered == null ? "—" : Math.max(0, answered - correct)],
+    ["Aproveitamento geral", percent(correct, answered)],
+    ["Aproveitamento na validação", percent(session.step5Correct, session.answered?.[2])],
+  ];
+  const passed = session.passedValidation;
+  const ResultIcon = passed ? ShieldCheck : CircleAlert;
+  return (
+    <section className="pac-result" data-passed={passed} aria-labelledby="pac-result-title">
+      <ResultIcon size={42} strokeWidth={1.4} aria-hidden="true" />
+      <span className="pac-kicker">Tentativa {attempt} · {displayDate(session.date)}</span>
+      <h2 id="pac-result-title" tabIndex={-1}>{resultText(session)}</h2>
+      <p className="pac-result-topic">
+        {session.pac?.subjectName && <span>{session.pac.subjectName} · </span>}
+        {session.topicName}
+      </p>
+      <dl className="pac-result-metrics">
+        {metrics.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+      </dl>
+      {session.interrupted ? <p>Motivo da interrupção · {session.interrupted}</p> : session.pac && (
+        <ul className="pac-criteria" aria-label="Critérios de validação">
+          {pacValidation(session.pac.stages[4]).map((criterion) => (
+            <li key={criterion.label} data-met={criterion.passed}>
+              {criterion.passed ? <Check size={16} aria-hidden="true" /> : <CircleAlert size={16} aria-hidden="true" />}
+              {criterion.label}<span>{criterion.passed ? "Atingido" : "Pendente"}</span>
+            </li>
+          ))}
+        </ul>
       )}
-      <h2>Histórico</h2>
-      {!data.fiveStepSessions.length && <p>Nenhum ciclo registrado.</p>}
-      {data.fiveStepSessions.map((s) => (
-        <p key={s.id}>
-          {s.date} · {s.topicName} ·{" "}
-          {s.interrupted
-            ? "Interrompido"
-            : s.passedValidation
-              ? "Validado"
-              : "Reiniciar ciclo"}
-        </p>
-      ))}
+      {!passed && !session.interrupted && <p>Use os primeiros 20 minutos da próxima tentativa para corrigir as dificuldades identificadas.</p>}
+      {!!session.pac?.stages.length && (
+        <details className="pac-attempt-log">
+          <summary>Registros das etapas</summary>
+          <ol>
+            {session.pac.stages.map((record, index) => (
+              <li key={pacStages[index].name}>
+                <strong>{pacStages[index].name} · {timerText(record.elapsed)}</strong>
+                {record.questions && (
+                  <span>
+                    {record.questions.answered} respondidas · {record.questions.correct} acertos · {record.questions.answered - record.questions.correct} erros · {pacStages[index].goal - record.questions.answered} não respondidas
+                  </span>
+                )}
+                {record.notes && <p>{record.notes}</p>}
+              </li>
+            ))}
+          </ol>
+        </details>
+      )}
+      <div className="pac-actions">
+        {onRetry && <button type="button" className="pac-primary" onClick={onRetry}><RotateCcw size={17} aria-hidden="true" /> Iniciar nova tentativa</button>}
+        <button type="button" className="pac-secondary" onClick={onClose}>Escolher conteúdo</button>
+      </div>
     </section>
+  );
+}
+
+export function Protocol({ data, objective, selected, dispatch }: {
+  data: StudyData;
+  objective: string;
+  selected: string | null;
+  dispatch: (action: PacAction) => void;
+}) {
+  const choices = useMemo(() => pacContent(data), [data.topics, data.pillarsData]);
+  const [choiceKey, setChoiceKey] = useState(() => choices.find((entry) => entry.topic.id === selected)?.key ?? "");
+  const [resultId, setResultId] = useState("");
+  const [interruptOpen, setInterruptOpen] = useState(false);
+  const [reason, setReason] = useState("");
+  const [now, setNow] = useState(Date.now);
+  const contentRef = useRef<HTMLDivElement>(null);
+  const focusAfterAdvance = useRef(false);
+  const draft = currentPacDraft(data);
+  const chosen = choices.find((entry) => entry.key === choiceKey) ?? choices[0];
+  const active = draft ? choices.find((entry) => entry.topic.id === draft.topicId) : chosen;
+  const result = !draft ? data.fiveStepSessions.find((session) => session.id === resultId) : undefined;
+  const step = draft?.records.length ?? 0;
+  const stage = pacStages[step];
+  const { phase, elapsed, remaining, finishedOnTime } = pacClock(draft, Math.max(now, draft?.clock?.startedAt ?? 0));
+  const priorSeconds = draft?.records.reduce((sum, record) => sum + record.elapsed, 0) ?? 0;
+  const lastFailed = active && data.fiveStepSessions.find((session) => session.topicId === active.topic.id && !session.interrupted);
+  const recovery = step === 3 ? draft?.records[2] : undefined;
+  const startedAt = draft?.clock?.startedAt;
+  const finishedAt = draft?.clock?.finishedAt;
+
+  useEffect(() => {
+    if (startedAt == null || finishedAt != null) return;
+    const deadline = startedAt + stage.seconds * 1000;
+    let interval: ReturnType<typeof setInterval> | undefined;
+    const refresh = () => {
+      const timestamp = Date.now();
+      setNow(timestamp);
+      if (timestamp >= deadline && interval != null) clearInterval(interval);
+    };
+    refresh();
+    if (Date.now() < deadline) interval = setInterval(refresh, 200);
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      if (interval != null) clearInterval(interval);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, [startedAt, finishedAt, stage.seconds]);
+
+  useEffect(() => {
+    if (result || focusAfterAdvance.current) {
+      focusAfterAdvance.current = false;
+      contentRef.current?.scrollIntoView({ block: "start" });
+      contentRef.current?.querySelector<HTMLElement>(result ? "h2" : ".pac-play")?.focus({ preventScroll: true });
+    }
+  }, [result?.id, step]);
+
+  const subject = chosen?.topic.subjectName ?? "";
+  const subjects = [...new Set(choices.map((entry) => entry.topic.subjectName))];
+  const subjectChoices = choices.filter((entry) => entry.topic.subjectName === subject);
+  const pillars = [...new Map(subjectChoices.map((entry) => [entry.topic.level, entry.pillar]))];
+  const subpillars = subjectChoices.filter((entry) => entry.topic.level === chosen?.topic.level);
+
+  function play() {
+    if (!active && !draft) return;
+    const at = Date.now();
+    setNow(at);
+    dispatch({
+      type: "play",
+      id: draft?.id ?? crypto.randomUUID(),
+      step,
+      at,
+      topic: active ? { ...active.topic, id: active.topic.id ?? crypto.randomUUID() } : undefined,
+    });
+  }
+
+  function confirm(input: PacStageInput) {
+    if (!draft) return;
+    focusAfterAdvance.current = true;
+    if (step === 4) setResultId(draft.id);
+    else if (active) setChoiceKey(active.key);
+    dispatch({ type: "confirm", id: draft.id, step, at: Date.now(), input, reviewIntervals: [...(data.reviewIntervals ?? [7, 30])] });
+    clearPacInput(draft.id, step);
+  }
+
+  function interrupt() {
+    if (!draft || !reason.trim()) return;
+    if (active) setChoiceKey(active.key);
+    setResultId(draft.id);
+    dispatch({
+      type: "interrupt", id: draft.id, step, at: Date.now(), reason,
+      input: phase === "recording" ? savedPacInput(draft.id, step) ?? draft.pendingInput : undefined,
+    });
+    clearPacInput(draft.id, step);
+    setInterruptOpen(false);
+    setReason("");
+  }
+
+  function selectFirst(predicate: (choice: NonNullable<typeof chosen>) => boolean) {
+    setChoiceKey(choices.find(predicate)?.key ?? "");
+  }
+
+  const shownStep = result
+    ? result.interrupted ? Math.max(0, (result.stageSeconds?.length ?? 1) - 1) : pacStages.length
+    : step;
+  const retryTarget = result && choices.find((entry) => entry.topic.id === result.topicId);
+  const attemptNumber = result
+    ? result.pac?.attempt ?? Math.max(1, data.fiveStepSessions.filter((item) => item.topicId === result.topicId).reverse().findIndex((item) => item.id === result.id) + 1)
+    : draft?.attempt ?? (active?.topic.id ? pacAttempt(data.fiveStepSessions, active.topic.id) : 1);
+  return (
+    <div className="pac-board">
+      <header className="pac-hero">
+        <div>
+          <span className="pac-kicker">EVERWESTY · {objective}</span>
+          <h1>Ascensão <em>Cognitiva</em></h1>
+          <p>Protocolo de Ascensão Cognitiva</p>
+        </div>
+        <div className="pac-identity"><Swords size={25} strokeWidth={1.35} aria-hidden="true" /><strong>PAC</strong><span>70 min · 40 questões</span></div>
+      </header>
+
+      <Progression step={shownStep} state={phase} interrupted={result?.interrupted ? shownStep : undefined} />
+
+      <div ref={contentRef} className="pac-content">
+        {result ? (
+          <Result session={result} attempt={attemptNumber} onClose={() => setResultId("")}
+            onRetry={retryTarget && !result.passedValidation ? () => {
+              setChoiceKey(retryTarget.key);
+              focusAfterAdvance.current = true;
+              setResultId("");
+            } : undefined} />
+        ) : (
+          <section className="pac-workbench" aria-label="Execução do protocolo">
+            <div className="pac-timer-pane">
+              <div className="pac-timer-heading">
+                <span className="pac-kicker">Etapa {stageNumber(step)} / 05</span>
+                <h2>{stage.name}</h2>
+              </div>
+              <div className="pac-clock" data-phase={phase} data-ending={phase === "running" && remaining <= 15}
+                style={{ "--pac-remaining": `${Math.min(100, 100 * remaining / stage.seconds)}%` } as CSSProperties}>
+                <div className="pac-clock-inner">
+                  <span className="pac-clock-status" role="status">
+                    {phase === "ready" ? "Aguardando PLAY" : phase === "running" ? "Em execução" : "Registro pendente"}
+                  </span>
+                  <strong role="timer">{timerText(remaining)}</strong>
+                  <span>Tempo restante</span>
+                </div>
+              </div>
+              <div className="pac-actions">
+                {phase === "ready" && (
+                  <button type="button" className="pac-primary pac-play" disabled={!active && !draft} onClick={play}>
+                    <Play size={19} fill="currentColor" aria-hidden="true" /> PLAY
+                  </button>
+                )}
+                {phase === "running" && step === 4 && draft && (
+                  <button type="button" className="pac-primary" onClick={() => {
+                    const at = Date.now();
+                    setNow(at);
+                    dispatch({ type: "finish", id: draft.id, step, at });
+                  }}><Check size={18} aria-hidden="true" /> Terminei o exercício</button>
+                )}
+                {draft && (
+                  <button type="button" className="pac-secondary" onClick={() => setInterruptOpen(true)}>
+                    <PauseOctagon size={17} aria-hidden="true" /> Interromper
+                  </button>
+                )}
+                {phase === "recording" && (
+                  <a className="pac-log-link" href="#pac-stage-log">Preencher registro</a>
+                )}
+              </div>
+            </div>
+
+            <div className="pac-instructions" key={step}>
+              <div className="pac-topic">
+                <span className="pac-kicker">Tentativa {attemptNumber}</span>
+                {!draft && chosen ? (
+                  <div className="pac-selectors">
+                    <label>Matéria
+                      <select value={subject} onChange={(event) => selectFirst((entry) => entry.topic.subjectName === event.target.value)}>
+                        {subjects.map((name) => <option key={name}>{name}</option>)}
+                      </select>
+                    </label>
+                    <label>Pilar
+                      <select value={chosen.topic.level} onChange={(event) => selectFirst((entry) => entry.topic.subjectName === subject && entry.topic.level === Number(event.target.value))}>
+                        {pillars.map(([level, name]) => <option key={level} value={level}>{name}</option>)}
+                      </select>
+                    </label>
+                    <label>Subpilar
+                      <select value={chosen.key} onChange={(event) => setChoiceKey(event.target.value)}>
+                        {subpillars.map((entry) => <option key={entry.key} value={entry.key}>{entry.topic.name}</option>)}
+                      </select>
+                    </label>
+                  </div>
+                ) : draft ? (
+                  <>
+                    <h3>{active?.topic.name ?? "Conteúdo arquivado"}</h3>
+                    {active && (
+                      <dl className="pac-context">
+                        <div><dt>Matéria</dt><dd>{active.topic.subjectName}</dd></div>
+                        <div><dt>Pilar</dt><dd>{active.pillar}</dd></div>
+                      </dl>
+                    )}
+                    {selected && selected !== draft.topicId && (
+                      <p>Conclua ou interrompa esta tentativa para trocar de subpilar.</p>
+                    )}
+                  </>
+                ) : <p>Adicione um subpilar em Pilares para iniciar o PAC.</p>}
+              </div>
+              <div className="pac-objective">
+                <h3>{stage.objective}</h3>
+                <p>{stage.instructions}</p>
+                {step === 0 && lastFailed && !lastFailed.passedValidation && (
+                  <p className="pac-callout">Retome as dificuldades da tentativa anterior durante a Aquisição.</p>
+                )}
+                {recovery?.questions && (
+                  <div className="pac-callout">
+                    <strong>Diagnóstico · {recovery.questions.answered - recovery.questions.correct} erros</strong>
+                    {recovery.notes && <p>{recovery.notes}</p>}
+                  </div>
+                )}
+              </div>
+              <div className="pac-total">
+                <span>Tempo líquido acumulado <strong>{timerText(priorSeconds + elapsed)}</strong></span>
+                <progress value={step} max={5} aria-label="Etapas concluídas" />
+                <small>{step} de 5 etapas concluídas</small>
+              </div>
+              {phase === "recording" && draft && (
+                <>
+                  {step === 4 && !finishedOnTime && <p className="pac-callout">O prazo da validação terminou. Registre o que conseguiu resolver.</p>}
+                  <PacStageForm key={`${draft.id}:${step}`} id={draft.id} step={step} initialInput={draft.pendingInput} onConfirm={confirm} />
+                </>
+              )}
+            </div>
+          </section>
+        )}
+      </div>
+
+      <section className="pac-history" aria-labelledby="pac-history-title">
+        <h2 id="pac-history-title">Histórico de tentativas</h2>
+        {data.fiveStepSessions.length === 0 ? <p>Seus ciclos registrados aparecem aqui.</p> : (
+          <ul>
+            {data.fiveStepSessions.map((session) => (
+              <li key={session.id}>
+                <div><strong>{session.topicName}</strong><span>{displayDate(session.date)} · {resultText(session)}</span></div>
+                <button type="button" className="pac-secondary" disabled={!!draft || resultId === session.id} onClick={() => {
+                  setResultId(session.id);
+                  contentRef.current?.scrollIntoView({ block: "start" });
+                }}>Ver resultado</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+      {interruptOpen && draft && (
+        <Modal title="Interromper esta tentativa" onClose={() => setInterruptOpen(false)}>
+          <form className="pac-log" onSubmit={(event) => { event.preventDefault(); interrupt(); }}>
+            <p>O tempo e as etapas concluídas ficarão no histórico.</p>
+            <label>Motivo da interrupção<input value={reason} onChange={(event) => setReason(event.target.value)} required /></label>
+            <button type="submit" className="pac-primary" disabled={!reason.trim()}>Registrar interrupção</button>
+          </form>
+        </Modal>
+      )}
+    </div>
   );
 }

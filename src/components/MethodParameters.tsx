@@ -16,10 +16,7 @@ export function MethodParameters({
           const f = new FormData(e.currentTarget);
           const intervals = String(f.get("intervals")).split(",").map(Number);
           void save({
-            durations: [0, 1, 2, 3, 4].map(
-              (i) => 60 * Number(f.get("duration" + i)),
-            ),
-            threshold: Number(f.get("threshold")) / 100,
+            ...settings,
             expectedCycles: Number(f.get("cycles")),
             reviewIntervals: [...new Set(intervals)].sort((a, b) => a - b),
             calendarDaysRequired: !!f.get("all"),
@@ -29,38 +26,7 @@ export function MethodParameters({
           });
         }}
       >
-        {[
-          "Aquisição",
-          "Compreensão",
-          "Diagnóstico",
-          "Recuperação",
-          "Validação",
-        ].map((s, i) => (
-          <label key={s}>
-            {s} · minutos
-            <input
-              type="number"
-              min="1"
-              max="240"
-              name={"duration" + i}
-              required
-              defaultValue={
-                (settings.durations ?? [1200, 600, 600, 600, 1200])[i] / 60
-              }
-            />
-          </label>
-        ))}
-        <label>
-          Aproveitamento mínimo (%)
-          <input
-            name="threshold"
-            type="number"
-            min="1"
-            max="100"
-            defaultValue={(settings.threshold ?? 0.8) * 100}
-            required
-          />
-        </label>
+        <p>PAC · 70 minutos em cinco etapas. A validação exige 16 de 20 acertos no tempo previsto.</p>
         <label>
           Ciclos esperados na complexidade inicial
           <input

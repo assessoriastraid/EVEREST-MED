@@ -67,7 +67,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
     .map(([day, seconds]) => ({ day, hours: seconds / 3600 }));
   async function copyReport() {
     const report = [
-      "EVERWESTY · Método",
+      "EVERWESTY · Protocolo de Ascensão Cognitiva",
       [from ? displayDate(from) : "Desde o início", to ? displayDate(to) : "Sem data final"].join(" · "),
       subject || "Todas as matérias",
       ...(pillar ? [`Pilar ${pillar}`] : []),
@@ -91,7 +91,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
     <section className="dashboard-report chart-panel" aria-labelledby="dashboard-method-title">
       <header className="dashboard-panel-header">
         <div>
-          <h2 id="dashboard-method-title">Método</h2>
+          <h2 id="dashboard-method-title">Ascensão Cognitiva</h2>
           <p>Resultados dos ciclos e tempo cronometrado.</p>
         </div>
         <button type="button" className="dashboard-action" onClick={copyReport}>Copiar resumo</button>
@@ -137,7 +137,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
       <div className="dashboard-grid">
         <div className="dashboard-method-chart">
           <h3>Resultado dos ciclos</h3>
-          <Breakdown total={sessions.length} empty="Conclua um ciclo no Método para acompanhar os resultados." rows={[
+          <Breakdown total={sessions.length} empty="Conclua um ciclo do PAC para acompanhar os resultados." rows={[
             { label: "Aprovados", value: approved, tone: "light" },
             { label: "Reprovados", value: failed, tone: "red" },
             { label: "Interrompidos", value: interrupted, tone: "muted" },
@@ -158,7 +158,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
                 </LineChart>
               </ResponsiveContainer>
             </div>
-          ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no Método.</p>}
+          ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no PAC.</p>}
         </div>
       </div>
     </section>

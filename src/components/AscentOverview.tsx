@@ -112,8 +112,14 @@ export function Overview({
           <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
           <h1>Um passo<br /><em>mais alto.</em></h1>
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
-          <button onClick={() => data.topics[0] && start(data.topics[0].id)} disabled={!data.topics.length}>
-            Continuar estudando
+          <button
+            onClick={() => {
+              const topicId = data.methodDraft?.topicId ?? data.topics[0]?.id;
+              if (topicId) start(topicId);
+            }}
+            disabled={!data.methodDraft && !data.topics.length}
+          >
+            {data.methodDraft ? "Retomar PAC" : "Continuar estudando"}
           </button>
         </div>
         <div className="v1-hero-meta">

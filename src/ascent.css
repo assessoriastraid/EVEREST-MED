@@ -2019,6 +2019,32 @@ body { background: var(--k-bg); }
   background: rgba(237,28,46,.18);
 }
 
+.study-shell .pillar-pac-mastered {
+  display: inline-block;
+  padding: 2px 6px;
+  margin-inline-start: 4px;
+  border: 1px solid #ed1c2e6b;
+  border-radius: 6px;
+  color: #fff;
+  font-size: .72rem;
+}
+.study-shell .calendar-pac-records {
+  display: grid;
+  gap: 8px;
+  margin: 10px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.study-shell .calendar-pac-records li {
+  display: grid;
+  gap: 2px;
+  padding: 8px 10px;
+  border-left: 2px solid #ed1c2e;
+  background: #ed1c2e12;
+  border-radius: 4px;
+}
+.study-shell .calendar-pac-records small { color: #c5bfc4; }
+
 /* Calendar: a daily planning board, sized for the journey instead of a full month grid. */
 .study-shell .calendar-board { display: grid; gap: 18px; }
 

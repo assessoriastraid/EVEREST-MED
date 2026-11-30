@@ -1,0 +1,144 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import type { StudyData } from "../src/hooks/useStudyData";
+import type { StudyTopic } from "../src/types";
+import {
+  applyPacAction, currentPacDraft, pacClock, pacContent, pacDuration, pacStages, pacValidation, pillarContentKey,
+  type PacAction, type PacStageInput,
+} from "../src/utils/pac";
+import { dateKey } from "../src/utils/dates";
+import { indicators, questionEntries } from "../src/utils/journey";
+import { masteryEvidence, reviewQueue } from "../src/utils/retention";
+
+const topic: StudyTopic = {
+  id: "topic-1", subjectName: "Biologia", name: "Células",
+  level: 1, area: "Ciências da Natureza", status: "Pendente", incidence: "Alta",
+};
+const subject: StudyData["pillarsData"][number] = {
+  id: "bio", name: "Biologia", area: topic.area, iconName: "Dna",
+  levels: [{ level: 1, title: "Fundamentos", desc: "", sublevels: [topic.name] }],
+};
+const base: StudyData = {
+  topics: [], pillarsData: [subject], seenSublevels: {}, attendanceHistory: {},
+  questionHistory: [], errorBank: [], fiveStepSessions: [], mockTests: [], rewards: [],
+  stepDurations: {}, weeklySchedule: [], streakDays: 0,
+};
+const started = new Date(2026, 10, 30, 10).getTime();
+const inputs: PacStageInput[] = [
+  { notes: "" },
+  { notes: "Explicação de Feynman" },
+  { notes: "Dificuldade com organelas", questions: { answered: 9, correct: 7 }, sendErrors: true },
+  { notes: "Exercícios sobre organelas", questions: { answered: 10, correct: 9 }, sendErrors: true },
+  { notes: "", questions: { answered: 20, correct: 16 }, validationRules: true },
+];
+
+function train(actionId = "a", start = started, initial = base) {
+  let state = initial;
+  const actions: PacAction[] = [];
+  let time = start;
+  const dispatch = (action: PacAction) => {
+    actions.push(action);
+    state = applyPacAction(state, action);
+  };
+  for (let step = 0; step < 4; step++) {
+    assert.equal(pacClock(currentPacDraft(state), time).phase, "ready");
+    dispatch({ type: "play", id: actionId, step, at: time, topic });
+    time += pacStages[step].seconds * 1000 + 60_000;
+    assert.equal(pacClock(currentPacDraft(state), time).remaining, 0);
+    dispatch({ type: "confirm", id: actionId, step, at: time, input: inputs[step], reviewIntervals: [7, 30] });
+    time += 120_000;
+  }
+  return { state, time, actions };
+}
+
+test("PAC inicia apenas com PLAY e congela cada etapa sem contar preparação ou registros", () => {
+  assert.equal(pacDuration, 4200);
+  assert.deepEqual(pacStages.map((stage) => stage.goal), [0, 0, 10, 10, 20]);
+  assert.equal(pacContent(base)[0].pillar, "Fundamentos");
+  assert.equal(pacClock(undefined, started + 60_000).remaining, 1200);
+  const { state, time } = train();
+  const ready = currentPacDraft(state)!;
+  assert.equal(ready.records.length, 4);
+  assert.deepEqual(ready.records.map((record) => record.elapsed), [1200, 600, 600, 600]);
+  assert.equal(pacClock(ready, time + 3600_000).remaining, 1200);
+  const premature: PacAction = { type: "confirm", id: "a", step: 4, at: time, input: inputs[4], reviewIntervals: [7] };
+  assert.equal(applyPacAction(state, premature), state);
+  const startedStage = applyPacAction(state, { type: "play", id: "a", step: 4, at: time });
+  const reloaded = JSON.parse(JSON.stringify(startedStage)) as StudyData;
+  assert.deepEqual(pacClock(currentPacDraft(reloaded), time + 80_000),
+    { phase: "running", remaining: 1120, elapsed: 80, finishedOnTime: false });
+  assert.equal(pacClock(currentPacDraft(reloaded), time + 1400_000).phase, "recording");
+});
+
+test("aprovação respeita o fim registrado e integra registros sem duplicação", () => {
+  const { state, time, actions } = train();
+  assert.equal(state.seenSublevels[pillarContentKey(subject, 1, topic.name)], true);
+  assert.deepEqual(questionEntries(state).map(({ id, count, omitted }) => ({ id, count, omitted })), [
+    { id: "a:etapa:3", count: 9, omitted: 1 },
+    { id: "a:etapa:4", count: 10, omitted: 0 },
+  ]);
+  const completion: PacAction[] = [
+    { type: "play", id: "a", step: 4, at: time },
+    { type: "finish", id: "a", step: 4, at: time + 1200_000 },
+    { type: "confirm", id: "a", step: 4, at: time + 1300_000, input: inputs[4], reviewIntervals: [7, 30] },
+  ];
+  const finished = completion.reduce(applyPacAction, state);
+  const duplicated = [...actions, ...completion].reduce(applyPacAction, finished);
+  assert.equal(duplicated, finished);
+  assert.equal(finished.methodDraft, undefined);
+  assert.equal(finished.fiveStepSessions.length, 1);
+  const session = finished.fiveStepSessions[0];
+  assert.equal(session.passedValidation, true);
+  assert.equal(session.elapsedSeconds, 4200);
+  assert.equal(session.pac?.attempt, 1);
+  assert.equal(session.feynmanNotes, inputs[1].notes);
+  assert.equal(finished.topics[0].status, "Dominado");
+  assert.equal(finished.topics[0].questionsSolved, 39);
+  assert.equal(masteryEvidence(finished).get(topic.id), true);
+  assert.equal(finished.errorBank.length, 2);
+  assert.equal(finished.errorBank[0].sessionId, "a");
+  assert.equal(finished.errorBank[1].causeAnalysis, inputs[2].notes);
+  assert.deepEqual(questionEntries(finished).map((row) => row.count), [9, 10, 20]);
+  assert.equal(reviewQueue(finished).length, 2);
+  const stats = indicators(finished, dateKey(new Date(time)));
+  assert.equal(stats.mastered, 1);
+  assert.equal(stats.ipc, 200);
+});
+
+test("prazo vencido e critérios insuficientes mantêm a reprovação e uma nova tentativa começa em Aquisição", () => {
+  const { state, time } = train();
+  const running = applyPacAction(state, { type: "play", id: "a", step: 4, at: time });
+  const late = applyPacAction(running, { type: "finish", id: "a", step: 4, at: time + 1200_001 });
+  assert.equal(late, running);
+  const missed = applyPacAction(late, {
+    type: "confirm", id: "a", step: 4, at: time + 1210_000, input: inputs[4], reviewIntervals: [7],
+  });
+  const session = missed.fiveStepSessions[0];
+  assert.equal(session.passedValidation, false);
+  assert.deepEqual(pacValidation(session.pac?.stages[4]).filter((item) => !item.passed).map((item) => item.label),
+    ["Conclusão dentro de 20 minutos"]);
+  assert.equal(reviewQueue(missed).length, 0);
+  assert.equal(pacClock(currentPacDraft(missed), time).phase, "ready");
+  assert.equal(pacClock(currentPacDraft(missed), time).remaining, 1200);
+  const retry = applyPacAction(missed, { type: "play", id: "b", step: 0, at: time + 1220_000, topic });
+  assert.equal(retry.fiveStepSessions[0], session);
+  assert.equal(currentPacDraft(retry)?.attempt, 2);
+  assert.equal(currentPacDraft(retry)?.records.length, 0);
+  const insufficient = pacValidation({ ...inputs[4], questions: { answered: 15, correct: 11 }, elapsed: 600, finishedOnTime: true });
+  assert.equal(insufficient.filter((item) => !item.passed).length, 3);
+});
+
+test("interrupção arquiva tempo real e um rascunho antigo volta parado", () => {
+  const old: StudyData = {
+    ...base, topics: [topic],
+    methodDraft: { id: "old", topicId: topic.id, step: 1, times: [1370], notes: "", answered: [0, 0, 0], correct: [0, 0, 0] },
+  };
+  const ready = currentPacDraft(old);
+  assert.equal(pacClock(ready, started).remaining, 600);
+  assert.equal(ready?.records[0].elapsed, 1200);
+  const running = applyPacAction(old, { type: "play", id: "old", step: 1, at: started });
+  const stopped = applyPacAction(running, { type: "interrupt", id: "old", step: 1, at: started + 32_000, reason: "Intervalo necessário" });
+  assert.equal(stopped.fiveStepSessions[0].elapsedSeconds, 1232);
+  assert.equal(stopped.fiveStepSessions[0].pac?.stages[1].interrupted, true);
+  assert.equal(masteryEvidence(stopped).has(topic.id), false);
+});

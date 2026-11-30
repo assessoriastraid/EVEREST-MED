@@ -50,6 +50,7 @@ export type ErrorCategory =
   | "Interpretei a questão incorretamente"
   | "Errei por falta de atenção"
   | "Não consegui resolver dentro do tempo"
+  | "A classificar"
   | "Erro Conceitual"
   | "Erro de Interpretação"
   | "Erro de Atenção"
@@ -93,6 +94,12 @@ export type FiveStepSession = {
   reviewIntervals?: number[];
   interrupted?: string;
   promotedLevel?: number;
+  pac?: {
+    attempt: number;
+    stages: import("./utils/pac").PacStageRecord[];
+    subjectName?: string;
+    pillar?: number;
+  };
 };
 
 export type DailyDecisionLog = {

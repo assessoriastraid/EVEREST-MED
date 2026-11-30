@@ -28,6 +28,7 @@ import {
   Modal,
 } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
+import { pillarContentKey, studyContentKey } from "../utils/pac";
 const areas: StudyArea[] = [
   "Geral",
   "Ciências da Natureza",
@@ -41,6 +42,7 @@ const areas: StudyArea[] = [
 export function PillarsView({
   subjects,
   seen,
+  mastered,
   onUpdateSeen,
   onUpdateSubjects,
   onStartTopic,
@@ -53,6 +55,7 @@ export function PillarsView({
 }: {
   subjects: SubjectInfo[];
   seen: Record<string, boolean>;
+  mastered: ReadonlySet<string>;
   onUpdateSeen: (seen: Record<string, boolean>) => void;
   onUpdateSubjects: (subjects: SubjectInfo[]) => void;
   onStartTopic: (
@@ -73,8 +76,7 @@ export function PillarsView({
   const [editing, setEditing] = useState<SubjectInfo | null>(null);
   const subject = subjects.find((s) => s.id === selected) ?? subjects[0];
   const levels = [...(subject?.levels ?? [])].sort((a, b) => a.level - b.level);
-  const key = (s: SubjectInfo, level: number, name: string) =>
-    `${s.id}::${level}::${name}`;
+  const key = pillarContentKey;
   const keys = (s: SubjectInfo) =>
     s.levels.flatMap((l) => l.sublevels.map((n) => key(s, l.level, n)));
   const allKeys = subjects.flatMap(keys);
@@ -359,7 +361,9 @@ export function PillarsView({
                                 })
                               }
                             />
-                            <span>{name}</span>
+                            <span>{name} {mastered.has(studyContentKey(subject.name, name)) && (
+                              <small className="pillar-pac-mastered">Dominado</small>
+                            )}</span>
                           </label>
                           <button
                             className="button-secondary compact"

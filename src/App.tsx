@@ -21,6 +21,8 @@ import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
 
 import { dateKey } from "./utils/dates";
+import { pacDurations, studyContentKey, type PacAction } from "./utils/pac";
+import { masteryEvidence } from "./utils/retention";
 import {
   initialWorkspaceHistory,
   workspaceHistory,
@@ -64,7 +66,6 @@ const ControlPanel = lazy(() =>
 );
 const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
   calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
-  method: { title: "Método", description: "Execute seu ciclo de aprendizado." },
   questions: { title: "Questões", description: "Registre prática e acertos." },
   essays: { title: "Redações", description: "Treine e acompanhe sua escrita." },
   mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
@@ -72,6 +73,12 @@ const moduleTitles: Partial<Record<ActiveTab, { title: string; description: stri
   admin: { title: "Administrador", description: "Gerencie acesso e módulos." },
   subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
 };
+
+function masteredContent(data: StudyData) {
+  const evidence = masteryEvidence(data);
+  return new Set(data.topics.filter((topic) => evidence.get(topic.id))
+    .map((topic) => studyContentKey(topic.subjectName, topic.name)));
+}
 
 function AppContent({
   userId,
@@ -88,6 +95,7 @@ function AppContent({
     completeEverestSetup,
     editEverestSetup,
     update,
+    updatePac,
     save,
     replace,
     isSaving,
@@ -192,6 +200,7 @@ function AppContent({
       objective={active.objective}
       data={active.data}
       update={(change) => update(active.id, change)}
+      updatePac={(action) => updatePac(active.id, action)}
       replace={(raw) => replace(active.id, raw)}
       onChooseEverest={() => setChoosing(true)}
       onSignOut={() => void supabase?.auth.signOut()}
@@ -206,6 +215,7 @@ function StudyWorkspace({
   objective,
   data,
   update,
+  updatePac,
   replace,
   onChooseEverest,
   onSignOut,
@@ -216,6 +226,7 @@ function StudyWorkspace({
   objective: string;
   data: StudyData;
   update: (change: (current: StudyData) => StudyData) => void;
+  updatePac: (action: PacAction) => void;
   replace: (raw: Record<string, unknown>) => void;
   onChooseEverest: () => void;
   onSignOut: () => void;
@@ -247,9 +258,7 @@ function StudyWorkspace({
     area: StudyArea,
   ) => {
     const existing = data.topics.find(
-      (t) =>
-        t.name.toLowerCase() === name.toLowerCase() &&
-        t.subjectName.toLowerCase() === subjectName.toLowerCase(),
+      (t) => studyContentKey(t.subjectName, t.name) === studyContentKey(subjectName, name),
     );
     if (existing) return startTopic(existing.id);
     const topic: StudyTopic = {
@@ -269,10 +278,8 @@ function StudyWorkspace({
   const settings = access.settings;
   data = {
     ...data,
-    stepDurations: settings.durations
-      ? Object.fromEntries(settings.durations.map((v, i) => [i + 1, v]))
-      : data.stepDurations,
-    threshold: settings.threshold ?? 0.8,
+    stepDurations: pacDurations,
+    threshold: 0.8,
     expectedCycles: settings.expectedCycles ?? 1,
     calendarDaysRequired: settings.calendarDaysRequired ?? false,
     reviewIntervals: settings.reviewIntervals ?? [7, 30],
@@ -396,6 +403,7 @@ function StudyWorkspace({
               <PillarsView
                 subjects={data.pillarsData}
                 seen={data.seenSublevels}
+                mastered={masteredContent(data)}
                 onUpdateSeen={(seen) =>
                   update((c) => ({ ...c, seenSublevels: seen }))
                 }
@@ -442,7 +450,7 @@ function StudyWorkspace({
               />
             )}
             {activeTab === "method" && (
-              <Protocol key={topicId} data={data} selected={topicId} update={update} />
+              <Protocol key={topicId} data={data} objective={objective} selected={topicId} dispatch={updatePac} />
             )}
             {activeTab === "analytics" && (
               <AnalyticsView data={data} objective={objective} />
