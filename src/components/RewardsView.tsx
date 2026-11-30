@@ -1,281 +1,189 @@
-import React, { useState } from "react";
-import { Plus, Check, Lock, Trash2, Gift } from "lucide-react";
-import type { Reward } from "../hooks/useStudyData";
+import { useState } from "react";
+import { Award, Check, Medal, Plus, Trophy, Trash2 } from "lucide-react";
+import type { StudyData } from "../hooks/useStudyData";
+import {
+  achievementMetrics, achievementProgress, deleteAchievement, listAchievements,
+  type AchievementMetric,
+} from "../utils/achievements";
+import type { Update } from "./Protocol";
 import { PageHeader, Metric, Modal, EmptyState } from "./ui/WorkspaceUI";
-export function RewardsView({
-  mode,
-  streakDays,
-  completedSessions,
-  masteredTopics,
-  rewards,
-  onUpdateRewards,
-}: {
+import "./rewards.css";
+
+const icons = { sessions: Trophy, streak: Medal, mastery: Award };
+
+type MilestoneForm = {
+  title: string;
+  description: string;
+  metric: AchievementMetric;
+  target: number;
+};
+
+export function RewardsView({ mode, objective, data, update }: {
   mode: "achievements" | "rewards";
-  streakDays: number;
-  completedSessions: number;
-  masteredTopics: number;
-  rewards: Reward[];
-  onUpdateRewards: (rewards: Reward[]) => void;
+  objective: string;
+  data: StudyData;
+  update: Update;
 }) {
-  const [form, setForm] = useState<Reward | null>(null);
-  const [filter, setFilter] = useState("all");
-  const visible = rewards.filter(
-    (r) =>
-      filter === "all" ||
-      (filter === "claimed"
-        ? r.isClaimed
-        : !r.isClaimed && streakDays >= r.requiredLevel),
+  const [form, setForm] = useState<MilestoneForm | null>(null);
+  const [filter, setFilter] = useState<"all" | "middle" | "done">("all");
+  const achievements = mode === "achievements";
+  const noun = achievements ? "conquista" : "recompensa";
+  const createLabel = achievements ? "Criar nova conquista" : "Criar recompensa";
+  const { streak, sessions, mastery } = achievementProgress(data);
+  const progress = { streak, sessions, mastery };
+  const cards = achievements
+    ? listAchievements(data).map((item) => ({
+        ...item,
+        value: progress[item.metric],
+        done: progress[item.metric] >= item.target,
+        available: false,
+        icon: icons[item.metric],
+      }))
+    : data.rewards.map((reward) => ({
+        ...reward,
+        target: reward.requiredLevel,
+        value: reward.isClaimed ? reward.requiredLevel : streak,
+        done: reward.isClaimed,
+        available: !reward.isClaimed && streak >= reward.requiredLevel,
+        icon: Trophy,
+      }));
+  const visible = cards.filter((card) =>
+    filter === "all" || (filter === "done" ? card.done : achievements ? !card.done : card.available),
   );
-  const milestones = [
-    {
-      name: "Primeira sessão",
-      value: completedSessions,
-      target: 1,
-      detail: "Conclua uma sessão de estudo.",
-    },
-    {
-      name: "Uma semana de constância",
-      value: streakDays,
-      target: 7,
-      detail: "Registre sete dias seguidos de estudo.",
-    },
-    {
-      name: "Dez conteúdos dominados",
-      value: masteredTopics,
-      target: 10,
-      detail: "Marque dez assuntos como dominados.",
-    },
-  ];
+  const filters = [
+    ["all", "Todas"],
+    ["middle", achievements ? "Em andamento" : "Disponíveis"],
+    ["done", achievements ? "Concluídas" : "Resgatadas"],
+  ] as const;
+
+  function create() {
+    if (!form) return;
+    const title = form.title.trim();
+    if (!title || !Number.isInteger(form.target) || form.target < 1 || form.target > 3650) return;
+    const id = crypto.randomUUID();
+    const description = form.description.trim();
+    update((current) => achievements
+      ? { ...current, achievements: [...(current.achievements ?? []), { ...form, id, title, description }] }
+      : { ...current, rewards: [...current.rewards, { id, title, description, requiredLevel: form.target, isClaimed: false }] },
+    );
+    setFilter("all");
+    setForm(null);
+  }
+
+  function claim(id: string) {
+    const claimedAt = new Date().toISOString();
+    update((current) => {
+      const reward = current.rewards.find((item) => item.id === id);
+      if (!reward || reward.isClaimed || achievementProgress(current).streak < reward.requiredLevel) return current;
+      return { ...current, rewards: current.rewards.map((item) => item.id === id ? { ...item, isClaimed: true, claimedAt } : item) };
+    });
+  }
+
   return (
-    <div className="screen-stack">
+    <div className="screen-stack awards-page">
       <PageHeader
-        title={mode === "achievements" ? "Conquistas" : "Recompensas"}
-        accent={mode === "achievements" ? "da subida" : "da jornada"}
-        description={
-          mode === "achievements"
-            ? "Acompanhe os marcos da sua jornada e celebre cada avanço."
-            : "Defina como você vai se presentear ao avançar na sua subida."
-        }
-        action={
-          mode === "rewards" ? <button
-            className="button-primary"
-            onClick={() =>
-              setForm({
-                id: crypto.randomUUID(),
-                title: "",
-                description: "",
-                requiredLevel: 7,
-                isClaimed: false,
-              })
-            }
-          >
-            <Plus size={16} />
-            Criar recompensa
-          </button> : undefined
-        }
-      />
-      {mode === "achievements" && <section className="metrics-grid three workbench-light">
-        <Metric label="Dias de constância" value={streakDays} />
-        <Metric label="Sessões concluídas" value={completedSessions} />
-        <Metric
-          label="Conteúdos dominados"
-          value={masteredTopics}
-        />
-      </section>}
-      {mode === "achievements" && <section className="milestones-grid">
-        {milestones.map((m) => (
-          <article
-            className={`milestone ${m.value >= m.target ? "achieved" : ""}`}
-            key={m.name}
-          >
-            <span className="milestone-symbol">
-              {m.value >= m.target ? <Check size={22} /> : <Gift size={22} />}
-            </span>
-            <h2>{m.name}</h2>
-            <p>{m.detail}</p>
-            <div className="progress-track">
-              <span
-                style={{
-                  width: `${Math.min(100, (m.value / m.target) * 100)}%`,
-                }}
-              />
-            </div>
-            <small>
-              {Math.min(m.value, m.target)}/{m.target} ·{" "}
-              {m.value >= m.target ? "Concluído" : "Em andamento"}
-            </small>
-          </article>
-        ))}
-      </section>}
-      {mode === "rewards" && <>
-      <section className="metrics-grid three workbench-light">
-        <Metric label="Dias de constância" value={streakDays} />
-        <Metric label="Disponíveis" value={rewards.filter((r) => !r.isClaimed && streakDays >= r.requiredLevel).length} />
-        <Metric label="Resgatadas" value={rewards.filter((r) => r.isClaimed).length} />
-      </section>
-      <div className="section-heading rewards-heading">
-        <div>
-          <h2>Recompensas</h2>
-          <p>Registre como você vai se presentear por cada conquista.</p>
-        </div>
-      </div>
-      <div
-        className="section-tabs"
-        role="group"
-        aria-label="Filtrar recompensas"
-      >
-        {[
-          ["all", "Todas"],
-          ["available", "Disponíveis"],
-          ["claimed", "Resgatadas"],
-        ].map(([id, label]) => (
-          <button
-            key={id}
-            className={filter === id ? "active" : ""}
-            aria-pressed={filter === id}
-            onClick={() => setFilter(id)}
-          >
-            {label}
+        eyebrow={`EVERESTY · ${objective}`}
+        title={achievements ? "Conquistas" : "Recompensas"}
+        accent={achievements ? "da subida" : "da jornada"}
+        description={achievements
+          ? "Acompanhe os marcos da sua jornada e celebre cada avanço."
+          : "Defina como você vai se presentear ao avançar na sua subida."}
+        action={(
+          <button type="button" className="button-primary awards-primary" onClick={() =>
+            setForm({ title: "", description: "", metric: achievements ? "sessions" : "streak", target: achievements ? 1 : 7 })
+          }>
+            <Plus size={17} aria-hidden="true" />{createLabel}
           </button>
+        )}
+      />
+      <section className="metrics-grid three workbench-light" aria-label="Resumo">
+        <Metric label="Dias de constância" value={streak} />
+        <Metric label={achievements ? "Sessões concluídas" : "Disponíveis"} value={achievements ? sessions : cards.filter((card) => card.available).length} />
+        <Metric label={achievements ? "Conteúdos dominados" : "Resgatadas"} value={achievements ? mastery : cards.filter((card) => card.done).length} />
+      </section>
+      <div className="section-tabs awards-filters" role="group" aria-label={`Filtrar ${noun}s`}>
+        {filters.map(([id, label]) => (
+          <button key={id} type="button" aria-pressed={filter === id} onClick={() => setFilter(id)}>{label}</button>
         ))}
       </div>
-      <div className="rewards-grid">
-        {visible.map((r) => (
-          <article className="surface-panel reward-card" key={r.id}>
-            <header>
-              <span>
-                {r.isClaimed
-                  ? "Resgatada"
-                  : streakDays >= r.requiredLevel
-                    ? "Disponível"
-                    : `${r.requiredLevel} dias de constância`}
-              </span>
-              <button
-                className="icon-button danger"
-                aria-label={`Excluir recompensa ${r.title}`}
-                onClick={() => {
-                  if (confirm("Excluir esta recompensa?"))
-                    onUpdateRewards(rewards.filter((v) => v.id !== r.id));
-                }}
-              >
-                <Trash2 size={16} />
-              </button>
-            </header>
-            <h2>{r.title}</h2>
-            <p>{r.description}</p>
-            <button
-              className={
-                streakDays >= r.requiredLevel && !r.isClaimed
-                  ? "button-primary"
-                  : "button-secondary"
-              }
-              disabled={r.isClaimed || streakDays < r.requiredLevel}
-              onClick={() =>
-                onUpdateRewards(
-                  rewards.map((v) =>
-                    v.id === r.id
-                      ? {
-                          ...v,
-                          isClaimed: true,
-                          claimedAt: new Date().toISOString(),
-                        }
-                      : v,
-                  ),
-                )
-              }
-            >
-              {r.isClaimed ? (
-                <>
-                  <Check size={16} />
-                  Resgatada
-                </>
-              ) : streakDays < r.requiredLevel ? (
-                <>
-                  <Lock size={16} />
-                  Em andamento
-                </>
-              ) : (
-                "Resgatar recompensa"
-              )}
-            </button>
-          </article>
-        ))}
-      </div>
-      {!visible.length && (
-        <EmptyState
-          title={
-            rewards.length
-              ? "Nenhuma recompensa neste filtro"
-              : "Suas recompensas ficam aqui"
-          }
-        >
-          Você pode criar uma recompensa para celebrar uma meta de constância.
-        </EmptyState>
+      {visible.length > 0 ? (
+        <section className="awards-grid" aria-label={achievements ? "Conquistas" : "Recompensas"}>
+          {visible.map((card) => {
+            const current = Math.max(0, Math.min(card.value, card.target));
+            const status = card.done ? achievements ? "Concluído" : "Resgatada" : card.available ? "Disponível" : "Em andamento";
+            const Icon = card.icon;
+            return (
+              <article className="surface-panel award-card" data-reached={card.done || card.available} key={card.id}>
+                <header>
+                  <span className="award-symbol"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
+                  <button type="button" className="icon-button award-delete" aria-label={`Excluir ${noun} ${card.title}`} onClick={() => {
+                    if (window.confirm(`Excluir ${noun} “${card.title}”?`)) {
+                      update((current) => achievements
+                        ? deleteAchievement(current, card.id)
+                        : { ...current, rewards: current.rewards.filter((item) => item.id !== card.id) },
+                      );
+                    }
+                  }}><Trash2 size={16} aria-hidden="true" /></button>
+                </header>
+                <div className="award-copy">
+                  <h2>{card.title}</h2>
+                  {card.description && <p>{card.description}</p>}
+                </div>
+                <div className="award-progress">
+                  <progress max={card.target} value={current} aria-label={`Progresso de ${card.title}`} />
+                  <div className="award-progress-details">
+                    <span className="award-status" data-reached={card.done || card.available}>
+                      {card.done && <Check size={14} aria-hidden="true" />}{current}/{card.target} · {status}
+                    </span>
+                    {!achievements && <small>{card.target} {card.target === 1 ? "dia" : "dias"} de constância</small>}
+                  </div>
+                </div>
+                {card.available && (
+                  <button type="button" className="button-primary awards-primary" onClick={() => claim(card.id)}>
+                    Resgatar recompensa
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </section>
+      ) : (
+        <EmptyState title={cards.length ? `Nenhuma ${noun} neste filtro` : `Suas ${noun}s ficam aqui`} />
       )}
       {form && (
-        <Modal title="Criar recompensa" onClose={() => setForm(null)}>
-          <form
-            className="app-form"
-            onSubmit={(e) => {
-              e.preventDefault();
-              if (!form.title.trim()) return;
-              onUpdateRewards([
-                ...rewards,
-                { ...form, title: form.title.trim() },
-              ]);
-              setForm(null);
-            }}
-          >
+        <Modal title={createLabel} onClose={() => setForm(null)}>
+          <form className="app-form" onSubmit={(event) => { event.preventDefault(); create(); }}>
             <label>
-              Recompensa
-              <input
-                required
-                maxLength={100}
-                placeholder="Ex.: Uma ida ao cinema"
-                value={form.title}
-                onChange={(e) => setForm({ ...form, title: e.target.value })}
-              />
+              {achievements ? "Nome da conquista" : "Nome da recompensa"}
+              <input required maxLength={100} value={form.title}
+                placeholder={achievements ? "Ex.: Dez sessões de foco" : "Ex.: Uma ida ao cinema"}
+                onChange={(event) => setForm({ ...form, title: event.target.value })} />
             </label>
             <label>
               Descrição (opcional)
-              <textarea
-                rows={3}
-                value={form.description}
-                onChange={(e) =>
-                  setForm({ ...form, description: e.target.value })
-                }
-              />
+              <textarea rows={3} value={form.description}
+                onChange={(event) => setForm({ ...form, description: event.target.value })} />
             </label>
+            {achievements && (
+              <label>
+                Acompanhar
+                <select value={form.metric} onChange={(event) => setForm({ ...form, metric: event.target.value as AchievementMetric })}>
+                  {Object.entries(achievementMetrics).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+                </select>
+              </label>
+            )}
             <label>
-              Meta de dias seguidos de estudo
-              <input
-                required
-                type="number"
-                min="1"
-                max="3650"
-                step="1"
-                value={form.requiredLevel}
-                onChange={(e) =>
-                  setForm({ ...form, requiredLevel: Number(e.target.value) })
-                }
-              />
+              {achievements ? "Quantidade da meta" : "Meta de dias seguidos de estudo"}
+              <input required type="number" min={1} max={3650} step={1} value={form.target}
+                onChange={(event) => setForm({ ...form, target: Number(event.target.value) })} />
             </label>
             <div className="form-actions">
-              <button
-                className="button-secondary"
-                type="button"
-                onClick={() => setForm(null)}
-              >
-                Cancelar
-              </button>
-              <button className="button-primary" type="submit">
-                Criar recompensa
-              </button>
+              <button type="button" className="button-secondary" onClick={() => setForm(null)}>Cancelar</button>
+              <button type="submit" className="button-primary awards-primary">{createLabel}</button>
             </div>
           </form>
         </Modal>
       )}
-      </>}
     </div>
   );
 }

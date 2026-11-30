@@ -47,7 +47,7 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
   const errors = questions.answered - questions.correct;
   const omissions = goal - questions.answered;
   return (
-    <form className="pac-log" id="pac-stage-log" onSubmit={(event) => {
+    <form className="pac-log" id="pac-stage-log" tabIndex={-1} onSubmit={(event) => {
       event.preventDefault();
       if (step === 1 && !input.notes.trim()) return;
       onConfirm(input);

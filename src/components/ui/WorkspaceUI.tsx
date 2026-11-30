@@ -82,10 +82,12 @@ export function Modal({
   title,
   onClose,
   children,
+  className,
 }: {
   title: string;
   onClose: () => void;
   children: React.ReactNode;
+  className?: string;
 }) {
   const dialog = useRef<HTMLDivElement>(null);
   const close = useRef(onClose);
@@ -131,7 +133,7 @@ export function Modal({
     >
       <div
         ref={dialog}
-        className="app-modal"
+        className={className ? `app-modal ${className}` : "app-modal"}
         role="dialog"
         aria-modal="true"
         aria-label={title}

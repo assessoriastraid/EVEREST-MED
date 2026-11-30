@@ -2,6 +2,7 @@ import type { SubjectInfo } from "../data/subjectPillarsData";
 import type { StudyData } from "../hooks/useStudyData";
 import type { ErrorEntry, FiveStepSession, StudyTopic } from "../types";
 import { dateKey } from "./dates";
+import { masteryEvidence } from "./retention";
 
 export const pacStages = [
   { name: "Aquisição", seconds: 1200, goal: 0, objective: "Compreenda os fundamentos do conteúdo.", instructions: "Estude com livros, videoaulas, IA ou outros materiais que você separou." },
@@ -57,12 +58,12 @@ export type LegacyProtocolDraft = {
 export type ProtocolDraft = PacDraft | LegacyProtocolDraft;
 
 type PacEvent = { id: string; step: number; at: number };
-export type PacAction = PacEvent & (
+export type PacAction = { type: "delete-session"; id: string; at: number } | (PacEvent & (
   | { type: "play"; topic?: StudyTopic }
   | { type: "finish" }
   | { type: "confirm"; input: PacStageInput; reviewIntervals: number[] }
   | { type: "interrupt"; reason: string; input?: PacStageInput }
-);
+));
 
 const normalized = (value: string) => value.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
 export const studyContentKey = (subject: string, name: string) => JSON.stringify([normalized(subject), normalized(name)]);
@@ -100,7 +101,8 @@ export function pacContent(data: Pick<StudyData, "topics" | "pillarsData">): Con
 }
 
 export function pacAttempt(history: FiveStepSession[], topicId: string) {
-  return history.filter((session) => session.topicId === topicId).length + 1;
+  const attempts = history.filter((session) => session.topicId === topicId);
+  return Math.max(attempts.length, ...attempts.map((session) => session.pac?.attempt ?? 0)) + 1;
 }
 
 export function currentPacDraft(data: Pick<StudyData, "methodDraft" | "fiveStepSessions">): PacDraft | undefined {
@@ -197,7 +199,43 @@ function withErrorRecord(data: StudyData, draft: PacDraft, topic: StudyTopic, in
   return [entry, ...data.errorBank];
 }
 
+function deleteSession(data: StudyData, id: string): StudyData {
+  const session = data.fiveStepSessions.find((item) => item.id === id);
+  if (!session) return data;
+  const fiveStepSessions = data.fiveStepSessions.filter((item) => item.id !== id);
+  const otherSessions = fiveStepSessions
+    .filter((item) => item.topicId === session.topicId)
+    .sort((a, b) => b.date.localeCompare(a.date) || (b.recordedAt ?? 0) - (a.recordedAt ?? 0));
+  const previousMastery = masteryEvidence(data).get(session.topicId);
+  const remainingMastery = masteryEvidence({ ...data, fiveStepSessions }).get(session.topicId);
+  const answered = session.answered?.reduce((sum, value) => sum + value, 0);
+  const correct = session.step3Correct + session.step4Correct + session.step5Correct;
+  return {
+    ...data,
+    fiveStepSessions,
+    questionHistory: data.questionHistory.filter((entry) =>
+      !entry.method || (entry.id !== id && !entry.id.startsWith(`${id}:etapa:`)),
+    ),
+    topics: data.topics.map((topic) => {
+      if (topic.id !== session.topicId) return topic;
+      const statusChanged = previousMastery !== remainingMastery &&
+        (topic.status === "Dominado" || topic.status === "Estudando");
+      return {
+        ...topic,
+        status: statusChanged ? remainingMastery ? "Dominado" : "Estudando" : topic.status,
+        lastStudyDate: topic.lastStudyDate === session.date ? otherSessions[0]?.date : topic.lastStudyDate,
+        feynmanExplanation: session.feynmanNotes && topic.feynmanExplanation === session.feynmanNotes
+          ? otherSessions.find((item) => item.feynmanNotes)?.feynmanNotes
+          : topic.feynmanExplanation,
+        questionsSolved: answered == null ? topic.questionsSolved : Math.max(0, (topic.questionsSolved ?? 0) - answered),
+        questionsCorrect: answered == null ? topic.questionsCorrect : Math.max(0, (topic.questionsCorrect ?? 0) - correct),
+      };
+    }),
+  };
+}
+
 export function applyPacAction(data: StudyData, action: PacAction): StudyData {
+  if (action.type === "delete-session") return deleteSession(data, action.id);
   const draft = currentPacDraft(data);
   if (action.type === "play" && action.topic && !draft && action.step === 0) {
     if (data.fiveStepSessions.some((session) => session.id === action.id)) return data;
@@ -226,7 +264,7 @@ export function applyPacAction(data: StudyData, action: PacAction): StudyData {
     return { ...data, methodDraft: { ...draft, clock: { startedAt: at } } };
   }
   if (action.type === "finish") {
-    if (step !== 4 || !draft.clock || draft.clock.finishedAt != null ||
+    if (!draft.clock || draft.clock.finishedAt != null ||
         at < draft.clock.startedAt || at > draft.clock.startedAt + stage.seconds * 1000) return data;
     return { ...data, methodDraft: { ...draft, clock: { ...draft.clock, finishedAt: at } } };
   }
