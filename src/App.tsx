@@ -484,35 +484,8 @@ function StudyWorkspace({
                 }
               />
             )}
-            {activeTab === "achievements" && (
-              <RewardsView
-                mode="achievements"
-                streakDays={data.streakDays}
-                completedSessions={data.fiveStepSessions.length}
-                masteredTopics={
-                  data.topics.filter((topic) => topic.status === "Dominado")
-                    .length
-                }
-                rewards={data.rewards}
-                onUpdateRewards={(rewards) =>
-                  update((current) => ({ ...current, rewards }))
-                }
-              />
-            )}
-            {activeTab === "rewards" && (
-              <RewardsView
-                mode="rewards"
-                streakDays={data.streakDays}
-                completedSessions={data.fiveStepSessions.length}
-                masteredTopics={
-                  data.topics.filter((topic) => topic.status === "Dominado")
-                    .length
-                }
-                rewards={data.rewards}
-                onUpdateRewards={(rewards) =>
-                  update((current) => ({ ...current, rewards }))
-                }
-              />
+            {(activeTab === "achievements" || activeTab === "rewards") && (
+              <RewardsView mode={activeTab} objective={objective} data={data} update={update} />
             )}
           </div>
         </Suspense>

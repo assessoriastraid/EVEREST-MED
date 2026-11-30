@@ -12,6 +12,7 @@ import { defaultWeeklySchedule } from "../utils/initialStudyData";
 import { restoreMedicine } from "../utils/restoreMedicine";
 import { dateKey } from "../utils/dates";
 import { applyPacAction, type PacAction, type ProtocolDraft } from "../utils/pac";
+import type { Achievement } from "../utils/achievements";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
@@ -92,6 +93,8 @@ export type StudyData = {
   attendanceHistory: Record<string, string>;
   questionHistory: QuestionEntry[];
   rewards: Reward[];
+  achievements?: Achievement[];
+  hiddenAchievementIds?: string[];
   pillarsData: SubjectInfo[];
   seenSublevels: Record<string, boolean>;
   stepDurations: Record<number, number>;
@@ -135,6 +138,8 @@ export function validateBackup(
     "fiveStepSessions",
     "questionHistory",
     "rewards",
+    "achievements",
+    "hiddenAchievementIds",
     "pillarsData",
   ])
     if (record[key] !== undefined && !Array.isArray(record[key]))
@@ -160,6 +165,8 @@ export function normalizeStudyData(
     attendanceHistory: (raw.attendanceHistory ?? {}) as Record<string, string>,
     questionHistory: array(raw.questionHistory, []),
     rewards: array(raw.rewards, []),
+    achievements: array(raw.achievements, []),
+    hiddenAchievementIds: array(raw.hiddenAchievementIds, []),
     pillarsData: array(raw.pillarsData, legacy ? SUBJECTS_PILLARS_DATA : []),
     seenSublevels: (raw.seenSublevels ?? {}) as Record<string, boolean>,
     stepDurations: {
@@ -189,8 +196,9 @@ function readPendingPac(userId: string | null): PendingPac[] {
     if (!Array.isArray(pending)) return [];
     return pending.filter((entry) =>
       typeof entry?.id === "string" && typeof entry.journeyId === "string" &&
-      typeof entry.action?.id === "string" && Number.isInteger(entry.action.step) &&
-      Number.isFinite(entry.action.at) && ["play", "finish", "confirm", "interrupt"].includes(entry.action.type),
+      typeof entry.action?.id === "string" && Number.isFinite(entry.action.at) &&
+      (entry.action.type === "delete-session" ||
+        (Number.isInteger(entry.action.step) && ["play", "finish", "confirm", "interrupt"].includes(entry.action.type))),
     );
   } catch {
     return [];

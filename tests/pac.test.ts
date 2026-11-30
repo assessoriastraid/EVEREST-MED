@@ -8,6 +8,7 @@ import {
 } from "../src/utils/pac";
 import { dateKey } from "../src/utils/dates";
 import { indicators, questionEntries } from "../src/utils/journey";
+import { achievementProgress, deleteAchievement, listAchievements } from "../src/utils/achievements";
 import { masteryEvidence, reviewQueue } from "../src/utils/retention";
 
 const topic: StudyTopic = {
@@ -141,4 +142,48 @@ test("interrupção arquiva tempo real e um rascunho antigo volta parado", () =>
   assert.equal(stopped.fiveStepSessions[0].elapsedSeconds, 1232);
   assert.equal(stopped.fiveStepSessions[0].pac?.stages[1].interrupted, true);
   assert.equal(masteryEvidence(stopped).has(topic.id), false);
+});
+
+test("avançar congela o tempo e a próxima etapa aguarda PLAY", () => {
+  const ready = applyPacAction(base, { type: "finish", id: "a", step: 0, at: started });
+  assert.equal(ready, base);
+  const running = applyPacAction(ready, { type: "play", id: "a", step: 0, at: started, topic });
+  const stopped = applyPacAction(running, { type: "finish", id: "a", step: 0, at: started + 12_000 });
+  assert.equal(pacClock(currentPacDraft(stopped), started + 120_000).elapsed, 12);
+  assert.equal(pacClock(currentPacDraft(stopped), started + 120_000).phase, "recording");
+  const next = applyPacAction(stopped, {
+    type: "confirm", id: "a", step: 0, at: started + 120_000, input: inputs[0], reviewIntervals: [7],
+  });
+  assert.equal(currentPacDraft(next)?.records[0].elapsed, 12);
+  assert.equal(pacClock(currentPacDraft(next), started + 140_000).phase, "ready");
+  assert.equal(pacClock(currentPacDraft(next), started + 140_000).remaining, 600);
+});
+
+test("excluir tentativa remove questões e revisões derivadas e preserva registros independentes", () => {
+  const { state, time } = train();
+  const finished = ([
+    { type: "play", id: "a", step: 4, at: time },
+    { type: "finish", id: "a", step: 4, at: time + 15_000 },
+    { type: "confirm", id: "a", step: 4, at: time + 16_000, input: inputs[4], reviewIntervals: [7] },
+  ] satisfies PacAction[]).reduce(applyPacAction, state);
+  const manual = { id: "manual", date: dateKey(new Date(started)), count: 4, correct: 3 };
+  const data = { ...finished, questionHistory: [manual] };
+  const action = { type: "delete-session", id: "a", at: time + 17_000 } as const;
+  const deleted = applyPacAction(data, action);
+  assert.equal(applyPacAction(deleted, action), deleted);
+  assert.equal(deleted.fiveStepSessions.length, 0);
+  assert.deepEqual(questionEntries(deleted), [manual]);
+  assert.equal(deleted.topics[0].questionsSolved, 0);
+  assert.equal(masteryEvidence(deleted).get(topic.id), undefined);
+  assert.equal(achievementProgress(deleted).mastery, 0);
+  assert.equal(reviewQueue(deleted).length, 0);
+  assert.equal(deleted.errorBank, finished.errorBank);
+});
+
+test("conquistas padrão removidas continuam ocultas e as personalizadas podem ser excluídas", () => {
+  const custom = { id: "custom", title: "Mais foco", description: "", metric: "sessions", target: 3 } as const;
+  const data = { ...base, achievements: [custom] };
+  const hidden = deleteAchievement(data, "first-session");
+  assert.deepEqual(listAchievements(hidden).map((item) => item.id), ["one-week", "ten-mastered", "custom"]);
+  assert.deepEqual(listAchievements(deleteAchievement(hidden, custom.id)).map((item) => item.id), ["one-week", "ten-mastered"]);
 });

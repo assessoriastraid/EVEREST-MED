@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
 import {
-  BookOpen, Check, CircleAlert, Focus, PauseOctagon, Play, RotateCcw,
-  ScanLine, ShieldCheck, Swords, Workflow,
+  BookOpen, Check, CircleAlert, Focus, Maximize2, PauseOctagon, Play, RotateCcw,
+  ScanLine, ShieldCheck, SkipForward, Swords, Trash2, Workflow,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { FiveStepSession } from "../types";
@@ -49,6 +49,25 @@ function Progression({ step, state, interrupted }: {
         );
       })}
     </ol>
+  );
+}
+
+function TimerFace({ phase, remaining, duration }: {
+  phase: ReturnType<typeof pacClock>["phase"];
+  remaining: number;
+  duration: number;
+}) {
+  return (
+    <div className="pac-clock" data-phase={phase} data-ending={phase === "running" && remaining <= 15}
+      style={{ "--pac-remaining": `${Math.min(100, 100 * remaining / duration)}%` } as CSSProperties}>
+      <div className="pac-clock-inner">
+        <span className="pac-clock-status" role="status">
+          {phase === "ready" ? "Aguardando PLAY" : phase === "running" ? "Em execução" : "Registro pendente"}
+        </span>
+        <strong role="timer">{timerText(remaining)}</strong>
+        <span>Tempo restante</span>
+      </div>
+    </div>
   );
 }
 
@@ -128,6 +147,8 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const choices = useMemo(() => pacContent(data), [data.topics, data.pillarsData]);
   const [choiceKey, setChoiceKey] = useState(() => choices.find((entry) => entry.topic.id === selected)?.key ?? "");
   const [resultId, setResultId] = useState("");
+  const [timerExpanded, setTimerExpanded] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<FiveStepSession>();
   const [interruptOpen, setInterruptOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [now, setNow] = useState(Date.now);
@@ -200,6 +221,23 @@ export function Protocol({ data, objective, selected, dispatch }: {
     clearPacInput(draft.id, step);
   }
 
+  function openStageLog() {
+    setTimerExpanded(false);
+    requestAnimationFrame(() => {
+      const form = document.getElementById("pac-stage-log");
+      form?.scrollIntoView({ block: "start" });
+      form?.focus({ preventScroll: true });
+    });
+  }
+
+  function finishStage() {
+    if (!draft) return;
+    const at = Date.now();
+    setNow(at);
+    dispatch({ type: "finish", id: draft.id, step, at });
+    openStageLog();
+  }
+
   function interrupt() {
     if (!draft || !reason.trim()) return;
     if (active) setChoiceKey(active.key);
@@ -224,6 +262,32 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const attemptNumber = result
     ? result.pac?.attempt ?? Math.max(1, data.fiveStepSessions.filter((item) => item.topicId === result.topicId).reverse().findIndex((item) => item.id === result.id) + 1)
     : draft?.attempt ?? (active?.topic.id ? pacAttempt(data.fiveStepSessions, active.topic.id) : 1);
+  const timerActions = (
+    <div className="pac-actions">
+      {phase === "ready" && (
+        <button type="button" className="pac-primary pac-play" disabled={!active && !draft} onClick={play}>
+          <Play size={19} fill="currentColor" aria-hidden="true" /> PLAY
+        </button>
+      )}
+      {phase === "running" && draft && (
+        <button type="button" className="pac-primary" onClick={finishStage}>
+          {step === 4 ? <Check size={18} aria-hidden="true" /> : <SkipForward size={18} aria-hidden="true" />}
+          {step === 4 ? "Terminei o exercício" : "Avançar etapa"}
+        </button>
+      )}
+      {draft && (
+        <button type="button" className="pac-secondary" onClick={() => {
+          setTimerExpanded(false);
+          setInterruptOpen(true);
+        }}>
+          <PauseOctagon size={17} aria-hidden="true" /> Interromper
+        </button>
+      )}
+      {phase === "recording" && (
+        <button type="button" className="pac-primary" onClick={openStageLog}>Preencher registro</button>
+      )}
+    </div>
+  );
   return (
     <div className="pac-board">
       <header className="pac-hero">
@@ -247,43 +311,16 @@ export function Protocol({ data, objective, selected, dispatch }: {
             } : undefined} />
         ) : (
           <section className="pac-workbench" aria-label="Execução do protocolo">
-            <div className="pac-timer-pane">
+            <div className="pac-timer-pane" inert={timerExpanded || undefined}>
               <div className="pac-timer-heading">
                 <span className="pac-kicker">Etapa {stageNumber(step)} / 05</span>
                 <h2>{stage.name}</h2>
               </div>
-              <div className="pac-clock" data-phase={phase} data-ending={phase === "running" && remaining <= 15}
-                style={{ "--pac-remaining": `${Math.min(100, 100 * remaining / stage.seconds)}%` } as CSSProperties}>
-                <div className="pac-clock-inner">
-                  <span className="pac-clock-status" role="status">
-                    {phase === "ready" ? "Aguardando PLAY" : phase === "running" ? "Em execução" : "Registro pendente"}
-                  </span>
-                  <strong role="timer">{timerText(remaining)}</strong>
-                  <span>Tempo restante</span>
-                </div>
-              </div>
-              <div className="pac-actions">
-                {phase === "ready" && (
-                  <button type="button" className="pac-primary pac-play" disabled={!active && !draft} onClick={play}>
-                    <Play size={19} fill="currentColor" aria-hidden="true" /> PLAY
-                  </button>
-                )}
-                {phase === "running" && step === 4 && draft && (
-                  <button type="button" className="pac-primary" onClick={() => {
-                    const at = Date.now();
-                    setNow(at);
-                    dispatch({ type: "finish", id: draft.id, step, at });
-                  }}><Check size={18} aria-hidden="true" /> Terminei o exercício</button>
-                )}
-                {draft && (
-                  <button type="button" className="pac-secondary" onClick={() => setInterruptOpen(true)}>
-                    <PauseOctagon size={17} aria-hidden="true" /> Interromper
-                  </button>
-                )}
-                {phase === "recording" && (
-                  <a className="pac-log-link" href="#pac-stage-log">Preencher registro</a>
-                )}
-              </div>
+              <TimerFace phase={phase} remaining={remaining} duration={stage.seconds} />
+              {timerActions}
+              <button type="button" className="pac-secondary pac-expand" onClick={() => setTimerExpanded(true)}>
+                <Maximize2 size={16} aria-hidden="true" /> Ampliar timer
+              </button>
             </div>
 
             <div className="pac-instructions" key={step}>
@@ -358,15 +395,49 @@ export function Protocol({ data, objective, selected, dispatch }: {
             {data.fiveStepSessions.map((session) => (
               <li key={session.id}>
                 <div><strong>{session.topicName}</strong><span>{displayDate(session.date)} · {resultText(session)}</span></div>
-                <button type="button" className="pac-secondary" disabled={!!draft || resultId === session.id} onClick={() => {
-                  setResultId(session.id);
-                  contentRef.current?.scrollIntoView({ block: "start" });
-                }}>Ver resultado</button>
+                <div className="pac-history-actions">
+                  <button type="button" className="pac-secondary" disabled={!!draft || resultId === session.id} onClick={() => {
+                    setResultId(session.id);
+                    contentRef.current?.scrollIntoView({ block: "start" });
+                  }}>Ver resultado</button>
+                  <button type="button" className="pac-secondary" aria-label={`Excluir tentativa de ${session.topicName}`}
+                    onClick={() => setDeleteTarget(session)}>
+                    <Trash2 size={16} aria-hidden="true" />
+                  </button>
+                </div>
               </li>
             ))}
           </ul>
         )}
       </section>
+      {timerExpanded && !result && (
+        <Modal title="Timer ampliado" className="pac-timer-modal" onClose={() => setTimerExpanded(false)}>
+          <div className="pac-focus">
+            <div className="pac-timer-heading">
+              <span className="pac-kicker">Etapa {stageNumber(step)} / 05</span>
+              <h2>{stage.name}</h2>
+            </div>
+            <TimerFace phase={phase} remaining={remaining} duration={stage.seconds} />
+            {timerActions}
+          </div>
+        </Modal>
+      )}
+      {deleteTarget && (
+        <Modal title="Excluir tentativa" onClose={() => setDeleteTarget(undefined)}>
+          <div className="pac-confirm-delete">
+            <p><strong>{deleteTarget.topicName}</strong> · {displayDate(deleteTarget.date)}</p>
+            <p>As questões do ciclo, as revisões previstas e os indicadores serão atualizados. Os erros encaminhados ficam no Banco de Erros.</p>
+            <div className="form-actions">
+              <button type="button" className="button-secondary" onClick={() => setDeleteTarget(undefined)}>Cancelar</button>
+              <button type="button" className="button-primary" onClick={() => {
+                dispatch({ type: "delete-session", id: deleteTarget.id, at: Date.now() });
+                if (resultId === deleteTarget.id) setResultId("");
+                setDeleteTarget(undefined);
+              }}>Excluir tentativa</button>
+            </div>
+          </div>
+        </Modal>
+      )}
       {interruptOpen && draft && (
         <Modal title="Interromper esta tentativa" onClose={() => setInterruptOpen(false)}>
           <form className="pac-log" onSubmit={(event) => { event.preventDefault(); interrupt(); }}>

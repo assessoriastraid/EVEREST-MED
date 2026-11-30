@@ -24,11 +24,22 @@
 }
 
 .pac-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
   display: flex;
   justify-content: space-between;
   align-items: flex-end;
   gap: 16px;
   padding: clamp(24px, 4.1vw, 53px);
+  background: #09090b;
+}
+.pac-hero::before {
+  content: "";
+  position: absolute;
+  inset: -13px;
+  z-index: -1;
+  filter: blur(8px);
   background:
     linear-gradient(95deg, #070709fb 10%, #070709da 42%, #09090b65 82%),
     linear-gradient(0deg, #09090bf5, transparent 65%),
@@ -51,7 +62,7 @@
   line-height: .99;
   letter-spacing: -.07em;
 }
-.pac-hero h1 em { color: #ff3546; font-style: normal; }
+.pac-hero h1 em { color: #ed1b2e; font-style: normal; }
 .pac-hero p { margin: 10px 0 0; color: #eee5e8; font-size: .95rem; }
 .pac-identity {
   display: grid;
@@ -202,7 +213,7 @@
   flex-wrap: wrap;
   gap: 9px;
 }
-.study-shell :is(.pac-primary, .pac-secondary) {
+:is(.study-shell, .pac-timer-modal) :is(.pac-primary, .pac-secondary) {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -216,17 +227,28 @@
   text-align: center;
   transition: border-color .2s ease, background .2s ease, transform .18s ease, box-shadow .2s ease;
 }
-.study-shell .pac-primary {
+:is(.study-shell, .pac-timer-modal) .pac-primary {
   border-color: #ff5d69;
   background: linear-gradient(130deg, #e21729, #aa0719);
   box-shadow: inset 0 1px 0 #ffffff40, 0 10px 26px #ed1c2e30;
 }
-.study-shell .pac-play { min-width: 123px; letter-spacing: .075em; }
-.study-shell .pac-secondary { background: #19191e; }
-.study-shell .pac-primary:hover:not(:disabled) { background: #c91023; box-shadow: 0 10px 30px #ed1c2e3d; }
-.study-shell .pac-secondary:hover:not(:disabled) { border-color: #ff5d69; }
-.study-shell :is(.pac-primary, .pac-secondary):active:not(:disabled) { transform: scale(.97); }
-.study-shell :is(.pac-primary, .pac-secondary):disabled { cursor: default; opacity: .48; }
+:is(.study-shell, .pac-timer-modal) .pac-play { min-width: 123px; letter-spacing: .075em; }
+:is(.study-shell, .pac-timer-modal) .pac-secondary { background: #19191e; }
+:is(.study-shell, .pac-timer-modal) .pac-primary:hover:not(:disabled) { background: #c91023; box-shadow: 0 10px 30px #ed1c2e3d; }
+:is(.study-shell, .pac-timer-modal) .pac-secondary:hover:not(:disabled) { border-color: #ed1c2e; }
+:is(.study-shell, .pac-timer-modal) :is(.pac-primary, .pac-secondary):active:not(:disabled) { transform: scale(.97); }
+:is(.study-shell, .pac-timer-modal) :is(.pac-primary, .pac-secondary):disabled { cursor: default; opacity: .48; }
+
+.app-modal.pac-timer-modal {
+  max-width: 720px;
+  border-color: #ffffff33;
+  background: linear-gradient(140deg, #1a191d, #0b0b0e 72%);
+}
+.pac-timer-modal .modal-content { padding: clamp(14px, 3vw, 28px); }
+.pac-focus { display: grid; justify-items: center; gap: clamp(13px, 2.3vh, 22px); text-align: center; }
+.pac-focus .pac-clock { width: min(100%, 55dvh, 490px); max-width: none; }
+.pac-focus .pac-clock-inner strong { font-size: clamp(2.9rem, min(15vw, 16dvh), 8.25rem); }
+.pac-focus .pac-clock-inner span { font-size: .86rem; }
 
 .pac-instructions {
   display: grid;
@@ -266,7 +288,6 @@
 }
 .pac-log textarea { resize: vertical; }
 #pac-stage-log { scroll-margin-top: 110px; }
-.pac-log-link { color: #ffc0c5; padding: 10px; text-underline-offset: 3px; }
 .pac-objective, .pac-total, .pac-log { border-top: 1px solid #ffffff1c; padding-top: 14px; }
 .pac-objective h3, .pac-log h3 { font-size: 1.09rem; line-height: 1.3; }
 .pac-callout {
@@ -322,6 +343,9 @@
   border-top: 1px solid var(--pac-line);
 }
 .pac-history li > div { display: grid; min-width: 0; gap: 3px; overflow-wrap: anywhere; }
+.pac-history li .pac-history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pac-history-actions button[aria-label] { padding-inline: 13px; }
+.pac-confirm-delete p { margin: 0 0 12px; line-height: 1.5; }
 .pac-history li span, .pac-criteria li span { color: var(--pac-muted); font-size: .79rem; }
 .pac-result {
   background: radial-gradient(ellipse at 70% 0, #88051652, transparent 53%), linear-gradient(135deg, #1b1a1e, #0a0a0c);
