@@ -14,12 +14,17 @@ function OpeningSequence({ onComplete }: { onComplete: () => void }) {
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true" />
-      <div className="opening-moon" aria-hidden="true" />
-      <div className="opening-wind opening-hair" aria-hidden="true" />
-      <div className="opening-wind opening-scarf" aria-hidden="true" />
-      <div className="opening-mist opening-mist-one" aria-hidden="true" />
-      <div className="opening-mist opening-mist-two" aria-hidden="true" />
-      <div className="opening-mist opening-mist-three" aria-hidden="true" />
+      <video
+        className="opening-video"
+        autoPlay
+        muted
+        playsInline
+        preload="auto"
+        aria-hidden="true"
+      >
+        <source src="/videos/everwesty-opening-motion.mp4" type="video/mp4" />
+      </video>
+      <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
         <p>Uma subida por vez.</p>
