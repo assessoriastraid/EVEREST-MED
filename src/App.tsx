@@ -23,7 +23,7 @@ import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
 
 import { dateKey } from "./utils/dates";
-import { AuthGate, OpeningSequence } from "./components/AuthGate";
+import { AuthGate } from "./components/AuthGate";
 import { supabase } from "./lib/supabase";
 import type {
   ActiveTab,
@@ -111,7 +111,16 @@ function AppContent() {
         </div>
       </div>
     );
-  if (!account) return <OpeningSequence />;
+  if (!account)
+    return (
+      <main className="opening-sequence opening-hold" aria-label="Finalizando abertura">
+        <div className="opening-scene" aria-hidden="true" />
+        <div className="opening-film" aria-hidden="true" />
+        <div className="opening-content">
+          <div className="opening-loader" aria-label="Carregando"><span /></div>
+        </div>
+      </main>
+    );
   const notice =
     !saveError && isSaving ? (
       <small className="save-working" role="status">
