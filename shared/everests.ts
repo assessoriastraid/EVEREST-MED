@@ -8,6 +8,7 @@ export type EverestAccount = {
   everestyVersion: 1;
   profileName?: string;
   draft?: import("../src/utils/journey").Draft;
+  draftEverestId?: string;
   activeId: string | null;
   everests: Everest[];
 };
@@ -38,8 +39,11 @@ export function isEverestAccount(value: unknown): value is EverestAccount {
     ids.add(item.id);
   }
   return (
-    value.activeId === null ||
-    (typeof value.activeId === "string" && ids.has(value.activeId))
+    (value.activeId === null ||
+      (typeof value.activeId === "string" && ids.has(value.activeId))) &&
+    (value.draftEverestId === undefined ||
+      (typeof value.draftEverestId === "string" &&
+        ids.has(value.draftEverestId)))
   );
 }
 

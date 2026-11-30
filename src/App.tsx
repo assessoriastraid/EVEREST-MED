@@ -73,6 +73,7 @@ function AppContent() {
     setDraft,
     selectEverest,
     createEverest,
+    completeEverestSetup,
     update,
     save,
     replace,
@@ -131,6 +132,7 @@ function AppContent() {
         <JourneyPortal
           name={account.profileName}
           draft={account.draft}
+          setupExisting={!!account.draftEverestId}
           journeys={account.everests}
           onDraft={setDraft}
           onSelect={(id) => {
@@ -138,7 +140,9 @@ function AppContent() {
             setChoosing(false);
           }}
           onCreate={(...args) => {
-            createEverest(...args);
+            if (account.draftEverestId)
+              completeEverestSetup(account.draftEverestId, ...args);
+            else createEverest(...args);
             setChoosing(false);
           }}
           onBackup={() => setBackupOpen(true)}
