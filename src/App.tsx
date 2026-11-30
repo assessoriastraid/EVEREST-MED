@@ -1,7 +1,7 @@
 import { masteryEvidence } from "./utils/retention";
 import { ContentDetails } from "./components/ContentDetails";
 import { questionEntries } from "./utils/journey";
-import React, { lazy, Suspense, useEffect, useState } from "react";
+import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
 
 import { useStudyData } from "./hooks/useStudyData";
@@ -23,6 +23,10 @@ import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
 
 import { dateKey } from "./utils/dates";
+import {
+  initialWorkspaceHistory,
+  workspaceHistory,
+} from "./utils/workspaceHistory";
 import { AuthGate } from "./components/AuthGate";
 import { supabase } from "./lib/supabase";
 import type {
@@ -218,18 +222,19 @@ function StudyWorkspace({
   onSignOut: () => void;
   notice: React.ReactNode;
 }) {
-  const [activeTab, setActiveTab] = useState<ActiveTab>("dashboard");
-
-  const [topicId, setTopicId] = useState<string | null>(null);
+  const [{ entries, index }, navigate] = useReducer(
+    workspaceHistory,
+    initialWorkspaceHistory,
+  );
+  const { tab: activeTab, topicId } = entries[index];
   const setTab = (tab: ActiveTab) => {
-    setActiveTab(tab);
+    navigate({ type: "open", tab });
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [activeTab]);
   const startTopic = (id: string) => {
-    setTopicId(id);
-    setTab("method");
+    navigate({ type: "open", tab: "method", topicId: id });
   };
   const startSublevel = (
     name: string,
@@ -275,6 +280,10 @@ function StudyWorkspace({
       essays={access.essays}
       activeTab={activeTab}
       onNavigate={setTab}
+      canGoBack={index > 0}
+      canGoForward={index < entries.length - 1}
+      onBack={() => navigate({ type: "back" })}
+      onForward={() => navigate({ type: "forward" })}
       objective={objective}
       onChooseEverest={onChooseEverest}
       onSignOut={onSignOut}
@@ -412,7 +421,7 @@ function StudyWorkspace({
               />
             )}
             {activeTab === "method" && (
-              <Protocol data={data} selected={topicId} update={update} />
+              <Protocol key={topicId} data={data} selected={topicId} update={update} />
             )}
             {activeTab === "analytics" && (
               <AnalyticsView

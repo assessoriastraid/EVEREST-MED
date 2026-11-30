@@ -1861,12 +1861,41 @@ body { background: var(--k-bg); }
   justify-content: flex-end;
   gap: 10px;
   margin-left: auto;
+  min-width: 0;
 }
+
+.study-shell .workspace-history {
+  display: inline-flex;
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
+  background: rgba(255,255,255,.045);
+}
+
+.study-shell .workspace-history button {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: #fff8f6;
+  background: transparent;
+  cursor: pointer;
+}
+
+.study-shell .workspace-history button + button { border-left: 1px solid var(--k-line); }
+.study-shell .workspace-history button:disabled { color: #777178; cursor: default; }
+.study-shell .workspace-history button:hover:not(:disabled) { background: rgba(237,28,46,.22); }
+.study-shell .workspace-history button:focus-visible { outline: 2px solid var(--k-red-soft); outline-offset: -3px; }
 
 .study-shell .workspace-actions .everest-switch {
   max-width: min(330px, 40vw);
+  min-width: 0;
   margin: 0;
 }
+
+.study-shell .workspace-signout { flex-shrink: 0; }
 
 .study-shell .workspace-page-title {
   position: relative;
@@ -1943,6 +1972,10 @@ body { background: var(--k-bg); }
   .study-shell .workspace-signout span { display: none; }
   .study-shell .workspace-page-title { min-height: 180px; padding: 25px 22px; border-radius: 20px; }
   .study-shell .workspace-page-title h1 { font-size: clamp(40px, 12vw, 60px); }
+}
+
+@media (max-width: 360px) {
+  .study-shell .workspace-actions .everest-switch > svg:last-child { display: none; }
 }
 
 /* Full-bleed iPad login instead of a fixed square card. */
