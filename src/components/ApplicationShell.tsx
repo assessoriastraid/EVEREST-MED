@@ -1,6 +1,8 @@
 import { Brand } from "./Brand";
 import type { ReactNode } from "react";
 import {
+  ArrowLeft,
+  ArrowRight,
   CalendarDays,
   ListChecks,
   PenLine,
@@ -43,6 +45,10 @@ export function ApplicationShell({
   essays,
   activeTab,
   onNavigate,
+  canGoBack,
+  canGoForward,
+  onBack,
+  onForward,
   objective,
   onChooseEverest,
   onSignOut,
@@ -52,6 +58,10 @@ export function ApplicationShell({
   essays: boolean;
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
+  canGoBack: boolean;
+  canGoForward: boolean;
+  onBack: () => void;
+  onForward: () => void;
   objective: string;
   onChooseEverest: () => void;
   onSignOut: () => void;
@@ -102,6 +112,30 @@ export function ApplicationShell({
             <Brand />
           </button>
           <div className="workspace-actions">
+            <div
+              className="workspace-history"
+              role="group"
+              aria-label="Histórico de telas"
+            >
+              <button
+                type="button"
+                aria-label="Voltar"
+                title="Voltar"
+                onClick={onBack}
+                disabled={!canGoBack}
+              >
+                <ArrowLeft size={18} aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                aria-label="Avançar"
+                title="Avançar"
+                onClick={onForward}
+                disabled={!canGoForward}
+              >
+                <ArrowRight size={18} aria-hidden="true" />
+              </button>
+            </div>
             <button
               className="everest-switch"
               type="button"
