@@ -2059,6 +2059,31 @@ body { background: var(--k-bg); }
   height: auto;
 }
 
+/* The linear loader belongs to the opening itself; there is no intermediate screen. */
+.opening-content .opening-loader {
+  width: min(300px, 66vw);
+  height: 3px;
+  margin-top: 26px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: rgba(255,255,255,.18);
+  opacity: 0;
+  animation: openingLoaderIn .35s 1s ease forwards;
+}
+.opening-content .opening-loader span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: left;
+  border-radius: inherit;
+  background: #ed1c2e;
+  box-shadow: 0 0 16px rgba(237,28,46,.7);
+  animation: openingLoaderFill 2.3s 1.15s cubic-bezier(.2,.78,.2,1) forwards;
+}
+@keyframes openingLoaderIn { to { opacity: 1; } }
+@keyframes openingLoaderFill { to { transform: scaleX(1); } }
+
 @keyframes openingBackdrop {
   from { opacity: 0; transform: scale(1.035); }
   to { opacity: 1; transform: scale(1); }

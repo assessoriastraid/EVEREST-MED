@@ -1,5 +1,5 @@
 import { Brand } from "./Brand";
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useCallback, useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Eye, EyeOff, Mountain } from "lucide-react";
@@ -17,6 +17,9 @@ function OpeningSequence({ onComplete }: { onComplete: () => void }) {
       <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
+        <div className="opening-loader" aria-label="Carregando">
+          <span />
+        </div>
       </div>
     </main>
   );
@@ -31,6 +34,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [opening, setOpening] = useState(true);
+  const completeOpening = useCallback(() => setOpening(false), []);
   const client = supabase;
   const [newPassword, setNewPassword] = useState(() =>
     ["invite", "recovery"].includes(
@@ -60,15 +64,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   }, [client]);
 
   if (!client) return <p role="alert">Autenticação indisponível.</p>;
-  if (opening)
-    return <OpeningSequence onComplete={() => setOpening(false)} />;
-  if (checking)
-    return (
-      <main className="v1-splash" role="status">
-        <Brand />
-        <progress aria-label="Verificando sessão" />
-      </main>
-    );
+  if (opening || checking)
+    return <OpeningSequence onComplete={completeOpening} />;
   if (session && newPassword)
     return (
       <main className="auth-screen">
