@@ -10,6 +10,7 @@ import type { SubjectInfo } from "../data/subjectPillarsData";
 import { SUBJECTS_PILLARS_DATA } from "../data/subjectPillarsData";
 import { defaultWeeklySchedule } from "../utils/initialStudyData";
 import { restoreMedicine } from "../utils/restoreMedicine";
+import { dateKey } from "../utils/dates";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
@@ -245,6 +246,31 @@ export function useStudyData() {
           restored = true;
           return { ...everest, data };
         });
+        const medicineSetup = loaded.everests.find(
+          (everest) =>
+            everest.objective
+              .normalize("NFD")
+              .replace(/\p{Diacritic}/gu, "")
+              .trim()
+              .toLocaleLowerCase("pt-BR") === "medicina" &&
+            everest.data.onboardingVersion !== 1,
+        );
+        if (medicineSetup && !loaded.draft) {
+          loaded.activeId = medicineSetup.id;
+          loaded.draftEverestId = medicineSetup.id;
+          loaded.draft = {
+            step: 0,
+            name: loaded.profileName ?? "",
+            objective: medicineSetup.objective,
+            plan: medicineSetup.data.plan ?? {
+              mode: "prova",
+              start: dateKey(),
+              end: "",
+              minutes: Array(7).fill(0),
+            },
+          };
+          restored = true;
+        }
         etag.current = response.headers.get("ETag");
         latest.current = loaded;
         setAccount(loaded);
@@ -411,14 +437,45 @@ export function useStudyData() {
     const id = crypto.randomUUID();
     const data = restoreMedicine(
       objective,
-      normalizeStudyData({ topics: [], plan }),
+      normalizeStudyData({ topics: [], plan, onboardingVersion: 1 }),
     );
     commit({
       ...current,
       activeId: id,
       profileName: name,
       draft: undefined,
+      draftEverestId: undefined,
       everests: [...current.everests, { id, objective, data }],
+    });
+  };
+  const completeEverestSetup = (
+    id: string,
+    objective: string,
+    plan: import("../utils/journey").Plan,
+    name: string,
+  ) => {
+    const current = latest.current;
+    if (!current || !current.everests.some((everest) => everest.id === id))
+      return;
+    commit({
+      ...current,
+      activeId: id,
+      profileName: name,
+      draft: undefined,
+      draftEverestId: undefined,
+      everests: current.everests.map((everest) =>
+        everest.id === id
+          ? {
+              ...everest,
+              objective,
+              data: restoreMedicine(objective, {
+                ...everest.data,
+                plan,
+                onboardingVersion: 1,
+              }),
+            }
+          : everest,
+      ),
     });
   };
   const save = () =>
@@ -452,10 +509,18 @@ export function useStudyData() {
   return {
     account,
     setDraft: (draft: import("../utils/journey").Draft | undefined) => {
-      if (latest.current) commit({ ...latest.current, draft });
+      if (latest.current)
+        commit({
+          ...latest.current,
+          draft,
+          draftEverestId: draft
+            ? latest.current.draftEverestId
+            : undefined,
+        });
     },
     selectEverest,
     createEverest,
+    completeEverestSetup,
     update,
     save,
     replace,

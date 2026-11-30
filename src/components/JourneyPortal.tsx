@@ -14,6 +14,7 @@ import type { StudyData } from "../hooks/useStudyData";
 type Props = {
   name?: string;
   draft?: Draft;
+  setupExisting?: boolean;
   journeys: { id: string; objective: string; data: StudyData }[];
   onDraft: (d: Draft | undefined) => void;
   onSelect: (id: string) => void;
@@ -24,6 +25,7 @@ type Props = {
 export function JourneyPortal({
   name,
   draft,
+  setupExisting = false,
   journeys,
   onDraft,
   onSelect,
@@ -86,9 +88,11 @@ export function JourneyPortal({
               </h1>
               <p>
                 {editing
-                  ? d.step === 5
-                    ? "Seu objetivo é " + d.objective + "."
-                    : ""
+                  ? setupExisting && d.step === 0
+                    ? "Complete sua jornada atual. Seus pilares e conteúdos serão preservados."
+                    : d.step === 5
+                      ? "Seu objetivo é " + d.objective + "."
+                      : ""
                   : "O que vamos estudar hoje?"}
               </p>
             </div>
@@ -249,7 +253,7 @@ export function JourneyPortal({
                 </p>
               )}
               <div className="day-buttons">
-                {d.step > (name ? 1 : 0) && (
+                {d.step > (name && !setupExisting ? 1 : 0) && (
                   <button
                     type="button"
                     onClick={() => set({ step: d.step - 1 })}
@@ -257,7 +261,7 @@ export function JourneyPortal({
                     Voltar
                   </button>
                 )}
-                {journeys.length > 0 && (
+                {journeys.length > 0 && !setupExisting && (
                   <button type="button" onClick={() => onDraft(undefined)}>
                     Voltar às jornadas
                   </button>
