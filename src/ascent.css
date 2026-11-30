@@ -801,8 +801,6 @@
 .opening-content .v1-brand { transform:scale(1.35); opacity:0; animation:openingLogo .7s 1s ease-out forwards; }
 .opening-content p { margin:1.15rem 0 .7rem; color:#e6d9d4; letter-spacing:.12em; opacity:0; animation:openingText .6s 1.35s ease-out forwards; }
 .opening-content small { color:#e8d9d7; font-size:.62rem; letter-spacing:.28em; opacity:0; animation:openingText .5s 1.65s ease-out forwards; }
-.opening-loader { width:min(280px,68vw); height:3px; overflow:hidden; background:#514047; border-radius:99px; opacity:0; animation:openingText .4s 1.55s ease-out forwards; }
-.opening-loader span { display:block; height:100%; width:0; background:linear-gradient(90deg,#a5162e,#ff5365); box-shadow:0 0 14px #ed304a; animation:openingProgress 1.15s 1.6s cubic-bezier(.25,.75,.25,1) forwards; }
 .opening-mist { position:absolute; z-index:-1; width:130%; height:24%; left:-15%; border-radius:50%; background:#ddd4d533; filter:blur(34px); opacity:0; }
 .opening-mist-one { bottom:25%; animation:openingMist 2.8s ease-out forwards; }
 .opening-mist-two { bottom:12%; animation:openingMist 2.8s .25s ease-out reverse forwards; }
@@ -814,11 +812,10 @@
 .frequency-character span { color:#c8b8bd; }
 @keyframes openingLogo{from{opacity:0;transform:scale(1.55) translateY(10px)}to{opacity:1;transform:scale(1.35) translateY(0)}}
 @keyframes openingText{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-@keyframes openingProgress{from{width:0}to{width:100%}}
 @keyframes openingMist{0%{opacity:0;transform:translateX(-8%)}45%{opacity:.55}100%{opacity:0;transform:translateX(10%)}}
 @media(max-width:600px){.opening-content{margin-top:48vh}.frequency-character{align-items:stretch;min-height:180px;gap:.8rem}.frequency-character-art{width:46%;min-height:190px;background-size:auto 150%}.frequency-character>div:last-child{padding-bottom:.25rem}}
 @media(max-width:600px){.v1-hero{grid-template-columns:1fr;min-height:19rem;background-position:68% center}.v1-hero-meta{justify-items:start;padding:0}.v1-hero h1{font-size:clamp(3.7rem,17vw,5.4rem)}}
-@media(prefers-reduced-motion:reduce){.opening-content .v1-brand,.opening-content p,.opening-content small,.opening-loader{animation:none;opacity:1}.opening-loader span{animation:none;width:100%}.opening-mist{display:none}}
+@media(prefers-reduced-motion:reduce){.opening-content .v1-brand,.opening-content p,.opening-content small{animation:none;opacity:1}.opening-mist{display:none}}
 
 /* Digital Kensei direction: geometric type, editorial rhythm and translucent glass. */
 :root {
@@ -2072,7 +2069,7 @@ body { background: var(--k-bg); }
 }
 .opening-content .opening-loader span {
   display: block;
-  width: 100%;
+  width: 92%;
   height: 100%;
   transform: scaleX(0);
   transform-origin: left;
@@ -2080,10 +2077,9 @@ body { background: var(--k-bg); }
   background: #ed1c2e;
   box-shadow: 0 0 16px rgba(237,28,46,.7);
   animation: openingLoaderFill 2.3s 1.15s cubic-bezier(.2,.78,.2,1) forwards;
+  transition: width .18s ease-out;
 }
-.opening-hold .opening-scene { opacity: 1; transform: scale(1); animation: none; }
-.opening-hold .opening-loader { opacity: 1; animation: none; }
-.opening-hold .opening-loader span { transform: scaleX(1); animation: none; }
+.opening-content .opening-loader[data-finishing="true"] span { width: 100%; }
 @keyframes openingLoaderIn { to { opacity: 1; } }
 @keyframes openingLoaderFill { to { transform: scaleX(1); } }
 
@@ -2099,10 +2095,6 @@ body { background: var(--k-bg); }
   100% { opacity: 1; transform: translate3d(0, -8svh, 0) scale(.96); }
 }
 
-@keyframes openingExit {
-  to { opacity: 0; }
-}
-
 @media (min-aspect-ratio: 4/3) {
   .opening-sequence {
     --opening-art: url('/images/everwesty-opening-landscape.webp');
@@ -2113,6 +2105,8 @@ body { background: var(--k-bg); }
   .opening-sequence { animation: none; }
   .opening-scene { opacity: 1; animation: none; }
   .opening-content .v1-brand { opacity: 1; transform: translateY(-6svh); animation: none; }
+  .opening-content .opening-loader { opacity: 1; animation: none; }
+  .opening-content .opening-loader span { transform: none; animation: none; transition: none; }
 }
 
 /* Journey chooser follows the same black/red glass system as the workspace. */

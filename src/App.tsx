@@ -70,7 +70,13 @@ const moduleTitles: Partial<Record<ActiveTab, { title: string; description: stri
   subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
 };
 
-function AppContent() {
+function AppContent({
+  userId,
+  onReady,
+}: {
+  userId: string;
+  onReady: (userId: string) => void;
+}) {
   const {
     account,
     setDraft,
@@ -90,6 +96,10 @@ function AppContent() {
   const [choosing, setChoosing] = useState(true);
   const [backupOpen, setBackupOpen] = useState(false);
   const active = account?.everests.find(({ id }) => id === account.activeId);
+  const ready = !!account || !!loadError;
+  useEffect(() => {
+    if (ready) onReady(userId);
+  }, [ready, onReady, userId]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [choosing, active?.id]);
@@ -112,15 +122,7 @@ function AppContent() {
       </div>
     );
   if (!account)
-    return (
-      <main className="opening-sequence opening-hold" aria-label="Finalizando abertura">
-        <div className="opening-scene" aria-hidden="true" />
-        <div className="opening-film" aria-hidden="true" />
-        <div className="opening-content">
-          <div className="opening-loader" aria-label="Carregando"><span /></div>
-        </div>
-      </main>
-    );
+    return <div className="page-loading" role="status">Carregando seus estudos…</div>;
   const notice =
     !saveError && isSaving ? (
       <small className="save-working" role="status">
@@ -501,7 +503,7 @@ function StudyWorkspace({
 export default function App() {
   return (
     <AuthGate>
-      <AppContent />
+      {(userId, onReady) => <AppContent userId={userId} onReady={onReady} />}
     </AuthGate>
   );
 }

@@ -1,24 +1,23 @@
 import { Brand } from "./Brand";
-import { Fragment, useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { Eye, EyeOff, Mountain } from "lucide-react";
+import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-export function OpeningSequence({ onComplete }: { onComplete?: () => void }) {
-  useEffect(() => {
-    if (!onComplete) return;
-    const timer = window.setTimeout(onComplete, 4000);
-    return () => window.clearTimeout(timer);
-  }, [onComplete]);
-
+function OpeningSequence({ finishing }: { finishing: boolean }) {
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true" />
       <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
-        <div className="opening-loader" aria-label="Carregando">
+        <div
+          className="opening-loader"
+          data-finishing={finishing}
+          role="progressbar"
+          aria-label="Carregando o EVERWESTY"
+        >
           <span />
         </div>
       </div>
@@ -26,7 +25,11 @@ export function OpeningSequence({ onComplete }: { onComplete?: () => void }) {
   );
 }
 
-export function AuthGate({ children }: { children: ReactNode }) {
+export function AuthGate({
+  children,
+}: {
+  children: (userId: string, onReady: (userId: string) => void) => ReactNode;
+}) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [visible, setVisible] = useState(false);
@@ -35,7 +38,8 @@ export function AuthGate({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [checking, setChecking] = useState(true);
   const [opening, setOpening] = useState(true);
-  const completeOpening = useCallback(() => setOpening(false), []);
+  const [openingElapsed, setOpeningElapsed] = useState(false);
+  const [readyUserId, setReadyUserId] = useState<string | null>(null);
   const client = supabase;
   const [newPassword, setNewPassword] = useState(() =>
     ["invite", "recovery"].includes(
@@ -50,25 +54,30 @@ export function AuthGate({ children }: { children: ReactNode }) {
     const { data } = client.auth.onAuthStateChange((_event, next) => {
       if (_event === "PASSWORD_RECOVERY") setNewPassword(true);
       setSession(next);
+      if (!next) setReadyUserId(null);
       setChecking(false);
     });
     return () => data.subscription.unsubscribe();
   }, [client]);
 
   useEffect(() => {
-    const load = async () => {
-      const next = (await client?.auth.getSession())?.data.session ?? null;
-      setSession(next);
-      setChecking(false);
-    };
-    void load();
-  }, [client]);
+    const timer = window.setTimeout(() => setOpeningElapsed(true), 3500);
+    return () => window.clearTimeout(timer);
+  }, []);
+
+  const accountReady = session !== null && readyUserId === session.user.id;
+  const canFinishOpening =
+    openingElapsed && !checking && (!session || newPassword || accountReady);
+
+  useEffect(() => {
+    if (!opening || !canFinishOpening) return;
+    const timer = window.setTimeout(() => setOpening(false), 200);
+    return () => window.clearTimeout(timer);
+  }, [opening, canFinishOpening]);
 
   if (!client) return <p role="alert">Autenticação indisponível.</p>;
-  if (opening || checking)
-    return <OpeningSequence onComplete={completeOpening} />;
-  if (session && newPassword)
-    return (
+  const passwordScreen =
+    session && newPassword ? (
       <main className="auth-screen">
         <form
           className="v1-panel"
@@ -106,17 +115,11 @@ export function AuthGate({ children }: { children: ReactNode }) {
           <p role="alert">{error}</p>
         </form>
       </main>
-    );
-  if (session)
-    return (
-      <Fragment key={session.user.id}>
-        {children}
-      </Fragment>
-    );
+    ) : null;
 
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    if (loading) return;
+    if (loading || session) return;
     setLoading(true);
     setError("");
     try {
@@ -153,7 +156,7 @@ export function AuthGate({ children }: { children: ReactNode }) {
     }
   };
 
-  return (
+  const loginScreen = (
     <main className="auth-screen">
       <section className="auth-layout" aria-labelledby="auth-title">
         <div className="auth-workspace">
@@ -217,10 +220,10 @@ export function AuthGate({ children }: { children: ReactNode }) {
                 )}
                 <button
                   className="auth-submit"
-                  disabled={loading}
+                  disabled={loading || !!session}
                   type="submit"
                 >
-                  {loading ? "Aguarde…" : recovery ? "Enviar link" : "Entrar"}
+                  {loading || session ? "Aguarde…" : recovery ? "Enviar link" : "Entrar"}
                 </button>
                 <button
                   type="button"
@@ -240,5 +243,17 @@ export function AuthGate({ children }: { children: ReactNode }) {
         <div className="auth-art" aria-hidden="true" />
       </section>
     </main>
+  );
+
+  return (
+    <>
+      {opening && <OpeningSequence finishing={canFinishOpening} />}
+      {session && !newPassword && (
+        <div key={session.user.id} hidden={opening || !accountReady}>
+          {children(session.user.id, setReadyUserId)}
+        </div>
+      )}
+      {!opening && (passwordScreen ?? (!accountReady && loginScreen))}
+    </>
   );
 }
