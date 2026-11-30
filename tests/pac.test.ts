@@ -9,6 +9,8 @@ import {
 import { dateKey } from "../src/utils/dates";
 import { indicators, questionEntries } from "../src/utils/journey";
 import { achievementProgress, deleteAchievement, listAchievements } from "../src/utils/achievements";
+import { blankPacQuestions, pacQuestionKey, pacQuestionTotals, pacReasonCounts, pacReasons } from "../src/utils/pacQuestions";
+import { pacReport } from "../src/components/PacResultCharts";
 import { masteryEvidence, reviewQueue } from "../src/utils/retention";
 
 const topic: StudyTopic = {
@@ -186,4 +188,46 @@ test("conquistas padrão removidas continuam ocultas e as personalizadas podem s
   const hidden = deleteAchievement(data, "first-session");
   assert.deepEqual(listAchievements(hidden).map((item) => item.id), ["one-week", "ten-mastered", "custom"]);
   assert.deepEqual(listAchievements(deleteAchievement(hidden, custom.id)).map((item) => item.id), ["one-week", "ten-mastered"]);
+});
+
+test("Feynman pode concluir sem escrever e deixa a próxima etapa aguardando PLAY", () => {
+  const acquisition = applyPacAction(base, { type: "play", id: "a", step: 0, at: started, topic });
+  const ready = applyPacAction(acquisition, {
+    type: "confirm", id: "a", step: 0, at: started + 1200_000, input: { notes: "" }, reviewIntervals: [7],
+  });
+  const feynman = applyPacAction(ready, { type: "play", id: "a", step: 1, at: started + 1201_000 });
+  const stopped = applyPacAction(feynman, { type: "finish", id: "a", step: 1, at: started + 1250_000 });
+  const next = applyPacAction(stopped, {
+    type: "confirm", id: "a", step: 1, at: started + 1250_000, input: { notes: "" }, reviewIntervals: [7],
+  });
+  assert.equal(currentPacDraft(next)?.records.length, 2);
+  assert.equal(pacClock(currentPacDraft(next), started + 1250_000).phase, "ready");
+});
+
+test("a grade de 20 deriva os totais, preserva omissões e alimenta motivos editáveis do relatório", () => {
+  const { state, time } = train();
+  const answers = blankPacQuestions(20);
+  answers[0] = { outcome: "correct", reason: pacReasons.correct[0], saveToBank: true };
+  answers[1] = { outcome: "wrong", reason: pacReasons.wrong[2], observation: "Confundi o sinal" };
+  answers[2] = { outcome: "blank", reason: "Não deu tempo" };
+  const input = { notes: "", items: answers, questions: { answered: 20, correct: 20 }, validationRules: true };
+  const finished = ([
+    { type: "play", id: "a", step: 4, at: time },
+    { type: "finish", id: "a", step: 4, at: time + 15_000 },
+    { type: "confirm", id: "a", step: 4, at: time + 16_000, input, reviewIntervals: [7] },
+  ] satisfies PacAction[]).reduce(applyPacAction, state);
+  const session = finished.fiveStepSessions[0];
+  assert.equal(session.passedValidation, false);
+  assert.deepEqual(session.pac?.stages[4].questions, { answered: 2, correct: 1 });
+  assert.deepEqual(pacQuestionTotals(answers), { answered: 2, correct: 1, wrong: 1, blank: 18 });
+  assert.equal(finished.errorBank.filter((entry) => entry.pacQuestion).length, 20);
+  assert.equal(finished.errorBank.find((entry) => entry.id === pacQuestionKey("a", 4, 3))?.pacQuestion?.reason, "Não deu tempo");
+  assert.equal(finished.errorBank.find((entry) => entry.id === pacQuestionKey("a", 4, 2))?.causeAnalysis, "Confundi o sinal");
+  const edited = finished.errorBank.map((entry) => entry.id === pacQuestionKey("a", 4, 2) && entry.pacQuestion ? {
+    ...entry, causeAnalysis: "Rever a interpretação", pacQuestion: { ...entry.pacQuestion, reason: pacReasons.wrong[1] },
+  } : entry);
+  const report = pacReport(session, edited);
+  assert.equal(report[4].items?.[1].observation, "Rever a interpretação");
+  assert.deepEqual(pacReasonCounts(report[4].items ?? [], "wrong"), [{ label: pacReasons.wrong[1], count: 1 }]);
+  assert.deepEqual(pacReport(session, [])[4].totals, report[4].totals);
 });

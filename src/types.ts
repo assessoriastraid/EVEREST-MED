@@ -63,6 +63,11 @@ export type ErrorEntry = {
   given?: string;
   expected?: string;
   sessionId?: string;
+  pacQuestion?: {
+    number: number;
+    outcome: import("./utils/pacQuestions").PacOutcome;
+    reason?: string;
+  };
   id: string;
   topicId?: string;
   topicName: string;

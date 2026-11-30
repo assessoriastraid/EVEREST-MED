@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import { PageHeader, Metric, EmptyState, Modal } from "./ui/WorkspaceUI";
 import { dateKey, displayDate } from "../utils/dates";
+import { pacOutcomeLabels, pacReasons } from "../utils/pacQuestions";
 const categories: ErrorCategory[] = [
   "Não sabia o conteúdo",
   "Sabia, mas não consegui aplicar",
@@ -52,7 +53,7 @@ export function ErrorBankView({
       (category === "Todas" || e.category === category) &&
       (status === "all" ||
         (status === "resolved" ? e.resolved : !e.resolved)) &&
-      `${e.topicName} ${e.causeAnalysis}`
+      `${e.topicName} ${e.questionContext} ${e.source ?? ""} ${e.pacQuestion?.reason ?? ""} ${e.causeAnalysis}`
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
@@ -85,7 +86,7 @@ export function ErrorBankView({
         }
       />
       <section className="metrics-grid three">
-        <Metric label="Erros registrados" value={errors.length} />
+        <Metric label="Erros registrados" value={errors.filter((entry) => !entry.pacQuestion || entry.pacQuestion.outcome === "wrong").length} />
         <Metric
           label="Para revisar"
           value={errors.filter((e) => !e.resolved).length}
@@ -146,7 +147,7 @@ export function ErrorBankView({
                     [
                       e.date,
                       e.topicName,
-                      e.category,
+                      e.pacQuestion ? [pacOutcomeLabels[e.pacQuestion.outcome], e.pacQuestion.reason].filter(Boolean).join(" · ") : e.category,
                       e.questionContext,
                       e.causeAnalysis,
                       e.correctionAction,
@@ -182,7 +183,7 @@ export function ErrorBankView({
               Selecionar
             </label>
             <button className="button-secondary" onClick={() => setForm(entry)}>
-              Editar erro
+              {entry.pacQuestion ? "Editar registro" : "Editar erro"}
             </button>
             <header>
               <span
@@ -206,7 +207,7 @@ export function ErrorBankView({
             </header>
             <h2>{entry.topicName}</h2>
             <p className="error-meta">
-              {entry.area} · {entry.category}
+              {entry.area} · {entry.pacQuestion ? entry.source || "PAC" : entry.category}
             </p>
             {entry.questionContext && (
               <div>
@@ -215,14 +216,21 @@ export function ErrorBankView({
               </div>
             )}
             <div>
-              <h3>O que causou o erro</h3>
-              <p>{entry.causeAnalysis}</p>
+              {entry.pacQuestion ? (
+                <>
+                  <h3>Motivo e observação</h3>
+                  <p>{entry.pacQuestion.reason ?? "Motivo não informado"}</p>
+                  {entry.causeAnalysis && <p>{entry.causeAnalysis}</p>}
+                </>
+              ) : (
+                <><h3>O que causou o erro</h3><p>{entry.causeAnalysis}</p></>
+              )}
             </div>
             <div>
               <h3>O que fazer na próxima vez</h3>
               <p>
                 {entry.correctionAction ||
-                  "Defina uma ação para revisar este erro."}
+                  "Defina uma ação para revisar esta questão."}
               </p>
             </div>
             <button
@@ -258,115 +266,133 @@ export function ErrorBankView({
         </EmptyState>
       )}
       {form && (
-        <Modal title="Registrar erro" onClose={() => setForm(null)}>
+        <Modal title={form.pacQuestion ? `Editar questão ${form.pacQuestion.number} do PAC` : "Registrar erro"} onClose={() => setForm(null)}>
           <form
             className="app-form"
             onSubmit={(e) => {
               e.preventDefault();
               if (
                 !form.topicName.trim() ||
-                !form.causeAnalysis.trim() ||
-                !form.correctionAction.trim()
+                (!form.pacQuestion && (!form.causeAnalysis.trim() || !form.correctionAction.trim()))
               )
                 return;
               onAddError({ ...form, topicName: form.topicName.trim() });
               setForm(null);
             }}
           >
+            {form.pacQuestion ? (
+              <>
+                <p>{form.topicName} · {form.source || "PAC"} · {pacOutcomeLabels[form.pacQuestion.outcome]}</p>
+                <label>
+                  Motivo (opcional)
+                  <select value={form.pacQuestion.reason ?? ""} onChange={(event) => {
+                    if (!form.pacQuestion) return;
+                    setForm({ ...form, pacQuestion: { ...form.pacQuestion, reason: event.target.value || undefined } });
+                  }}>
+                    <option value="">Selecione um motivo</option>
+                    {pacReasons[form.pacQuestion.outcome].map((reason) => <option key={reason}>{reason}</option>)}
+                  </select>
+                </label>
+              </>
+            ) : (
+              <>
+                <label>
+                  Conteúdo ou questão
+                  <input
+                    required
+                    list="error-topic-suggestions"
+                    placeholder="Ex.: Estequiometria"
+                    value={form.topicName}
+                    onChange={(e) =>
+                      setForm({ ...form, topicName: e.target.value })
+                    }
+                  />
+                  <datalist id="error-topic-suggestions">
+                    {topics.map((t) => (
+                      <option key={t.id} value={t.name} />
+                    ))}
+                  </datalist>
+                </label>
+                <div className="form-grid">
+                  <label>
+                    Área
+                    <select
+                      value={form.area}
+                      onChange={(e) =>
+                        setForm({ ...form, area: e.target.value as StudyArea })
+                      }
+                    >
+                      {areas.map((a) => (
+                        <option key={a}>{a}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Tipo de erro
+                    <select
+                      value={form.category}
+                      onChange={(e) =>
+                        setForm({
+                          ...form,
+                          category: e.target.value as ErrorCategory,
+                        })
+                      }
+                    >
+                      {categories.map((c) => (
+                        <option key={c}>{c}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <label>
+                  Fonte
+                  <input
+                    value={form.source ?? ""}
+                    onChange={(e) => setForm({ ...form, source: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Resposta fornecida
+                  <input
+                    value={form.given ?? ""}
+                    onChange={(e) => setForm({ ...form, given: e.target.value })}
+                  />
+                </label>
+                <label>
+                  Resposta correta
+                  <input
+                    value={form.expected ?? ""}
+                    onChange={(e) => setForm({ ...form, expected: e.target.value })}
+                  />
+                </label>
+                <label>
+                  <input
+                    type="checkbox"
+                    checked={!!form.flashcard}
+                    onChange={(e) =>
+                      setForm({ ...form, flashcard: e.target.checked })
+                    }
+                  />{" "}
+                  Encaminhar para flashcard
+                </label>
+                <label>
+                  Contexto (opcional)
+                  <textarea
+                    rows={2}
+                    placeholder="Qual era a questão?"
+                    value={form.questionContext}
+                    onChange={(e) =>
+                      setForm({ ...form, questionContext: e.target.value })
+                    }
+                  />
+                </label>
+              </>
+            )}
             <label>
-              Conteúdo ou questão
-              <input
-                required
-                list="error-topic-suggestions"
-                placeholder="Ex.: Estequiometria"
-                value={form.topicName}
-                onChange={(e) =>
-                  setForm({ ...form, topicName: e.target.value })
-                }
-              />
-              <datalist id="error-topic-suggestions">
-                {topics.map((t) => (
-                  <option key={t.id} value={t.name} />
-                ))}
-              </datalist>
-            </label>
-            <div className="form-grid">
-              <label>
-                Área
-                <select
-                  value={form.area}
-                  onChange={(e) =>
-                    setForm({ ...form, area: e.target.value as StudyArea })
-                  }
-                >
-                  {areas.map((a) => (
-                    <option key={a}>{a}</option>
-                  ))}
-                </select>
-              </label>
-              <label>
-                Tipo de erro
-                <select
-                  value={form.category}
-                  onChange={(e) =>
-                    setForm({
-                      ...form,
-                      category: e.target.value as ErrorCategory,
-                    })
-                  }
-                >
-                  {categories.map((c) => (
-                    <option key={c}>{c}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label>
-              Fonte
-              <input
-                value={form.source ?? ""}
-                onChange={(e) => setForm({ ...form, source: e.target.value })}
-              />
-            </label>
-            <label>
-              Resposta fornecida
-              <input
-                value={form.given ?? ""}
-                onChange={(e) => setForm({ ...form, given: e.target.value })}
-              />
-            </label>
-            <label>
-              Resposta correta
-              <input
-                value={form.expected ?? ""}
-                onChange={(e) => setForm({ ...form, expected: e.target.value })}
-              />
-            </label>
-            <label>
-              <input
-                type="checkbox"
-                checked={!!form.flashcard}
-                onChange={(e) =>
-                  setForm({ ...form, flashcard: e.target.checked })
-                }
-              />{" "}
-              Encaminhar para flashcard
-            </label>
-            <label>
-              Contexto (opcional)
+              {form.pacQuestion ? "Observação (opcional)" : "O que causou o erro?"}
               <textarea
-                rows={2}
-                placeholder="Qual era a questão?"
-                value={form.questionContext}
-                onChange={(e) =>
-                  setForm({ ...form, questionContext: e.target.value })
-                }
-              />
-            </label>
-            <label>
-              O que causou o erro?
-              <textarea
-                required
+                required={!form.pacQuestion}
+                maxLength={form.pacQuestion ? 1000 : undefined}
                 rows={3}
                 value={form.causeAnalysis}
                 onChange={(e) =>
@@ -375,9 +401,9 @@ export function ErrorBankView({
               />
             </label>
             <label>
-              O que você vai revisar?
+              {form.pacQuestion ? "O que você vai revisar? (opcional)" : "O que você vai revisar?"}
               <textarea
-                required
+                required={!form.pacQuestion}
                 rows={3}
                 value={form.correctionAction}
                 onChange={(e) =>
@@ -394,7 +420,7 @@ export function ErrorBankView({
                 Cancelar
               </button>
               <button className="button-primary" type="submit">
-                Salvar erro
+                {form.pacQuestion ? "Salvar registro" : "Salvar erro"}
               </button>
             </div>
           </form>
