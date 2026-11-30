@@ -176,6 +176,22 @@ type StudyAccount = Omit<EverestAccount, "everests"> & {
   everests: { id: string; objective: string; data: StudyData }[];
 };
 
+const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
+
+const readOnboardingDraft = (userId: string) => {
+  try {
+    const raw = window.localStorage.getItem(onboardingDraftKey(userId));
+    if (!raw) return null;
+    const saved = JSON.parse(raw) as {
+      id?: unknown;
+      draft?: import("../utils/journey").Draft;
+    };
+    return typeof saved.id === "string" && saved.draft ? saved : null;
+  } catch {
+    return null;
+  }
+};
+
 function normalizeAccount(raw: unknown): StudyAccount {
   if (isEverestAccount(raw)) {
     return {
@@ -255,7 +271,16 @@ export function useStudyData() {
               .toLocaleLowerCase("pt-BR") === "medicina" &&
             everest.data.onboardingVersion !== 1,
         );
-        if (medicineSetup && !loaded.draft) {
+        const localDraft = readOnboardingDraft(userId.current ?? "");
+        if (
+          medicineSetup &&
+          localDraft?.id === medicineSetup.id &&
+          localDraft.draft
+        ) {
+          loaded.activeId = medicineSetup.id;
+          loaded.draftEverestId = medicineSetup.id;
+          loaded.draft = localDraft.draft;
+        } else if (medicineSetup && !loaded.draft) {
           loaded.activeId = medicineSetup.id;
           loaded.draftEverestId = medicineSetup.id;
           loaded.draft = {
@@ -269,12 +294,11 @@ export function useStudyData() {
               minutes: Array(7).fill(0),
             },
           };
-          restored = true;
         }
         etag.current = response.headers.get("ETag");
         latest.current = loaded;
         setAccount(loaded);
-        if (restored) void persist(loaded);
+        if (restored && !loaded.draftEverestId) void persist(loaded);
       })
       .catch((error) => {
         if (controller.signal.aborted || error.name === "AbortError") return;
@@ -391,7 +415,13 @@ export function useStudyData() {
               ? "Sua sessão expirou. Entre novamente para salvar suas alterações."
               : message.includes("save:413")
                 ? "Seus dados ficaram grandes demais para este salvamento. Faça um backup antes de continuar."
-            : "Suas últimas alterações ainda não foram salvas. Verifique a conexão e tente novamente.",
+                : message.includes("save:400")
+                  ? "O servidor recusou o formato do salvamento. Atualize a página e tente salvar novamente."
+                  : message.includes("save:428")
+                    ? "Sua sessão de estudo está desatualizada. Atualize a página antes de salvar novamente."
+                    : message.includes("save:5")
+                      ? "O servidor de estudos ficou indisponível. Seus dados continuam nesta tela; tente salvar novamente em alguns instantes."
+                      : "Suas últimas alterações ainda não foram salvas. Verifique a conexão e tente novamente.",
         );
       } finally {
         pending.current--;
@@ -457,7 +487,7 @@ export function useStudyData() {
     const current = latest.current;
     if (!current || !current.everests.some((everest) => everest.id === id))
       return;
-    commit({
+    const next = {
       ...current,
       activeId: id,
       profileName: name,
@@ -476,7 +506,13 @@ export function useStudyData() {
             }
           : everest,
       ),
-    });
+    };
+    try {
+      window.localStorage.removeItem(onboardingDraftKey(userId.current ?? ""));
+    } catch {
+      // A completed onboarding still proceeds when local storage is unavailable.
+    }
+    commit(next);
   };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
@@ -509,14 +545,31 @@ export function useStudyData() {
   return {
     account,
     setDraft: (draft: import("../utils/journey").Draft | undefined) => {
-      if (latest.current)
-        commit({
+      if (latest.current) {
+        const next = {
           ...latest.current,
           draft,
           draftEverestId: draft
             ? latest.current.draftEverestId
             : undefined,
-        });
+        };
+        latest.current = next;
+        setAccount(next);
+        if (next.draftEverestId) {
+          try {
+            if (draft)
+              window.localStorage.setItem(
+                onboardingDraftKey(userId.current ?? ""),
+                JSON.stringify({ id: next.draftEverestId, draft }),
+              );
+            else window.localStorage.removeItem(onboardingDraftKey(userId.current ?? ""));
+          } catch {
+            // The server save on completion remains available without local storage.
+          }
+          return;
+        }
+        commit(next);
+      }
     },
     selectEverest,
     createEverest,
