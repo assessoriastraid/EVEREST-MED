@@ -1,37 +1,36 @@
 import type { ActiveTab } from "../types";
 
-type WorkspaceLocation = { tab: ActiveTab; topicId: string | null };
+export type PillarsPanel = "import" | "chart";
 
-type WorkspaceHistory = {
-  entries: WorkspaceLocation[];
-  index: number;
+type WorkspaceLocation = {
+  tab: ActiveTab;
+  topicId: string | null;
+  panel?: PillarsPanel;
 };
 
 type Navigation =
   | { type: "open"; tab: ActiveTab; topicId?: string }
-  | { type: "back" | "forward" };
+  | { type: "open-pillar-panel"; panel: PillarsPanel }
+  | { type: "back" };
 
-export const initialWorkspaceHistory: WorkspaceHistory = {
-  entries: [{ tab: "dashboard", topicId: null }],
-  index: 0,
-};
+export const initialWorkspaceHistory: WorkspaceLocation[] = [
+  { tab: "dashboard", topicId: null },
+];
 
 export function workspaceHistory(
-  history: WorkspaceHistory,
+  history: WorkspaceLocation[],
   action: Navigation,
-): WorkspaceHistory {
-  const { entries, index } = history;
-  if (action.type === "open") {
-    const current = entries[index];
-    const topicId = action.topicId ?? current.topicId;
-    if (current.tab === action.tab && current.topicId === topicId) return history;
+): WorkspaceLocation[] {
+  if (action.type === "back")
+    return history.length > 1 ? history.slice(0, -1) : history;
 
-    return {
-      entries: [...entries.slice(0, index + 1), { tab: action.tab, topicId }],
-      index: index + 1,
-    };
+  const current = history[history.length - 1];
+  if (action.type === "open-pillar-panel") {
+    if (current.tab !== "pillars" || current.panel === action.panel) return history;
+    return [...history, { ...current, panel: action.panel }];
   }
 
-  const next = index + (action.type === "back" ? -1 : 1);
-  return next < 0 || next >= entries.length ? history : { entries, index: next };
+  const topicId = action.topicId ?? current.topicId;
+  if (current.tab === action.tab && current.topicId === topicId) return history;
+  return [...history, { tab: action.tab, topicId }];
 }

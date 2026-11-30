@@ -1679,28 +1679,65 @@ body { background: var(--k-bg); }
   gap: 10px;
 }
 
-.study-shell .pillar-header-actions > details.v1-panel {
-  min-height: 46px;
-  margin: 0;
-  padding: 0;
-  border-color: rgba(255, 23, 44, .5);
-  border-radius: 999px;
-  background: rgba(12,12,14,.66);
+.study-shell .pillar-header-actions button[aria-expanded="true"] {
+  border-color: var(--k-red);
+  background: rgba(237, 28, 46, .17);
 }
 
-.study-shell .pillar-header-actions > details.v1-panel > summary {
-  display: flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 16px;
+.study-shell .curriculum-import {
+  padding: clamp(16px, 3vw, 32px);
+  border-radius: 20px;
+}
+
+.study-shell .curriculum-import-heading {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.study-shell .curriculum-import-icon {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
+  background: #c90e24;
   color: #fff;
-  cursor: pointer;
-  list-style: none;
-  white-space: nowrap;
 }
 
-.study-shell .pillar-header-actions > details.v1-panel > summary::-webkit-details-marker { display: none; }
-.study-shell .pillar-header-actions > details.v1-panel[open] { flex-basis: 100%; border-radius: 18px; padding: 18px; }
+.study-shell .curriculum-import-heading h2 { margin: 0; font-size: clamp(20px, 2.4vw, 30px); }
+.study-shell .curriculum-import-heading p { margin: 4px 0 0; color: #d6cdd2; font-size: 14px; }
+.study-shell .curriculum-import-heading .icon-button { min-width: 44px; min-height: 44px; }
+.study-shell .curriculum-import-form { display: grid; gap: 16px; }
+.study-shell .curriculum-import-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.study-shell .curriculum-import-grid label { display: grid; align-content: start; gap: 8px; font-size: 14px; }
+.study-shell .curriculum-import-grid textarea { width: 100%; min-height: 172px; resize: vertical; line-height: 1.55; }
+.study-shell .curriculum-import-preview {
+  min-width: 0;
+  max-height: 19rem;
+  overflow: auto;
+  padding: 14px 16px;
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
+  background: rgba(0, 0, 0, .3);
+  overflow-wrap: anywhere;
+}
+.study-shell .curriculum-import-preview h3 { margin: 0 0 8px; font-size: 15px; }
+.study-shell .curriculum-import-preview p { margin: 0; color: #beb7bb; font-size: 14px; }
+.study-shell .curriculum-import-preview ul { margin: 5px 0; padding-inline-start: 20px; list-style: disc; }
+.study-shell .curriculum-import-preview li { margin-block: 4px; font-size: 14px; }
+.study-shell .curriculum-import-errors { color: #fff; }
+.study-shell .curriculum-import-errors li::marker { color: var(--k-red); }
+.study-shell .curriculum-import-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; }
+.study-shell .curriculum-import-feedback { margin: 0; color: #e4dce1; font-size: 14px; }
+.study-shell .curriculum-import-feedback:empty { display: none; }
+.study-shell .curriculum-import-model { white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 
 /* Never let the management actions compress the Pilares title on iPad. */
 .study-shell .page-pillars .section-header {
@@ -1823,9 +1860,13 @@ body { background: var(--k-bg); }
 
 @media (max-width: 560px) {
   .study-shell .trail-controls { grid-template-columns: 1fr; }
-  .study-shell .pillar-header-actions > :is(button, details) { width: 100%; }
+  .study-shell .pillar-header-actions > button { width: 100%; }
   .study-shell .pillar-header-actions button { justify-content: center; }
   .study-shell .pillar-level-progress i { width: min(100%, 280px); }
+}
+
+@media (max-width: 680px) {
+  .study-shell .curriculum-import-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 /* A single cinematic title treatment for every workspace module. */
@@ -1864,30 +1905,23 @@ body { background: var(--k-bg); }
   min-width: 0;
 }
 
-.study-shell .workspace-history {
-  display: inline-flex;
-  flex: none;
-  overflow: hidden;
-  border: 1px solid var(--k-line);
-  border-radius: 14px;
-  background: rgba(255,255,255,.045);
-}
-
-.study-shell .workspace-history button {
+.study-shell .workspace-back {
   display: grid;
   place-items: center;
+  flex: none;
   width: 44px;
   height: 44px;
   padding: 0;
+  border: 1px solid var(--k-line);
+  border-radius: 14px;
   color: #fff8f6;
-  background: transparent;
+  background: rgba(255,255,255,.045);
   cursor: pointer;
 }
 
-.study-shell .workspace-history button + button { border-left: 1px solid var(--k-line); }
-.study-shell .workspace-history button:disabled { color: #777178; cursor: default; }
-.study-shell .workspace-history button:hover:not(:disabled) { background: rgba(237,28,46,.22); }
-.study-shell .workspace-history button:focus-visible { outline: 2px solid var(--k-red-soft); outline-offset: -3px; }
+.study-shell .workspace-back:disabled { color: #777178; cursor: default; }
+.study-shell .workspace-back:hover:not(:disabled) { background: rgba(237,28,46,.22); }
+.study-shell .workspace-back:focus-visible { outline: 2px solid var(--k-red-soft); outline-offset: -3px; }
 
 .study-shell .workspace-actions .everest-switch {
   max-width: min(330px, 40vw);

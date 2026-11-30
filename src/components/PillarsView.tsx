@@ -7,6 +7,7 @@ import {
   ChevronDown,
   Trash2,
   Mountain,
+  FileUp,
 } from "lucide-react";
 import {
   AreaChart,
@@ -44,7 +45,11 @@ export function PillarsView({
   onUpdateSubjects,
   onStartTopic,
   onManageContents,
-  managementActions,
+  importOpen,
+  onToggleImport,
+  importPanel,
+  showChart,
+  onToggleChart,
 }: {
   subjects: SubjectInfo[];
   seen: Record<string, boolean>;
@@ -57,11 +62,14 @@ export function PillarsView({
     area: StudyArea,
   ) => void;
   onManageContents: () => void;
-  managementActions?: ReactNode;
+  importOpen: boolean;
+  onToggleImport: () => void;
+  importPanel: ReactNode;
+  showChart: boolean;
+  onToggleChart: () => void;
 }) {
   const [selected, setSelected] = useState(subjects[0]?.id ?? "");
   const [search, setSearch] = useState("");
-  const [showChart, setShowChart] = useState(false);
   const [editing, setEditing] = useState<SubjectInfo | null>(null);
   const subject = subjects.find((s) => s.id === selected) ?? subjects[0];
   const levels = [...(subject?.levels ?? [])].sort((a, b) => a.level - b.level);
@@ -161,9 +169,19 @@ export function PillarsView({
           <button className="button-secondary" onClick={onManageContents}>
             Gerenciar conteúdos
           </button>
-          {managementActions}
+          <button
+            type="button"
+            className="button-secondary"
+            aria-expanded={importOpen}
+            aria-controls="curriculum-import"
+            onClick={onToggleImport}
+          >
+            <FileUp size={16} aria-hidden="true" />
+            Importação inteligente
+          </button>
         </div>}
       />
+      <div hidden={!importOpen}>{importPanel}</div>
       <section className="metrics-grid three">
         <Metric label="Matérias na trilha" value={subjects.length} />
         <Metric
@@ -229,7 +247,7 @@ export function PillarsView({
             <button
               className="button-secondary"
               aria-expanded={showChart}
-              onClick={() => setShowChart(!showChart)}
+              onClick={onToggleChart}
             >
               {showChart ? "Fechar gráfico" : "Ver progresso por nível"}
               <ChevronDown size={16} />

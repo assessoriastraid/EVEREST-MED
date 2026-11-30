@@ -1,5 +1,5 @@
 import { masteryEvidence } from "./utils/retention";
-import { ContentDetails } from "./components/ContentDetails";
+import { ImportCurriculum } from "./components/ImportCurriculum";
 import { questionEntries } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
@@ -14,7 +14,6 @@ import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
 import { Calendar, Overview, Metrics } from "./components/AscentOverview";
 import {
-  ImportCurriculum,
   Essays,
   Assessments,
   Reviews,
@@ -26,6 +25,7 @@ import { dateKey } from "./utils/dates";
 import {
   initialWorkspaceHistory,
   workspaceHistory,
+  type PillarsPanel,
 } from "./utils/workspaceHistory";
 import { AuthGate } from "./components/AuthGate";
 import { supabase } from "./lib/supabase";
@@ -222,11 +222,15 @@ function StudyWorkspace({
   onSignOut: () => void;
   notice: React.ReactNode;
 }) {
-  const [{ entries, index }, navigate] = useReducer(
+  const [history, navigate] = useReducer(
     workspaceHistory,
     initialWorkspaceHistory,
   );
-  const { tab: activeTab, topicId } = entries[index];
+  const { tab: activeTab, topicId, panel } = history[history.length - 1];
+  const togglePillarsPanel = (next: PillarsPanel) => {
+    if (panel === next) navigate({ type: "back" });
+    else navigate({ type: "open-pillar-panel", panel: next });
+  };
   const setTab = (tab: ActiveTab) => {
     navigate({ type: "open", tab });
   };
@@ -280,10 +284,8 @@ function StudyWorkspace({
       essays={access.essays}
       activeTab={activeTab}
       onNavigate={setTab}
-      canGoBack={index > 0}
-      canGoForward={index < entries.length - 1}
+      canGoBack={history.length > 1}
       onBack={() => navigate({ type: "back" })}
-      onForward={() => navigate({ type: "forward" })}
       objective={objective}
       onChooseEverest={onChooseEverest}
       onSignOut={onSignOut}
@@ -386,10 +388,13 @@ function StudyWorkspace({
                 }
                 onStartTopic={startSublevel}
                 onManageContents={() => setTab("subjects")}
-                managementActions={<>
-                  <ImportCurriculum data={data} update={update} />
-                  <ContentDetails data={data} update={update} />
-                </>}
+                importOpen={panel === "import"}
+                onToggleImport={() => togglePillarsPanel("import")}
+                importPanel={
+                  <ImportCurriculum data={data} update={update} onClose={() => navigate({ type: "back" })} />
+                }
+                showChart={panel === "chart"}
+                onToggleChart={() => togglePillarsPanel("chart")}
               />
             )}
             {activeTab === "subjects" && (
