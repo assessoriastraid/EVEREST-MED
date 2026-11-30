@@ -156,6 +156,7 @@ export function Protocol({
     : 0;
   return (
     <section className="v1-panel">
+      <span className="section-eyebrow">EVERESTY · MEDICINA</span>
       <h1>Ciclo de treinamento</h1>
       {!d ? (
         <>
