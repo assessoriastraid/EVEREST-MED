@@ -1660,6 +1660,123 @@ body { background: var(--k-bg); }
   font-size: 14px;
 }
 
+/* A single cinematic title treatment for every workspace module. */
+.study-shell .workspace-header {
+  justify-content: space-between;
+}
+
+.study-shell .workspace-brand {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #fff;
+  cursor: pointer;
+}
+
+.study-shell .workspace-brand .v1-brand {
+  gap: 9px;
+  font-size: 12px;
+  letter-spacing: .14em;
+}
+
+.study-shell .workspace-brand .v1-brand svg {
+  width: 35px;
+  height: 28px;
+}
+
+.study-shell .workspace-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-left: auto;
+}
+
+.study-shell .workspace-actions .everest-switch {
+  max-width: min(330px, 40vw);
+  margin: 0;
+}
+
+.study-shell .workspace-page-title {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: grid;
+  align-content: end;
+  min-height: clamp(172px, 18vw, 248px);
+  margin: 0 0 clamp(20px, 3vw, 34px);
+  padding: clamp(24px, 4vw, 54px);
+  border: 1px solid var(--k-line);
+  border-radius: var(--k-radius);
+  background: rgba(11, 11, 13, .48);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.09), 0 24px 80px rgba(0,0,0,.24);
+  backdrop-filter: blur(22px) saturate(120%);
+  -webkit-backdrop-filter: blur(22px) saturate(120%);
+}
+
+.study-shell .workspace-page-title::before {
+  content: "";
+  position: absolute;
+  z-index: -2;
+  inset: -18px;
+  background:
+    linear-gradient(92deg, rgba(5,5,6,.92), rgba(5,5,6,.69) 42%, rgba(5,5,6,.24)),
+    linear-gradient(0deg, rgba(5,5,6,.66), transparent 70%),
+    var(--ascent-art) 76% 44% / cover no-repeat;
+  filter: blur(7px) saturate(.9);
+  transform: scale(1.05);
+}
+
+.study-shell .workspace-page-title::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: radial-gradient(circle at 84% 18%, rgba(237,28,46,.18), transparent 38%);
+}
+
+.study-shell .workspace-page-title > span {
+  margin-bottom: 9px;
+  color: var(--k-red-soft);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+}
+
+.study-shell .workspace-page-title h1 {
+  max-width: 15ch;
+  margin: 0;
+  color: #fff;
+  font-family: "Geist Variable", Geist, system-ui, sans-serif;
+  font-size: clamp(40px, 6vw, 76px);
+  font-weight: 690;
+  letter-spacing: -.075em;
+  line-height: .92;
+}
+
+.study-shell .workspace-page-title p {
+  max-width: 54ch;
+  margin: 14px 0 0;
+  color: #d0c8cd;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+@media (max-width: 760px) {
+  .study-shell .workspace-brand .v1-brand span { display: none; }
+  .study-shell .workspace-brand .v1-brand svg { width: 34px; }
+  .study-shell .workspace-actions { gap: 7px; }
+  .study-shell .workspace-actions .everest-switch { max-width: min(56vw, 260px); min-height: 40px; padding-inline: 10px; }
+  .study-shell .workspace-signout { min-height: 40px; padding-inline: 10px; }
+  .study-shell .workspace-signout span { display: none; }
+  .study-shell .workspace-page-title { min-height: 180px; padding: 25px 22px; border-radius: 20px; }
+  .study-shell .workspace-page-title h1 { font-size: clamp(40px, 12vw, 60px); }
+}
+
 /* Full-bleed iPad login instead of a fixed square card. */
 @media (max-width: 1180px),
   (hover: none) and (pointer: coarse) and (max-width: 1400px) {

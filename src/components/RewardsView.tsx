@@ -3,12 +3,14 @@ import { Plus, Check, Lock, Trash2, Gift } from "lucide-react";
 import type { Reward } from "../hooks/useStudyData";
 import { PageHeader, Metric, Modal, EmptyState } from "./ui/WorkspaceUI";
 export function RewardsView({
+  mode,
   streakDays,
   completedSessions,
   masteredTopics,
   rewards,
   onUpdateRewards,
 }: {
+  mode: "achievements" | "rewards";
   streakDays: number;
   completedSessions: number;
   masteredTopics: number;
@@ -47,11 +49,15 @@ export function RewardsView({
   return (
     <div className="screen-stack">
       <PageHeader
-        title="Conquistas"
-        accent="da subida"
-        description="Acompanhe os marcos da sua jornada e celebre cada avanço."
+        title={mode === "achievements" ? "Conquistas" : "Recompensas"}
+        accent={mode === "achievements" ? "da subida" : "da jornada"}
+        description={
+          mode === "achievements"
+            ? "Acompanhe os marcos da sua jornada e celebre cada avanço."
+            : "Defina como você vai se presentear ao avançar na sua subida."
+        }
         action={
-          <button
+          mode === "rewards" ? <button
             className="button-primary"
             onClick={() =>
               setForm({
@@ -65,18 +71,18 @@ export function RewardsView({
           >
             <Plus size={16} />
             Criar recompensa
-          </button>
+          </button> : undefined
         }
       />
-      <section className="metrics-grid three workbench-light">
+      {mode === "achievements" && <section className="metrics-grid three workbench-light">
         <Metric label="Dias de constância" value={streakDays} />
         <Metric label="Sessões concluídas" value={completedSessions} />
         <Metric
-          label="Recompensas resgatadas"
-          value={rewards.filter((r) => r.isClaimed).length}
+          label="Conteúdos dominados"
+          value={masteredTopics}
         />
-      </section>
-      <section className="milestones-grid">
+      </section>}
+      {mode === "achievements" && <section className="milestones-grid">
         {milestones.map((m) => (
           <article
             className={`milestone ${m.value >= m.target ? "achieved" : ""}`}
@@ -100,6 +106,12 @@ export function RewardsView({
             </small>
           </article>
         ))}
+      </section>}
+      {mode === "rewards" && <>
+      <section className="metrics-grid three workbench-light">
+        <Metric label="Dias de constância" value={streakDays} />
+        <Metric label="Disponíveis" value={rewards.filter((r) => !r.isClaimed && streakDays >= r.requiredLevel).length} />
+        <Metric label="Resgatadas" value={rewards.filter((r) => r.isClaimed).length} />
       </section>
       <div className="section-heading rewards-heading">
         <div>
@@ -263,6 +275,7 @@ export function RewardsView({
           </form>
         </Modal>
       )}
+      </>}
     </div>
   );
 }
