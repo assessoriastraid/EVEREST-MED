@@ -59,14 +59,6 @@ const ControlPanel = lazy(() =>
     default: m.ControlPanel,
   })),
 );
-function Loading() {
-  return (
-    <div className="page-loading" role="status" aria-live="polite">
-      <div className="page-loading-track" aria-label="Carregando"><span /></div>
-    </div>
-  );
-}
-
 const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
   calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
   method: { title: "Método", description: "Execute seu ciclo de aprendizado." },
@@ -119,7 +111,7 @@ function AppContent() {
         </div>
       </div>
     );
-  if (!account) return <Loading />;
+  if (!account) return null;
   const notice =
     !saveError && isSaving ? (
       <small className="save-working" role="status">
@@ -166,7 +158,7 @@ function AppContent() {
             title={`Backup · ${active.objective}`}
             onClose={() => setBackupOpen(false)}
           >
-            <Suspense fallback={<Loading />}>
+            <Suspense fallback={null}>
               <ControlPanel
                 section="backup"
                 data={active.data}
@@ -289,7 +281,7 @@ function StudyWorkspace({
             <p>{moduleTitles[activeTab].description}</p>
           </header>
         )}
-        <Suspense fallback={<Loading />}>
+        <Suspense fallback={null}>
           <div className="page-content" key={activeTab}>
             {activeTab === "dashboard" && (
               <Overview
