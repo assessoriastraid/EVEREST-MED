@@ -5,8 +5,9 @@ import type { Session } from "@supabase/supabase-js";
 import { Eye, EyeOff, Mountain } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
-function OpeningSequence({ onComplete }: { onComplete: () => void }) {
+export function OpeningSequence({ onComplete }: { onComplete?: () => void }) {
   useEffect(() => {
+    if (!onComplete) return;
     const timer = window.setTimeout(onComplete, 4000);
     return () => window.clearTimeout(timer);
   }, [onComplete]);
