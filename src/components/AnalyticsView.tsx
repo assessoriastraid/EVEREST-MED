@@ -70,7 +70,7 @@ export function AnalyticsView({ data, objective }: {
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
         title="Dashboards"
-        description="Simulados, Questões, Método e Pilares."
+        description="Simulados, Questões, Ascensão Cognitiva e Pilares."
       />
 
       <MockDashboard data={data} today={today} />

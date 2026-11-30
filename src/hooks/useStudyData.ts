@@ -11,6 +11,7 @@ import { SUBJECTS_PILLARS_DATA } from "../data/subjectPillarsData";
 import { defaultWeeklySchedule } from "../utils/initialStudyData";
 import { restoreMedicine } from "../utils/restoreMedicine";
 import { dateKey } from "../utils/dates";
+import { applyPacAction, type PacAction, type ProtocolDraft } from "../utils/pac";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
@@ -80,7 +81,7 @@ export type StudyData = {
   reviewUrl?: string;
   essays?: EssayRecord[];
   driveUrl?: string;
-  methodDraft?: import("../components/Protocol").ProtocolDraft;
+  methodDraft?: ProtocolDraft;
 
   topics: StudyTopic[];
   mockTests: MockTest[];
@@ -178,6 +179,34 @@ type StudyAccount = Omit<EverestAccount, "everests"> & {
 
 const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
 
+type PendingPac = { id: string; journeyId: string; action: PacAction };
+const pacStorageKey = (userId: string) => `everwesty:pac-pending:${userId}`;
+
+function readPendingPac(userId: string | null): PendingPac[] {
+  if (!userId) return [];
+  try {
+    const pending = JSON.parse(localStorage.getItem(pacStorageKey(userId)) ?? "[]");
+    if (!Array.isArray(pending)) return [];
+    return pending.filter((entry) =>
+      typeof entry?.id === "string" && typeof entry.journeyId === "string" &&
+      typeof entry.action?.id === "string" && Number.isInteger(entry.action.step) &&
+      Number.isFinite(entry.action.at) && ["play", "finish", "confirm", "interrupt"].includes(entry.action.type),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function writePendingPac(userId: string | null, entries: PendingPac[]) {
+  if (!userId) return;
+  try {
+    if (entries.length) localStorage.setItem(pacStorageKey(userId), JSON.stringify(entries));
+    else localStorage.removeItem(pacStorageKey(userId));
+  } catch {
+    // Cloud persistence still works when browser storage is unavailable.
+  }
+}
+
 function normalizeAccount(raw: unknown): StudyAccount {
   if (isEverestAccount(raw)) {
     return {
@@ -212,6 +241,7 @@ export function useStudyData() {
   const etag = useRef<string | null>(null);
   const queue = useRef(Promise.resolve());
   const pending = useRef(0);
+  const pacPendingIds = useRef(new Set<string>());
   const [isSaving, setSaving] = useState(false);
   const [conflict, setConflict] = useState(false);
   const [loadError, setLoadError] = useState("");
@@ -248,6 +278,23 @@ export function useStudyData() {
           restored = true;
           return { ...everest, data };
         });
+        const pendingPac = readPendingPac(userId.current);
+        let recoveredPac = false;
+        for (const event of pendingPac) {
+          const journey = loaded.everests.find((item) => item.id === event.journeyId);
+          if (!journey) continue;
+          const data = applyPacAction(journey.data, event.action);
+          if (data === journey.data) continue;
+          journey.data = data;
+          recoveredPac = true;
+        }
+        if (recoveredPac) {
+          restored = true;
+          for (const event of pendingPac) pacPendingIds.current.add(event.id);
+        } else if (pendingPac.length) {
+          const replayedIds = new Set(pendingPac.map((entry) => entry.id));
+          writePendingPac(userId.current, readPendingPac(userId.current).filter((entry) => !replayedIds.has(entry.id)));
+        }
         // Existing journeys, including MEDICINA, never trigger onboarding on login.
         // The form is only opened deliberately to edit a journey or create a new one.
         if (loaded.draftEverestId) {
@@ -284,6 +331,8 @@ export function useStudyData() {
     return () => controller.abort();
   }, [attempt]);
   function persist(snapshot: StudyAccount) {
+    const saveUser = userId.current;
+    const pacIds = new Set(pacPendingIds.current);
     pending.current++;
     setSaving(true);
     queue.current = queue.current.then(async () => {
@@ -352,6 +401,10 @@ export function useStudyData() {
           );
         }
         etag.current = response.headers.get("ETag") ?? etag.current;
+        if (pacIds.size) {
+          for (const id of pacIds) pacPendingIds.current.delete(id);
+          writePendingPac(saveUser, readPendingPac(saveUser).filter((entry) => !pacIds.has(entry.id)));
+        }
         setConflict(false);
         setSaveError("");
       } catch (error) {
@@ -393,6 +446,22 @@ export function useStudyData() {
           ? { ...everest, data: change(everest.data) }
           : everest,
       ),
+    });
+  };
+  const updatePac = (journeyId: string, action: PacAction) => {
+    const current = latest.current;
+    const journey = current?.everests.find((item) => item.id === journeyId);
+    if (!current || !journey) return;
+    const data = applyPacAction(journey.data, action);
+    if (data === journey.data) return;
+    // Keep the transition available if the page reloads before the POST returns.
+    const pending = readPendingPac(userId.current);
+    const eventId = crypto.randomUUID();
+    pacPendingIds.current.add(eventId);
+    writePendingPac(userId.current, [...pending, { id: eventId, journeyId, action }]);
+    commit({
+      ...current,
+      everests: current.everests.map((item) => item.id === journeyId ? { ...item, data } : item),
     });
   };
   const selectEverest = (id: string) => {
@@ -556,6 +625,7 @@ export function useStudyData() {
     completeEverestSetup,
     editEverestSetup,
     update,
+    updatePac,
     save,
     replace,
     isSaving,

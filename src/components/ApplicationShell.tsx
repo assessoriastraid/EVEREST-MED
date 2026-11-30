@@ -27,7 +27,7 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Início", icon: House },
   { id: "calendar", label: "Calendário", icon: CalendarDays },
   { id: "pillars", label: "Pilares", icon: Route },
-  { id: "method", label: "Método", icon: Timer },
+  { id: "method", label: "Ascensão Cognitiva", icon: Timer },
   { id: "questions", label: "Questões", icon: ListChecks },
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },

@@ -14,6 +14,7 @@ const categories: ErrorCategory[] = [
   "Interpretei a questão incorretamente",
   "Errei por falta de atenção",
   "Não consegui resolver dentro do tempo",
+  "A classificar",
 ];
 const areas: StudyArea[] = [
   "Geral",

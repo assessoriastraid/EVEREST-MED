@@ -10,6 +10,8 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { capacity, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
+import { pacDuration } from "../utils/pac";
+import { reviewQueue } from "../utils/retention";
 
 const format = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
@@ -62,12 +64,19 @@ export function CalendarPlanner({
     return Array.from({ length: 7 }, (_, index) => fromOrdinal(weekStart + index));
   }, [selectedDay]);
   const activities = (data.activities ?? []).filter((activity) => activity.date === selectedDay);
+  const upcomingReviews = useMemo(() => reviewQueue(data), [data.fiveStepSessions, data.reviewLog, data.reviewIntervals]);
+  const cyclesOnDay = data.fiveStepSessions.filter((cycle) => cycle.date === selectedDay);
+  const reviewsOnDay = upcomingReviews.filter((review) => review.due === selectedDay);
+  const markedDays = new Set([
+    ...(data.activities ?? []).map((activity) => activity.date),
+    ...data.fiveStepSessions.map((cycle) => cycle.date),
+    ...upcomingReviews.map((review) => review.due),
+  ]);
   const available = capacity(plan, today);
   const unfinished = Math.max(
     1,
     data.topics.length - data.topics.filter((topic) => topic.status === "Dominado").length,
   );
-  const cycleHours = Object.values(data.stepDurations).reduce((total, value) => total + value, 0) / 60;
   const graphDays = Array.from({ length: 28 }, (_, index) => fromOrdinal(ordinal(today) - 27 + index));
   const frequency = graphDays.reduce(
     (series, date, index) => {
@@ -143,7 +152,7 @@ export function CalendarPlanner({
         {[
           [Clock3, "Horas até a prova", `${format(available.minutes / 60)}h`, "com sua disponibilidade atual"],
           [BookOpenCheck, "Tempo por conteúdo", `${format(available.minutes / 60 / unfinished)}h`, `${unfinished} conteúdos no percurso`],
-          [BarChart3, "Ciclo de estudo", `${format(cycleHours)}h`, "para concluir as 5 etapas"],
+          [BarChart3, "Ciclo do PAC", `${pacDuration / 60} min`, "tempo previsto para as 5 etapas"],
         ].map(([Icon, label, value, caption]) => {
           const MetricIcon = Icon as typeof Clock3;
           return <article key={String(label)}><MetricIcon aria-hidden="true" /><span>{label as string}</span><strong>{value as string}</strong><small>{caption as string}</small></article>;
@@ -153,9 +162,25 @@ export function CalendarPlanner({
       <section className="calendar-day-planner">
         <header><div><span className="section-eyebrow">RADAR DA SEMANA</span><h2>Planejamento diário</h2></div><button type="button" onClick={() => selectActivity()}><Plus size={17} /> Adicionar plano</button></header>
         <div className="calendar-week-strip" aria-label="Dias da semana">
-          {weekDays.map((date) => <button key={date} type="button" data-selected={date === selectedDay} data-today={date === today} onClick={() => setSelectedDay(date)}><small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong>{data.activities?.some((activity) => activity.date === date) && <i aria-label="Há atividade" />}</button>)}
+          {weekDays.map((date) => <button key={date} type="button" data-selected={date === selectedDay} data-today={date === today} onClick={() => setSelectedDay(date)}><small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong>{markedDays.has(date) && <i aria-label="Há atividade" />}</button>)}
         </div>
         <div className="calendar-agenda"><div><span>{selectedDay === today ? "HOJE" : "DIA SELECIONADO"}</span><h3>{displayDate(selectedDay)}</h3></div><div className="calendar-agenda-items">{!activities.length && <p>Sem blocos planejados. Crie um estudo, revisão ou simulado para este dia.</p>}{activities.map((activity) => <article key={activity.id} data-done={activity.done}><label><input type="checkbox" checked={activity.done} onChange={() => update((current) => ({ ...current, activities: current.activities?.map((item) => item.id === activity.id ? { ...item, done: !item.done } : item) }))} /><span><strong>{activity.title}</strong><small>{activity.kind ?? "estudo"} · {activity.minutes ?? 0} min</small></span></label><button type="button" onClick={() => selectActivity(activity.id)}>Editar</button></article>)}</div></div>
+        {(cyclesOnDay.length > 0 || reviewsOnDay.length > 0) && (
+          <ul className="calendar-pac-records" aria-label="Ciclos de estudo e revisões">
+            {cyclesOnDay.map((cycle) => (
+              <li key={cycle.id}>
+                <strong>{cycle.topicName}</strong>
+                <small>{cycle.pac ? "PAC" : "Ciclo de estudo"} · {cycle.interrupted ? "Interrompido" : cycle.passedValidation ? "Validado" : "Validação não alcançada"}</small>
+              </li>
+            ))}
+            {reviewsOnDay.map((review) => (
+              <li key={review.id}>
+                <strong>{review.name || "Conteúdo arquivado"}</strong>
+                <small>Revisão de retenção</small>
+              </li>
+            ))}
+          </ul>
+        )}
         <form id="daily-plan-form" className="calendar-activity-form" onSubmit={(event) => {
           event.preventDefault();
           const id = editing || crypto.randomUUID();
