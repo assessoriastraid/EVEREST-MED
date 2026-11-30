@@ -74,6 +74,7 @@ function AppContent() {
     selectEverest,
     createEverest,
     completeEverestSetup,
+    editEverestSetup,
     update,
     save,
     replace,
@@ -145,6 +146,7 @@ function AppContent() {
             else createEverest(...args);
             setChoosing(false);
           }}
+          onEdit={(id) => editEverestSetup(id)}
           onBackup={() => setBackupOpen(true)}
           onSignOut={() => void supabase?.auth.signOut()}
         />
