@@ -484,7 +484,7 @@ export function Assessments({
 }) {
   return (
     <section className="v1-panel">
-      <h1>Simulados</h1>
+      <h1>Metas e avaliações</h1>
       <form
         onSubmit={(e) => {
           e.preventDefault();
@@ -537,7 +537,7 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
       data.topics.find((t) => t.id === id)?.name ?? "Conteúdo arquivado";
   return (
     <section className="v1-panel">
-      <h1>Revisões</h1>
+      <h1>Plano de retenção</h1>
       <h2>Verificações de retenção</h2>
       {!queue.length && <p>Nenhuma revisão prevista.</p>}
       {queue.map((r) => (

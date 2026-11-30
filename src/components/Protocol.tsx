@@ -156,7 +156,7 @@ export function Protocol({
     : 0;
   return (
     <section className="v1-panel">
-      <h1>Método</h1>
+      <h1>Ciclo de treinamento</h1>
       {!d ? (
         <>
           <label>
