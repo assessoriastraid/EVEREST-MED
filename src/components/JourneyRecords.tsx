@@ -13,6 +13,7 @@ import type { StudyData, EssayRecord } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { fromOrdinal, ordinal } from "../utils/journey";
 import { dateKey } from "../utils/dates";
+import { normalizeEssay } from "../utils/essays";
 function ExternalFolder({
   value,
   label,
@@ -91,26 +92,7 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
     [min, setMin] = useState(""),
     [category, setCategory] = useState("");
   const total = (x: EssayRecord) => x.scores?.reduce((sum, n) => sum + n, 0);
-  const historical = (data.essays ?? []).map((row) => {
-    if (Array.isArray(row.feedback)) return row;
-    const old = row as unknown as import("../types").EssayDraft;
-    const values = [
-      old.feedbackC1,
-      old.feedbackC2,
-      old.feedbackC3,
-      old.feedbackC4,
-      old.feedbackC5,
-    ];
-    return {
-      ...row,
-      theme: old.theme || old.title || "Redação",
-      scores: values.every((v) => typeof v === "number")
-        ? (values as number[])
-        : null,
-      feedback: Array(5).fill(""),
-      notes: old.feedbackDetails ?? "",
-    };
-  });
+  const historical = (data.essays ?? []).map(normalizeEssay);
   const list = historical.filter(
     (x) =>
       x.theme.toLowerCase().includes(filter.toLowerCase()) &&

@@ -35,7 +35,7 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "achievements", label: "Conquistas", icon: Trophy },
   { id: "rewards", label: "Recompensas", icon: Gift },
   { id: "reviews", label: "Revisões", icon: History },
-  { id: "analytics", label: "Dashboard Geral", icon: ChartNoAxesCombined },
+  { id: "analytics", label: "Dashboard", icon: ChartNoAxesCombined },
   { id: "admin", label: "Administrador", icon: Shield },
 ];
 

@@ -429,7 +429,9 @@ function StudyWorkspace({
             {activeTab === "method" && (
               <Protocol key={topicId} data={data} selected={topicId} update={update} />
             )}
-            {activeTab === "analytics" && <AnalyticsView data={data} objective={objective} />}
+            {activeTab === "analytics" && (
+              <AnalyticsView data={data} objective={objective} essaysEnabled={access.essays} />
+            )}
             {activeTab === "errors" && (
               <ErrorBankView
                 errors={data.errorBank}
