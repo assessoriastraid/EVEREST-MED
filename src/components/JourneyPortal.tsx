@@ -19,6 +19,7 @@ type Props = {
   onDraft: (d: Draft | undefined) => void;
   onSelect: (id: string) => void;
   onCreate: (objective: string, plan: Plan, name: string) => void;
+  onEdit: (id: string) => void;
   onBackup: () => void;
   onSignOut: () => void;
 };
@@ -30,6 +31,7 @@ export function JourneyPortal({
   onDraft,
   onSelect,
   onCreate,
+  onEdit,
   onBackup,
   onSignOut,
 }: Props) {
@@ -309,6 +311,13 @@ export function JourneyPortal({
                         <small>
                           {m.mastered} de {m.total} conteúdos validados
                         </small>
+                      </button>
+                      <button
+                        type="button"
+                        className="summit-edit"
+                        onClick={() => onEdit(j.id)}
+                      >
+                        Editar plano da jornada
                       </button>
                     </li>
                   );

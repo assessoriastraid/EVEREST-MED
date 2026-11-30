@@ -1859,6 +1859,30 @@ body { background: var(--k-bg); }
   font-size: 13px;
 }
 
+.everest-portal .summit-grid li {
+  display: grid;
+  gap: 8px;
+}
+
+.everest-portal .summit-edit {
+  justify-self: start;
+  padding: 7px 2px;
+  border: 0;
+  background: transparent;
+  color: #cbc4ca;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: underline;
+  text-decoration-color: rgba(237,28,46,.55);
+  text-underline-offset: 5px;
+}
+
+.everest-portal .summit-edit:hover,
+.everest-portal .summit-edit:focus-visible {
+  color: #fff;
+  text-decoration-color: var(--k-red);
+}
+
 .everest-portal .summit-option-arrow {
   display: grid;
   place-items: center;

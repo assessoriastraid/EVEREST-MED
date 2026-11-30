@@ -262,7 +262,7 @@ export function useStudyData() {
           restored = true;
           return { ...everest, data };
         });
-        const medicineSetup = loaded.everests.find(
+        let medicineSetup = loaded.everests.find(
           (everest) =>
             everest.objective
               .normalize("NFD")
@@ -271,6 +271,22 @@ export function useStudyData() {
               .toLocaleLowerCase("pt-BR") === "medicina" &&
             everest.data.onboardingVersion !== 1,
         );
+        const hasCompletedSetup =
+          !!loaded.profileName?.trim() &&
+          !!medicineSetup?.data.plan?.end &&
+          medicineSetup.data.plan.minutes.some((minutes) => minutes > 0);
+        if (medicineSetup && hasCompletedSetup) {
+          loaded.everests = loaded.everests.map((everest) =>
+            everest.id === medicineSetup!.id
+              ? {
+                  ...everest,
+                  data: { ...everest.data, onboardingVersion: 1 },
+                }
+              : everest,
+          );
+          restored = true;
+          medicineSetup = undefined;
+        }
         const localDraft = readOnboardingDraft(userId.current ?? "");
         if (
           medicineSetup &&
@@ -514,6 +530,38 @@ export function useStudyData() {
     }
     commit(next);
   };
+  const editEverestSetup = (id: string) => {
+    const current = latest.current;
+    const everest = current?.everests.find((item) => item.id === id);
+    if (!current || !everest) return;
+    const draft: import("../utils/journey").Draft = {
+      step: 0,
+      name: current.profileName ?? "",
+      objective: everest.objective,
+      plan: everest.data.plan ?? {
+        mode: "prova",
+        start: dateKey(),
+        end: "",
+        minutes: Array(7).fill(0),
+      },
+    };
+    const next = {
+      ...current,
+      activeId: id,
+      draftEverestId: id,
+      draft,
+    };
+    latest.current = next;
+    setAccount(next);
+    try {
+      window.localStorage.setItem(
+        onboardingDraftKey(userId.current ?? ""),
+        JSON.stringify({ id, draft }),
+      );
+    } catch {
+      // Editing remains available even when local storage is unavailable.
+    }
+  };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
   useEffect(() => {
@@ -574,6 +622,7 @@ export function useStudyData() {
     selectEverest,
     createEverest,
     completeEverestSetup,
+    editEverestSetup,
     update,
     save,
     replace,
