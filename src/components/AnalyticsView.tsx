@@ -1,346 +1,215 @@
-import React, { useState } from "react";
+import { useState } from "react";
+import { Activity, BookOpenCheck, Clock3, ListChecks, Target } from "lucide-react";
 import {
-  BarChart,
-  Bar,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  RadarChart,
-  PolarGrid,
-  PolarAngleAxis,
-  PolarRadiusAxis,
-  Radar,
-  Legend,
+  Bar, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import type { StudyTopic, ErrorEntry, FiveStepSession } from "../types";
-import type { QuestionEntry } from "../hooks/useStudyData";
-import { PageHeader, Metric, ChartPanel, EmptyState } from "./ui/WorkspaceUI";
-import { QuestionsTrackerModule } from "./QuestionsTrackerModule";
-export const chartTooltip = {
-  cursor: { fill: "#ee394e14", stroke: "#ee394e33" },
-  contentStyle: {
-    background: "#19191d",
-    border: "1px solid #39393f",
-    borderRadius: 10,
-    color: "#f5f5f7",
-    fontSize: 12,
-  },
-  labelStyle: { color: "#f5f5f7" },
-};
-const areas = [
-  { area: "Geral", label: "Geral", short: "Geral" },
-  { area: "Matemática", label: "Matemática", short: "Matemática" },
-  {
-    area: "Ciências da Natureza",
-    label: "Ciências da Natureza",
-    short: "Natureza",
-  },
-  { area: "Ciências Humanas", label: "Ciências Humanas", short: "Humanas" },
-  { area: "Linguagens", label: "Linguagens", short: "Linguagens" },
-  { area: "Inglês", label: "Inglês", short: "Inglês" },
-  { area: "Redação", label: "Redação", short: "Redação" },
-  {
-    area: "Macetes & Estratégia",
-    label: "Macetes & Estratégia",
-    short: "Estratégia",
-  },
-];
-export function AnalyticsView({
-  topics,
-  errorBank,
-  fiveStepSessions,
-  questionHistory,
-  evidence,
-  onUpdateQuestions,
-}: {
-  evidence: Map<string, boolean>;
-  topics: StudyTopic[];
-  errorBank: ErrorEntry[];
-  fiveStepSessions: FiveStepSession[];
-  questionHistory: QuestionEntry[];
-  onUpdateQuestions: (entries: QuestionEntry[]) => void;
-}) {
-  const [view, setView] = useState<"overview" | "subjects" | "errors">(
-    "overview",
-  );
-  const data = areas
-    .map(({ area, label, short }) => {
-      const items = topics.filter((t) => t.area === area);
-      const mastered = items.filter((t) => evidence.get(t.id)).length;
-      return {
-        name: short,
-        label,
-        total: items.length,
-        mastered,
-        pending: items.length - mastered,
-        percentage: items.length
-          ? Math.round((mastered / items.length) * 100)
-          : 0,
-        errors: errorBank.filter((e) => e.area === area && !e.resolved).length,
-      };
-    })
-    .filter((area) => area.total > 0 || area.errors > 0);
-  const mastered = topics.filter((t) => evidence.get(t.id)).length;
-  const mastery = topics.length
-    ? Math.round((mastered / topics.length) * 100)
-    : 0;
-  const resolved = errorBank.filter((e) => e.resolved).length;
-  const radarData = data.filter((d) => d.total > 0);
+import type { StudyData } from "../hooks/useStudyData";
+import { dateKey, displayDate } from "../utils/dates";
+import { curriculum, indicators, questionSeries } from "../utils/journey";
+import { masteryEvidence } from "../utils/retention";
+import { JourneyReport } from "./JourneyReport";
+import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
+import { chartTooltip } from "./ui/chartStyle";
+import "./dashboard.css";
+
+const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
+const format = (value: number) => number.format(value);
+const dateLabel = (day: string) => displayDate(day, { day: "2-digit", month: "2-digit" });
+const periods = [14, 30, 90] as const;
+
+type BarRow = { label: string; value: number; detail: string };
+
+function ComparisonBars({ rows, max }: { rows: BarRow[]; max: number }) {
   return (
-    <div className="screen-stack">
+    <ul className="dashboard-bars">
+      {rows.map(({ label, value, detail }) => (
+        <li key={label}>
+          <div><span>{label}</span><strong>{detail}</strong></div>
+          <meter min={0} max={Math.max(1, max)} value={value} aria-label={label} aria-valuetext={detail} />
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+function LegendKey({ variant, children }: {
+  variant: "primary" | "secondary" | "line";
+  children: string;
+}) {
+  return <span><i data-legend={variant} aria-hidden="true" />{children}</span>;
+}
+
+export function AnalyticsView({ data, objective }: { data: StudyData; objective: string }) {
+  const [period, setPeriod] = useState<(typeof periods)[number]>(30);
+  const [allSubjects, setAllSubjects] = useState(false);
+  const today = dateKey();
+  const series = questionSeries(data, today, period);
+  const answered = series.reduce((sum, row) => sum + row.count, 0);
+  const correct = series.reduce((sum, row) => sum + row.correct, 0);
+  const omitted = series.reduce((sum, row) => sum + row.omitted, 0);
+  const metrics = indicators(data, today);
+  const evidence = masteryEvidence(data);
+  const bySubject = new Map<string, { name: string; total: number; mastered: number }>();
+  for (const item of curriculum(data)) {
+    const key = item.subjectName.trim().normalize("NFC").toLocaleLowerCase("pt-BR");
+    const subject = bySubject.get(key) ?? { name: item.subjectName, total: 0, mastered: 0 };
+    subject.total++;
+    if (item.id && evidence.get(item.id)) subject.mastered++;
+    bySubject.set(key, subject);
+  }
+  const subjects = Array.from(bySubject.values()).sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
+  const errorsByArea = new Map<string, { resolved: number; open: number }>();
+  for (const error of data.errorBank) {
+    const row = errorsByArea.get(error.area) ?? { resolved: 0, open: 0 };
+    row[error.resolved ? "resolved" : "open"]++;
+    errorsByArea.set(error.area, row);
+  }
+  const errors = Array.from(errorsByArea.entries()).sort(([, a], [, b]) =>
+    b.open - a.open || b.resolved - a.resolved,
+  );
+  const maxErrors = Math.max(1, ...errors.map(([, row]) => row.resolved + row.open));
+  const availableHours = metrics.time ? metrics.time.minutes / 60 : null;
+  const weeklyTarget = metrics.rda === null ? null : Math.ceil(metrics.rda);
+  const indices = [
+    { label: "IPC · Preparação competitiva", value: metrics.ipc, reference: 200, unit: " pontos" },
+    { label: "IVT · Viabilidade temporal", value: metrics.ivt, reference: 100, unit: "%" },
+    { label: "IDV · Desempenho validado", value: metrics.idv, reference: 100, unit: "%" },
+  ];
+
+  return (
+    <div className="dashboard-board screen-stack">
       <PageHeader
-        title="Sua evolução"
-        accent="em números"
-        description="Acompanhe os conteúdos dominados, as questões e as sessões concluídas."
+        eyebrow={`EVERESTY · ${objective}`}
+        title="Dashboard"
+        accent="geral"
+        description="Acompanhe sua prática, seu domínio e seu ritmo de estudo."
       />
-      <section
-        className="metrics-grid four workbench-light"
-        aria-label="Resumo do desempenho"
-      >
-        <Metric
-          label="Conteúdos dominados"
-          value={`${mastery}%`}
-          detail={`${mastered} de ${topics.length} assuntos`}
-        />
-        <Metric
-          label="Sessões concluídas"
-          value={fiveStepSessions.length}
-          detail="sessões registradas"
-        />
-        <Metric
-          label="Erros revisados"
-          value={`${resolved}/${errorBank.length}`}
-          detail="erros marcados como resolvidos"
-        />
-        <Metric
-          label="Validações aprovadas"
-          value={fiveStepSessions.filter((s) => s.passedValidation).length}
-          detail="pelo menos 80% na validação"
-        />
-      </section>
-      <div
-        className="section-tabs"
-        role="group"
-        aria-label="Análises de desempenho"
-      >
-        {(
-          [
-            ["overview", "Visão geral"],
-            ["subjects", "Conteúdos por área"],
-            ["errors", "Erros por área"],
-          ] as const
-        ).map(([id, label]) => (
-          <button
-            key={id}
-            aria-pressed={view === id}
-            className={view === id ? "active" : ""}
-            onClick={() => setView(id)}
-          >
-            {label}
-          </button>
-        ))}
-      </div>
-      {view === "overview" && (
-        <div className="chart-grid">
-          <ChartPanel
-            title="Domínio por área"
-            description="Percentual de conteúdos marcados como dominados."
-          >
-            {topics.length ? (
-              <div className="chart-frame">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <BarChart
-                    data={data}
-                    layout="vertical"
-                    margin={{ left: 0, right: 24, top: 8, bottom: 8 }}
-                  >
-                    <CartesianGrid
-                      stroke="#29292f"
-                      horizontal={false}
-                      strokeDasharray="3 3"
-                    />
-                    <XAxis
-                      type="number"
-                      domain={[0, 100]}
-                      unit="%"
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fill: "#9696a4", fontSize: 11 }}
-                    />
-                    <YAxis
-                      type="category"
-                      dataKey="name"
-                      width={82}
-                      tickLine={false}
-                      axisLine={false}
-                      tick={{ fill: "#c3c3cd", fontSize: 11 }}
-                    />
-                    <Tooltip
-                      {...chartTooltip}
-                      formatter={(v) => [`${v}%`, "Domínio"]}
-                    />
-                    <Bar
-                      dataKey="percentage"
-                      name="Domínio"
-                      fill="#ee3c50"
-                      radius={[0, 5, 5, 0]}
-                      barSize={20}
-                      isAnimationActive={false}
-                    />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <EmptyState title="Adicione seus primeiros conteúdos">
-                O gráfico aparece quando você cadastrar as matérias.
-              </EmptyState>
-            )}
-          </ChartPanel>
-          <ChartPanel
-            title="Equilíbrio entre as áreas"
-            description="Conteúdos dominados: de 0% no centro a 100% na borda."
-          >
-            {radarData.length >= 3 ? (
-              <div className="chart-frame">
-                <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                  <RadarChart
-                    data={radarData}
-                    outerRadius="62%"
-                    margin={{ left: 20, right: 20, top: 20, bottom: 20 }}
-                  >
-                    <PolarGrid stroke="#33333b" />
-                    <PolarAngleAxis
-                      dataKey="name"
-                      tick={{ fill: "#b7b7c4", fontSize: 11 }}
-                    />
-                    <PolarRadiusAxis
-                      domain={[0, 100]}
-                      tickCount={3}
-                      tick={false}
-                      axisLine={false}
-                    />
-                    <Radar
-                      dataKey="percentage"
-                      name="Domínio de conteúdos (%)"
-                      stroke="#f1485c"
-                      fill="#ed3544"
-                      fillOpacity={0.28}
-                      isAnimationActive={false}
-                    />
-                    <Tooltip
-                      {...chartTooltip}
-                      formatter={(v) => [`${v}%`, "Domínio"]}
-                    />
-                  </RadarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <EmptyState title="Ainda faltam áreas para comparar">
-                Adicione conteúdos de pelo menos três áreas para ver o radar.
-              </EmptyState>
-            )}
-          </ChartPanel>
-        </div>
-      )}
-      {view === "subjects" && (
-        <ChartPanel
-          title="Conteúdos dominados e pendentes"
-          description="Contagem dos assuntos cadastrados em cada área."
-        >
-          <div className="chart-frame tall">
-            <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <BarChart
-                data={data}
-                layout="vertical"
-                margin={{ left: 0, right: 24, bottom: 10, top: 10 }}
-              >
-                <CartesianGrid stroke="#29292f" horizontal={false} />
-                <XAxis
-                  type="number"
-                  allowDecimals={false}
-                  tick={{ fill: "#9999a7" }}
-                />
-                <YAxis
-                  type="category"
-                  dataKey="name"
-                  width={82}
-                  tick={{ fill: "#b7b7c4", fontSize: 11 }}
-                />
-                <Tooltip {...chartTooltip} />
-                <Legend wrapperStyle={{ fontSize: 12, paddingTop: 14 }} />
-                <Bar
-                  dataKey="mastered"
-                  name="Dominados"
-                  stackId="a"
-                  fill="#ed3544"
-                  barSize={22}
-                  isAnimationActive={false}
-                />
-                <Bar
-                  dataKey="pending"
-                  name="Pendentes"
-                  stackId="a"
-                  fill="#45454f"
-                  barSize={22}
-                  radius={[0, 4, 4, 0]}
-                  isAnimationActive={false}
-                />
-              </BarChart>
-            </ResponsiveContainer>
+
+      <section className="chart-panel dashboard-practice">
+        <header className="dashboard-panel-header">
+          <div>
+            <h2><Activity size={20} aria-hidden="true" /> Evolução das questões</h2>
+            <p>Volume respondido e taxa de acerto no período.</p>
           </div>
-          <div className="data-list">
-            {data.map((d) => (
-              <div key={d.name}>
-                <span>{d.label}</span>
-                <strong>
-                  {d.mastered}/{d.total} dominados
-                </strong>
-              </div>
+          <div className="dashboard-period" role="group" aria-label="Período das questões">
+            {periods.map((days) => (
+              <button type="button" key={days} aria-pressed={period === days} onClick={() => setPeriod(days)}>
+                {days} dias
+              </button>
             ))}
           </div>
+        </header>
+        <div className="dashboard-chart-caption">
+          <strong>{format(answered)} <small>respondidas</small></strong>
+          <div className="dashboard-legend">
+            <LegendKey variant="primary">Respondidas</LegendKey>
+            <LegendKey variant="line">Acerto (%)</LegendKey>
+            {omitted > 0 && <span>{format(omitted)} em branco</span>}
+          </div>
+        </div>
+        <div className="dashboard-chart-frame">
+          <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+            <ComposedChart data={series} margin={{ top: 10, left: 0, right: 0, bottom: 0 }}>
+              <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+              <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+              <YAxis yAxisId="count" width={36} allowDecimals={false} domain={[0, (max: number) => Math.max(4, max)]} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+              <YAxis yAxisId="percent" orientation="right" width={44} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+              <Tooltip
+                {...chartTooltip}
+                labelFormatter={(day, payload) => {
+                  const end = payload[0]?.payload?.end;
+                  return end && end !== day ? `${dateLabel(String(day))} a ${dateLabel(end)}` : displayDate(String(day));
+                }}
+                formatter={(value, name) => [name === "Acerto" ? `${format(Number(value))}%` : format(Number(value)), name]}
+              />
+              <Bar yAxisId="count" dataKey="count" name="Respondidas" fill="#ed1c2e" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
+              <Line yAxisId="percent" dataKey="accuracy" name="Acerto" stroke="#fff" strokeWidth={2.5} dot={{ r: 3, fill: "#fff", strokeWidth: 0 }} isAnimationActive={false} />
+            </ComposedChart>
+          </ResponsiveContainer>
+        </div>
+        <p className="dashboard-note">
+          {answered ? `${format(100 * correct / answered)}% de acerto entre as questões respondidas no período.` : "Nenhuma questão respondida neste período."}
+        </p>
+      </section>
+
+      <div className="dashboard-grid">
+        <ChartPanel title="Domínio por matéria" description="Conteúdos com validação vigente em cada matéria.">
+          {subjects.length ? (
+            <>
+              <div className="dashboard-chart-caption">
+                <strong>{format(metrics.mastered)} / {format(metrics.total)} <small>dominados</small></strong>
+                <div className="dashboard-legend">
+                  <LegendKey variant="primary">Dominados</LegendKey>
+                  <LegendKey variant="secondary">Pendentes</LegendKey>
+                </div>
+              </div>
+              <ComparisonBars max={100} rows={subjects.slice(0, allSubjects ? undefined : 6).map((subject) => ({
+                label: subject.name,
+                value: 100 * subject.mastered / subject.total,
+                detail: `${format(subject.mastered)} de ${format(subject.total)}`,
+              }))} />
+              {subjects.length > 6 && (
+                <button type="button" className="dashboard-action" aria-expanded={allSubjects} onClick={() => setAllSubjects(!allSubjects)}>
+                  {allSubjects ? "Mostrar menos" : `Ver todas as ${subjects.length} matérias`}
+                </button>
+              )}
+            </>
+          ) : <p className="dashboard-note">Cadastre conteúdos em Pilares para acompanhar seu domínio.</p>}
         </ChartPanel>
-      )}
-      {view === "errors" && (
-        <ChartPanel
-          title="O que precisa de revisão"
-          description="Erros ainda pendentes, separados por área."
-        >
-          {errorBank.length ? (
-            <div className="chart-frame">
-              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <BarChart data={data} layout="vertical" margin={{ right: 24 }}>
-                  <XAxis
-                    type="number"
-                    allowDecimals={false}
-                    tick={{ fill: "#9292a0" }}
-                  />
-                  <YAxis
-                    type="category"
-                    dataKey="name"
-                    width={82}
-                    tick={{ fill: "#b7b7c4", fontSize: 11 }}
-                  />
-                  <Tooltip {...chartTooltip} />
-                  <Bar
-                    dataKey="errors"
-                    name="Erros pendentes"
-                    fill="#ed3544"
-                    barSize={20}
-                    radius={[0, 4, 4, 0]}
-                    isAnimationActive={false}
-                  />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          ) : (
-            <EmptyState title="Nenhum erro registrado">
-              Quando você adicionar um erro ao banco, ele aparece nesta análise.
-            </EmptyState>
-          )}
+
+        <ChartPanel title="Ritmo da jornada" description="Tempo disponível e carga de estudo até a data-alvo.">
+          <ComparisonBars max={Math.max(availableHours ?? 0, metrics.estimate ?? 0)} rows={[
+            { label: "Horas disponíveis", value: availableHours ?? 0, detail: availableHours === null ? "Prazo em aberto" : `${format(availableHours)} h` },
+            { label: "MA · Carga estimada", value: metrics.estimate ?? 0, detail: metrics.estimate === null ? "Aguardando conteúdos" : `${format(metrics.estimate)} h` },
+          ]} />
+          <p className="dashboard-note dashboard-callout">
+            <Clock3 size={16} aria-hidden="true" />
+            {metrics.balance === null ? "Defina o prazo e os conteúdos para estimar sua margem." : `${metrics.balance < 0 ? "Déficit estimado" : "Margem estimada"} de ${format(Math.abs(metrics.balance))} h. ${metrics.observed ? "Estimativa baseada em ciclos registrados." : "Estimativa preliminar."}`}
+          </p>
+          <div className="dashboard-subchart">
+            <h3><Target size={17} aria-hidden="true" /> RDA · Meta semanal</h3>
+            <ComparisonBars max={Math.max(metrics.realized, weeklyTarget ?? 0)} rows={[
+              { label: "Primeiras validações nos últimos 7 dias", value: metrics.realized, detail: format(metrics.realized) },
+              { label: "Conteúdos a dominar por semana", value: weeklyTarget ?? 0, detail: weeklyTarget === null ? "Aguardando planejamento" : format(weeklyTarget) },
+            ]} />
+          </div>
         </ChartPanel>
-      )}
+      </div>
+
+      <div className="dashboard-grid">
+        <ChartPanel title="Erros por área" description="Pendências e resoluções na mesma escala.">
+          {errors.length ? (
+            <>
+              <div className="dashboard-legend">
+                <LegendKey variant="primary">Pendentes</LegendKey>
+                <LegendKey variant="line">Resolvidos</LegendKey>
+              </div>
+              <ul className="dashboard-bars dashboard-error-bars">
+                {errors.map(([area, row]) => (
+                  <li key={area}>
+                    <div><span>{area}</span><strong>{row.open} pend. · {row.resolved} res.</strong></div>
+                    <div className="dashboard-stacked-bar" aria-hidden="true">
+                      <span style={{ width: `${100 * row.open / maxErrors}%` }} />
+                      <span style={{ width: `${100 * row.resolved / maxErrors}%` }} />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          ) : <p className="dashboard-note dashboard-callout"><ListChecks size={16} aria-hidden="true" /> Nenhum erro registrado no banco.</p>}
+        </ChartPanel>
+
+        <ChartPanel title="Indicadores de preparação" description="Cada barra usa a referência do próprio indicador.">
+          <ComparisonBars max={100} rows={indices.map(({ label, value, reference, unit }) => ({
+            label,
+            value: Math.min(100, 100 * (value ?? 0) / reference),
+            detail: value === null ? "Aguardando dados" : `${format(value)}${unit}`,
+          }))} />
+          <p className="dashboard-note dashboard-callout"><BookOpenCheck size={16} aria-hidden="true" /> IPC tem escala de 200 pontos. No IVT e no IDV, 100% marca a referência.</p>
+        </ChartPanel>
+      </div>
+
+      <JourneyReport data={data} />
     </div>
   );
 }

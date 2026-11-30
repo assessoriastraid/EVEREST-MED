@@ -6,6 +6,7 @@ import {
   fromOrdinal,
   indicators,
   ordinal,
+  questionSeries,
 } from "../src/utils/journey";
 import { parseCurriculum, template } from "../src/utils/importCurriculum";
 import type { StudyData } from "../src/hooks/useStudyData";
@@ -23,6 +24,26 @@ const data = {
   fiveStepSessions: [],
   stepDurations: { 1: 1200, 2: 600, 3: 600, 4: 600, 5: 1200 },
 } as unknown as StudyData;
+
+test("gráfico de questões agrupa o período sem transformar dias sem resposta em erros", () => {
+  const entry = { id: "practice", date: "2024-03-03", count: 5, correct: 4 };
+  const record = {
+    ...data,
+    questionHistory: [entry, { ...entry, id: "future", date: "2024-03-04" }],
+    assessments: [{
+      id: "assessment", name: "Simulado", date: entry.date, score: 70, unit: "%", source: "Manual",
+      areas: [{ name: "Geral", total: 6, correct: 3, omitted: 1 }],
+    }],
+  };
+  const daily = questionSeries(record, "2024-03-03", 14);
+  assert.equal(daily.length, 14);
+  assert.equal(daily[12].accuracy, null);
+  assert.deepEqual(daily[13], { date: entry.date, end: entry.date, count: 10, correct: 7, omitted: 1, accuracy: 70 });
+  const weekly = questionSeries(record, "2024-03-03", 90);
+  assert.equal(weekly.length, 13);
+  assert.equal(weekly[12].end, entry.date);
+  assert.equal(weekly[12].count, 10);
+});
 test("calendário real com ano bissexto e prazo vencido", () => {
   assert.deepEqual(capacity(plan), {
     days: 7,
