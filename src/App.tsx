@@ -3,7 +3,6 @@ import { ContentDetails } from "./components/ContentDetails";
 import { questionEntries } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
-import { Brand } from "./components/Brand";
 
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
@@ -63,10 +62,7 @@ const ControlPanel = lazy(() =>
 function Loading() {
   return (
     <div className="page-loading" role="status" aria-live="polite">
-      <Brand />
-      <p>Preparando sua ascensão</p>
-      <div className="page-loading-track" aria-hidden="true"><span /></div>
-      <small>Organizando sua jornada de estudos</small>
+      <div className="page-loading-track" aria-label="Carregando"><span /></div>
     </div>
   );
 }
