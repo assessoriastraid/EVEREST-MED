@@ -2081,6 +2081,9 @@ body { background: var(--k-bg); }
   box-shadow: 0 0 16px rgba(237,28,46,.7);
   animation: openingLoaderFill 2.3s 1.15s cubic-bezier(.2,.78,.2,1) forwards;
 }
+.opening-hold .opening-scene { opacity: 1; transform: scale(1); animation: none; }
+.opening-hold .opening-loader { opacity: 1; animation: none; }
+.opening-hold .opening-loader span { transform: scaleX(1); animation: none; }
 @keyframes openingLoaderIn { to { opacity: 1; } }
 @keyframes openingLoaderFill { to { transform: scaleX(1); } }
 
