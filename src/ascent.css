@@ -1712,55 +1712,216 @@ body { background: var(--k-bg); }
   }
 }
 
-/* Cinematic but restrained opening: logo first, then the moon and mountain pull back. */
+/* Cinematic opening: mark, descending moon, camera pull-back and moving atmosphere. */
 .opening-sequence {
-  background: #030304;
+  --opening-art: url('/images/everwesty-opening-cinematic.png');
+  background: #020203;
+  animation: openingExit .5s 6.25s ease forwards;
+}
+
+.opening-sequence::before { content: none; }
+
+.opening-scene,
+.opening-wind {
+  position: absolute;
+  inset: -6%;
+  background-image: var(--opening-art);
+  background-position: center;
+  background-size: auto 112%;
+  background-repeat: no-repeat;
+  will-change: transform, opacity;
 }
 
 .opening-scene {
-  position: absolute;
   z-index: 0;
-  inset: -8%;
-  background:
-    linear-gradient(180deg, rgba(3,3,4,.06), rgba(3,3,4,.54)),
-    url('/images/everwesty-opening-dark.png') center 44% / cover no-repeat;
   opacity: 0;
-  transform: scale(1.28) translateY(-4%);
-  animation: openingCamera 3.8s cubic-bezier(.18,.72,.18,1) forwards;
+  transform: scale(1.72) translate3d(0, -5%, 0);
+  animation: openingCamera 5.55s .75s cubic-bezier(.16,.76,.16,1) forwards;
 }
 
-.opening-content {
-  position: relative;
-  z-index: 2;
-  margin-top: 34vh;
+.opening-scene::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(2,2,3,.03), rgba(2,2,3,.04) 58%, rgba(2,2,3,.54));
+}
+
+.opening-moon {
+  position: absolute;
+  z-index: 1;
+  top: 41%;
+  left: 50%;
+  width: clamp(185px, 35vmin, 440px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  opacity: 0;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,99,108,.32), transparent 20%),
+    radial-gradient(circle at 64% 61%, rgba(59,0,8,.72), transparent 28%),
+    radial-gradient(circle at 40% 58%, #bb1024, #610812 68%, #210306 100%);
+  box-shadow: 0 0 45px rgba(196,16,37,.26), 0 0 130px rgba(123,5,20,.22);
+  transform: translate3d(-50%, -50%, 0) scale(.72);
+  animation: openingMoonDescent 4.15s .7s cubic-bezier(.18,.72,.18,1) forwards;
+  will-change: transform, top, opacity;
+}
+
+.opening-wind {
+  z-index: 3;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.opening-hair {
+  clip-path: polygon(14% 55%, 43% 55%, 43% 74%, 14% 74%);
+  transform-origin: 30% 66%;
+  animation: openingHair 1.7s 3.15s ease-in-out infinite alternate;
+}
+
+.opening-scarf {
+  clip-path: polygon(10% 69%, 53% 69%, 58% 96%, 8% 96%);
+  transform-origin: 25% 77%;
+  animation: openingScarf 1.25s 3.1s ease-in-out infinite alternate;
 }
 
 .opening-sequence .opening-mist {
-  z-index: 1;
+  z-index: 2;
+  left: -24%;
+  width: 148%;
+  height: 16%;
+  border-radius: 50%;
+  opacity: 0;
+  filter: blur(28px);
+  background:
+    radial-gradient(ellipse, rgba(235,236,238,.24), rgba(111,111,118,.08) 44%, transparent 72%);
+  mix-blend-mode: screen;
+  will-change: transform, opacity;
+}
+
+.opening-sequence .opening-mist-one {
+  bottom: 27%;
+  animation: openingMistFlow 3.8s 2.1s ease-in-out infinite alternate;
+}
+
+.opening-sequence .opening-mist-two {
+  bottom: 17%;
+  animation: openingMistFlowReverse 4.3s 2.35s ease-in-out infinite alternate;
+}
+
+.opening-sequence .opening-mist-three {
+  bottom: 38%;
+  opacity: 0;
+  transform: scale(.82);
+  animation: openingMistFlow 4.7s 2.55s ease-in-out infinite alternate;
+}
+
+.opening-content {
+  position: absolute;
+  z-index: 4;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: .85rem;
+  margin: 0;
+  padding: 4svh 20px 0;
 }
 
 .opening-content .v1-brand {
-  animation: openingLogoCinematic .9s .2s cubic-bezier(.18,.8,.18,1) forwards;
+  opacity: 0;
+  transform: scale(.7);
+  animation: openingBrandJourney 5.35s .15s cubic-bezier(.18,.8,.18,1) forwards;
+}
+
+.opening-content p {
+  margin: 1rem 0 .55rem;
+  opacity: 0;
+  animation: openingCaption .55s 4.1s ease-out forwards;
+}
+
+.opening-content small {
+  opacity: 0;
+  animation: openingCaption .5s 4.65s ease-out forwards;
+}
+
+.opening-loader {
+  opacity: 0;
+  animation: openingCaption .4s 4.35s ease-out forwards;
+}
+
+.opening-loader span {
+  animation: openingProgress 1.45s 4.45s cubic-bezier(.25,.75,.25,1) forwards;
 }
 
 @keyframes openingCamera {
-  0%, 12% { opacity: 0; transform: scale(1.34) translateY(-7%); }
-  32% { opacity: 1; }
-  58% { transform: scale(1.15) translateY(-2%); }
-  100% { opacity: 1; transform: scale(1) translateY(0); }
+  0%, 16% { opacity: 0; transform: scale(1.72) translate3d(0, -5%, 0); }
+  34% { opacity: .46; }
+  57% { opacity: 1; transform: scale(1.22) translate3d(0, -1.5%, 0); }
+  100% { opacity: 1; transform: scale(1) translate3d(0, 0, 0); }
 }
 
-@keyframes openingLogoCinematic {
-  from { opacity: 0; transform: scale(1.7) translateY(12px); }
-  to { opacity: 1; transform: scale(1.35) translateY(0); }
+@keyframes openingMoonDescent {
+  0% { top: 41%; opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.72); }
+  18% { opacity: 1; }
+  58% { top: 49%; opacity: 1; transform: translate3d(-50%, -50%, 0) scale(.92); }
+  78% { top: 55%; opacity: .74; transform: translate3d(-50%, -50%, 0) scale(.84); }
+  100% { top: 55%; opacity: 0; transform: translate3d(-50%, -50%, 0) scale(.82); }
+}
+
+@keyframes openingBrandJourney {
+  0% { opacity: 0; transform: scale(.7); }
+  12% { opacity: 1; transform: scale(1.2); }
+  42% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes openingCaption {
+  from { opacity: 0; transform: translate3d(0, 10px, 0); }
+  to { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+
+@keyframes openingHair {
+  0%, 12% { opacity: .01; transform: translate3d(0, 0, 0) skewX(0deg); }
+  28%, 100% { opacity: .94; transform: translate3d(2px, -1px, 0) skewX(-.45deg); }
+}
+
+@keyframes openingScarf {
+  0%, 10% { opacity: .01; transform: translate3d(0, 0, 0) rotate(0deg); }
+  30%, 100% { opacity: .96; transform: translate3d(3px, -2px, 0) rotate(-.32deg); }
+}
+
+@keyframes openingMistFlow {
+  0% { opacity: 0; transform: translate3d(-8%, 3%, 0) scale(.88); }
+  28% { opacity: .44; }
+  100% { opacity: .18; transform: translate3d(9%, -2%, 0) scale(1.04); }
+}
+
+@keyframes openingMistFlowReverse {
+  0% { opacity: 0; transform: translate3d(9%, 2%, 0) scale(.9); }
+  30% { opacity: .36; }
+  100% { opacity: .14; transform: translate3d(-8%, -2%, 0) scale(1.05); }
+}
+
+@keyframes openingExit {
+  to { opacity: 0; }
+}
+
+@media (orientation: landscape) {
+  .opening-scene,
+  .opening-wind { background-size: auto 118%; }
+  .opening-moon { width: clamp(170px, 31vmin, 350px); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .opening-scene {
-    opacity: 1;
-    transform: none;
-    animation: none;
-  }
+  .opening-sequence { animation: none; }
+  .opening-scene { opacity: 1; transform: none; animation: none; }
+  .opening-moon,
+  .opening-wind,
+  .opening-sequence .opening-mist { display: none; }
+  .opening-content .v1-brand,
+  .opening-content p,
+  .opening-content small,
+  .opening-loader { opacity: 1; transform: none; animation: none; }
+  .opening-loader span { width: 100%; animation: none; }
 }
 
 /* Journey chooser follows the same black/red glass system as the workspace. */
@@ -1864,4 +2025,20 @@ body { background: var(--k-bg); }
   .everest-portal .summit-option:active {
     transform: scale(.992);
   }
+}
+
+/* The official mark always keeps its red moon, white mountain and split wordmark. */
+body .v1-brand {
+  color: #fff;
+}
+
+body .v1-brand svg,
+body .summit-brand .v1-brand svg,
+body .study-brand .v1-brand svg {
+  color: #fff;
+}
+
+.everest-portal .summit-headline h1 em {
+  color: var(--k-red);
+  text-shadow: 0 8px 34px rgba(237,28,46,.18);
 }
