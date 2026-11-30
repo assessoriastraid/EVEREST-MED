@@ -27,7 +27,7 @@ import {
   EmptyState,
   Modal,
 } from "./ui/WorkspaceUI";
-import { chartTooltip } from "./AnalyticsView";
+import { chartTooltip } from "./ui/chartStyle";
 const areas: StudyArea[] = [
   "Geral",
   "Ciências da Natureza",

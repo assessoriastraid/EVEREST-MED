@@ -1,4 +1,3 @@
-import { masteryEvidence } from "./utils/retention";
 import { ImportCurriculum } from "./components/ImportCurriculum";
 import { questionEntries } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
@@ -6,13 +5,12 @@ import { ApplicationShell } from "./components/ApplicationShell";
 
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
-import { JourneyReport } from "./components/JourneyReport";
 import { MethodParameters } from "./components/MethodParameters";
 import { AdminUsers } from "./components/AdminUsers";
 import { JourneyPortal } from "./components/JourneyPortal";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
-import { Overview, Metrics } from "./components/AscentOverview";
+import { Overview } from "./components/AscentOverview";
 import { CalendarPlanner } from "./components/CalendarPlanner";
 import {
   Essays,
@@ -363,12 +361,6 @@ function StudyWorkspace({
                 />
               </>
             )}
-            {activeTab === "analytics" && (
-              <>
-                <Metrics data={data} />
-                <JourneyReport data={data} />
-              </>
-            )}
             {activeTab === "admin" && access.owner && (
               <section className="v1-panel">
                 <span className="section-eyebrow">EVERESTY · {objective}</span>
@@ -437,26 +429,7 @@ function StudyWorkspace({
             {activeTab === "method" && (
               <Protocol key={topicId} data={data} selected={topicId} update={update} />
             )}
-            {activeTab === "analytics" && (
-              <AnalyticsView
-                evidence={masteryEvidence(data)}
-                topics={data.topics}
-                errorBank={data.errorBank}
-                fiveStepSessions={data.fiveStepSessions}
-                questionHistory={questionEntries(data)}
-                onUpdateQuestions={(history) =>
-                  update((c) => ({
-                    ...c,
-                    questionHistory: history.filter(
-                      (row) =>
-                        !(data.assessments ?? []).some((a) =>
-                          row.id.startsWith(a.id + "."),
-                        ),
-                    ),
-                  }))
-                }
-              />
-            )}
+            {activeTab === "analytics" && <AnalyticsView data={data} objective={objective} />}
             {activeTab === "errors" && (
               <ErrorBankView
                 errors={data.errorBank}

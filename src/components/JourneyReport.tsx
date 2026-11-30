@@ -1,266 +1,211 @@
-import { indicators } from "../utils/journey";
 import { useState } from "react";
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer, ReferenceLine } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
-import {
-  LineChart,
-  Line,
-  XAxis,
-  YAxis,
-  CartesianGrid,
-  Tooltip,
-  ResponsiveContainer,
-  Legend,
-  ReferenceLine,
-} from "recharts";
-import { dateKey } from "../utils/dates";
-export function JourneyReport({ data }: { data: StudyData }) {
-  const [from, setFrom] = useState(""),
-    [to, setTo] = useState(dateKey()),
-    [subject, setSubject] = useState(""),
-    [pillar, setPillar] = useState(""),
-    [complexity, setComplexity] = useState(""),
-    [topic, setTopic] = useState(""),
-    [unit, setUnit] = useState(data.targetUnit ?? ""),
-    [message, setMessage] = useState("");
-  const inPeriod = (date: string) =>
-    (!from || date >= from) && (!to || date <= to);
-  const scoped = data.topics.filter(
-    (t) =>
-      (!subject || t.subjectName === subject) &&
-      (!pillar || t.level === Number(pillar)) &&
-      (!complexity ||
-        (t.complexity ?? Math.min(10, t.level)) === Number(complexity)) &&
-      (!topic || t.id === topic),
-  );
-  const ids = new Set(scoped.map((t) => t.id));
-  const matches = (id?: string) =>
-    (!subject && !pillar && !complexity && !topic) || ids.has(id ?? "");
-  const reviews = (data.reviewLog ?? []).filter(
-    (r) => inPeriod(r.date) && matches(r.topicId),
-  );
-  const checked = reviews.filter(
-    (r) => r.outcome === "retained" || r.outcome === "revalidate",
-  );
-  const sessions = data.fiveStepSessions.filter(
-    (s) => inPeriod(s.date) && matches(s.topicId),
-  );
-  const seconds = sessions.reduce((n, s) => n + (s.elapsedSeconds ?? 0), 0),
-    observed = sessions.some((s) => s.elapsedSeconds !== undefined);
-  const assessments = (data.assessments ?? [])
-    .filter((a) => inPeriod(a.date) && a.unit === unit)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const metrics = indicators(data);
-  const rows = [
-    ["Ciclos registrados", sessions.length],
-    ["Revisões registradas", reviews.length],
-    ["Verificações de retenção", checked.length],
-    [
-      "Retenção confirmada",
-      checked.filter((r) => r.outcome === "retained").length,
-    ],
-    [
-      "Revalidação indicada",
-      checked.filter((r) => r.outcome === "revalidate").length,
-    ],
-    [
-      "Retenção nas verificações",
-      checked.length
-        ? Math.round(
-            (100 * checked.filter((r) => r.outcome === "retained").length) /
-              checked.length,
-          ) + "%"
-        : "Sem verificação",
-    ],
-    ["Aprovados", sessions.filter((s) => s.passedValidation).length],
-    [
-      "Reprovados",
-      sessions.filter((s) => !s.passedValidation && !s.interrupted).length,
-    ],
-    ["Interrompidos", sessions.filter((s) => s.interrupted).length],
-    [
-      "Horas cronometradas",
-      observed
-        ? (seconds / 3600).toLocaleString("pt-BR", { maximumFractionDigits: 2 })
-        : "Sem medição",
-    ],
-  ];
-  const report = [
-    "EVERWESTY",
-    from + " até " + to,
-    subject || "Todas as matérias",
-    ...rows.map(([k, v]) => k + ": " + v),
-    ...assessments.map(
-      (a) => a.date + " · " + a.name + " · " + a.score + " " + a.unit,
-    ),
-  ].join("\n");
-  return (
-    <section className="v1-panel">
-      <h2>Relatório da jornada</h2>
-      <p>
-        {metrics.observed
-          ? "Estimativa baseada nas tentativas registradas."
-          : "Estimativa preliminar de carga. Os parâmetros podem ser ajustados."}
-      </p>
-      {metrics.balance !== null && (
-        <p>
-          {metrics.balance < 0 ? "Déficit estimado" : "Margem temporal"} ·{" "}
-          {Math.abs(metrics.balance).toFixed(1)} h
-          {metrics.balance < 0
-            ? " · Ajuste dias, minutos, prazo ou escopo no planejamento."
-            : ""}
-        </p>
-      )}
-      <p>
-        Validados pela primeira vez nos últimos sete dias · {metrics.realized}
-      </p>
-      <div className="journey-numbers">
-        <label>
-          De
-          <input
-            type="date"
-            max={to}
-            value={from}
-            onChange={(e) => setFrom(e.target.value)}
-          />
-        </label>
-        <label>
-          Até
-          <input
-            type="date"
-            min={from}
-            value={to}
-            onChange={(e) => setTo(e.target.value)}
-          />
-        </label>
-        <label>
-          Matéria dos ciclos
-          <select
-            value={subject}
-            onChange={(e) => {
-              setSubject(e.target.value);
-              setTopic("");
-              setPillar("");
-            }}
-          >
-            <option value="">Todas</option>
-            {[...new Set(data.topics.map((t) => t.subjectName))].map((s) => (
-              <option key={s}>{s}</option>
-            ))}
-          </select>
-        </label>
-      </div>
-      <div className="journey-numbers">
-        <label>
-          Pilar dos ciclos e revisões
-          <select
-            value={pillar}
-            onChange={(e) => {
-              setPillar(e.target.value);
-              setTopic("");
-            }}
-          >
-            <option value="">Todos</option>
-            {[
-              ...new Set(
-                data.topics
-                  .filter((t) => !subject || t.subjectName === subject)
-                  .map((t) => t.level),
-              ),
-            ]
-              .sort((a, b) => a - b)
-              .map((p) => (
-                <option key={p}>{p}</option>
-              ))}
-          </select>
-        </label>
-        <label>
-          Complexidade
-          <select
-            value={complexity}
-            onChange={(e) => {
-              setComplexity(e.target.value);
-              setTopic("");
-            }}
-          >
-            <option value="">Todas</option>
-            {Array.from({ length: 10 }, (_, i) => (
-              <option key={i}>{i + 1}</option>
-            ))}
-          </select>
-        </label>
-        <label>
-          Subpilar
-          <select value={topic} onChange={(e) => setTopic(e.target.value)}>
-            <option value="">Todos</option>
-            {data.topics
-              .filter(
-                (t) =>
-                  (!subject || subject === t.subjectName) &&
-                  (!pillar || t.level === Number(pillar)) &&
-                  (!complexity ||
-                    (t.complexity ?? Math.min(10, t.level)) ===
-                      Number(complexity)),
-              )
-              .map((t) => (
-                <option key={t.id} value={t.id}>
-                  {t.name}
-                </option>
-              ))}
-          </select>
-        </label>
-      </div>
-      <div className="journey-numbers">
-        {rows.map(([k, v]) => (
-          <div key={k}>
-            {k}
-            <strong>{v}</strong>
-          </div>
+import { dateKey, displayDate } from "../utils/dates";
+import { fromOrdinal, ordinal } from "../utils/journey";
+import { ChartPanel } from "./ui/WorkspaceUI";
+import { chartTooltip } from "./ui/chartStyle";
+
+const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
+const axisTick = { fill: "#c5bfc4", fontSize: 12 };
+const shortDate = (day: number) => displayDate(fromOrdinal(Math.round(day)), { day: "2-digit", month: "2-digit" });
+const fullDate = (day: unknown) =>
+  Number.isFinite(Number(day)) ? displayDate(fromOrdinal(Math.round(Number(day)))) : "";
+const dateDomain = [(min: number) => min - 1, (max: number) => max + 1] as const;
+const complexityOf = (topic: StudyData["topics"][number]) => topic.complexity ?? Math.min(10, topic.level);
+
+type Segment = { label: string; value: number; tone: "light" | "red" | "muted" };
+
+function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; empty: string }) {
+  return total ? (
+    <>
+      <div className="dashboard-stacked-bar dashboard-breakdown" aria-hidden="true">
+        {rows.map(({ label, value, tone }) => (
+          <span key={label} data-tone={tone} style={{ width: `${100 * value / total}%` }} />
         ))}
       </div>
-      <label>
-        Unidade das avaliações
-        <select value={unit} onChange={(e) => setUnit(e.target.value)}>
-          <option value="">Selecione</option>
-          {[...new Set(data.assessments?.map((a) => a.unit))].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </label>
-      {assessments.length ? (
-        <div style={{ height: 250 }}>
-          <ResponsiveContainer>
-            <LineChart data={assessments}>
-              <CartesianGrid stroke="#494247" />
-              <XAxis dataKey="date" />
-              <YAxis />
-              <Tooltip />
-              <Legend />
-              <Line dataKey="score" name={unit} stroke="#ed3550" />
-              {unit === data.targetUnit && data.targetScore && (
-                <ReferenceLine
-                  y={data.targetScore}
-                  ifOverflow="extendDomain"
-                  label="Meta"
-                  stroke="#ddd"
-                />
-              )}
-            </LineChart>
-          </ResponsiveContainer>
+      <ul className="dashboard-breakdown-labels">
+        {rows.map(({ label, value, tone }) => (
+          <li key={label}><i data-tone={tone} aria-hidden="true" />{label}<strong>{value}</strong></li>
+        ))}
+      </ul>
+    </>
+  ) : <p className="dashboard-note">{empty}</p>;
+}
+
+export function JourneyReport({ data }: { data: StudyData }) {
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState(dateKey());
+  const [subject, setSubject] = useState("");
+  const [pillar, setPillar] = useState("");
+  const [complexity, setComplexity] = useState("");
+  const [topic, setTopic] = useState("");
+  const [chosenUnit, setUnit] = useState<string>();
+  const [message, setMessage] = useState("");
+  const inPeriod = (date: string) => {
+    const day = ordinal(date);
+    return Number.isFinite(day) && (!from || date >= from) && (!to || date <= to);
+  };
+  const subjectTopics = data.topics.filter((item) => !subject || item.subjectName === subject);
+  const scoped = subjectTopics.filter((item) =>
+    (!pillar || item.level === Number(pillar)) &&
+    (!complexity || complexityOf(item) === Number(complexity)),
+  );
+  const ids = new Set(scoped.filter((item) => !topic || item.id === topic).map((item) => item.id));
+  const matches = (id: string) => (!subject && !pillar && !complexity && !topic) || ids.has(id);
+  const reviews = (data.reviewLog ?? []).filter((item) => inPeriod(item.date) && matches(item.topicId));
+  const checked = reviews.filter((item) => item.outcome === "retained" || item.outcome === "revalidate");
+  const retained = checked.filter((item) => item.outcome === "retained").length;
+  const sessions = data.fiveStepSessions.filter((item) => inPeriod(item.date) && matches(item.topicId));
+  const approved = sessions.filter((item) => item.passedValidation && !item.interrupted).length;
+  const interrupted = sessions.filter((item) => item.interrupted).length;
+  const failed = sessions.length - approved - interrupted;
+  const byDay = new Map<number, number>();
+  for (const { date, elapsedSeconds } of sessions) {
+    if (elapsedSeconds != null && Number.isFinite(elapsedSeconds)) {
+      const day = ordinal(date);
+      byDay.set(day, (byDay.get(day) ?? 0) + elapsedSeconds);
+    }
+  }
+  const totalHours = Array.from(byDay.values()).reduce((sum, value) => sum + value, 0) / 3600;
+  const timeSeries = Array.from(byDay.entries()).sort(([a], [b]) => a - b)
+    .map(([day, seconds]) => ({ day, hours: seconds / 3600 }));
+  const periodAssessments = (data.assessments ?? []).filter((item) => inPeriod(item.date));
+  const units = [...new Set(periodAssessments.map((item) => item.unit))];
+  const unit = units.find((item) => item === chosenUnit) ?? units.find((item) => item === data.targetUnit) ?? units[0] ?? "";
+  const assessments = periodAssessments.filter((item) => item.unit === unit)
+    .map((item) => ({ ...item, day: ordinal(item.date) }))
+    .sort((a, b) => a.day - b.day);
+
+  async function copyReport() {
+    const report = [
+      "EVERWESTY",
+      [from ? displayDate(from) : "Desde o início", to ? displayDate(to) : "Sem data final"].join(" · "),
+      subject || "Todas as matérias",
+      ...(pillar ? [`Pilar ${pillar}`] : []),
+      ...(complexity ? [`Complexidade ${complexity}`] : []),
+      ...(topic ? [scoped.find((item) => item.id === topic)?.name ?? "Subpilar selecionado"] : []),
+      `Ciclos registrados: ${sessions.length}`,
+      `Aprovados: ${approved}`,
+      `Reprovados: ${failed}`,
+      `Interrompidos: ${interrupted}`,
+      `Horas cronometradas: ${timeSeries.length ? decimal.format(totalHours) : "Sem medição"}`,
+      `Revisões registradas: ${reviews.length}`,
+      `Verificações de retenção: ${checked.length}`,
+      `Retenção confirmada: ${retained}`,
+      `Revalidação indicada: ${checked.length - retained}`,
+      `Retenção nas verificações: ${checked.length ? decimal.format(100 * retained / checked.length) + "%" : "Sem verificação"}`,
+      ...assessments.map((item) => `${displayDate(item.date)} · ${item.name} · ${item.score} ${item.unit}`),
+    ].join("\n");
+    try {
+      await navigator.clipboard.writeText(report);
+      setMessage("Relatório copiado.");
+    } catch {
+      setMessage(report);
+    }
+  }
+
+  return (
+    <section className="dashboard-report" aria-labelledby="dashboard-report-title">
+      <header className="dashboard-panel-header dashboard-report-header">
+        <h2 id="dashboard-report-title">Relatório da jornada</h2>
+        <button type="button" className="dashboard-action" onClick={copyReport}>Copiar relatório</button>
+      </header>
+      {message && <pre className="dashboard-copy-result" role="status">{message}</pre>}
+      <details className="dashboard-filters chart-panel">
+        <summary>Filtrar relatório</summary>
+        <div className="dashboard-filter-grid">
+          <label>De<input type="date" max={to || undefined} value={from} onChange={(event) => setFrom(event.target.value)} /></label>
+          <label>Até<input type="date" min={from || undefined} value={to} onChange={(event) => setTo(event.target.value)} /></label>
+          <label>
+            Matéria dos ciclos e revisões
+            <select value={subject} onChange={(event) => { setSubject(event.target.value); setPillar(""); setTopic(""); }}>
+              <option value="">Todas</option>
+              {[...new Set(data.topics.map((item) => item.subjectName))].sort((a, b) => a.localeCompare(b, "pt-BR"))
+                .map((name) => <option key={name}>{name}</option>)}
+            </select>
+          </label>
+          <label>
+            Pilar
+            <select value={pillar} onChange={(event) => { setPillar(event.target.value); setTopic(""); }}>
+              <option value="">Todos</option>
+              {[...new Set(subjectTopics.map((item) => item.level))].sort((a, b) => a - b)
+                .map((level) => <option key={level}>{level}</option>)}
+            </select>
+          </label>
+          <label>
+            Complexidade
+            <select value={complexity} onChange={(event) => { setComplexity(event.target.value); setTopic(""); }}>
+              <option value="">Todas</option>
+              {Array.from({ length: 10 }, (_, index) => <option key={index}>{index + 1}</option>)}
+            </select>
+          </label>
+          <label>
+            Subpilar
+            <select value={topic} onChange={(event) => setTopic(event.target.value)}>
+              <option value="">Todos</option>
+              {scoped.map((item) => <option key={item.id} value={item.id}>{item.name}</option>)}
+            </select>
+          </label>
         </div>
-      ) : (
-        <p>Sem avaliações nesta unidade e período.</p>
-      )}
-      <button
-        onClick={() =>
-          navigator.clipboard.writeText(report).then(
-            () => setMessage("Relatório copiado."),
-            () => setMessage(report),
-          )
-        }
-      >
-        Copiar relatório
-      </button>
-      <pre role="status">{message}</pre>
+      </details>
+      <div className="dashboard-grid">
+        <ChartPanel title="Resultado dos ciclos" description={`${sessions.length} ciclos registrados no período.`}>
+          <Breakdown total={sessions.length} empty="Conclua um ciclo no Método para acompanhar os resultados." rows={[
+            { label: "Aprovados", value: approved, tone: "light" },
+            { label: "Reprovados", value: failed, tone: "red" },
+            { label: "Interrompidos", value: interrupted, tone: "muted" },
+          ]} />
+        </ChartPanel>
+        <ChartPanel title="Retenção nas revisões" description={`${reviews.length} revisões no período, com ${checked.length} verificações de retenção.`}>
+          <Breakdown total={reviews.length} empty="Registre revisões para acompanhar a retenção dos conteúdos." rows={[
+            { label: "Retenção confirmada", value: retained, tone: "light" },
+            { label: "Revalidação indicada", value: checked.length - retained, tone: "red" },
+            { label: "Prática sem verificação", value: reviews.length - checked.length, tone: "muted" },
+          ]} />
+        </ChartPanel>
+        <ChartPanel title="Tempo de estudo" description={timeSeries.length ? `${decimal.format(totalHours)} h cronometradas nos ciclos do período.` : undefined}>
+          {timeSeries.length ? (
+            <div className="dashboard-chart-frame dashboard-chart-small">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <LineChart data={timeSeries} margin={{ top: 12, right: 18 }}>
+                  <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="day" type="number" domain={dateDomain} tickFormatter={shortDate} allowDecimals={false} tick={axisTick} />
+                  <YAxis width={45} unit=" h" tick={axisTick} />
+                  <Tooltip {...chartTooltip} labelFormatter={fullDate} formatter={(value) => [`${decimal.format(Number(value))} h`, "Tempo de estudo"]} />
+                  <Line dataKey="hours" stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no Método.</p>}
+        </ChartPanel>
+        <ChartPanel title="Evolução nos simulados" description={unit ? `Notas em ${unit}.` : undefined}>
+          {units.length > 1 && (
+            <label className="dashboard-unit">
+              Unidade da nota
+              <select value={unit} onChange={(event) => setUnit(event.target.value)}>
+                {units.map((item) => <option key={item} value={item}>{item || "Sem unidade"}</option>)}
+              </select>
+            </label>
+          )}
+          {assessments.length ? (
+            <div className="dashboard-chart-frame dashboard-chart-small">
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <LineChart data={assessments} margin={{ top: 18, right: 18 }}>
+                  <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="day" type="number" domain={dateDomain} tickFormatter={shortDate} allowDecimals={false} tick={axisTick} />
+                  <YAxis width={46} tick={axisTick} />
+                  <Tooltip {...chartTooltip} labelFormatter={(label, payload) => `${payload[0]?.payload?.name ?? "Avaliação"} · ${fullDate(label)}`} />
+                  <Line dataKey="score" name={unit || "Nota"} stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
+                  {unit === data.targetUnit && data.targetScore != null && (
+                    <ReferenceLine y={data.targetScore} ifOverflow="extendDomain" label={{ value: "Meta", fill: "#f0edf0", position: "insideTopRight" }} stroke="#f0edf0" strokeDasharray="4 4" />
+                  )}
+                </LineChart>
+              </ResponsiveContainer>
+            </div>
+          ) : <p className="dashboard-note">As notas registradas em Simulados aparecem aqui.</p>}
+        </ChartPanel>
+      </div>
     </section>
   );
 }

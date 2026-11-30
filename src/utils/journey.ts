@@ -106,15 +106,16 @@ export function curriculum(data: StudyData) {
     JSON.stringify([normalize(s), normalize(n)]);
   const items = new Map<
     string,
-    { id?: string; level: number; weight: number }
+    { id?: string; subjectName: string; level: number; weight: number }
   >();
   for (const subject of data.pillarsData)
     for (const pillar of subject.levels)
       for (const name of pillar.sublevels)
-        items.set(key(subject.name, name), { level: pillar.level, weight: 1 });
+        items.set(key(subject.name, name), { subjectName: subject.name, level: pillar.level, weight: 1 });
   for (const t of data.topics)
     items.set(key(t.subjectName, t.name), {
       id: t.id,
+      subjectName: t.subjectName,
       level: t.complexity ?? t.level,
       weight: t.weight && t.weight > 0 ? t.weight : 1,
     });
@@ -237,4 +238,32 @@ export function questionEntries(data: StudyData) {
     ...cycles,
     ...assessments,
   ].sort((a, b) => b.date.localeCompare(a.date));
+}
+
+export function questionSeries(data: StudyData, today: string, days: number) {
+  const last = ordinal(today);
+  const first = last - days + 1;
+  const width = days > 30 ? 7 : 1;
+  const buckets = Array.from({ length: Math.ceil(days / width) }, (_, index) => {
+    const start = first + index * width;
+    return {
+      date: fromOrdinal(start),
+      end: fromOrdinal(Math.min(start + width - 1, last)),
+      count: 0,
+      correct: 0,
+      omitted: 0,
+    };
+  });
+  for (const entry of questionEntries(data)) {
+    const day = ordinal(entry.date);
+    if (!Number.isFinite(day) || day < first || day > last) continue;
+    const bucket = buckets[Math.floor((day - first) / width)];
+    bucket.count += entry.count;
+    bucket.correct += entry.correct;
+    bucket.omitted += entry.omitted ?? 0;
+  }
+  return buckets.map((bucket) => ({
+    ...bucket,
+    accuracy: bucket.count ? (100 * bucket.correct) / bucket.count : null,
+  }));
 }
