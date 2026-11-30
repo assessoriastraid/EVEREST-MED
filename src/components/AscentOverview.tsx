@@ -250,7 +250,7 @@ export function Calendar({
     yd = ordinal(year + "-12-31") - ys + 1;
   return (
     <section className="v1-panel">
-      <h1>Calendário</h1>
+      <h1>Planejamento diário</h1>
       <label>
         Mês
         <input

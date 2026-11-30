@@ -68,22 +68,6 @@ function Loading() {
   );
 }
 
-const workspaceTitles: Record<ActiveTab, { title: string; description: string }> = {
-  dashboard: { title: "Início", description: "Sua visão geral de estudo." },
-  calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
-  pillars: { title: "Pilares", description: "Explore sua trilha de conteúdos." },
-  method: { title: "Método", description: "Execute seu ciclo de aprendizado." },
-  questions: { title: "Questões", description: "Registre prática e acertos." },
-  essays: { title: "Redações", description: "Treine e acompanhe sua escrita." },
-  mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
-  errors: { title: "Banco de erros", description: "Transforme erros em revisão." },
-  achievements: { title: "Conquistas", description: "Acompanhe seus marcos da subida." },
-  rewards: { title: "Recompensas", description: "Defina e resgate seus presentes." },
-  reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
-  analytics: { title: "Dashboard geral", description: "Leia sua evolução com clareza." },
-  admin: { title: "Administrador", description: "Gerencie acesso e módulos." },
-  subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
-};
 function AppContent() {
   const {
     account,
@@ -288,11 +272,11 @@ function StudyWorkspace({
         tabIndex={-1}
       >
         {notice}
-        <header className="workspace-page-title">
-          <span>EVERESTY · {objective}</span>
-          <h1>{workspaceTitles[activeTab].title}</h1>
-          <p>{workspaceTitles[activeTab].description}</p>
-        </header>
+        {activeTab !== "dashboard" && (
+          <div className="workspace-page-title">
+            <span>EVERESTY · {objective}</span>
+          </div>
+        )}
         <Suspense fallback={<Loading />}>
           <div className="page-content" key={activeTab}>
             {activeTab === "dashboard" && (
@@ -328,7 +312,7 @@ function StudyWorkspace({
             {activeTab === "reviews" && <Reviews data={data} update={update} />}
             {activeTab === "questions" && (
               <>
-                <h1>Questões</h1>
+                <h1>Prática e desempenho</h1>
                 <QuestionsTrackerModule
                   topics={data.topics}
                   entries={questionEntries(data)}
@@ -349,7 +333,7 @@ function StudyWorkspace({
             )}
             {activeTab === "admin" && access.owner && (
               <section className="v1-panel">
-                <h1>Administrador</h1>
+                <h1>Gestão da jornada</h1>
                 <AdminUsers />
                 <MethodParameters
                   settings={settings}
