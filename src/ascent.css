@@ -2004,7 +2004,7 @@ body { background: var(--k-bg); }
 .opening-sequence {
   --opening-art: url('/images/everwesty-opening-portrait.webp');
   background: #020203;
-  animation: openingExit .4s 3.55s ease forwards;
+  animation: none;
 }
 
 .opening-sequence::before { content: none; }
