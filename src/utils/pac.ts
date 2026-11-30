@@ -3,6 +3,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { ErrorEntry, FiveStepSession, StudyTopic } from "../types";
 import { dateKey } from "./dates";
 import { masteryEvidence } from "./retention";
+import { pacOutcomeLabels, pacQuestionKey, pacQuestionTotals, validatePacItems, type PacQuestionItem } from "./pacQuestions";
 
 export const pacStages = [
   { name: "Aquisição", seconds: 1200, goal: 0, objective: "Compreenda os fundamentos do conteúdo.", instructions: "Estude com livros, videoaulas, IA ou outros materiais que você separou." },
@@ -23,6 +24,7 @@ export type PacQuestions = {
 export type PacStageInput = {
   notes: string;
   questions?: PacQuestions;
+  items?: PacQuestionItem[];
   validationRules?: boolean;
   sendErrors?: boolean;
 };
@@ -176,6 +178,29 @@ function updateSeen(data: StudyData, topic: StudyTopic) {
 }
 
 function withErrorRecord(data: StudyData, draft: PacDraft, topic: StudyTopic, index: number, record: PacStageRecord, date: string) {
+  if (record.items) {
+    const existing = new Set(data.errorBank.map((entry) => entry.id));
+    const entries = record.items.flatMap<ErrorEntry>((item, position) => {
+      if (item.outcome === "correct" && !item.saveToBank) return [];
+      if (item.outcome === "blank" && record.interrupted && !item.reason && !item.observation) return [];
+      const number = position + 1;
+      const id = pacQuestionKey(draft.id, index, number);
+      if (existing.has(id)) return [];
+      return [{
+        id, date,
+        topicId: topic.id, topicName: topic.name, subjectName: topic.subjectName, area: topic.area, level: topic.level,
+        sessionId: draft.id,
+        source: `PAC · ${pacStages[index].name}`,
+        category: "A classificar",
+        questionContext: `Questão ${number} · ${pacOutcomeLabels[item.outcome]}`,
+        causeAnalysis: item.observation ?? "",
+        correctionAction: "",
+        resolved: false,
+        pacQuestion: { number, outcome: item.outcome, reason: item.reason },
+      }];
+    });
+    return entries.length ? [...entries, ...data.errorBank] : data.errorBank;
+  }
   const questions = record.questions;
   const wrong = questions ? questions.answered - questions.correct : 0;
   const id = `${draft.id}:etapa:${index + 1}`;
@@ -272,8 +297,12 @@ export function applyPacAction(data: StudyData, action: PacAction): StudyData {
   if (action.type === "interrupt" && !interrupted) return data;
   if (action.type === "confirm" && clock.phase !== "recording") return data;
   const input = action.input;
-  const questions = stage.goal && validQuestions(input?.questions, stage.goal) ? input?.questions : undefined;
-  if (action.type === "confirm" && ((stage.goal > 0 && !questions) || (step === 1 && !input?.notes.trim()))) return data;
+  const items = validatePacItems(input?.items, stage.goal);
+  const totals = items ? pacQuestionTotals(items) : undefined;
+  const questions = totals
+    ? { answered: totals.answered, correct: totals.correct }
+    : stage.goal && input?.items == null && validQuestions(input?.questions, stage.goal) ? input?.questions : undefined;
+  if (action.type === "confirm" && stage.goal > 0 && !questions) return data;
 
   const topic = data.topics.find((item) => item.id === draft.topicId);
   const date = dateKey(new Date(at));
@@ -281,6 +310,7 @@ export function applyPacAction(data: StudyData, action: PacAction): StudyData {
     date,
     notes: input?.notes.trim() ?? "",
     questions,
+    items,
     validationRules: input?.validationRules,
     sendErrors: input?.sendErrors,
     elapsed: clock.elapsed,
