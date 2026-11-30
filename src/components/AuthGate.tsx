@@ -7,15 +7,19 @@ import { supabase } from "../lib/supabase";
 
 function OpeningSequence({ onComplete }: { onComplete: () => void }) {
   useEffect(() => {
-    const timer = window.setTimeout(onComplete, 3900);
+    const timer = window.setTimeout(onComplete, 6800);
     return () => window.clearTimeout(timer);
   }, [onComplete]);
 
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true" />
-      <div className="opening-mist opening-mist-one" />
-      <div className="opening-mist opening-mist-two" />
+      <div className="opening-moon" aria-hidden="true" />
+      <div className="opening-wind opening-hair" aria-hidden="true" />
+      <div className="opening-wind opening-scarf" aria-hidden="true" />
+      <div className="opening-mist opening-mist-one" aria-hidden="true" />
+      <div className="opening-mist opening-mist-two" aria-hidden="true" />
+      <div className="opening-mist opening-mist-three" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
         <p>Uma subida por vez.</p>

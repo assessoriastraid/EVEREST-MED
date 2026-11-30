@@ -78,7 +78,11 @@ export function JourneyPortal({
                   ? titles[d.step]
                   : name
                     ? "Olá, " + name + "."
-                    : "Suas jornadas."}{" "}
+                    : (
+                        <>
+                          Suas <em>jornadas.</em>
+                        </>
+                      )}{" "}
               </h1>
               <p>
                 {editing
