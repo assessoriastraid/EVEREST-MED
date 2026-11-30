@@ -129,9 +129,9 @@ export function PillarsView({
         title="Pilares"
         accent="de aprendizado"
         description="Estruture matérias, organize subpilares e acompanhe o domínio do conteúdo."
-        action={
+        action={<div className="pillar-header-actions">
           <button
-            className="button-secondary"
+            className="button-primary"
             onClick={() =>
               setEditing({
                 id: crypto.randomUUID(),
@@ -150,7 +150,19 @@ export function PillarsView({
             <Plus size={16} />
             Adicionar matéria
           </button>
-        }
+          <button
+            className="button-secondary"
+            disabled={!subject}
+            onClick={() => subject && setEditing(structuredClone(subject))}
+          >
+            <Pencil size={16} />
+            Editar matéria
+          </button>
+          <button className="button-secondary" onClick={onManageContents}>
+            Gerenciar conteúdos
+          </button>
+          {managementActions}
+        </div>}
       />
       <section className="metrics-grid three">
         <Metric label="Matérias na trilha" value={subjects.length} />
@@ -195,17 +207,6 @@ export function PillarsView({
                 onChange={(e) => setSearch(e.target.value)}
               />
             </label>
-            <button
-              className="button-secondary"
-              onClick={() => setEditing(structuredClone(subject))}
-            >
-              <Pencil size={16} />
-              Editar matéria
-            </button>
-            <button className="button-secondary" onClick={onManageContents}>
-              Gerenciar conteúdos
-            </button>
-            {managementActions}
           </div>
           <div className="surface-panel trail-summary ascent-trail">
             <div>
