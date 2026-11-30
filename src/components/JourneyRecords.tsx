@@ -222,7 +222,7 @@ export function Essays({ data, update }: { data: StudyData; update: Update }) {
       frequencies.set(tag, (frequencies.get(tag) ?? 0) + 1);
   return (
     <section className="v1-panel">
-      <h1>Redações</h1>
+      <h1>Treino de redação</h1>
       <div className="journey-numbers">
         {[
           ["Realizadas", list.length],
