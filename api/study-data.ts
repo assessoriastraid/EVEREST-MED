@@ -38,34 +38,19 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       return reply(res, 200, rows[0]?.data ?? {});
     }
     if (req.method === "POST") {
-      const match = req.headers["if-match"];
-      if (typeof match !== "string" || !/^"[^"]+"$/.test(match))
-        return reply(res, 428, {
-          error: "Atualize o aplicativo antes de salvar.",
-        });
       if (!isEverestAccount(req.body))
         return reply(res, 400, { error: "Dados de estudo inválidos." });
-      const revision = match.slice(1, -1);
-      const isNew = revision === "new";
-      const previousTime = isNew ? 0 : Date.parse(revision);
-      if (!Number.isFinite(previousTime))
-        return reply(res, 400, { error: "Versão dos dados inválida." });
-      const updatedAt = new Date(
-        Math.max(Date.now(), previousTime + 1),
-      ).toISOString();
+      const updatedAt = new Date().toISOString();
       endpoint.searchParams.set("select", "updated_at");
-      if (isNew) endpoint.searchParams.delete("user_id");
-      else endpoint.searchParams.set("updated_at", `eq.${revision}`);
+      endpoint.searchParams.delete("user_id");
       const response = await fetch(endpoint, {
-        method: isNew ? "POST" : "PATCH",
+        method: "POST",
         headers: {
           ...headers,
-          Prefer: isNew
-            ? "resolution=ignore-duplicates,return=representation"
-            : "return=representation",
+          Prefer: "resolution=merge-duplicates,return=representation",
         },
         body: JSON.stringify({
-          ...(isNew ? { user_id: user.id } : {}),
+          user_id: user.id,
           data: req.body,
           updated_at: updatedAt,
         }),
@@ -78,8 +63,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         });
       }
       const rows = (await response.json()) as { updated_at: string }[];
-      if (!rows[0])
-        return reply(res, 412, { error: "Os dados mudaram em outra tela." });
+      if (!rows[0]) return reply(res, 502, { error: "save" });
       res.setHeader("ETag", `"${rows[0].updated_at}"`);
       return reply(res, 200, { ok: true });
     }

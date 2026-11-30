@@ -178,20 +178,6 @@ type StudyAccount = Omit<EverestAccount, "everests"> & {
 
 const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
 
-const readOnboardingDraft = (userId: string) => {
-  try {
-    const raw = window.localStorage.getItem(onboardingDraftKey(userId));
-    if (!raw) return null;
-    const saved = JSON.parse(raw) as {
-      id?: unknown;
-      draft?: import("../utils/journey").Draft;
-    };
-    return typeof saved.id === "string" && saved.draft ? saved : null;
-  } catch {
-    return null;
-  }
-};
-
 function normalizeAccount(raw: unknown): StudyAccount {
   if (isEverestAccount(raw)) {
     return {
@@ -262,59 +248,17 @@ export function useStudyData() {
           restored = true;
           return { ...everest, data };
         });
-        let medicineSetup = loaded.everests.find(
-          (everest) =>
-            everest.objective
-              .normalize("NFD")
-              .replace(/\p{Diacritic}/gu, "")
-              .trim()
-              .toLocaleLowerCase("pt-BR") === "medicina" &&
-            everest.data.onboardingVersion !== 1,
-        );
-        const hasCompletedSetup =
-          !!loaded.profileName?.trim() &&
-          !!medicineSetup?.data.plan?.end &&
-          medicineSetup.data.plan.minutes.some((minutes) => minutes > 0);
-        if (medicineSetup && hasCompletedSetup) {
-          loaded.everests = loaded.everests.map((everest) =>
-            everest.id === medicineSetup!.id
-              ? {
-                  ...everest,
-                  data: { ...everest.data, onboardingVersion: 1 },
-                }
-              : everest,
-          );
+        // Existing journeys, including MEDICINA, never trigger onboarding on login.
+        // The form is only opened deliberately to edit a journey or create a new one.
+        if (loaded.draftEverestId) {
+          loaded.draft = undefined;
+          loaded.draftEverestId = undefined;
           restored = true;
-          medicineSetup = undefined;
-        }
-        const localDraft = readOnboardingDraft(userId.current ?? "");
-        if (
-          medicineSetup &&
-          localDraft?.id === medicineSetup.id &&
-          localDraft.draft
-        ) {
-          loaded.activeId = medicineSetup.id;
-          loaded.draftEverestId = medicineSetup.id;
-          loaded.draft = localDraft.draft;
-        } else if (medicineSetup && !loaded.draft) {
-          loaded.activeId = medicineSetup.id;
-          loaded.draftEverestId = medicineSetup.id;
-          loaded.draft = {
-            step: 0,
-            name: loaded.profileName ?? "",
-            objective: medicineSetup.objective,
-            plan: medicineSetup.data.plan ?? {
-              mode: "prova",
-              start: dateKey(),
-              end: "",
-              minutes: Array(7).fill(0),
-            },
-          };
         }
         etag.current = response.headers.get("ETag");
         latest.current = loaded;
         setAccount(loaded);
-        if (restored && !loaded.draftEverestId) void persist(loaded);
+        if (restored) void persist(loaded);
       })
       .catch((error) => {
         if (controller.signal.aborted || error.name === "AbortError") return;
@@ -362,7 +306,6 @@ export function useStudyData() {
             headers: {
               "Content-Type": "application/json",
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
-              ...(etag.current ? { "If-Match": etag.current } : {}),
             },
             body: JSON.stringify(snapshot),
           });
@@ -383,17 +326,6 @@ export function useStudyData() {
             session = (await supabase.auth.refreshSession()).data.session;
             if (!session) throw Error("Sessão encerrada");
             continue;
-          }
-          if (response.status === 428 && retry === 0) {
-            const revision = await fetch("/api/study-data", {
-              headers: session
-                ? { Authorization: `Bearer ${session.access_token}` }
-                : undefined,
-            });
-            if (revision.ok) {
-              etag.current = revision.headers.get("ETag");
-              continue;
-            }
           }
           if ([429, 500, 502, 503, 504].includes(response.status) && retry < 2) {
             await new Promise((resolve) =>
