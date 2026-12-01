@@ -244,11 +244,11 @@ function StudyWorkspace({
     else navigate({ type: "open-pillar-panel", panel: next });
   };
   const setTab = (tab: ActiveTab) => {
-    navigate({ type: "open", tab, topicId: tab === "method" && activeTab !== "method" ? null : undefined });
+    navigate({ type: "open", tab, topicId: tab === "method" ? null : undefined });
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
-  }, [activeTab]);
+  }, [activeTab, topicId]);
   const startTopic = (id: string) => {
     navigate({ type: "open", tab: "method", topicId: id });
   };

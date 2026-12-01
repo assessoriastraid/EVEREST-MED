@@ -174,6 +174,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
 }) {
   const choices = useMemo(() => pacContent(data), [data.topics, data.pillarsData]);
   const [selection, setSelection] = useState(() => contentSelection(choices.find((entry) => entry.topic.id === selected)));
+  const [showPicker, setShowPicker] = useState(selected === null);
   const [resultId, setResultId] = useState("");
   const [timerExpanded, setTimerExpanded] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<FiveStepSession>();
@@ -186,6 +187,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const chosen = choices.find((entry) => entry.key === selection.key);
   const active = draft ? choices.find((entry) => entry.topic.id === draft.topicId) : chosen;
   const result = !draft ? data.fiveStepSessions.find((session) => session.id === resultId) : undefined;
+  const pickingNext = showPicker && !!draft;
   const step = draft?.records.length ?? 0;
   const stage = pacStages[step];
   const { phase, elapsed, remaining, finishedOnTime } = pacClock(draft, Math.max(now, draft?.clock?.startedAt ?? 0));
@@ -232,6 +234,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
     if (!active && !draft) return;
     const at = Date.now();
     setNow(at);
+    setShowPicker(false);
     dispatch({
       type: "play",
       id: draft?.id ?? crypto.randomUUID(),
@@ -280,13 +283,18 @@ export function Protocol({ data, objective, selected, dispatch }: {
     if (!draft || !reason.trim()) return;
     if (active) setSelection(contentSelection(active));
     setResultId(draft.id);
-    dispatch({
-      type: "interrupt", id: draft.id, step, at: Date.now(), reason,
-      input: phase === "recording" ? savedPacInput(draft.id, step) ?? draft.pendingInput : undefined,
-    });
-    clearPacInput(draft.id, step);
+    archiveDraft(reason);
     setInterruptOpen(false);
     setReason("");
+  }
+
+  function archiveDraft(reason: string) {
+    if (!draft) return;
+    dispatch({
+      type: "interrupt", id: draft.id, step, at: Date.now(), reason,
+      input: savedPacInput(draft.id, step) ?? draft.pendingInput,
+    });
+    clearPacInput(draft.id, step);
   }
 
   const shownStep = result
@@ -343,7 +351,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
 
       <Progression step={shownStep} state={phase} interrupted={result?.interrupted ? shownStep : undefined} />
 
-      {!draft && !result && (
+      {!result && (showPicker || (!draft && !chosen)) && (
         <section className="pac-setup" aria-labelledby="pac-setup-title">
           <h2 id="pac-setup-title">Conteúdo da tentativa</h2>
           {choices.length > 0 ? (
@@ -370,14 +378,37 @@ export function Protocol({ data, objective, selected, dispatch }: {
               </label>
             </div>
           ) : <p>Adicione um subpilar em Pilares para iniciar o PAC.</p>}
+          {pickingNext && (
+            <div className="pac-setup-current">
+              <p>
+                Tentativa em andamento <strong>{active?.topic.name ?? "Conteúdo arquivado"}</strong>
+                <span>Ao preparar outra, esta vai para o histórico.</span>
+              </p>
+              <div className="pac-actions">
+                <button type="button" className="pac-secondary" onClick={() => {
+                  setSelection(contentSelection(active));
+                  setShowPicker(false);
+                }}>Retomar tentativa</button>
+                <button type="button" className="pac-primary" disabled={!chosen} onClick={() => {
+                  archiveDraft("Nova tentativa preparada na Ascensão Cognitiva.");
+                  setShowPicker(false);
+                }}>Preparar nova tentativa</button>
+              </div>
+            </div>
+          )}
         </section>
       )}
 
-      <div ref={contentRef} className="pac-content">
+      {!pickingNext && <div ref={contentRef} className="pac-content">
         {result ? (
-          <Result session={result} attempt={attemptNumber} errorBank={data.errorBank} onClose={() => setResultId("")}
+          <Result session={result} attempt={attemptNumber} errorBank={data.errorBank} onClose={() => {
+            setSelection(contentSelection());
+            setShowPicker(true);
+            setResultId("");
+          }}
             onRetry={retryTarget && !result.passedValidation ? () => {
               setSelection(contentSelection(retryTarget));
+              setShowPicker(false);
               focusAfterAdvance.current = true;
               setResultId("");
             } : undefined} />
@@ -395,7 +426,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
             <div className="pac-instructions" key={step}>
               {(draft || chosen) && <div className="pac-topic">
                 <span className="pac-kicker">Tentativa {attemptNumber}</span>
-                {draft && (
+                {(!showPicker || draft) && (
                   <>
                     <h3>{active?.topic.name ?? "Conteúdo arquivado"}</h3>
                     {active && (
@@ -404,10 +435,10 @@ export function Protocol({ data, objective, selected, dispatch }: {
                         <div><dt>Pilar</dt><dd>{active.pillar}</dd></div>
                       </dl>
                     )}
-                    {selected && selected !== draft.topicId && (
-                      <p>Conclua ou interrompa esta tentativa para trocar de subpilar.</p>
-                    )}
                   </>
+                )}
+                {draft && selected && selected !== draft.topicId && (
+                  <p>Conclua ou interrompa esta tentativa para trocar de subpilar.</p>
                 )}
               </div>}
               {phase !== "recording" && <div className="pac-objective">
@@ -441,7 +472,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
             )}
           </section>
         )}
-      </div>
+      </div>}
 
       <PacHistory data={data} activeId={resultId} hasDraft={!!draft} onView={setResultId} onDelete={setDeleteTarget} />
       {timerExpanded && !result && (
