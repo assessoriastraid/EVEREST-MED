@@ -4,11 +4,12 @@ import { ArrowUpRight, LogOut, Mountain, Plus } from "lucide-react";
 import {
   capacity,
   indicators,
+  newStudyPlan,
   weekdays,
   type Draft,
   type Plan,
 } from "../utils/journey";
-import { dateKey, displayDate } from "../utils/dates";
+import { displayDate } from "../utils/dates";
 import type { StudyData } from "../hooks/useStudyData";
 
 type Props = {
@@ -39,12 +40,7 @@ export function JourneyPortal({
     step: name ? 1 : 0,
     name: name || "",
     objective: "",
-    plan: {
-      mode: "prova",
-      start: dateKey(),
-      end: "",
-      minutes: Array(7).fill(0),
-    },
+    plan: newStudyPlan(),
   });
   const [initial] = useState(fresh);
   const d = draft ?? initial,

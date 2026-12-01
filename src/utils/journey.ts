@@ -14,6 +14,25 @@ export type Draft = {
   objective: string;
   plan: Plan;
 };
+export const newStudyPlan = (): Plan => ({ mode: "prova", start: dateKey(), end: "", minutes: Array(7).fill(0) });
+
+export function sameStudyPlan(a: Plan, b: Plan) {
+  return a.mode === b.mode && a.start === b.start && a.end === b.end &&
+    a.minutes.length === b.minutes.length && a.minutes.every((minutes, index) => minutes === b.minutes[index]);
+}
+
+export function applyStudyPlan(data: StudyData, plan: Plan, today = dateKey()): StudyData {
+  const previous = data.plan;
+  if (previous && sameStudyPlan(previous, plan)) return data;
+  const history = previous && data.planHistory?.at(-1)?.until !== today
+    ? [...(data.planHistory ?? []), { until: today, plan: previous }]
+    : data.planHistory;
+  return {
+    ...data,
+    plan,
+    planHistory: history,
+  };
+}
 export const weekdays = [
   "Domingo",
   "Segunda",
@@ -54,6 +73,15 @@ export function capacity(plan: Plan, since = plan.start) {
     if (n) studyDays++;
   }
   return { days, studyDays, week, minutes };
+}
+export function plannedHoursSeries(plan: Plan, since: string) {
+  const { days } = capacity(plan, since);
+  const start = Math.max(ordinal(since), ordinal(plan.start));
+  const count = Math.min(9, days);
+  return Array.from({ length: count }, (_, index) => {
+    const date = fromOrdinal(start + Math.round(index * (days - 1) / Math.max(1, count - 1)));
+    return { date, hours: capacity({ ...plan, end: date }, since).minutes / 60 };
+  });
 }
 export function attendance(data: StudyData, today = dateKey()) {
   const days = Object.keys(data.attendanceHistory)
