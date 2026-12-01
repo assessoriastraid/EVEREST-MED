@@ -308,12 +308,12 @@ export function PillarsView({
           )}
           <div className="trail-levels">
             {matches.length ? (
-              matches.map((level, index) => (
+              matches.map((level) => (
                 <details
                   className="trail-level"
                   id={`trail-level-${level.level}`}
                   key={`${subject.id}-${level.level}`}
-                  open={!!search || index === 0}
+                  open={!!search}
                 >
                   <summary>
                     <span className="level-number">
