@@ -158,7 +158,10 @@ export function CalendarPlanner({
             <label>Começo<input type="date" required value={plan.start} onChange={(event) => setPlan({ ...plan, start: event.target.value })} /></label>
             <label>Data da prova<input type="date" required min={plan.start} value={plan.end} onChange={(event) => setPlan({ ...plan, end: event.target.value })} /></label>
           </div>
-          <fieldset className="calendar-week-hours"><legend>Horas e minutos disponíveis por dia</legend>{weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label}, horas e minutos disponíveis`} type="time" step="60" value={durationValue(plan.minutes[index])} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? durationMinutes(event.target.value) : value) })} /></label>)}</fieldset>
+          <div className="calendar-week-hours" role="group" aria-labelledby="calendar-week-hours-title">
+            <p id="calendar-week-hours-title" className="calendar-week-hours-title">Horas e minutos disponíveis por dia</p>
+            {weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label}, horas e minutos disponíveis`} type="time" step="60" value={durationValue(plan.minutes[index])} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? durationMinutes(event.target.value) : value) })} /></label>)}
+          </div>
           <button className="calendar-save-plan">Salvar planejamento</button>
         </form>
       </section>}

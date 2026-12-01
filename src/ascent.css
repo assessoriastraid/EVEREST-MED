@@ -2132,12 +2132,13 @@ body { background: var(--k-bg); }
 .study-shell .calendar-plan-editor input,
 .study-shell .calendar-activity-form input,
 .study-shell .calendar-activity-form select {
-  width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
+  box-sizing: border-box; width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px;
   border: 1px solid rgba(255,255,255,.15); border-radius: 10px;
   background: rgba(5,5,7,.54); color: #fff; font: inherit;
 }
-.study-shell .calendar-week-hours { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; border: 0; }
-.study-shell .calendar-week-hours legend { width: 100%; margin-bottom: 9px; color: #cec8ce; font-size: 13px; }
+.study-shell .calendar-date-fields > label { min-width: 0; }
+.study-shell .calendar-week-hours { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; min-width: 0; margin: 0; padding: 0; }
+.study-shell .calendar-week-hours-title { grid-column: 1 / -1; margin: 0; color: #cec8ce; font-size: 13px; }
 .study-shell .calendar-week-hours label { grid-template-columns: 1fr; gap: 5px; }
 .study-shell .calendar-week-hours label > span { color: #f0e9ed; font-size: 12px; text-transform: capitalize; }
 .study-shell .calendar-week-hours label > small { display: none; }
@@ -2215,7 +2216,8 @@ body { background: var(--k-bg); }
   .study-shell .calendar-rhythm article { min-height: 110px; }
   .study-shell .calendar-plan-editor form { grid-template-columns: 1fr; }
   .study-shell .calendar-date-fields { grid-template-columns: 1fr; }
-  .study-shell .calendar-week-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-shell .calendar-week-hours { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .study-shell .calendar-week-hours label:last-of-type { grid-column: 1 / -1; }
   .study-shell .calendar-agenda { grid-template-columns: 1fr; gap: 9px; }
   .study-shell .calendar-activity-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .study-shell .calendar-activity-form label:first-child { grid-column: 1 / -1; }
@@ -2224,7 +2226,9 @@ body { background: var(--k-bg); }
 }
 
 @media (min-width: 761px) and (max-width: 1280px) {
-  .study-shell .calendar-week-hours { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  .study-shell .calendar-week-hours { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .study-shell .calendar-week-hours label { grid-column: span 3; }
+  .study-shell .calendar-week-hours label:nth-of-type(n + 5) { grid-column: span 4; }
 }
 
 .study-shell .workspace-page-title p {
