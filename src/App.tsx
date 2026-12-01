@@ -394,8 +394,6 @@ function StudyWorkspace({
                 update={update}
                 objective={objective}
                 name={name}
-                openCalendar={() => setTab("calendar")}
-                start={startTopic}
               />
             )}
             {activeTab === "calendar" && (
