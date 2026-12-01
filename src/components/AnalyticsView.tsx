@@ -8,7 +8,7 @@ import { dateKey, displayDate } from "../utils/dates";
 import { curriculum, indicators, questionSeries } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
 import { MethodDashboard } from "./MethodDashboard";
-import { MockDashboard } from "./AssessmentCharts";
+import { EssayDashboard, MockDashboard } from "./AssessmentCharts";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 
@@ -74,6 +74,7 @@ export function AnalyticsView({ data, objective }: {
       />
 
       <MockDashboard data={data} today={today} />
+      <EssayDashboard data={data} today={today} />
 
       <section className="chart-panel dashboard-practice">
         <header className="dashboard-panel-header">

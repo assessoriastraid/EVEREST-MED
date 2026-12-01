@@ -2,6 +2,7 @@ import { useState } from "react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey } from "../utils/dates";
+import { essayLabel, essayTotal, numberedEssays } from "../utils/essays";
 export type Assessment = {
   id: string;
   name: string;
@@ -38,6 +39,8 @@ export function AssessmentForm({
   const [r, set] = useState(fresh),
     [error, setError] = useState("");
   const patch = (p: Partial<Assessment>) => set({ ...r, ...p });
+  const essays = data.essayModuleEnabled ? numberedEssays(data.essays) : [];
+  const linked = essays.find((row) => row.id === r.essayId);
   return (
     <>
       <form
@@ -80,7 +83,7 @@ export function AssessmentForm({
           </label>
         ))}
         <label>
-          Nota obtida
+          Nota do simulado
           <input
             type="number"
             step="any"
@@ -109,7 +112,7 @@ export function AssessmentForm({
             onChange={(e) => patch({ minutes: +e.target.value })}
           />
         </label>
-        {!!data.essays?.length && (
+        {!!essays.length && (
           <label>
             Redação vinculada
             <select
@@ -117,14 +120,15 @@ export function AssessmentForm({
               onChange={(e) => patch({ essayId: e.target.value })}
             >
               <option value="">Sem redação</option>
-              {data.essays.map((x) => (
+              {essays.filter((x) => !x.archived || x.id === r.essayId).map((x) => (
                 <option value={x.id} key={x.id}>
-                  {x.theme}
+                  {essayLabel(x)} · {x.theme}
                 </option>
               ))}
             </select>
           </label>
         )}
+        {linked && <p>{essayLabel(linked)} · {essayTotal(linked) ?? "Aguardando correção"}{linked.scores && ` · ${linked.scores.map((score, index) => `C${index + 1}: ${score}`).join(" / ")}`}</p>}
         {(r.areas ?? []).map((area, i) => (
           <fieldset key={i}>
             <legend>Área {i + 1}</legend>
@@ -180,9 +184,12 @@ export function AssessmentForm({
         <p role="alert">{error}</p>
         <button>Salvar avaliação</button>
       </form>
-      {data.assessments?.map((x) => (
+      {data.assessments?.map((x) => {
+        const essay = essays.find((row) => row.id === x.essayId);
+        return (
         <p key={x.id}>
           {x.date} · {x.name} · {x.score} {x.unit} · {x.origin ?? x.source}{" "}
+          {essay && <span>{essayLabel(essay)} · {essayTotal(essay) ?? "Aguardando correção"}{" "}</span>}
           <button onClick={() => set(x)}>Editar</button>{" "}
           <button
             onClick={() => {
@@ -196,7 +203,8 @@ export function AssessmentForm({
             Excluir
           </button>
         </p>
-      ))}
+        );
+      })}
     </>
   );
 }

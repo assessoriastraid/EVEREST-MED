@@ -40,6 +40,7 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
 ];
 
 export function ApplicationShell({
+  essaysEnabled,
   activeTab,
   onNavigate,
   canGoBack,
@@ -49,6 +50,7 @@ export function ApplicationShell({
   onSignOut,
   children,
 }: {
+  essaysEnabled: boolean;
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
   canGoBack: boolean;
@@ -58,6 +60,7 @@ export function ApplicationShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const tabs = essaysEnabled ? allTabs : allTabs.filter((tab) => tab.id !== "essays");
   return (
     <div className="performance-app study-shell">
       <a href="#main-content" className="skip-content">
@@ -73,7 +76,7 @@ export function ApplicationShell({
           <Brand />
         </button>
         <nav className="sidebar-navigation" aria-label="Navegação principal">
-          {allTabs.map(({ id, label, icon: Icon }) => (
+          {tabs.map(({ id, label, icon: Icon }) => (
             <button
               key={id}
               type="button"
@@ -137,7 +140,7 @@ export function ApplicationShell({
         {children}
       </div>
       <MobileNavigation
-        items={allTabs}
+        items={tabs}
         activeTab={activeTab}
         onNavigate={onNavigate}
       />

@@ -16,15 +16,8 @@ import type { Achievement } from "../utils/achievements";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
-export type EssayRecord = {
-  categories?: string[];
-  id: string;
-  date: string;
-  theme: string;
-  scores: number[] | null;
-  feedback: string[];
-  notes: string;
-};
+export type { EssayRecord } from "../utils/essays";
+import type { EssayRecord, EssaySettings } from "../utils/essays";
 export type QuestionEntry = {
   id: string;
   date: string;
@@ -81,6 +74,8 @@ export type StudyData = {
   }[];
   reviewUrl?: string;
   essays?: EssayRecord[];
+  essaySettings?: EssaySettings;
+  essayModuleEnabled?: boolean;
   driveUrl?: string;
   methodDraft?: ProtocolDraft;
 
@@ -355,7 +350,7 @@ export function useStudyData() {
         ) {
           session = (await supabase.auth.refreshSession()).data.session;
         }
-        if (supabase && (!session || session.user.id !== userId.current))
+        if (supabase && (!session || session.user.id !== saveUser || saveUser !== userId.current))
           throw Error("Sessão encerrada");
         const send = (token?: string) =>
           fetch("/api/study-data", {
@@ -363,6 +358,7 @@ export function useStudyData() {
             headers: {
               "Content-Type": "application/json",
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
+              ...(etag.current ? { "If-Match": etag.current } : {}),
             },
             body: JSON.stringify(snapshot),
           });
@@ -381,7 +377,7 @@ export function useStudyData() {
           }
           if (response.status === 401 && supabase && retry === 0) {
             session = (await supabase.auth.refreshSession()).data.session;
-            if (!session) throw Error("Sessão encerrada");
+            if (!session || session.user.id !== saveUser || saveUser !== userId.current) throw Error("Sessão encerrada");
             continue;
           }
           if ([429, 500, 502, 503, 504].includes(response.status) && retry < 2) {

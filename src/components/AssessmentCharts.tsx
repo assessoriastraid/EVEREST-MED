@@ -2,12 +2,12 @@ import { useState } from "react";
 import {
   CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
-import type { EssayRecord, StudyData } from "../hooks/useStudyData";
-import type { EssayDraft } from "../types";
+import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate, parseStudyDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
 import { ChartPanel } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
+import { essayLabel, essayPerformance, essayTotal } from "../utils/essays";
 import "./dashboard.css";
 
 const tick = { fill: "#c5bfc4", fontSize: 12 };
@@ -56,37 +56,6 @@ function Grades({ grades, unit, ceiling, target }: {
   );
 }
 
-export function EssayProgress({ records, today }: {
-  records: EssayRecord[];
-  today: string;
-}) {
-  const [competence, setCompetence] = useState(-1);
-  const grades = records.flatMap((row) => {
-    const day = normalizeDay(row.date);
-    const legacyScore = (row as unknown as EssayDraft).score;
-    const score = competence === -1
-      ? (row.scores?.reduce((total, value) => total + value, 0) ?? legacyScore)
-      : row.scores?.[competence];
-    return score != null && Number.isFinite(score) && day <= ordinal(today)
-      ? [{ day, score, name: row.theme }]
-      : [];
-  }).sort((a, b) => a.day - b.day);
-  return (
-    <ChartPanel title="Evolução das notas" description="Acompanhe a nota total e as cinco competências.">
-      <label className="dashboard-unit">
-        Nota exibida
-        <select value={competence} onChange={(event) => setCompetence(Number(event.target.value))}>
-          <option value={-1}>Nota total</option>
-          {Array.from({ length: 5 }, (_, index) => <option key={index} value={index}>Competência {index + 1}</option>)}
-        </select>
-      </label>
-      {grades.length ? <Grades grades={grades} ceiling={competence === -1 ? 1000 : 200} /> : (
-        <p className="dashboard-note">As notas aparecem após registrar uma correção com essa pontuação.</p>
-      )}
-    </ChartPanel>
-  );
-}
-
 export function MockDashboard({ data, today }: { data: StudyData; today: string }) {
   const [chosenUnit, setUnit] = useState<string>();
   const assessments = (data.assessments ?? [])
@@ -119,4 +88,16 @@ export function MockDashboard({ data, today }: { data: StudyData; today: string 
       ) : <p className="dashboard-note">Registre um simulado para acompanhar suas notas.</p>}
     </ChartPanel>
   );
+}
+
+export function EssayDashboard({ data, today }: { data: StudyData; today: string }) {
+  if (!data.essayModuleEnabled) return null;
+  const performance = essayPerformance(data, today);
+  const grades = performance.records.flatMap((row) => {
+    const score = essayTotal(row);
+    return score != null && row.date ? [{ day: normalizeDay(row.date), score, name: `${essayLabel(row)} · ${row.theme}` }] : [];
+  });
+  return <ChartPanel title="Redações" description={`${performance.corrected} corrigidas · ${performance.pending} pendentes`}>
+    {grades.length ? <Grades grades={grades} ceiling={1000} target={performance.target} /> : <p className="dashboard-note">Aguardando correções.</p>}
+  </ChartPanel>;
 }

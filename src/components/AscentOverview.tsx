@@ -20,6 +20,7 @@ import {
   type Plan,
 } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
+import { activeEssays, essayLabel, essayPerformance, essayTotal } from "../utils/essays";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const moodOptions = [
@@ -80,6 +81,8 @@ export function Metrics({ data }: { data: StudyData }) {
           </summary>
           <b>{name}</b>
           <p>{text}</p>
+          {sig === "IDV" && m.idvSource && <p>Fonte · {m.idvSource}</p>}
+          {sig === "MA" && data.essayModuleEnabled && m.essay.weeklyLeft != null && <p>Redações restantes na meta semanal · {m.essay.weeklyLeft}</p>}
           {value == null && <p>Aguardando registros.</p>}
         </details>
       ))}
@@ -105,6 +108,7 @@ export function Overview({
     a = attendance(data),
     checked = data.attendanceHistory[today] === "present";
   const [mood, setMood] = useState(data.moods?.[today] ?? 3);
+  const essay = data.essayModuleEnabled && essayPerformance(data, today);
   return (
     <div className="screen-stack">
       <header className="v1-hero">
@@ -201,6 +205,10 @@ export function Overview({
         </button>
       </section>
       <Metrics data={data} />
+      {essay && <div className="v1-panel">
+        <h2>Redações</h2>
+        <p>{essay.corrected} corrigidas · {essay.pending} pendentes{essay.latest != null && <> · Última nota {fmt(essay.latest)}</>}</p>
+      </div>}
       <section className="v1-panel">
         <h2>Planejamento do dia</h2>
         {!(data.activities ?? []).some((a) => a.date === today) && (
@@ -296,10 +304,10 @@ export function Calendar({
                 : "Em aprendizagem"}
           </p>
         ))}
-      {data.essays
-        ?.filter((s) => s.date === day)
+      {activeEssays(data)
+        .filter((s) => s.date === day)
         .map((s) => (
-          <p key={s.id}>Redação · {s.theme}</p>
+          <p key={s.id}>{essayLabel(s)} · {s.theme} · {essayTotal(s) ?? "Aguardando correção"}</p>
         ))}
       {data.assessments
         ?.filter((s) => s.date === day)
