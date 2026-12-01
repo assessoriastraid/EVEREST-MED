@@ -100,6 +100,7 @@ function AppContent({
     completeEverestSetup,
     editEverestSetup,
     saveJourneyProfile,
+    deleteEverest,
     update,
     updatePac,
     save,
@@ -178,6 +179,17 @@ function AppContent({
             setChoosing(false);
           }}
           onEdit={(id) => editEverestSetup(id)}
+          onDelete={(id) => {
+            const journey = account.everests.find((item) => item.id === id);
+            if (!journey) return;
+            const confirmed = window.confirm(
+              `Excluir a jornada “${journey.objective}”? Todos os dados dessa jornada serão removidos.`,
+            );
+            if (confirmed) {
+              deleteEverest(id);
+              if (id === account.activeId) setChoosing(true);
+            }
+          }}
           onBackup={() => setBackupOpen(true)}
           onSignOut={() => void supabase?.auth.signOut()}
         />

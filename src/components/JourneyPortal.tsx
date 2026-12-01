@@ -1,6 +1,6 @@
 import { Brand } from "./Brand";
 import { useState } from "react";
-import { ArrowUpRight, LogOut, Mountain, Plus } from "lucide-react";
+import { ArrowUpRight, LogOut, Mountain, Plus, Trash2 } from "lucide-react";
 import {
   capacity,
   indicators,
@@ -21,6 +21,7 @@ type Props = {
   onSelect: (id: string) => void;
   onCreate: (objective: string, plan: Plan, name: string) => void;
   onEdit: (id: string) => void;
+  onDelete: (id: string) => void;
   onBackup: () => void;
   onSignOut: () => void;
 };
@@ -33,6 +34,7 @@ export function JourneyPortal({
   onSelect,
   onCreate,
   onEdit,
+  onDelete,
   onBackup,
   onSignOut,
 }: Props) {
@@ -308,13 +310,24 @@ export function JourneyPortal({
                           {m.mastered} de {m.total} conteúdos validados
                         </small>
                       </button>
-                      <button
-                        type="button"
-                        className="summit-edit"
-                        onClick={() => onEdit(j.id)}
-                      >
-                        Editar plano da jornada
-                      </button>
+                      <div className="summit-card-actions">
+                        <button
+                          type="button"
+                          className="summit-edit"
+                          onClick={() => onEdit(j.id)}
+                        >
+                          Editar plano da jornada
+                        </button>
+                        <button
+                          type="button"
+                          className="summit-delete"
+                          aria-label={`Excluir jornada ${j.objective}`}
+                          title="Excluir jornada"
+                          onClick={() => onDelete(j.id)}
+                        >
+                          <Trash2 size={16} aria-hidden="true" />
+                        </button>
+                      </div>
                     </li>
                   );
                 })}
