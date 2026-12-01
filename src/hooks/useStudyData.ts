@@ -10,7 +10,7 @@ import type { SubjectInfo } from "../data/subjectPillarsData";
 import { SUBJECTS_PILLARS_DATA } from "../data/subjectPillarsData";
 import { defaultWeeklySchedule } from "../utils/initialStudyData";
 import { restoreMedicine } from "../utils/restoreMedicine";
-import { dateKey } from "../utils/dates";
+import { applyStudyPlan, newStudyPlan, type Plan } from "../utils/journey";
 import { applyPacAction, type PacAction, type ProtocolDraft } from "../utils/pac";
 import type { Achievement } from "../utils/achievements";
 import { supabase } from "../lib/supabase";
@@ -547,12 +547,7 @@ export function useStudyData() {
       step: 0,
       name: current.profileName ?? "",
       objective: everest.objective,
-      plan: everest.data.plan ?? {
-        mode: "prova",
-        start: dateKey(),
-        end: "",
-        minutes: Array(7).fill(0),
-      },
+      plan: everest.data.plan ?? newStudyPlan(),
     };
     const next = {
       ...current,
@@ -570,6 +565,19 @@ export function useStudyData() {
     } catch {
       // Editing remains available even when local storage is unavailable.
     }
+  };
+  const saveJourneyProfile = (id: string, name: string, objective: string, plan?: Plan) => {
+    const current = latest.current;
+    if (!current || !name.trim() || !objective.trim() || !current.everests.some((everest) => everest.id === id)) return;
+    commit({
+      ...current,
+      profileName: name.trim(),
+      everests: current.everests.map((everest) => everest.id === id ? {
+        ...everest,
+        objective: objective.trim(),
+        data: plan ? applyStudyPlan(everest.data, plan) : everest.data,
+      } : everest),
+    });
   };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
@@ -632,6 +640,7 @@ export function useStudyData() {
     createEverest,
     completeEverestSetup,
     editEverestSetup,
+    saveJourneyProfile,
     update,
     updatePac,
     save,

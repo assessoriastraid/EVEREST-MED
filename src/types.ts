@@ -217,4 +217,4 @@ export type ActiveTab =
   | "essays"
   | "mocks"
   | "reviews"
-  | "admin";
+  | "user";

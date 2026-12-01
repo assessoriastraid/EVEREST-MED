@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
-import { capacity, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
+import { applyStudyPlan, capacity, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
 import { pacDuration } from "../utils/pac";
 import { reviewQueue } from "../utils/retention";
@@ -134,11 +134,7 @@ export function CalendarPlanner({
         <div><span className="section-eyebrow">BASE DA JORNADA</span><h3>Disponibilidade e prazo</h3></div>
         <form onSubmit={(event) => {
           event.preventDefault();
-          update((current) => ({
-            ...current,
-            plan,
-            planHistory: current.plan ? [...(current.planHistory ?? []), { until: today, plan: current.plan }] : current.planHistory,
-          }));
+          update((current) => applyStudyPlan(current, plan, today));
           onPlanningOpenChange(false);
         }}>
           <label>Começo<input type="date" required value={plan.start} onChange={(event) => setPlan({ ...plan, start: event.target.value })} /></label>

@@ -1,12 +1,10 @@
 import { ImportCurriculum } from "./components/ImportCurriculum";
-import { questionEntries } from "./utils/journey";
+import { questionEntries, type Plan } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
 
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
-import { MethodParameters } from "./components/MethodParameters";
-import { AdminUsers } from "./components/AdminUsers";
 import { JourneyPortal } from "./components/JourneyPortal";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
@@ -60,6 +58,9 @@ const RewardsView = lazy(() =>
     default: m.RewardsView,
   })),
 );
+const UserJourney = lazy(() =>
+  import("./components/UserJourney").then((m) => ({ default: m.UserJourney })),
+);
 const ControlPanel = lazy(() =>
   import("./components/ControlPanel").then((m) => ({
     default: m.ControlPanel,
@@ -71,7 +72,7 @@ const moduleTitles: Partial<Record<ActiveTab, { title: string; description: stri
   essays: { title: "Redações", description: "Treine e acompanhe sua escrita." },
   mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
   reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
-  admin: { title: "Administrador", description: "Gerencie acesso e módulos." },
+  user: { title: "Usuário", description: "Edite seu perfil e visualize o plano da sua jornada." },
   subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
 };
 
@@ -95,6 +96,7 @@ function AppContent({
     createEverest,
     completeEverestSetup,
     editEverestSetup,
+    saveJourneyProfile,
     update,
     updatePac,
     save,
@@ -202,6 +204,7 @@ function AppContent({
       data={active.data}
       update={(change) => update(active.id, change)}
       updatePac={(action) => updatePac(active.id, action)}
+      onSaveProfile={(name, objective, plan) => saveJourneyProfile(active.id, name, objective, plan)}
       replace={(raw) => replace(active.id, raw)}
       onChooseEverest={() => setChoosing(true)}
       onSignOut={() => void supabase?.auth.signOut()}
@@ -217,6 +220,7 @@ function StudyWorkspace({
   data,
   update,
   updatePac,
+  onSaveProfile,
   replace,
   onChooseEverest,
   onSignOut,
@@ -228,6 +232,7 @@ function StudyWorkspace({
   data: StudyData;
   update: (change: (current: StudyData) => StudyData) => void;
   updatePac: (action: PacAction) => void;
+  onSaveProfile: (name: string, objective: string, plan?: Plan) => void;
   replace: (raw: Record<string, unknown>) => void;
   onChooseEverest: () => void;
   onSignOut: () => void;
@@ -301,7 +306,6 @@ function StudyWorkspace({
   };
   return (
     <ApplicationShell
-      owner={access.owner}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}
@@ -366,11 +370,7 @@ function StudyWorkspace({
                   ) : access.loadError ? (
                     <p role="alert">{access.loadError}</p>
                   ) : (
-                    <>
-                      <h2>Módulo desativado nesta jornada</h2>
-                      <p>O administrador pode ativar Redações nas configurações da jornada.</p>
-                      {access.owner && <button type="button" onClick={() => setTab("admin")}>Abrir Administrador</button>}
-                    </>
+                    <h2>Redações indisponíveis nesta jornada</h2>
                   )}
                 </section>
               )
@@ -397,21 +397,8 @@ function StudyWorkspace({
                 />
               </>
             )}
-            {activeTab === "admin" && access.owner && (
-              <section className="v1-panel">
-                <span className="section-eyebrow">EVERESTY · {objective}</span>
-                <h1>Gestão da jornada</h1>
-                <AdminUsers />
-                <MethodParameters
-                  settings={settings}
-                  save={access.saveSettings}
-                />
-                <h2>Módulos de {objective}</h2>
-                <button onClick={access.toggle}>
-                  {access.essays ? "Desativar" : "Ativar"} redações
-                </button>
-                <p role="status">{access.message}</p>
-              </section>
+            {activeTab === "user" && (
+              <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} />
             )}
             {activeTab === "pillars" && (
               <PillarsView

@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  applyStudyPlan,
   attendance,
   capacity,
   fromOrdinal,
   indicators,
   ordinal,
+  plannedHoursSeries,
   questionSeries,
 } from "../src/utils/journey";
 import { parseCurriculum, template } from "../src/utils/importCurriculum";
@@ -52,6 +54,29 @@ test("calendário real com ano bissexto e prazo vencido", () => {
     minutes: 300,
   });
   assert.equal(capacity(plan, "2024-03-04").minutes, 0);
+});
+test("projeção acumula as horas programadas até o prazo sem incluir dias anteriores", () => {
+  const since = "2024-02-28";
+  const days = plannedHoursSeries(plan, since);
+  assert.deepEqual(days[0], { date: since, hours: 1 });
+  assert.deepEqual(days.at(-1), { date: plan.end, hours: 3 });
+  const long = { ...plan, end: "2025-03-03" };
+  assert.equal(plannedHoursSeries(long, since).length, 9);
+  assert.equal(plannedHoursSeries(long, since).at(-1)?.hours, capacity(long, since).minutes / 60);
+  assert.deepEqual(plannedHoursSeries(plan, "2024-03-04"), []);
+});
+test("salvar o plano preserva os registros e mantém o primeiro histórico do dia", () => {
+  const today = "2024-02-29";
+  const changed = { ...plan, minutes: [0, 90, 90, 90, 90, 90, 0] };
+  const saved = applyStudyPlan(data, changed, today);
+  assert.equal(saved.attendanceHistory, data.attendanceHistory);
+  assert.equal(saved.topics, data.topics);
+  assert.equal(saved.fiveStepSessions, data.fiveStepSessions);
+  assert.deepEqual(saved.planHistory, [{ until: today, plan }]);
+  assert.equal(applyStudyPlan(saved, { ...changed }, today), saved);
+  const second = applyStudyPlan(saved, { ...changed, end: "2024-03-10" }, today);
+  assert.equal(second.planHistory, saved.planHistory);
+  assert.equal(second.plan?.end, "2024-03-10");
 });
 test("interpreta cabeçalhos Markdown e listas simples abaixo do pilar", () => {
   const result = parseCurriculum(
