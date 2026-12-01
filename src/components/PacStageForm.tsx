@@ -105,14 +105,16 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
       {items && item && totals ? (
         <>
           <header className="pac-log-heading">
-            <h3><ClipboardCheck size={18} aria-hidden="true" /> Registro da etapa</h3>
-            <span><strong>{totals.answered}/{goal}</strong> respondidas</span>
+            <div>
+              <h3><ClipboardCheck size={18} aria-hidden="true" /> Registro da etapa</h3>
+              <p><strong>{totals.answered}/{goal}</strong> respondidas</p>
+            </div>
+            <div className="pac-question-summary" aria-label="Resumo das respostas">
+              <span data-outcome="correct"><Check size={14} aria-hidden="true" /> {totals.correct} {totals.correct === 1 ? "acerto" : "acertos"}</span>
+              <span data-outcome="wrong"><X size={14} aria-hidden="true" /> {totals.wrong} {totals.wrong === 1 ? "erro" : "erros"}</span>
+              <span data-outcome="blank"><Minus size={14} aria-hidden="true" /> {totals.blank} em branco</span>
+            </div>
           </header>
-          <div className="pac-question-summary" aria-label="Resumo das respostas">
-            <span data-outcome="correct"><Check size={14} aria-hidden="true" /> {totals.correct} {totals.correct === 1 ? "acerto" : "acertos"}</span>
-            <span data-outcome="wrong"><X size={14} aria-hidden="true" /> {totals.wrong} {totals.wrong === 1 ? "erro" : "erros"}</span>
-            <span data-outcome="blank"><Minus size={14} aria-hidden="true" /> {totals.blank} em branco</span>
-          </div>
           <div className="pac-question-grid" role="group" aria-label="Selecionar questão">
             {items.map((question, index) => {
               const Icon = outcomeIcons[question.outcome];
@@ -127,7 +129,7 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
           </div>
           <div className="pac-question-editor">
             <div className="pac-question-editor-head">
-              <h4>Questão {String(selected + 1).padStart(2, "0")}</h4>
+              <h4 aria-live="polite">Questão {String(selected + 1).padStart(2, "0")}</h4>
               <div className="pac-question-nav" role="group" aria-label="Navegar entre questões">
                 <button type="button" className="pac-question-arrow" aria-label="Questão anterior"
                   disabled={selected === 0} onClick={() => setSelected(selected - 1)}><ArrowLeft size={17} aria-hidden="true" /></button>
@@ -151,11 +153,15 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
                 </div>
               </div>
               <div className="pac-question-reasons" data-outcome={item.outcome}>
-                <p className="pac-field-label" id="pac-reason-label">{reasonPrompts[item.outcome]}</p>
-                <p className="pac-log-hint">Toque em um motivo ou arraste pelo ícone.</p>
-                <div ref={dropTarget} className="pac-reason-drop" data-selected={!!item.reason} data-over={drag?.over ?? false} role="status">
-                  {item.reason && <Check size={16} aria-hidden="true" />}
-                  {item.reason ?? "Solte um motivo aqui"}
+                <div className="pac-reason-heading">
+                  <div>
+                    <p className="pac-field-label" id="pac-reason-label">{reasonPrompts[item.outcome]}</p>
+                    <p className="pac-log-hint">Toque em um motivo ou arraste pelo ícone.</p>
+                  </div>
+                  <div ref={dropTarget} className="pac-reason-drop" data-selected={!!item.reason} data-over={drag?.over ?? false} role="status">
+                    {item.reason && <Check size={16} aria-hidden="true" />}
+                    {item.reason ?? "Solte um motivo aqui"}
+                  </div>
                 </div>
                 <div className="pac-reason-picker" role="group" aria-labelledby="pac-reason-label">
                   {pacReasons[item.outcome].map((reason) => (
@@ -176,7 +182,7 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
               <div className="pac-question-notes">
                 <label>
                   Observação (opcional)
-                  <textarea value={item.observation ?? ""} rows={3} maxLength={1000}
+                  <textarea value={item.observation ?? ""} rows={2} maxLength={1000}
                     placeholder="O que vale lembrar na revisão?"
                     onChange={(event) => changeItem({ observation: event.target.value })} />
                 </label>
@@ -190,7 +196,6 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
               </div>
             </div>
           </div>
-          <p className="pac-log-hint">Você pode completar depois os motivos e as observações no Banco de Erros.</p>
           {drag && createPortal(
             <span className="pac-reason-ghost" aria-hidden="true" style={{ left: drag.x, top: drag.y }}>{drag.reason}</span>,
             document.body,
@@ -205,16 +210,18 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
           </button>
         </div>
       )}
-      {step === 4 && (
-        <label className="pac-check">
-          <input type="checkbox" checked={Boolean(input.validationRules)}
-            onChange={(event) => change({ ...input, validationRules: event.target.checked })} />
-          Usei questões inéditas e resolvi sem consulta
-        </label>
-      )}
-      <button type="submit" className="pac-primary">
-        {step === 4 ? "Ver resultado da validação" : goal ? "Salvar e avançar" : "Prosseguir"}
-      </button>
+      <div className="pac-log-footer">
+        {step === 4 ? (
+          <label className="pac-check">
+            <input type="checkbox" checked={Boolean(input.validationRules)}
+              onChange={(event) => change({ ...input, validationRules: event.target.checked })} />
+            Usei questões inéditas e resolvi sem consulta
+          </label>
+        ) : items && <p className="pac-log-hint">Você também pode adicionar observações no Banco de Erros.</p>}
+        <button type="submit" className="pac-primary">
+          {step === 4 ? "Ver resultado da validação" : goal ? "Salvar e avançar" : "Prosseguir"}
+        </button>
+      </div>
     </form>
   );
 }
