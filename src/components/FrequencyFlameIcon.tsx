@@ -1,6 +1,6 @@
 import type { CSSProperties } from "react";
 
-export function FrequencyNinjaIcon({ level }: { level: number }) {
+export function FrequencyFlameIcon({ level }: { level: number }) {
   const power = Math.min(11, Math.max(1, level));
   const scale = 0.48 + power * 0.045;
   const style = { "--flame-level": power } as CSSProperties;
