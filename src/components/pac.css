@@ -337,6 +337,10 @@
 .pac-setup { padding: clamp(15px, 2.5vw, 26px); }
 .pac-setup h2 { margin: 0; color: #fff; font-size: clamp(1rem, 2vw, 1.3rem); }
 .pac-setup p { margin: 8px 0 0; color: var(--pac-muted); font-size: .9rem; }
+.pac-setup-current { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--pac-line); }
+.pac-setup-current p { display: grid; gap: 3px; margin: 0; }
+.pac-setup-current strong { color: #fff; overflow-wrap: anywhere; }
+.pac-setup-current .pac-actions { justify-content: flex-start; }
 .pac-selectors { margin-top: 11px; }
 .pac-selectors label, .pac-log label, .pac-history-filters label {
   display: grid;
