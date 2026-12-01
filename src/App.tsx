@@ -11,8 +11,9 @@ import { Protocol } from "./components/Protocol";
 import { clearPacInput, savedPacInput } from "./components/PacStageForm";
 import { Overview } from "./components/AscentOverview";
 import { CalendarPlanner } from "./components/CalendarPlanner";
+import { EssayModuleSettings } from "./components/EssayModuleSettings";
+import { requestedEssayDrive } from "./utils/essays";
 import {
-  Essays,
   Assessments,
   Reviews,
 } from "./components/JourneyRecords";
@@ -61,6 +62,9 @@ const RewardsView = lazy(() =>
 const UserJourney = lazy(() =>
   import("./components/UserJourney").then((m) => ({ default: m.UserJourney })),
 );
+const EssayCenter = lazy(() =>
+  import("./components/EssayCenter").then((m) => ({ default: m.EssayCenter })),
+);
 const ControlPanel = lazy(() =>
   import("./components/ControlPanel").then((m) => ({
     default: m.ControlPanel,
@@ -69,7 +73,6 @@ const ControlPanel = lazy(() =>
 const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
   calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
   questions: { title: "Questões", description: "Registre prática e acertos." },
-  essays: { title: "Redações", description: "Treine e acompanhe sua escrita." },
   mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
   reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
   user: { title: "Usuário", description: "Edite seu perfil e visualize o plano da sua jornada." },
@@ -198,7 +201,10 @@ function AppContent({
   return (
     <StudyWorkspace
       key={active.id}
+      userId={userId}
       journeyId={active.id}
+      saving={isSaving}
+      saveFailed={!!saveError}
       name={account.profileName}
       objective={active.objective}
       data={active.data}
@@ -214,7 +220,10 @@ function AppContent({
 }
 
 function StudyWorkspace({
+  userId,
   journeyId,
+  saving,
+  saveFailed,
   name,
   objective,
   data,
@@ -226,7 +235,10 @@ function StudyWorkspace({
   onSignOut,
   notice,
 }: {
+  userId: string;
   journeyId: string;
+  saving: boolean;
+  saveFailed: boolean;
   name?: string;
   objective: string;
   data: StudyData;
@@ -294,6 +306,9 @@ function StudyWorkspace({
     startTopic(topic.id);
   };
   const access = useJourneyAccess(journeyId);
+  useEffect(() => {
+    if (access.essays && requestedEssayDrive(window.location.hash)) navigate({ type: "open", tab: "essays" });
+  }, [access.essays]);
   const settings = access.settings;
   data = {
     ...data,
@@ -303,9 +318,11 @@ function StudyWorkspace({
     calendarDaysRequired: settings.calendarDaysRequired ?? false,
     reviewIntervals: settings.reviewIntervals ?? [7, 30],
     portraits: settings.portraits,
+    essayModuleEnabled: access.essays,
   };
   return (
     <ApplicationShell
+      essaysEnabled={access.essays}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}
@@ -362,7 +379,7 @@ function StudyWorkspace({
             )}
             {activeTab === "essays" && (
               access.essays ? (
-                <Essays data={data} update={update} />
+                <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} saving={saving} saveFailed={saveFailed} />
               ) : (
                 <section className="v1-panel">
                   {access.checking ? (
@@ -398,7 +415,10 @@ function StudyWorkspace({
               </>
             )}
             {activeTab === "user" && (
-              <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} />
+              <>
+                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} />
+                {access.owner && <EssayModuleSettings journeyId={journeyId} objective={objective} enabled={access.essays} refresh={access.refresh} />}
+              </>
             )}
             {activeTab === "pillars" && (
               <PillarsView

@@ -12,6 +12,7 @@ import { applyStudyPlan, capacity, fromOrdinal, ordinal, weekday, weekdays, type
 import { dateKey, displayDate } from "../utils/dates";
 import { pacDuration } from "../utils/pac";
 import { reviewQueue } from "../utils/retention";
+import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
 
 const format = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
@@ -67,10 +68,13 @@ export function CalendarPlanner({
   const upcomingReviews = useMemo(() => reviewQueue(data), [data.fiveStepSessions, data.reviewLog, data.reviewIntervals]);
   const cyclesOnDay = data.fiveStepSessions.filter((cycle) => cycle.date === selectedDay);
   const reviewsOnDay = upcomingReviews.filter((review) => review.due === selectedDay);
+  const essays = useMemo(() => activeEssays(data), [data.essays, data.essayModuleEnabled]);
+  const essaysOnDay = essays.filter((essay) => essay.date === selectedDay);
   const markedDays = new Set([
     ...(data.activities ?? []).map((activity) => activity.date),
     ...data.fiveStepSessions.map((cycle) => cycle.date),
     ...upcomingReviews.map((review) => review.due),
+    ...essays.map((essay) => essay.date),
   ]);
   const available = capacity(plan, today);
   const unfinished = Math.max(
@@ -161,8 +165,10 @@ export function CalendarPlanner({
           {weekDays.map((date) => <button key={date} type="button" data-selected={date === selectedDay} data-today={date === today} onClick={() => setSelectedDay(date)}><small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong>{markedDays.has(date) && <i aria-label="Há atividade" />}</button>)}
         </div>
         <div className="calendar-agenda"><div><span>{selectedDay === today ? "HOJE" : "DIA SELECIONADO"}</span><h3>{displayDate(selectedDay)}</h3></div><div className="calendar-agenda-items">{!activities.length && <p>Sem blocos planejados. Crie um estudo, revisão ou simulado para este dia.</p>}{activities.map((activity) => <article key={activity.id} data-done={activity.done}><label><input type="checkbox" checked={activity.done} onChange={() => update((current) => ({ ...current, activities: current.activities?.map((item) => item.id === activity.id ? { ...item, done: !item.done } : item) }))} /><span><strong>{activity.title}</strong><small>{activity.kind ?? "estudo"} · {activity.minutes ?? 0} min</small></span></label><button type="button" onClick={() => selectActivity(activity.id)}>Editar</button></article>)}</div></div>
-        {(cyclesOnDay.length > 0 || reviewsOnDay.length > 0) && (
-          <ul className="calendar-pac-records" aria-label="Ciclos de estudo e revisões">
+        {(cyclesOnDay.length > 0 || reviewsOnDay.length > 0 || essaysOnDay.length > 0) && (
+          <ul className="calendar-pac-records" aria-label="Registros de estudo do dia">
+            {essaysOnDay.map((essay) => <li key={essay.id}><strong>{essayLabel(essay)} · {essay.theme}</strong>
+              <small>{essayTotal(essay) == null ? "Aguardando correção" : `Corrigida · ${essayTotal(essay)} pontos`}</small></li>)}
             {cyclesOnDay.map((cycle) => (
               <li key={cycle.id}>
                 <strong>{cycle.topicName}</strong>
@@ -185,7 +191,7 @@ export function CalendarPlanner({
         }}>
           <label>Atividade<input required placeholder="Ex.: revisão de genética" value={title} onChange={(event) => setTitle(event.target.value)} /></label>
           <label>Conteúdo<select value={topic} onChange={(event) => setTopic(event.target.value)}><option value="">Atividade geral</option>{data.topics.map((item) => <option key={item.id} value={item.id}>{item.subjectName} · {item.name}</option>)}</select></label>
-          <label>Tipo<select value={kind} onChange={(event) => setKind(event.target.value)}>{["estudo", "revisão", "avaliação"].map((option) => <option key={option}>{option}</option>)}</select></label>
+          <label>Tipo<select value={kind} onChange={(event) => setKind(event.target.value)}>{["estudo", "revisão", "avaliação", ...(data.essayModuleEnabled || kind === "redação" ? ["redação"] : [])].map((option) => <option key={option}>{option}</option>)}</select></label>
           <label>Minutos<input type="number" min="0" max="1440" value={minutes} onChange={(event) => setMinutes(+event.target.value)} /></label>
           <button>{editing ? "Salvar plano" : "Adicionar"}</button>
         </form>

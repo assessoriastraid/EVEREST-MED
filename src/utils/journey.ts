@@ -2,6 +2,7 @@ import { masteryEvidence, reviewQueue } from "./retention";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey } from "./dates";
 import { currentPacDraft, pacDuration, pacStages, studyContentKey } from "./pac";
+import { essayPerformance, normalizeEssayText } from "./essays";
 export type Plan = {
   start: string;
   end: string;
@@ -175,7 +176,7 @@ export function indicators(data: StudyData, today = dateKey()) {
   ).length;
   const reviewHours = (pendingReviews * (data.reviewMinutes ?? 15)) / 60;
   const assessmentHours = (data.activities ?? [])
-    .filter((a) => !a.done && a.date >= today && a.kind === "avaliação")
+    .filter((a) => !a.done && a.date >= today && (a.kind === "avaliação" || a.kind === "redação" && data.essayModuleEnabled))
     .reduce((sum, a) => sum + (a.minutes ?? 0) / 60, 0);
   const estimate = total
     ? pending.reduce(
@@ -204,6 +205,12 @@ export function indicators(data: StudyData, today = dateKey()) {
   const assessment = data.assessments
     ?.filter((a) => a.unit === data.targetUnit && a.date <= today)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
+  const essay = essayPerformance(data, today);
+  const essayUnit = /\bredacao\b/.test(normalizeEssayText(data.targetUnit ?? ""));
+  const essayIdv = essayUnit && data.targetScore && data.targetScore > 0 && essay.latest != null
+    ? 100 * essay.latest / data.targetScore : essay.idv;
+  const assessmentIdv = assessment && data.targetScore && data.targetScore > 0 ? 100 * assessment.score / data.targetScore : null;
+  const useEssayIdv = (essayUnit || assessmentIdv == null) && essayIdv != null;
   return {
     total,
     mastered,
@@ -217,10 +224,9 @@ export function indicators(data: StudyData, today = dateKey()) {
     ivt: estimate && time ? (100 * time.minutes) / 60 / estimate : null,
     rda: weeks && total ? pending.length / weeks : null,
     weighted: weeks && total ? remainingWeight / weeks : null,
-    idv:
-      assessment && data.targetScore && data.targetScore > 0
-        ? (100 * assessment.score) / data.targetScore
-        : null,
+    idv: useEssayIdv ? essayIdv : assessmentIdv,
+    idvSource: useEssayIdv ? "Redações" : assessmentIdv != null ? "Avaliações" : null,
+    essay,
   };
 }
 
