@@ -389,7 +389,7 @@ export function ErrorBankView({
               </>
             )}
             <label>
-              {form.pacQuestion ? "Observação (opcional)" : "O que causou o erro?"}
+              {form.pacQuestion ? "Observação para revisão" : "O que causou o erro?"}
               <textarea
                 required={!form.pacQuestion}
                 maxLength={form.pacQuestion ? 1000 : undefined}
