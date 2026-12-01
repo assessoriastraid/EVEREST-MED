@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
+import { FrequencyNinjaIcon } from "./FrequencyNinjaIcon";
 import {
   attendance,
   capacity,
@@ -113,9 +114,6 @@ export function Overview({
   const daysLeft = data.plan
     ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
     : null;
-  const levelArt = data.portraits?.[a.level - 1]?.startsWith("https://")
-    ? data.portraits[a.level - 1]
-    : `/images/frequency-levels/level-${String(a.level).padStart(2, "0")}.webp`;
   const levelProgress = a.level === 11
     ? 100
     : Math.max(0, Math.min(100, ((3 - (a.next ?? 0) + 1) / 3) * 100));
@@ -129,31 +127,7 @@ export function Overview({
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
         </div>
         <div className="frequency-hero-visual">
-          <div
-            className="frequency-character-scene"
-            data-level={a.level}
-            role="img"
-            aria-label={`Personagem do nível ${a.level} · ${a.stage}`}
-            onPointerMove={(event) => {
-              const rect = event.currentTarget.getBoundingClientRect();
-              const x = (event.clientX - rect.left) / rect.width - 0.5;
-              const y = (event.clientY - rect.top) / rect.height - 0.5;
-              event.currentTarget.style.setProperty("--scene-rotate-y", `${x * 6}deg`);
-              event.currentTarget.style.setProperty("--scene-rotate-x", `${y * -4}deg`);
-            }}
-            onPointerLeave={(event) => {
-              event.currentTarget.style.setProperty("--scene-rotate-y", "0deg");
-              event.currentTarget.style.setProperty("--scene-rotate-x", "0deg");
-            }}
-          >
-            <span className="frequency-character-layer frequency-character-base" style={{ backgroundImage: `url(${levelArt})` }} />
-            <span className="frequency-character-layer frequency-character-hood" style={{ backgroundImage: `url(${levelArt})` }} />
-            <span className="frequency-character-layer frequency-character-cloak" style={{ backgroundImage: `url(${levelArt})` }} />
-            <span className="frequency-character-aura" aria-hidden="true" />
-            <span className="frequency-character-mist frequency-character-mist-one" aria-hidden="true" />
-            <span className="frequency-character-mist frequency-character-mist-two" aria-hidden="true" />
-            <span className="frequency-character-particles" aria-hidden="true" />
-          </div>
+          <FrequencyNinjaIcon level={a.level} />
           <div className="frequency-hero-copy">
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
             <strong>NÍVEL {a.level}</strong>
