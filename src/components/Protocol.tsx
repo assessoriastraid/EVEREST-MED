@@ -26,6 +26,12 @@ const timerText = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 const percent = (correct: number, answered: number | undefined) =>
   answered ? `${(100 * correct / answered).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";
+type ContentChoice = ReturnType<typeof pacContent>[number];
+const contentSelection = (choice?: ContentChoice) => ({
+  subject: choice?.topic.subjectName ?? "",
+  level: choice ? String(choice.topic.level) : "",
+  key: choice?.key ?? "",
+});
 
 function Progression({ step, state, interrupted }: {
   step: number;
@@ -167,7 +173,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
   dispatch: (action: PacAction) => void;
 }) {
   const choices = useMemo(() => pacContent(data), [data.topics, data.pillarsData]);
-  const [choiceKey, setChoiceKey] = useState(() => choices.find((entry) => entry.topic.id === selected)?.key ?? "");
+  const [selection, setSelection] = useState(() => contentSelection(choices.find((entry) => entry.topic.id === selected)));
   const [resultId, setResultId] = useState("");
   const [timerExpanded, setTimerExpanded] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<FiveStepSession>();
@@ -177,7 +183,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const contentRef = useRef<HTMLDivElement>(null);
   const focusAfterAdvance = useRef(false);
   const draft = currentPacDraft(data);
-  const chosen = choices.find((entry) => entry.key === choiceKey) ?? choices[0];
+  const chosen = choices.find((entry) => entry.key === selection.key);
   const active = draft ? choices.find((entry) => entry.topic.id === draft.topicId) : chosen;
   const result = !draft ? data.fiveStepSessions.find((session) => session.id === resultId) : undefined;
   const step = draft?.records.length ?? 0;
@@ -217,11 +223,10 @@ export function Protocol({ data, objective, selected, dispatch }: {
     }
   }, [result?.id, step]);
 
-  const subject = chosen?.topic.subjectName ?? "";
   const subjects = [...new Set(choices.map((entry) => entry.topic.subjectName))];
-  const subjectChoices = choices.filter((entry) => entry.topic.subjectName === subject);
+  const subjectChoices = choices.filter((entry) => entry.topic.subjectName === selection.subject);
   const pillars = [...new Map(subjectChoices.map((entry) => [entry.topic.level, entry.pillar]))];
-  const subpillars = subjectChoices.filter((entry) => entry.topic.level === chosen?.topic.level);
+  const subpillars = subjectChoices.filter((entry) => String(entry.topic.level) === selection.level);
 
   function play() {
     if (!active && !draft) return;
@@ -240,7 +245,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
     if (!draft) return;
     focusAfterAdvance.current = true;
     if (step === 4) setResultId(draft.id);
-    else if (active) setChoiceKey(active.key);
+    else if (active) setSelection(contentSelection(active));
     dispatch({ type: "confirm", id: draft.id, step, at: Date.now(), input, reviewIntervals: [...(data.reviewIntervals ?? [7, 30])] });
     clearPacInput(draft.id, step);
   }
@@ -273,7 +278,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
 
   function interrupt() {
     if (!draft || !reason.trim()) return;
-    if (active) setChoiceKey(active.key);
+    if (active) setSelection(contentSelection(active));
     setResultId(draft.id);
     dispatch({
       type: "interrupt", id: draft.id, step, at: Date.now(), reason,
@@ -282,10 +287,6 @@ export function Protocol({ data, objective, selected, dispatch }: {
     clearPacInput(draft.id, step);
     setInterruptOpen(false);
     setReason("");
-  }
-
-  function selectFirst(predicate: (choice: NonNullable<typeof chosen>) => boolean) {
-    setChoiceKey(choices.find(predicate)?.key ?? "");
   }
 
   const shownStep = result
@@ -342,11 +343,41 @@ export function Protocol({ data, objective, selected, dispatch }: {
 
       <Progression step={shownStep} state={phase} interrupted={result?.interrupted ? shownStep : undefined} />
 
+      {!draft && !result && (
+        <section className="pac-setup" aria-labelledby="pac-setup-title">
+          <h2 id="pac-setup-title">Conteúdo da tentativa</h2>
+          {choices.length > 0 ? (
+            <div className="pac-selectors">
+              <label>Matéria
+                <select value={selection.subject} onChange={(event) => setSelection({ subject: event.target.value, level: "", key: "" })}>
+                  <option value="">Selecione a matéria</option>
+                  {subjects.map((subject) => <option key={subject}>{subject}</option>)}
+                </select>
+              </label>
+              <label>Pilar
+                <select value={selection.level} disabled={!selection.subject}
+                  onChange={(event) => setSelection({ ...selection, level: event.target.value, key: "" })}>
+                  <option value="">Selecione o pilar</option>
+                  {pillars.map(([level, title]) => <option key={level} value={level}>{title}</option>)}
+                </select>
+              </label>
+              <label>Subpilar
+                <select value={selection.key} disabled={!selection.level}
+                  onChange={(event) => setSelection({ ...selection, key: event.target.value })}>
+                  <option value="">Selecione o subpilar</option>
+                  {subpillars.map((entry) => <option key={entry.key} value={entry.key}>{entry.topic.name}</option>)}
+                </select>
+              </label>
+            </div>
+          ) : <p>Adicione um subpilar em Pilares para iniciar o PAC.</p>}
+        </section>
+      )}
+
       <div ref={contentRef} className="pac-content">
         {result ? (
           <Result session={result} attempt={attemptNumber} errorBank={data.errorBank} onClose={() => setResultId("")}
             onRetry={retryTarget && !result.passedValidation ? () => {
-              setChoiceKey(retryTarget.key);
+              setSelection(contentSelection(retryTarget));
               focusAfterAdvance.current = true;
               setResultId("");
             } : undefined} />
@@ -362,27 +393,9 @@ export function Protocol({ data, objective, selected, dispatch }: {
             </div>
 
             <div className="pac-instructions" key={step}>
-              <div className="pac-topic">
+              {(draft || chosen) && <div className="pac-topic">
                 <span className="pac-kicker">Tentativa {attemptNumber}</span>
-                {!draft && chosen ? (
-                  <div className="pac-selectors">
-                    <label>Matéria
-                      <select value={subject} onChange={(event) => selectFirst((entry) => entry.topic.subjectName === event.target.value)}>
-                        {subjects.map((name) => <option key={name}>{name}</option>)}
-                      </select>
-                    </label>
-                    <label>Pilar
-                      <select value={chosen.topic.level} onChange={(event) => selectFirst((entry) => entry.topic.subjectName === subject && entry.topic.level === Number(event.target.value))}>
-                        {pillars.map(([level, name]) => <option key={level} value={level}>{name}</option>)}
-                      </select>
-                    </label>
-                    <label>Subpilar
-                      <select value={chosen.key} onChange={(event) => setChoiceKey(event.target.value)}>
-                        {subpillars.map((entry) => <option key={entry.key} value={entry.key}>{entry.topic.name}</option>)}
-                      </select>
-                    </label>
-                  </div>
-                ) : draft ? (
+                {draft && (
                   <>
                     <h3>{active?.topic.name ?? "Conteúdo arquivado"}</h3>
                     {active && (
@@ -395,8 +408,8 @@ export function Protocol({ data, objective, selected, dispatch }: {
                       <p>Conclua ou interrompa esta tentativa para trocar de subpilar.</p>
                     )}
                   </>
-                ) : <p>Adicione um subpilar em Pilares para iniciar o PAC.</p>}
-              </div>
+                )}
+              </div>}
               {phase !== "recording" && <div className="pac-objective">
                 <h3>{stage.objective}</h3>
                 <p>{stage.instructions}</p>

@@ -10,6 +10,7 @@ import { AdminUsers } from "./components/AdminUsers";
 import { JourneyPortal } from "./components/JourneyPortal";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
+import { clearPacInput, savedPacInput } from "./components/PacStageForm";
 import { Overview } from "./components/AscentOverview";
 import { CalendarPlanner } from "./components/CalendarPlanner";
 import {
@@ -21,7 +22,7 @@ import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
 
 import { dateKey } from "./utils/dates";
-import { pacDurations, studyContentKey, type PacAction } from "./utils/pac";
+import { currentPacDraft, pacDurations, studyContentKey, type PacAction } from "./utils/pac";
 import { masteryEvidence } from "./utils/retention";
 import {
   initialWorkspaceHistory,
@@ -243,7 +244,7 @@ function StudyWorkspace({
     else navigate({ type: "open-pillar-panel", panel: next });
   };
   const setTab = (tab: ActiveTab) => {
-    navigate({ type: "open", tab });
+    navigate({ type: "open", tab, topicId: tab === "method" && activeTab !== "method" ? null : undefined });
   };
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
@@ -257,6 +258,19 @@ function StudyWorkspace({
     level: number,
     area: StudyArea,
   ) => {
+    const draft = currentPacDraft(data);
+    if (draft) {
+      const step = draft.records.length;
+      updatePac({
+        type: "interrupt",
+        id: draft.id,
+        step,
+        at: Date.now(),
+        reason: "Nova tentativa aberta em Pilares.",
+        input: savedPacInput(draft.id, step) ?? draft.pendingInput,
+      });
+      clearPacInput(draft.id, step);
+    }
     const existing = data.topics.find(
       (t) => studyContentKey(t.subjectName, t.name) === studyContentKey(subjectName, name),
     );

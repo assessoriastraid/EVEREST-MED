@@ -18,7 +18,7 @@
   color: var(--pac-ink);
 }
 
-.pac-hero, .pac-workbench, .pac-result, .pac-history {
+.pac-hero, .pac-setup, .pac-workbench, .pac-result, .pac-history {
   min-width: 0;
   border: 1px solid var(--pac-line);
   border-radius: clamp(16px, 2vw, 24px);
@@ -334,6 +334,9 @@
 .pac-context dd { margin: 0; color: #fff; }
 .pac-topic p, .pac-objective p, .pac-history p, .pac-result p { margin: 7px 0 0; color: var(--pac-muted); line-height: 1.5; }
 .pac-selectors, .pac-log { display: grid; gap: 11px; }
+.pac-setup { padding: clamp(15px, 2.5vw, 26px); }
+.pac-setup h2 { margin: 0; color: #fff; font-size: clamp(1rem, 2vw, 1.3rem); }
+.pac-setup p { margin: 8px 0 0; color: var(--pac-muted); font-size: .9rem; }
 .pac-selectors { margin-top: 11px; }
 .pac-selectors label, .pac-log label, .pac-history-filters label {
   display: grid;
@@ -681,6 +684,7 @@
 }
 
 @container pac (min-width: 590px) {
+  .pac-selectors { grid-template-columns: minmax(0, .86fr) repeat(2, minmax(0, 1fr)); }
   .pac-workbench { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .pac-timer-pane { --pac-clock-size: clamp(205px, 27cqw, 310px); }
   .pac-instructions { border-top: 0; border-inline-start: 1px solid var(--pac-line); }
