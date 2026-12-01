@@ -42,7 +42,9 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!isEverestAccount(req.body))
         return reply(res, 400, { error: "Dados de estudo inválidos." });
       const match = req.headers["if-match"];
-      const version = typeof match === "string" ? /^"([^"]+)"$/.exec(match)?.[1] : undefined;
+      const version = typeof match === "string"
+        ? /^(?:W\/)?"([^"]+)"$/.exec(match.trim())?.[1]
+        : undefined;
       if (match != null && (!version || (version !== "new" && !Number.isFinite(Date.parse(version)))))
         return reply(res, 400, { error: "Versão dos dados inválida." });
       const updating = version != null && version !== "new";

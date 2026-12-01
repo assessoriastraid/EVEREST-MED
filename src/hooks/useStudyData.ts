@@ -181,6 +181,7 @@ type StudyAccount = Omit<EverestAccount, "everests"> & {
 
 const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
 const journeyDeletionKey = (userId: string) => `everwesty:journey-deletions:${userId}`;
+const normalizeEtag = (value: string | null) => value?.replace(/^W\//, "") ?? null;
 
 function readPendingJourneyDeletions(userId: string | null): string[] {
   if (!userId) return [];
@@ -367,7 +368,7 @@ export function useStudyData() {
           loaded.draftEverestId = undefined;
           restored = true;
         }
-        etag.current = response.headers.get("ETag");
+        etag.current = normalizeEtag(response.headers.get("ETag"));
         latest.current = loaded;
         setAccount(loaded);
         if (restored) void persist(loaded);
@@ -480,7 +481,7 @@ export function useStudyData() {
               : `save:${response.status}`,
           );
         }
-        etag.current = response.headers.get("ETag") ?? etag.current;
+        etag.current = normalizeEtag(response.headers.get("ETag")) ?? etag.current;
         if (pacIds.size) {
           for (const id of pacIds) pacPendingIds.current.delete(id);
           writePendingPac(saveUser, readPendingPac(saveUser).filter((entry) => !pacIds.has(entry.id)));
