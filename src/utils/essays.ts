@@ -46,6 +46,7 @@ export type EssayRecord = {
   nextEssay?: string;
   archived?: boolean;
   savedAt?: string;
+  testSample?: true;
 };
 export type NumberedEssay = EssayRecord & { number: number };
 export type EssaySettings = {
@@ -147,6 +148,7 @@ export function driveFolder(value: string) {
 }
 
 export const requestedEssayDrive = (hash: string) => driveFolder(new URLSearchParams(hash.slice(1)).get("essay-drive") ?? "");
+export const requestedEssaySamples = (hash: string) => new URLSearchParams(hash.slice(1)).get("essay-sample") === "1";
 
 export function activeEssays(data: { essays?: EssayRecord[]; essayModuleEnabled?: boolean }) {
   return data.essayModuleEnabled === false ? [] : numberedEssays(data.essays).filter((row) => !row.archived);

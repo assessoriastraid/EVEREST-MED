@@ -5,12 +5,13 @@ import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import {
   competencies, driveFolder, emptyEssayFilter, essayCategoryList, essayLabel, essayParts, essayRange, essayReport, essayStats, essayRecordText,
-  essayTotal, filterEssays, formatEssayNumber as fmt, matchesEssayError, normalizeEssayText, numberedEssays, partKeys, previousEssayRange, requestedEssayDrive,
+  essayTotal, filterEssays, formatEssayNumber as fmt, matchesEssayError, normalizeEssayText, numberedEssays, partKeys, previousEssayRange, requestedEssayDrive, requestedEssaySamples,
   type EssayCategory, type EssayFilter, type EssaySettings, type NumberedEssay,
 } from "../utils/essays";
 import { Modal } from "./ui/WorkspaceUI";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { EssayCompetencies, EssayDiagnosis, EssayEmpty, EssayEvolution } from "./EssayCharts";
+import { addEssayTestRecords, removeEssayTestRecords } from "../utils/essayTestRecords";
 import "./essays.css";
 
 type DraftCache = { draft: EssayEditorDraft; sent?: string };
@@ -110,8 +111,8 @@ const rangeOptions = [
   ["day", "Data"], ["week", "Semana"], ["month", "Mês"], ["year", "Ano"], ["custom", "Personalizado"],
 ] as const;
 
-export function EssayCenter({ data, update, userId, journeyId, saving, saveFailed }: {
-  data: StudyData; update: Update; userId: string; journeyId: string; saving: boolean; saveFailed: boolean;
+export function EssayCenter({ data, update, userId, journeyId, objective, saving, saveFailed }: {
+  data: StudyData; update: Update; userId: string; journeyId: string; objective: string; saving: boolean; saveFailed: boolean;
 }) {
   const today = dateKey();
   const storageKey = `everwesty:essay-draft:${userId}:${journeyId}`;
@@ -125,6 +126,8 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
   const [storageIssue, setStorageIssue] = useState(false);
   const [setupDrive] = useState(() => requestedEssayDrive(window.location.hash));
   const [settingsOpen, setSettingsOpen] = useState(!!setupDrive);
+  const [setupSamples] = useState(() => requestedEssaySamples(window.location.hash));
+  const [testAction, setTestAction] = useState<"add" | "remove" | null>(() => setupSamples && !data.essays?.some((row) => row.testSample) ? "add" : null);
   const [report, setReport] = useState("");
   const [view, setView] = useState<NumberedEssay>();
   const [deleteTarget, setDeleteTarget] = useState<NumberedEssay>();
@@ -134,20 +137,23 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [filter, setFilter] = useState<EssayFilter>(emptyEssayFilter);
+  const [onlyTests, setOnlyTests] = useState(() => setupSamples && !!data.essays?.some((row) => row.testSample));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(0);
   const records = useMemo(() => numberedEssays(data.essays), [data.essays]);
+  const testRecords = records.filter((row) => row.testSample);
   const settings = data.essaySettings ?? {};
   const categories = useMemo(() => essayCategoryList(settings, records), [data.essaySettings, records]);
   const range = essayRange(period, today, from, to);
   const earlierRange = previousEssayRange(range, period);
-  const visible = filterEssays(records, filter, range);
+  const scope = onlyTests && testRecords.length ? testRecords : records;
+  const visible = filterEssays(scope, filter, range);
   const stats = essayStats(visible, categories);
   const diagnosis = filter.category || filter.part || filter.competence
     ? essayStats(visible.map((row) => ({ ...row, errors: row.errors?.filter((error) => matchesEssayError(error, filter)) })), categories)
     : stats;
-  const earlier = earlierRange && essayStats(filterEssays(records, filter, earlierRange), categories);
-  const selection = records.filter((row) => selectedIds.includes(row.id));
+  const earlier = earlierRange && essayStats(filterEssays(scope, filter, earlierRange), categories);
+  const selection = scope.filter((row) => selectedIds.includes(row.id));
   const nextNumber = Math.max(settings.nextNumber ?? 1, ...records.map((row) => row.number + 1));
   const folder = driveFolder(data.driveUrl ?? "");
   const pages = Math.ceil(visible.length / 12);
@@ -179,9 +185,33 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
     if (pending?.sent === sent) setDraft((current) => current ?? pending.draft);
   }, [sent, saving, saveFailed, storageKey]);
 
+  useEffect(() => {
+    const openTests = () => {
+      if (!requestedEssaySamples(window.location.hash)) return;
+      if (testRecords.length) {
+        setOnlyTests(true);
+        setFilter(emptyEssayFilter);
+        setPeriod("all");
+        setPage(0);
+      } else setTestAction("add");
+    };
+    window.addEventListener("hashchange", openTests);
+    return () => window.removeEventListener("hashchange", openTests);
+  }, [testRecords.length]);
+
   function closeSettings() {
     if (requestedEssayDrive(window.location.hash)) window.history.replaceState(null, "", window.location.pathname + window.location.search);
     setSettingsOpen(false);
+  }
+
+  function closeTestAction() {
+    if (requestedEssaySamples(window.location.hash)) {
+      const params = new URLSearchParams(window.location.hash.slice(1));
+      params.delete("essay-sample");
+      const nextHash = params.toString();
+      window.history.replaceState(null, "", window.location.pathname + window.location.search + (nextHash ? `#${nextHash}` : ""));
+    }
+    setTestAction(null);
   }
 
   function cache(value: EssayEditorDraft | undefined, timestamp?: string) {
@@ -224,7 +254,7 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
       const number = existing?.number ?? Math.max(settings.nextNumber ?? 1, ...rows.map((row) => row.number + 1));
       return {
         ...current, essays: [...rows.filter((row) => row.id !== essay.id), { ...essay, number, savedAt }],
-        essaySettings: { ...settings, nextNumber: Math.max(number + 1, settings.nextNumber ?? 1) },
+        essaySettings: essay.testSample ? current.essaySettings : { ...settings, nextNumber: Math.max(number + 1, settings.nextNumber ?? 1) },
       };
     });
     setEditorOpen(false);
@@ -237,7 +267,7 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
       const rows = numberedEssays(current.essays);
       return {
         ...current,
-        essaySettings: { ...current.essaySettings, nextNumber: Math.max(current.essaySettings?.nextNumber ?? 1, ...rows.map((item) => item.number + 1)) },
+        essaySettings: row.testSample ? current.essaySettings : { ...current.essaySettings, nextNumber: Math.max(current.essaySettings?.nextNumber ?? 1, ...rows.map((item) => item.number + 1)) },
         essays: remove ? rows.filter((item) => item.id !== row.id)
           : rows.map((item) => item.id === row.id ? { ...item, archived: !row.archived } : item),
         assessments: remove ? current.assessments?.map((item) => item.essayId === row.id ? { ...item, essayId: undefined } : item) : current.assessments,
@@ -280,6 +310,15 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
         <button className="button-secondary" type="button" disabled={!folder} onClick={() => void copy(folder, "link")}><Copy size={17} /> Copiar link do Drive</button>
       </div>
     </header>
+    {!!testRecords.length && <div className="essay-panel-head essay-panel">
+      <span><strong>Redações de teste</strong> · {testRecords.length}</span>
+      <div className="essay-actions">
+        <button className="button-secondary" type="button" onClick={() => { setOnlyTests(!onlyTests); setPage(0); }}>
+          {onlyTests ? "Exibir todas" : "Exibir só as de teste"}
+        </button>
+        <button className="button-secondary" type="button" disabled={saving} onClick={() => setTestAction("remove")}>Remover dados de teste</button>
+      </div>
+    </div>}
     {draft && !editorOpen && <div className="essay-panel-head essay-panel">
       <span>Rascunho · {essayLabel(draft.essay)}{draft.essay.theme && ` · ${draft.essay.theme}`}</span>
       <button className="button-secondary" type="button" onClick={() => setEditorOpen(true)}>Retomar rascunho</button>
@@ -375,12 +414,40 @@ export function EssayCenter({ data, update, userId, journeyId, saving, saveFaile
         <button className="button-primary" type="button" disabled={!selection.length && !visible.length}
           onClick={() => generate(selection.length ? selection : visible,
             !selection.length || selection.length === visible.length && visible.every((row) => selectedIds.includes(row.id)) ? earlier : null)}><FileText size={17} /> Gerar relatório</button>
-        <button className="button-secondary" type="button" disabled={!records.length} onClick={() => generate(records)}>Gerar de todas</button>
+        <button className="button-secondary" type="button" disabled={!scope.length} onClick={() => generate(scope)}>Gerar de todas</button>
         {selection.length > 0 && <button className="button-secondary" type="button" onClick={() => setSelectedIds([])}>Limpar seleção</button>}
       </div>
     </section>
 
-    {settingsOpen && <Modal title="Configurações de Redações" onClose={closeSettings} className="essay-modal">
+    {testAction && <Modal title={testAction === "add" ? "Inserir cinco redações de teste" : "Remover redações de teste"} onClose={closeTestAction} className="essay-modal">
+      <div className="essay-record">
+        <p>Jornada <strong>{objective}</strong></p>
+        <p>{testAction === "add"
+          ? "As cinco redações fictícias serão salvas nesta jornada e aparecem no histórico e nos gráficos. Você pode remover o conjunto depois."
+          : "Só as redações marcadas como teste serão excluídas e desvinculadas dos simulados."}</p>
+        <div className="essay-actions">
+          <button className="button-secondary" type="button" onClick={closeTestAction}>Cancelar</button>
+          <button className="button-primary" type="button" disabled={saving} onClick={() => {
+            if (testAction === "add") {
+              update((current) => addEssayTestRecords(current, today));
+              setFilter(emptyEssayFilter);
+              setOnlyTests(true);
+              setPeriod("all");
+              setPage(0);
+            } else {
+              const ids = new Set(testRecords.map((row) => row.id));
+              update(removeEssayTestRecords);
+              setSelectedIds((current) => current.filter((id) => !ids.has(id)));
+              if (draft?.essay.testSample) { cache(undefined); setDraft(undefined); }
+              setOnlyTests(false);
+              setPage(0);
+            }
+            closeTestAction();
+          }}>{testAction === "add" ? "Inserir 5 redações" : "Remover dados de teste"}</button>
+        </div>
+      </div>
+    </Modal>}
+    {settingsOpen && !testAction && <Modal title="Configurações de Redações" onClose={closeSettings} className="essay-modal">
       <EssayConfiguration initial={settings} drive={requestedEssayDrive(window.location.hash) || data.driveUrl || ""} categories={categories} onSave={(essaySettings, driveUrl) => {
         update((current) => ({ ...current, driveUrl, essaySettings: { ...essaySettings, nextNumber: current.essaySettings?.nextNumber } }));
         closeSettings(); setMessage("Configurações atualizadas.");
