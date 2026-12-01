@@ -9,7 +9,7 @@ type WorkspaceLocation = {
 };
 
 type Navigation =
-  | { type: "open"; tab: ActiveTab; topicId?: string }
+  | { type: "open"; tab: ActiveTab; topicId?: string | null }
   | { type: "open-pillar-panel"; panel: PillarsPanel }
   | { type: "back" };
 
@@ -30,7 +30,7 @@ export function workspaceHistory(
     return [...history, { ...current, panel: action.panel }];
   }
 
-  const topicId = action.topicId ?? current.topicId;
+  const topicId = action.topicId === undefined ? current.topicId : action.topicId;
   if (current.tab === action.tab && current.topicId === topicId) return history;
   return [...history, { tab: action.tab, topicId }];
 }

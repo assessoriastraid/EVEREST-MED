@@ -46,3 +46,11 @@ test("restaura o conteúdo original ao voltar no Método", () => {
   assert.equal(back.at(-1)?.topicId, "first-topic");
   assert.deepEqual(back, first);
 });
+
+test("abrir a Ascensão Cognitiva pelo menu limpa o atalho de um subpilar anterior", () => {
+  const shortcut = workspaceHistory(initialWorkspaceHistory, { type: "open", tab: "method", topicId: "subpillar" });
+  const pillars = workspaceHistory(shortcut, { type: "open", tab: "pillars" });
+  const direct = workspaceHistory(pillars, { type: "open", tab: "method", topicId: null });
+  assert.equal(direct.at(-1)?.topicId, null);
+  assert.deepEqual(workspaceHistory(direct, { type: "back" }), pillars);
+});
