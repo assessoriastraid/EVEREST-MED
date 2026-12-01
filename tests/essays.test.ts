@@ -6,6 +6,7 @@ import {
 } from "../src/utils/essays";
 import { indicators } from "../src/utils/journey";
 import type { StudyData } from "../src/hooks/useStudyData";
+import { addEssayTestRecords, removeEssayTestRecords } from "../src/utils/essayTestRecords";
 
 const record = (id: string, date: string, scores: number[] | null): EssayRecord => ({
   id, date, theme: "Educação digital", scores, feedback: ["Norma-padrão", "", "", "", ""], notes: "",
@@ -94,4 +95,24 @@ test("link do Drive aceita uma pasta do Google e rejeita arquivos, credenciais e
   assert.equal(driveFolder("https://drive.google.com/file/d/abc/view"), "");
   assert.equal(driveFolder("https://drive.google.com.example.com/drive/folders/abc"), "");
   assert.equal(driveFolder("https://ana@drive.google.com/drive/folders/abc"), "");
+});
+
+test("cinco redações de teste são completas, entram uma vez e saem sem remover registros reais", () => {
+  const original = { ...record("real", "2026-11-25", null), number: 7, theme: "[Teste] anotação real" };
+  const data = { essays: [original], essaySettings: { nextNumber: 11 }, assessments: [] } as unknown as StudyData;
+  const seeded = addEssayTestRecords(data, "2026-12-01");
+  const samples = seeded.essays!.filter((row) => row.testSample);
+  assert.equal(samples.length, 5);
+  assert.deepEqual(samples.map((row) => essayTotal(row)), [600, 760, 680, 840, 920]);
+  assert.deepEqual(samples.map((row) => row.number), [11, 12, 13, 14, 15]);
+  assert.equal(new Set(samples.map((row) => row.theme)).size, 5);
+  assert.equal(new Set(samples.map((row) => row.date)).size, 5);
+  assert.ok(samples.every((row) => row.feedback.length === 5 && row.feedback.every(Boolean) &&
+    Object.values(row.partNotes ?? {}).filter(Boolean).length === 4 && row.notes && row.strengths && row.difficulties && row.improvements && row.nextEssay));
+  assert.equal(addEssayTestRecords(seeded, "2026-12-01"), seeded);
+  const mock = { id: "simulado", name: "Simulado", date: "2026-12-01", score: 34, unit: "Acertos", source: "", essayId: samples[0].id };
+  const cleaned = removeEssayTestRecords({ ...seeded, assessments: [mock, { ...mock, id: "real-mock", essayId: original.id }] });
+  assert.deepEqual(cleaned.essays, [original]);
+  assert.equal(cleaned.essaySettings, data.essaySettings);
+  assert.deepEqual(cleaned.assessments?.map((row) => row.essayId), [undefined, original.id]);
 });

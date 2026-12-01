@@ -12,7 +12,7 @@ import { clearPacInput, savedPacInput } from "./components/PacStageForm";
 import { Overview } from "./components/AscentOverview";
 import { CalendarPlanner } from "./components/CalendarPlanner";
 import { EssayModuleSettings } from "./components/EssayModuleSettings";
-import { requestedEssayDrive } from "./utils/essays";
+import { requestedEssayDrive, requestedEssaySamples } from "./utils/essays";
 import {
   Assessments,
   Reviews,
@@ -307,7 +307,14 @@ function StudyWorkspace({
   };
   const access = useJourneyAccess(journeyId);
   useEffect(() => {
-    if (access.essays && requestedEssayDrive(window.location.hash)) navigate({ type: "open", tab: "essays" });
+    if (!access.essays) return;
+    const openRequestedModule = () => {
+      const hash = window.location.hash;
+      if (requestedEssayDrive(hash) || requestedEssaySamples(hash)) navigate({ type: "open", tab: "essays" });
+    };
+    openRequestedModule();
+    window.addEventListener("hashchange", openRequestedModule);
+    return () => window.removeEventListener("hashchange", openRequestedModule);
   }, [access.essays]);
   const settings = access.settings;
   data = {
@@ -379,7 +386,7 @@ function StudyWorkspace({
             )}
             {activeTab === "essays" && (
               access.essays ? (
-                <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} saving={saving} saveFailed={saveFailed} />
+                <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} objective={objective} saving={saving} saveFailed={saveFailed} />
               ) : (
                 <section className="v1-panel">
                   {access.checking ? (
