@@ -1,5 +1,5 @@
 import { ImportCurriculum } from "./components/ImportCurriculum";
-import { questionEntries, type Plan } from "./utils/journey";
+import { ordinal, questionEntries, type Plan } from "./utils/journey";
 import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
 
@@ -339,6 +339,9 @@ function StudyWorkspace({
     portraits: settings.portraits,
     essayModuleEnabled: access.essays,
   };
+  const calendarDaysLeft = data.plan?.end
+    ? Math.max(0, ordinal(data.plan.end) - ordinal(dateKey()))
+    : null;
   return (
     <ApplicationShell
       essaysEnabled={access.essays}
@@ -362,13 +365,22 @@ function StudyWorkspace({
             <div className="workspace-page-title-row">
               <h1>{moduleTitles[activeTab].title}</h1>
               {activeTab === "calendar" && (
-                <button
-                  type="button"
-                  className="workspace-calendar-edit"
-                  onClick={() => setCalendarPlanningOpen((open) => !open)}
-                >
-                  Editar planejamento
-                </button>
+                <div className="workspace-calendar-actions">
+                  <div className="workspace-calendar-deadline">
+                    {calendarDaysLeft === null ? (
+                      <span>Defina a data da prova</span>
+                    ) : (
+                      <><span>Faltam</span><strong>{calendarDaysLeft}</strong><small>dias até a prova</small></>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="workspace-calendar-edit"
+                    onClick={() => setCalendarPlanningOpen((open) => !open)}
+                  >
+                    Editar planejamento
+                  </button>
+                </div>
               )}
             </div>
             <p>{moduleTitles[activeTab].description}</p>
