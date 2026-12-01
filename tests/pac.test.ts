@@ -11,6 +11,7 @@ import { indicators, questionEntries } from "../src/utils/journey";
 import { achievementProgress, deleteAchievement, listAchievements } from "../src/utils/achievements";
 import { blankPacQuestions, pacQuestionKey, pacQuestionTotals, pacReasonCounts, pacReasons } from "../src/utils/pacQuestions";
 import { pacReport } from "../src/components/PacResultCharts";
+import { filterPacHistory, pacHistoryEntries } from "../src/utils/pacHistory";
 import { masteryEvidence, reviewQueue } from "../src/utils/retention";
 
 const topic: StudyTopic = {
@@ -53,6 +54,28 @@ function train(actionId = "a", start = started, initial = base) {
   }
   return { state, time, actions };
 }
+
+test("histórico combina período, matéria, pilar e resultado para tentativas atuais e antigas", () => {
+  const legacy = {
+    id: "legacy", topicId: topic.id, topicName: topic.name, date: "30/11/2026",
+    step3Correct: 0, step4Correct: 0, step5Correct: 0, passedValidation: false,
+  };
+  const newer = { ...legacy, id: "newer", date: "2026-12-01", recordedAt: 20,
+    pac: { attempt: 1, stages: [], subjectName: "Física", pillar: 1 }, interrupted: "Pausa" };
+  const approved = { ...legacy, id: "approved", date: "2026-12-01", recordedAt: 10,
+    pac: { attempt: 2, stages: [], subjectName: subject.name, pillar: 1 }, passedValidation: true };
+  const archived = { ...legacy, id: "archived", topicId: "missing", date: "" };
+  const entries = pacHistoryEntries({ ...base, topics: [topic], fiveStepSessions: [legacy, approved, newer, archived] });
+  assert.deepEqual(entries.map(({ session }) => session.id), ["newer", "approved", "legacy", "archived"]);
+  assert.equal(entries[0].pillarTitle, "Pilar 1");
+  assert.equal(entries[2].pillarTitle, "Fundamentos");
+  assert.notEqual(entries[0].pillarKey, entries[2].pillarKey);
+  const filters = { from: "2026-11-30", to: "2026-12-01", subject: subject.name, pillar: entries[2].pillarKey, outcome: "" as const };
+  assert.deepEqual(filterPacHistory(entries, filters).map(({ session }) => session.id), ["approved", "legacy"]);
+  assert.deepEqual(filterPacHistory(entries, { ...filters, outcome: "failed" }).map(({ session }) => session.id), ["legacy"]);
+  assert.deepEqual(filterPacHistory(entries, { ...filters, from: "2026-12-02" }), []);
+  assert.equal(filterPacHistory(entries, { ...filters, from: "", subject: "", pillar: "" }).length, 3);
+});
 
 test("PAC inicia apenas com PLAY e congela cada etapa sem contar preparação ou registros", () => {
   assert.equal(pacDuration, 4200);
