@@ -2444,6 +2444,13 @@ body { background: var(--k-bg); }
   gap: 8px;
 }
 
+.everest-portal .summit-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
 .everest-portal .summit-edit {
   justify-self: start;
   padding: 7px 2px;
@@ -2461,6 +2468,28 @@ body { background: var(--k-bg); }
 .everest-portal .summit-edit:focus-visible {
   color: #fff;
   text-decoration-color: var(--k-red);
+}
+
+.everest-portal .summit-delete {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 10px;
+  background: rgba(255,255,255,.035);
+  color: #a9a2a8;
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease, transform .18s ease;
+}
+
+.everest-portal .summit-delete:hover,
+.everest-portal .summit-delete:focus-visible {
+  border-color: rgba(237,28,46,.7);
+  background: rgba(237,28,46,.14);
+  color: #ff5b69;
+  transform: translateY(-1px);
 }
 
 .everest-portal .summit-option-arrow {

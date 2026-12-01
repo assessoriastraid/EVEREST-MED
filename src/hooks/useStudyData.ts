@@ -575,6 +575,15 @@ export function useStudyData() {
       } : everest),
     });
   };
+  const deleteEverest = (id: string) => {
+    const current = latest.current;
+    if (!current || !current.everests.some((everest) => everest.id === id)) return;
+    const remaining = current.everests.filter((everest) => everest.id !== id);
+    const nextActive = current.activeId === id
+      ? (remaining[0]?.id ?? null)
+      : current.activeId;
+    commit({ ...current, activeId: nextActive, everests: remaining, draft: undefined, draftEverestId: undefined });
+  };
   const save = () =>
     latest.current ? persist(latest.current) : Promise.resolve();
   useEffect(() => {
@@ -637,6 +646,7 @@ export function useStudyData() {
     completeEverestSetup,
     editEverestSetup,
     saveJourneyProfile,
+    deleteEverest,
     update,
     updatePac,
     save,
