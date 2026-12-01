@@ -1,11 +1,14 @@
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import {
   Angry,
+  CalendarDays,
   CheckCircle2,
+  Flame,
   Focus,
-  ShieldCheck,
+  Frown,
   Smile,
-  Target,
+  Sparkles,
+  Trophy,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
@@ -20,15 +23,15 @@ import {
   type Plan,
 } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
-import { activeEssays, essayLabel, essayPerformance, essayTotal } from "../utils/essays";
+import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const moodOptions = [
-  { value: 1, label: "Determinado", icon: Target },
-  { value: 2, label: "Focado", icon: Focus },
+  { value: 1, label: "Puto", icon: Angry },
+  { value: 2, label: "Desanimado", icon: Frown },
   { value: 3, label: "De boa", icon: Smile },
-  { value: 4, label: "Na disciplina", icon: ShieldCheck },
-  { value: 5, label: "Puto", icon: Angry },
+  { value: 4, label: "Focado", icon: Focus },
+  { value: 5, label: "Determinado", icon: Flame },
 ] as const;
 export function Metrics({ data }: { data: StudyData }) {
   const m = indicators(data);
@@ -94,72 +97,104 @@ export function Overview({
   objective,
   name,
   update,
-  openCalendar,
-  start,
 }: {
   data: StudyData;
   objective: string;
   name?: string;
   update: Update;
-  openCalendar: () => void;
-  start: (id: string) => void;
 }) {
   const today = dateKey(),
     a = attendance(data),
     checked = data.attendanceHistory[today] === "present";
   const [mood, setMood] = useState(data.moods?.[today] ?? 3);
-  const essay = data.essayModuleEnabled && essayPerformance(data, today);
+  const daysLeft = data.plan
+    ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
+    : null;
+  const levelArt = data.portraits?.[a.level - 1]?.startsWith("https://")
+    ? data.portraits[a.level - 1]
+    : `/images/frequency-levels/level-${String(a.level).padStart(2, "0")}.webp`;
+  const levelProgress = a.level === 11
+    ? 100
+    : Math.max(0, Math.min(100, ((3 - (a.next ?? 0) + 1) / 3) * 100));
+  const visualStyle = { "--frequency-level": a.level } as CSSProperties;
   return (
     <div className="screen-stack">
-      <header className="v1-hero">
+      <header className="v1-hero home-ascension-hero" style={visualStyle}>
         <div className="v1-hero-copy">
           <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
           <h1>Um passo<br /><em>mais alto.</em></h1>
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
-          <button
-            onClick={() => {
-              const topicId = data.methodDraft?.topicId ?? data.topics[0]?.id;
-              if (topicId) start(topicId);
-            }}
-            disabled={!data.methodDraft && !data.topics.length}
-          >
-            {data.methodDraft ? "Retomar PAC" : "Continuar estudando"}
-          </button>
         </div>
-        <div className="v1-hero-meta">
-          {data.plan && <strong>{Math.max(0, ordinal(data.plan.end) - ordinal(today))}<small> DIAS ATÉ O TOPO</small></strong>}
-          <span>{data.plan ? displayDate(data.plan.end) : "Prazo em aberto"}</span>
-        </div>
-      </header>
-      <section className="v1-panel">
-        <h2>Frequência</h2>
-        <div className="frequency-character">
-          <div
-            className="frequency-character-art"
-            data-level={a.level}
-            style={
-              data.portraits?.[a.level - 1]?.startsWith("https://")
-                ? {
-                    backgroundImage: `linear-gradient(0deg, rgba(7,7,8,.82), rgba(7,7,8,.04) 72%), url(${data.portraits[a.level - 1]})`,
-                  }
-                : undefined
-            }
-            role="img"
-            aria-label={"Samurai · " + a.stage}
-          >
+        <div className="frequency-hero-visual">
+          <div className="frequency-art-stage" data-level={a.level} key={a.level}>
+            <div className="frequency-aura" />
+            <img src={levelArt} alt={`Personagem do nível ${a.level} · ${a.stage}`} />
+            <div className="frequency-mist frequency-mist-one" />
+            <div className="frequency-mist frequency-mist-two" />
+            <span className="frequency-particles" aria-hidden="true" />
             <span className="frequency-level-badge">Nível {a.level}</span>
           </div>
-          <div>
+          <div className="frequency-hero-copy">
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
             <strong>NÍVEL {a.level}</strong>
             <span>{a.stage}</span>
+            <div className="frequency-level-progress" aria-label={`${Math.round(levelProgress)}% do nível atual`}>
+              <i style={{ width: `${levelProgress}%` }} />
+            </div>
+            <button
+              className="frequency-register"
+              disabled={checked && mood === (data.moods?.[today] ?? 0)}
+              onClick={() =>
+                update((c) => ({
+                  ...c,
+                  attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
+                  moods: { ...c.moods, [today]: mood },
+                }))
+              }
+            >
+              <CheckCircle2 size={18} aria-hidden="true" />
+              {checked ? "Frequência registrada" : "Registrar frequência"}
+            </button>
           </div>
         </div>
-        <p>
-          {a.current} dias de sequência · Recorde de {a.best} · {a.total}{" "}
-          presenças
-          {a.next !== null ? " · " + a.next + " para o próximo nível" : ""}
-        </p>
+        <div className="journey-deadline">
+          <CalendarDays aria-hidden="true" />
+          <span>Faltam</span>
+          <strong>{daysLeft ?? "—"}</strong>
+          <p>dias para o final da sua jornada</p>
+          <small>{data.plan ? displayDate(data.plan.end) : "Defina o prazo no calendário"}</small>
+        </div>
+      </header>
+      <section className="v1-panel frequency-command" style={visualStyle}>
+        <div className="frequency-section-heading">
+          <div>
+            <span className="section-eyebrow">DISCIPLINA GERA EVOLUÇÃO REAL</span>
+            <h2>Sua frequência</h2>
+          </div>
+          <span className="frequency-cycle">Ciclo de 33 dias · 11 níveis</span>
+        </div>
+        <div className="frequency-stats">
+          <article>
+            <Flame aria-hidden="true" />
+            <span>Sequência atual</span>
+            <strong>{a.current}<small> dias</small></strong>
+          </article>
+          <article className="frequency-record">
+            <Trophy aria-hidden="true" />
+            <span>Seu recorde</span>
+            <strong>{a.best}<small> dias</small></strong>
+          </article>
+          <article>
+            <CheckCircle2 aria-hidden="true" />
+            <span>Presenças</span>
+            <strong>{a.total}</strong>
+          </article>
+          <article>
+            <Sparkles aria-hidden="true" />
+            <span>{a.next === null ? "Manutenção" : "Próximo nível"}</span>
+            <strong>{a.next === null ? "Ativo" : a.next}<small>{a.next === null ? "" : " dias"}</small></strong>
+          </article>
+        </div>
         <fieldset className="mood-selector">
           <legend>Como você está hoje?</legend>
           <div className="mood-options">
@@ -169,7 +204,7 @@ export function Overview({
                 key={value}
                 className={mood === value ? "active" : ""}
                 onClick={() => setMood(value)}
-                tabIndex={-1}
+                aria-pressed={mood === value}
               >
                 <Icon size={19} strokeWidth={1.8} />
                 <span>{label}</span>
@@ -187,47 +222,9 @@ export function Overview({
           />
           <output>{moodOptions[mood - 1]?.label}</output>
         </fieldset>
-        <button
-          className="frequency-register"
-          disabled={checked && mood === (data.moods?.[today] ?? 0)}
-          onClick={() =>
-            update((c) => ({
-              ...c,
-              attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
-              moods: { ...c.moods, [today]: mood },
-            }))
-          }
-        >
-          <CheckCircle2 size={18} aria-hidden="true" />
-          {checked
-            ? "Frequência registrada · atualizar humor"
-            : "Registrar frequência"}
-        </button>
+        <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
       <Metrics data={data} />
-      {essay && <div className="v1-panel">
-        <h2>Redações</h2>
-        <p>{essay.corrected} corrigidas · {essay.pending} pendentes{essay.latest != null && <> · Última nota {fmt(essay.latest)}</>}</p>
-      </div>}
-      <section className="v1-panel">
-        <h2>Planejamento do dia</h2>
-        {!(data.activities ?? []).some((a) => a.date === today) && (
-          <p>Nenhuma atividade agendada para hoje.</p>
-        )}
-        {data.activities
-          ?.filter((a) => a.date === today)
-          .map((a) => (
-            <p key={a.id}>
-              {a.title}{" "}
-              {a.topicId && (
-                <button onClick={() => start(a.topicId)}>
-                  Iniciar treinamento
-                </button>
-              )}
-            </p>
-          ))}
-        <button onClick={openCalendar}>Abrir calendário</button>
-      </section>
     </div>
   );
 }
