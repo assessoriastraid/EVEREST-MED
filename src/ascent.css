@@ -3292,3 +3292,156 @@ body .study-brand .v1-brand svg {
     animation: none;
   }
 }
+
+/* User-provided ninja artwork: exact PNGs with isolated lightweight effects. */
+.study-shell .frequency-ninja-art {
+  position: relative;
+  display: block;
+  width: min(100%, 300px);
+  aspect-ratio: 1 / 1;
+  justify-self: center;
+  isolation: isolate;
+}
+
+.frequency-ninja-moon {
+  position: absolute;
+  z-index: 0;
+  width: 66%;
+  aspect-ratio: 1;
+  left: 50%;
+  top: 43%;
+  border-radius: 50%;
+  background: radial-gradient(circle at 45% 40%, #ff4055 0%, #e3102c 58%, #750613 100%);
+  box-shadow: 0 0 calc(12px + var(--ninja-level) * 2px) rgba(237,28,46,.5);
+  opacity: calc(.34 + var(--ninja-level) * .045);
+  transform: translate(-50%, -50%);
+  animation: userNinjaMoon 3.2s ease-in-out infinite;
+}
+
+.frequency-ninja-frame {
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  display: block;
+  transform-origin: 50% 82%;
+  animation: userNinjaBreath 4.8s ease-in-out infinite;
+}
+
+.frequency-ninja-frame > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.frequency-ninja-base {
+  z-index: 1;
+  filter: drop-shadow(0 16px 18px rgba(0,0,0,.5));
+}
+
+.frequency-ninja-scarf {
+  z-index: 2;
+  opacity: .72;
+  transform-origin: 34% 28%;
+  filter: drop-shadow(0 0 4px rgba(237,28,46,.28));
+  -webkit-mask-image: radial-gradient(ellipse 31% 23% at 31% 25%, #000 12%, rgba(0,0,0,.85) 52%, transparent 74%);
+  mask-image: radial-gradient(ellipse 31% 23% at 31% 25%, #000 12%, rgba(0,0,0,.85) 52%, transparent 74%);
+  animation: userNinjaScarf 2.9s ease-in-out infinite;
+}
+
+.frequency-ninja-eyes {
+  z-index: 3;
+  opacity: .85;
+  filter: brightness(0) saturate(100%) invert(19%) sepia(99%) saturate(6346%) hue-rotate(347deg) brightness(112%) contrast(111%) drop-shadow(0 0 5px #ff1f38);
+  -webkit-mask-image: radial-gradient(ellipse 18% 10% at 50% 24%, #000 5%, rgba(0,0,0,.85) 48%, transparent 72%);
+  mask-image: radial-gradient(ellipse 18% 10% at 50% 24%, #000 5%, rgba(0,0,0,.85) 48%, transparent 72%);
+  animation: userNinjaEyes 2.15s ease-in-out infinite;
+}
+
+.frequency-ninja-art.is-flying .frequency-ninja-frame {
+  animation: userNinjaFlight 3.2s ease-in-out infinite;
+}
+
+.frequency-ninja-art.is-flying::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  width: 45%;
+  height: 9%;
+  left: 50%;
+  bottom: 4%;
+  border-radius: 50%;
+  background: rgba(0,0,0,.62);
+  filter: blur(8px);
+  transform: translateX(-50%);
+  animation: userNinjaShadow 3.2s ease-in-out infinite;
+}
+
+.frequency-ninja-ray {
+  position: absolute;
+  z-index: 4;
+  width: 24%;
+  height: 2px;
+  top: 27%;
+  left: 50%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fff, #ff203a 28%, transparent);
+  box-shadow: 0 0 8px #ff203a;
+  transform-origin: left center;
+  animation: userNinjaRay 1.4s ease-in-out infinite;
+}
+
+.frequency-ninja-ray-left { transform: translateX(-4px) rotate(198deg); }
+.frequency-ninja-ray-right { transform: translateX(4px) rotate(-18deg); }
+
+@keyframes userNinjaMoon {
+  0%, 100% { filter: brightness(.78); transform: translate(-50%, -50%) scale(.97); }
+  50% { filter: brightness(1.22); transform: translate(-50%, -50%) scale(1.035); }
+}
+
+@keyframes userNinjaBreath {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.008); }
+}
+
+@keyframes userNinjaScarf {
+  0%, 100% { transform: rotate(-1.2deg) translateX(-1px); }
+  50% { transform: rotate(1.8deg) translateX(3px) scaleX(1.025); }
+}
+
+@keyframes userNinjaEyes {
+  0%, 42%, 58%, 100% { opacity: .92; }
+  49%, 52% { opacity: .08; }
+}
+
+@keyframes userNinjaFlight {
+  0%, 100% { transform: translateY(1px) rotate(-.35deg); }
+  50% { transform: translateY(-10px) rotate(.35deg); }
+}
+
+@keyframes userNinjaShadow {
+  0%, 100% { opacity: .58; transform: translateX(-50%) scale(1); }
+  50% { opacity: .28; transform: translateX(-50%) scale(.76); }
+}
+
+@keyframes userNinjaRay {
+  0%, 72%, 100% { opacity: 0; scale: .25 1; }
+  82%, 90% { opacity: 1; scale: 1 1; }
+}
+
+@media (max-width: 480px) {
+  .study-shell .frequency-ninja-art { width: min(100%, 205px); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frequency-ninja-moon,
+  .frequency-ninja-frame,
+  .frequency-ninja-scarf,
+  .frequency-ninja-eyes,
+  .frequency-ninja-art.is-flying::after,
+  .frequency-ninja-ray { animation: none; }
+}
