@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   BarChart3,
   BookOpenCheck,
@@ -16,6 +16,14 @@ import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
 
 const format = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+
+const durationValue = (minutes: number) =>
+  `${String(Math.floor(Math.max(0, minutes) / 60)).padStart(2, "0")}:${String(Math.max(0, minutes) % 60).padStart(2, "0")}`;
+
+const durationMinutes = (value: string) => {
+  const [hours, minutes] = value.split(":").map(Number);
+  return Math.min(1439, Math.max(0, (hours || 0) * 60 + (minutes || 0)));
+};
 
 const isoLabel = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" })
@@ -52,6 +60,11 @@ export function CalendarPlanner({
   const [plan, setPlan] = useState<Plan>(
     data.plan ?? { start: today, end: "", mode: "prova", minutes: Array(7).fill(0) },
   );
+
+  useEffect(() => {
+    if (planningOpen)
+      setPlan(data.plan ?? { start: today, end: "", mode: "prova", minutes: Array(7).fill(0) });
+  }, [data.plan, planningOpen, today]);
 
   const start = Math.max(ordinal(today), ordinal(plan.start || today));
   const end = Math.max(start, ordinal(plan.end || today));
@@ -141,9 +154,11 @@ export function CalendarPlanner({
           update((current) => applyStudyPlan(current, plan, today));
           onPlanningOpenChange(false);
         }}>
-          <label>Começo<input type="date" required value={plan.start} onChange={(event) => setPlan({ ...plan, start: event.target.value })} /></label>
-          <label>Data da prova<input type="date" required min={plan.start} value={plan.end} onChange={(event) => setPlan({ ...plan, end: event.target.value })} /></label>
-          <fieldset className="calendar-week-hours"><legend>Minutos disponíveis por dia</legend>{weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label} em minutos`} type="number" min="0" max="1440" value={plan.minutes[index]} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? +event.target.value : value) })} /><small>min</small></label>)}</fieldset>
+          <div className="calendar-date-fields">
+            <label>Começo<input type="date" required value={plan.start} onChange={(event) => setPlan({ ...plan, start: event.target.value })} /></label>
+            <label>Data da prova<input type="date" required min={plan.start} value={plan.end} onChange={(event) => setPlan({ ...plan, end: event.target.value })} /></label>
+          </div>
+          <fieldset className="calendar-week-hours"><legend>Horas e minutos disponíveis por dia</legend>{weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label}, horas e minutos disponíveis`} type="time" step="60" value={durationValue(plan.minutes[index])} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? durationMinutes(event.target.value) : value) })} /></label>)}</fieldset>
           <button className="calendar-save-plan">Salvar planejamento</button>
         </form>
       </section>}
