@@ -238,6 +238,9 @@ function deleteSession(data: StudyData, id: string): StudyData {
   return {
     ...data,
     fiveStepSessions,
+    errorBank: data.errorBank.filter((entry) =>
+      entry.sessionId !== id && !entry.id.startsWith(`${id}:`),
+    ),
     questionHistory: data.questionHistory.filter((entry) =>
       !entry.method || (entry.id !== id && !entry.id.startsWith(`${id}:etapa:`)),
     ),

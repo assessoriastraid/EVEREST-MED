@@ -220,6 +220,17 @@ function removeEssayTestData(data: StudyData): { data: StudyData; changed: boole
   };
 }
 
+function removeOrphanErrorRecords(data: StudyData): { data: StudyData; changed: boolean } {
+  const activeSessionIds = new Set(data.fiveStepSessions.map((session) => session.id));
+  if (data.methodDraft?.id) activeSessionIds.add(data.methodDraft.id);
+  const errorBank = data.errorBank.filter((entry) =>
+    !entry.sessionId || activeSessionIds.has(entry.sessionId),
+  );
+  return errorBank.length === data.errorBank.length
+    ? { data, changed: false }
+    : { data: { ...data, errorBank }, changed: true };
+}
+
 function clearEssayTestDraft(userId: string | null, journeyId: string) {
   if (!userId) return;
   const key = `everwesty:essay-draft:${userId}:${journeyId}`;
@@ -338,9 +349,10 @@ export function useStudyData() {
         }
         loaded.everests = loaded.everests.map((everest) => {
           const restoredData = restoreMedicine(everest.objective, everest.data);
-          const cleaned = removeEssayTestData(restoredData);
+          const errorsCleaned = removeOrphanErrorRecords(restoredData);
+          const cleaned = removeEssayTestData(errorsCleaned.data);
           if (cleaned.changed) clearEssayTestDraft(userId.current, everest.id);
-          if (restoredData === everest.data && !cleaned.changed) return everest;
+          if (restoredData === everest.data && !errorsCleaned.changed && !cleaned.changed) return everest;
           restored = true;
           return { ...everest, data: cleaned.data };
         });

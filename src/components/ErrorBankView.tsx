@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { Plus, Trash2, Check, RotateCcw } from "lucide-react";
+import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, Layers3 } from "lucide-react";
 import type {
   StudyTopic,
   ErrorEntry,
@@ -57,6 +57,18 @@ export function ErrorBankView({
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
+  const chartRows = [...errors.reduce((map, entry) => {
+    const label = entry.pacQuestion?.reason || entry.category;
+    map.set(label, (map.get(label) ?? 0) + 1);
+    return map;
+  }, new Map<string, number>())]
+    .map(([label, value]) => ({ label, value }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, 6);
+  const chartMax = Math.max(1, ...chartRows.map((row) => row.value));
+  const resolvedCount = errors.filter((entry) => entry.resolved).length;
+  const resolvedPercent = errors.length ? Math.round((resolvedCount / errors.length) * 100) : 0;
+  const flashcardCount = errors.filter((entry) => entry.flashcard).length;
   return (
     <div className="screen-stack">
       <PageHeader
@@ -96,6 +108,44 @@ export function ErrorBankView({
           value={errors.filter((e) => e.resolved).length}
         />
       </section>
+      <section className="surface-panel error-dashboard">
+        <header className="error-dashboard-heading">
+          <div>
+            <span className="section-eyebrow">DASHBOARD DO BANCO</span>
+            <h2>Onde os erros se concentram</h2>
+          </div>
+          <span>{errors.length} registros analisados</span>
+        </header>
+        <div className="error-dashboard-grid">
+          <div className="error-bar-chart" role="img" aria-label="Frequência dos principais tipos de erro">
+            <h3>Principais causas</h3>
+            {chartRows.length ? chartRows.map((row) => (
+              <div className="error-bar-row" key={row.label}>
+                <span title={row.label}>{row.label}</span>
+                <div><i style={{ width: `${(row.value / chartMax) * 100}%` }} /></div>
+                <strong>{row.value}</strong>
+              </div>
+            )) : <p>Aguardando registros para gerar o gráfico.</p>}
+          </div>
+          <div className="error-resolution-chart">
+            <h3>Progresso das revisões</h3>
+            <div
+              className="error-donut"
+              style={{ "--error-progress": `${resolvedPercent * 3.6}deg` } as React.CSSProperties}
+              role="img"
+              aria-label={`${resolvedPercent}% dos erros resolvidos`}
+            >
+              <strong>{resolvedPercent}%</strong>
+              <span>resolvidos</span>
+            </div>
+            <div className="error-dashboard-legend">
+              <span><i className="pending" />{errors.length - resolvedCount} para revisar</span>
+              <span><i className="resolved" />{resolvedCount} resolvidos</span>
+              <span><i className="flashcards" />{flashcardCount} flashcards</span>
+            </div>
+          </div>
+        </div>
+      </section>
       <section className="filter-grid surface-panel workbench-light">
         <label>
           Buscar
@@ -127,16 +177,18 @@ export function ErrorBankView({
           </select>
         </label>
       </section>
-      <section className="v1-panel">
-        <label>
-          <input
-            type="checkbox"
-            checked={flashOnly}
-            onChange={(e) => setFlashOnly(e.target.checked)}
-          />{" "}
-          Apenas erros para flashcards
-        </label>
+      <div className="error-actions-bar">
         <button
+          type="button"
+          className={flashOnly ? "error-chip active" : "error-chip"}
+          aria-pressed={flashOnly}
+          onClick={() => setFlashOnly((value) => !value)}
+        >
+          <Layers3 size={14} />
+          Só flashcards
+        </button>
+        <button
+          className="error-copy-button"
           disabled={!selected.length}
           onClick={() =>
             navigator.clipboard
@@ -161,16 +213,18 @@ export function ErrorBankView({
               )
           }
         >
-          Copiar selecionados
+          <Copy size={14} />
+          Copiar selecionados{selected.length ? ` (${selected.length})` : ""}
         </button>
-        <p role="status">{copied}</p>
-      </section>
-      <div className="error-grid">
+        {copied && <span role="status">{copied}</span>}
+      </div>
+      <div className="error-list">
         {filtered.map((entry) => (
-          <article className="surface-panel error-card" key={entry.id}>
-            <label>
+          <article className="error-row" key={entry.id}>
+            <label className="error-row-select">
               <input
                 type="checkbox"
+                aria-label={`Selecionar erro ${entry.topicName}`}
                 checked={selected.includes(entry.id)}
                 onChange={(e) =>
                   setSelected(
@@ -179,13 +233,10 @@ export function ErrorBankView({
                       : selected.filter((id) => id !== entry.id),
                   )
                 }
-              />{" "}
-              Selecionar
+              />
             </label>
-            <button className="button-secondary" onClick={() => setForm(entry)}>
-              {entry.pacQuestion ? "Editar registro" : "Editar erro"}
-            </button>
-            <header>
+            <div className="error-row-content">
+              <div className="error-row-title">
               <span
                 className={
                   entry.resolved ? "status-badge resolved" : "status-badge"
@@ -193,7 +244,33 @@ export function ErrorBankView({
               >
                 {entry.resolved ? "Resolvido" : "Para revisar"}
               </span>
-              <small>{displayDate(entry.date)}</small>
+                <h2>{entry.topicName}</h2>
+              </div>
+              <p className="error-meta">
+                {entry.area} · {entry.pacQuestion ? entry.source || "PAC" : entry.category}
+              </p>
+              <p className="error-row-summary">
+                {entry.pacQuestion?.reason || entry.causeAnalysis || entry.questionContext || "Motivo ainda não informado"}
+              </p>
+              <details className="error-row-details">
+                <summary>Ver detalhes</summary>
+                {entry.questionContext && <p><strong>Contexto:</strong> {entry.questionContext}</p>}
+                {entry.causeAnalysis && <p><strong>Observação:</strong> {entry.causeAnalysis}</p>}
+                <p><strong>Próxima ação:</strong> {entry.correctionAction || "Defina uma ação para revisar esta questão."}</p>
+              </details>
+            </div>
+            <time dateTime={entry.date}>{displayDate(entry.date)}</time>
+            <div className="error-row-actions">
+              <button className="icon-button" aria-label={`Editar erro ${entry.topicName}`} onClick={() => setForm(entry)}>
+                <Pencil size={15} />
+              </button>
+              <button
+                className={entry.resolved ? "icon-button" : "icon-button success"}
+                aria-label={entry.resolved ? "Reabrir revisão" : "Marcar como resolvido"}
+                onClick={() => onToggleResolveError(entry.id)}
+              >
+                {entry.resolved ? <RotateCcw size={15} /> : <Check size={15} />}
+              </button>
               <button
                 className="icon-button danger"
                 aria-label={`Excluir erro ${entry.topicName}`}
@@ -202,53 +279,9 @@ export function ErrorBankView({
                     onDeleteError(entry.id);
                 }}
               >
-                <Trash2 size={16} />
+                <Trash2 size={15} />
               </button>
-            </header>
-            <h2>{entry.topicName}</h2>
-            <p className="error-meta">
-              {entry.area} · {entry.pacQuestion ? entry.source || "PAC" : entry.category}
-            </p>
-            {entry.questionContext && (
-              <div>
-                <h3>Contexto</h3>
-                <p>{entry.questionContext}</p>
-              </div>
-            )}
-            <div>
-              {entry.pacQuestion ? (
-                <>
-                  <h3>Motivo e observação</h3>
-                  <p>{entry.pacQuestion.reason ?? "Motivo não informado"}</p>
-                  {entry.causeAnalysis && <p>{entry.causeAnalysis}</p>}
-                </>
-              ) : (
-                <><h3>O que causou o erro</h3><p>{entry.causeAnalysis}</p></>
-              )}
             </div>
-            <div>
-              <h3>O que fazer na próxima vez</h3>
-              <p>
-                {entry.correctionAction ||
-                  "Defina uma ação para revisar esta questão."}
-              </p>
-            </div>
-            <button
-              className={entry.resolved ? "button-secondary" : "button-primary"}
-              onClick={() => onToggleResolveError(entry.id)}
-            >
-              {entry.resolved ? (
-                <>
-                  <RotateCcw size={16} />
-                  Reabrir revisão
-                </>
-              ) : (
-                <>
-                  <Check size={16} />
-                  Marcar como resolvido
-                </>
-              )}
-            </button>
           </article>
         ))}
       </div>

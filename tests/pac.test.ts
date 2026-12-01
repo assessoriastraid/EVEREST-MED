@@ -192,7 +192,12 @@ test("excluir tentativa remove questões e revisões derivadas e preserva regist
     { type: "confirm", id: "a", step: 4, at: time + 16_000, input: inputs[4], reviewIntervals: [7] },
   ] satisfies PacAction[]).reduce(applyPacAction, state);
   const manual = { id: "manual", date: dateKey(new Date(started)), count: 4, correct: 3 };
-  const data = { ...finished, questionHistory: [manual] };
+  const independentError = {
+    id: "manual-error", date: dateKey(new Date(started)), topicName: "Erro independente",
+    area: "Geral" as const, category: "A classificar" as const, questionContext: "",
+    causeAnalysis: "Registro manual", correctionAction: "Revisar", resolved: false,
+  };
+  const data = { ...finished, questionHistory: [manual], errorBank: [independentError, ...finished.errorBank] };
   const action = { type: "delete-session", id: "a", at: time + 17_000 } as const;
   const deleted = applyPacAction(data, action);
   assert.equal(applyPacAction(deleted, action), deleted);
@@ -202,7 +207,7 @@ test("excluir tentativa remove questões e revisões derivadas e preserva regist
   assert.equal(masteryEvidence(deleted).get(topic.id), undefined);
   assert.equal(achievementProgress(deleted).mastery, 0);
   assert.equal(reviewQueue(deleted).length, 0);
-  assert.equal(deleted.errorBank, finished.errorBank);
+  assert.deepEqual(deleted.errorBank, [independentError]);
 });
 
 test("conquistas padrão removidas continuam ocultas e as personalizadas podem ser excluídas", () => {
