@@ -72,3 +72,19 @@ test("primeiro registro evita substituir uma conta criada por outra aba", async 
   await handler({ method: "GET", headers: {} } as VercelRequest, unauthenticated.res);
   assert.equal(unauthenticated.status(), 401);
 });
+
+test("aceita identificador de versão fraco emitido por proxy", async (context) => {
+  context.mock.method(globalThis, "fetch", async (input: string | URL, init?: RequestInit) => {
+    if (new URL(input).pathname === "/auth/v1/user") return Response.json({ id: "ana" });
+    assert.equal(new URL(input).searchParams.get("updated_at"), `eq.${version}`);
+    assert.equal(init?.method, "PATCH");
+    return Response.json([{ updated_at: version }]);
+  });
+  const result = responseRecorder();
+  await handler({
+    method: "POST",
+    headers: { authorization: token, "if-match": `W/"${version}"` },
+    body: account,
+  } as VercelRequest, result.res);
+  assert.equal(result.status(), 200);
+});
