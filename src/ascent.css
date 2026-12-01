@@ -3149,3 +3149,146 @@ body .study-brand .v1-brand svg {
     padding-left: 14px;
   }
 }
+
+/* Final vector frequency system: fixed SVG geometry, no raster overflow. */
+.study-shell .frequency-hero-visual {
+  display: grid;
+  grid-template-columns: minmax(190px, 1fr) minmax(145px, 190px);
+  align-items: center;
+  gap: clamp(10px, 1.4vw, 20px);
+  min-width: 0;
+  min-height: 310px;
+  overflow: hidden;
+  perspective: none;
+}
+
+.study-shell .frequency-hero-visual::after { content: none; }
+
+.study-shell .frequency-ninja-icon {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  max-height: 300px;
+  justify-self: center;
+  overflow: visible;
+  filter: drop-shadow(0 20px 28px rgba(0,0,0,.48));
+}
+
+.study-shell .frequency-hero-copy {
+  position: static !important;
+  display: grid;
+  width: auto !important;
+  min-width: 0 !important;
+  max-width: none !important;
+  padding: 0 12px 0 0 !important;
+  background: none !important;
+  text-shadow: 0 2px 16px rgba(0,0,0,.72);
+}
+
+.study-shell .frequency-hero-copy > :is(small, strong, span) {
+  max-width: 100%;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+
+.frequency-ninja-icon .ninja-moon {
+  transform-origin: 160px 132px;
+  animation: ninjaMoonPulse calc(5.8s - var(--ninja-level) * .12s) ease-in-out infinite;
+}
+
+.frequency-ninja-icon .ninja-body {
+  transform-origin: 160px 270px;
+  animation: ninjaBreathe 4.8s ease-in-out infinite;
+}
+
+.frequency-ninja-icon .ninja-hat,
+.frequency-ninja-icon .ninja-hood {
+  transform-origin: 160px 132px;
+  animation: ninjaHoodSway 4.2s ease-in-out infinite;
+}
+
+.frequency-ninja-icon .ninja-scarf {
+  transform-origin: 186px 128px;
+  animation: ninjaScarfFlow 3.4s ease-in-out infinite;
+}
+
+.frequency-ninja-icon .ninja-eye,
+.frequency-ninja-icon .ninja-core {
+  filter: drop-shadow(0 0 calc(2px + var(--ninja-level) * .6px) #ff263f);
+  animation: ninjaEyePulse 2.3s ease-in-out infinite;
+}
+
+.frequency-ninja-icon .ninja-aura-ring {
+  transform-origin: 160px 132px;
+  animation: ninjaAuraRing 3.2s ease-out infinite;
+}
+
+.frequency-ninja-icon .ninja-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: ninjaFire 1.55s ease-in-out infinite alternate;
+}
+
+.frequency-ninja-icon .ninja-flame-right { animation-delay: -.55s; }
+.frequency-ninja-icon .ninja-flame-center { animation-delay: -.9s; }
+
+.frequency-ninja-icon .ninja-lightning path {
+  stroke-dasharray: 8 7;
+  animation: ninjaLightning 1.25s linear infinite;
+  filter: drop-shadow(0 0 5px #ff263f);
+}
+
+.frequency-ninja-icon .ninja-sword { filter: drop-shadow(0 0 calc(var(--ninja-level) * .45px) rgba(255,38,63,.9)); }
+
+@keyframes ninjaMoonPulse {
+  0%,100% { opacity: .78; transform: scale(.985); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+
+@keyframes ninjaBreathe {
+  0%,100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-2px) scale(1.008); }
+}
+
+@keyframes ninjaHoodSway {
+  0%,100% { transform: rotate(-.35deg); }
+  50% { transform: rotate(.45deg) translateY(-1px); }
+}
+
+@keyframes ninjaScarfFlow {
+  0%,100% { transform: rotate(-2deg) scaleX(.97); }
+  50% { transform: rotate(2deg) scaleX(1.035); }
+}
+
+@keyframes ninjaEyePulse { 0%,100% { opacity: .72; } 50% { opacity: 1; } }
+@keyframes ninjaAuraRing { 0% { opacity: .44; transform: scale(.92); } 75%,100% { opacity: 0; transform: scale(1.08); } }
+@keyframes ninjaFire { from { transform: scaleY(.9) skewX(-2deg); opacity: .72; } to { transform: scaleY(1.08) skewX(2deg); opacity: 1; } }
+@keyframes ninjaLightning { to { stroke-dashoffset: -30; } }
+
+@media (max-width: 1050px) {
+  .study-shell .home-ascension-hero { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .frequency-hero-visual {
+    grid-template-columns: minmax(180px, 1fr) minmax(150px, 190px);
+    min-height: 300px;
+  }
+  .study-shell .frequency-ninja-icon { width: min(100%, 280px); max-height: 280px; }
+}
+
+@media (max-width: 480px) {
+  .study-shell .frequency-hero-visual {
+    grid-template-columns: minmax(145px, 1fr) minmax(128px, 150px);
+    gap: 7px;
+    min-height: 250px;
+  }
+  .study-shell .frequency-ninja-icon { width: min(100%, 205px); max-height: 230px; }
+  .study-shell .frequency-hero-copy { padding-right: 0 !important; }
+  .study-shell .frequency-hero-copy > small { font-size: 8px; letter-spacing: .1em; }
+  .study-shell .frequency-hero-copy > strong { font-size: 25px; }
+  .study-shell .frequency-hero-copy .frequency-register { min-height: 40px; padding: 8px 10px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frequency-ninja-icon :is(.ninja-moon, .ninja-body, .ninja-hat, .ninja-hood, .ninja-scarf, .ninja-eye, .ninja-core, .ninja-aura-ring, .ninja-flame, .ninja-lightning path) {
+    animation: none;
+  }
+}
