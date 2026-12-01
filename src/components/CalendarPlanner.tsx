@@ -160,7 +160,9 @@ export function CalendarPlanner({
           </div>
           <div className="calendar-week-hours" role="group" aria-labelledby="calendar-week-hours-title">
             <p id="calendar-week-hours-title" className="calendar-week-hours-title">Horas e minutos disponíveis por dia</p>
-            {weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label}, horas e minutos disponíveis`} type="time" step="60" value={durationValue(plan.minutes[index])} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? durationMinutes(event.target.value) : value) })} /></label>)}
+            <div className="calendar-week-hours-row">
+              {weekdays.map((label, index) => <label key={label}><span>{label.slice(0, 3)}</span><input aria-label={`${label}, horas e minutos disponíveis`} type="time" step="60" value={durationValue(plan.minutes[index])} onChange={(event) => setPlan({ ...plan, minutes: plan.minutes.map((value, position) => position === index ? durationMinutes(event.target.value) : value) })} /></label>)}
+            </div>
           </div>
           <button className="calendar-save-plan">Salvar planejamento</button>
         </form>
