@@ -335,6 +335,20 @@ export function useStudyData() {
   }, [attempt]);
   function persist(snapshot: StudyAccount) {
     const saveUser = userId.current;
+    const payload: StudyAccount = {
+      ...snapshot,
+      activeId: snapshot.everests.some((everest) => everest.id === snapshot.activeId)
+        ? snapshot.activeId
+        : snapshot.everests[0]?.id ?? null,
+      draftEverestId: snapshot.draftEverestId && snapshot.everests.some((everest) => everest.id === snapshot.draftEverestId)
+        ? snapshot.draftEverestId
+        : undefined,
+      everests: snapshot.everests.map((everest) => ({
+        ...everest,
+        objective: everest.objective.trim() || "Minha jornada",
+        data: normalizeStudyData(everest.data),
+      })),
+    };
     const pacIds = new Set(pacPendingIds.current);
     pending.current++;
     setSaving(true);
@@ -360,7 +374,7 @@ export function useStudyData() {
               ...(token ? { Authorization: `Bearer ${token}` } : {}),
               ...(etag.current ? { "If-Match": etag.current } : {}),
             },
-            body: JSON.stringify(snapshot),
+            body: JSON.stringify(payload),
           });
         let response: Response | null = null;
         let lastFailure: unknown = null;
