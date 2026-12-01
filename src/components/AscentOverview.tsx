@@ -35,50 +35,53 @@ const moodOptions = [
 ] as const;
 export function Metrics({ data }: { data: StudyData }) {
   const m = indicators(data);
+  const rows = [
+    {
+      sig: "MA",
+      name: "Motor de Ascensão",
+      value: m.estimate,
+      unit: "h",
+      text: "Carga preliminar para os ciclos restantes. Duração do ciclo × tentativas estimadas por complexidade.",
+    },
+    {
+      sig: "IVT",
+      name: "Índice de Viabilidade Temporal",
+      value: m.ivt,
+      unit: "%",
+      text: "100 × horas futuras disponíveis ÷ carga estimada.",
+    },
+    {
+      sig: "RDA",
+      name: "Ritmo de Domínio Acadêmico",
+      value: m.rda,
+      unit: "/sem",
+      text: "Subpilares restantes ÷ semanas de estudo equivalentes.",
+    },
+    {
+      sig: "IPC",
+      name: "Índice de Preparação Competitiva",
+      value: m.ipc,
+      unit: "/200",
+      text: "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
+    },
+    {
+      sig: "IDV",
+      name: "Índice de Desempenho Validado",
+      value: m.idv,
+      unit: "%",
+      text: "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
+      featured: true,
+    },
+  ];
   return (
     <div className="journey-numbers">
-      {[
-        [
-          "MA",
-          "Motor de Ascensão",
-          m.estimate,
-          "h",
-          "Carga preliminar para os ciclos restantes. Duração do ciclo × tentativas estimadas por complexidade.",
-        ],
-        [
-          "IVT",
-          "Índice de Viabilidade Temporal",
-          m.ivt,
-          "%",
-          "100 × horas futuras disponíveis ÷ carga estimada.",
-        ],
-        [
-          "RDA",
-          "Ritmo de Domínio Acadêmico",
-          m.rda,
-          "/sem",
-          "Subpilares restantes ÷ semanas de estudo equivalentes.",
-        ],
-        [
-          "IPC",
-          "Índice de Preparação Competitiva",
-          m.ipc,
-          "/200",
-          "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
-        ],
-        [
-          "IDV",
-          "Índice de Desempenho Validado",
-          m.idv,
-          "%",
-          "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
-        ],
-      ].map(([sig, name, value, unit, text]) => (
-        <details key={String(sig)}>
+      {rows.map(({ sig, name, value, unit, text, featured }) => (
+        <details key={sig} className={featured ? "metric-featured" : ""}>
           <summary>
-            {sig}
+            <span className="metric-sig">{sig}</span>
+            {featured && <span className="metric-priority">Principal</span>}
             <strong>
-              {fmt(value as number | null)}{" "}
+              {fmt(value)}{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
           </summary>
@@ -126,13 +129,30 @@ export function Overview({
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
         </div>
         <div className="frequency-hero-visual">
-          <div className="frequency-art-stage" data-level={a.level} key={a.level}>
-            <div className="frequency-aura" />
-            <img src={levelArt} alt={`Personagem do nível ${a.level} · ${a.stage}`} />
-            <div className="frequency-mist frequency-mist-one" />
-            <div className="frequency-mist frequency-mist-two" />
-            <span className="frequency-particles" aria-hidden="true" />
-            <span className="frequency-level-badge">Nível {a.level}</span>
+          <div
+            className="frequency-character-scene"
+            data-level={a.level}
+            role="img"
+            aria-label={`Personagem do nível ${a.level} · ${a.stage}`}
+            onPointerMove={(event) => {
+              const rect = event.currentTarget.getBoundingClientRect();
+              const x = (event.clientX - rect.left) / rect.width - 0.5;
+              const y = (event.clientY - rect.top) / rect.height - 0.5;
+              event.currentTarget.style.setProperty("--scene-rotate-y", `${x * 6}deg`);
+              event.currentTarget.style.setProperty("--scene-rotate-x", `${y * -4}deg`);
+            }}
+            onPointerLeave={(event) => {
+              event.currentTarget.style.setProperty("--scene-rotate-y", "0deg");
+              event.currentTarget.style.setProperty("--scene-rotate-x", "0deg");
+            }}
+          >
+            <span className="frequency-character-layer frequency-character-base" style={{ backgroundImage: `url(${levelArt})` }} />
+            <span className="frequency-character-layer frequency-character-hood" style={{ backgroundImage: `url(${levelArt})` }} />
+            <span className="frequency-character-layer frequency-character-cloak" style={{ backgroundImage: `url(${levelArt})` }} />
+            <span className="frequency-character-aura" aria-hidden="true" />
+            <span className="frequency-character-mist frequency-character-mist-one" aria-hidden="true" />
+            <span className="frequency-character-mist frequency-character-mist-two" aria-hidden="true" />
+            <span className="frequency-character-particles" aria-hidden="true" />
           </div>
           <div className="frequency-hero-copy">
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
