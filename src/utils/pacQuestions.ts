@@ -14,6 +14,7 @@ export const pacReasons: Record<PacOutcome, readonly string[]> = {
     "Apliquei o método certo",
     "Eliminei alternativas",
     "Revisei a resposta",
+    "Foi chute",
   ],
   wrong: [
     "Não sabia o conteúdo",
@@ -21,6 +22,7 @@ export const pacReasons: Record<PacOutcome, readonly string[]> = {
     "Errei o cálculo",
     "Usei o método errado",
     "Faltou atenção",
+    "Não deu tempo",
   ],
   blank: [
     "Não deu tempo",
@@ -28,6 +30,7 @@ export const pacReasons: Record<PacOutcome, readonly string[]> = {
     "Não entendi o enunciado",
     "Travei na resolução",
     "Pulei por estratégia",
+    "Fiquei entre alternativas",
   ],
 };
 

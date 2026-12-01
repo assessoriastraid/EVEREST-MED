@@ -230,9 +230,9 @@ test("Feynman pode concluir sem escrever e deixa a próxima etapa aguardando PLA
 test("a grade de 20 deriva os totais, preserva omissões e alimenta motivos editáveis do relatório", () => {
   const { state, time } = train();
   const answers = blankPacQuestions(20);
-  answers[0] = { outcome: "correct", reason: pacReasons.correct[0], saveToBank: true };
-  answers[1] = { outcome: "wrong", reason: pacReasons.wrong[2], observation: "Confundi o sinal" };
-  answers[2] = { outcome: "blank", reason: "Não deu tempo" };
+  answers[0] = { outcome: "correct", reason: "Foi chute", saveToBank: true };
+  answers[1] = { outcome: "wrong", reason: "Não deu tempo", observation: "Rever o tempo de resolução" };
+  answers[2] = { outcome: "blank", reason: "Fiquei entre alternativas" };
   const input = { notes: "", items: answers, questions: { answered: 20, correct: 20 }, validationRules: true };
   const finished = ([
     { type: "play", id: "a", step: 4, at: time },
@@ -244,8 +244,10 @@ test("a grade de 20 deriva os totais, preserva omissões e alimenta motivos edit
   assert.deepEqual(session.pac?.stages[4].questions, { answered: 2, correct: 1 });
   assert.deepEqual(pacQuestionTotals(answers), { answered: 2, correct: 1, wrong: 1, blank: 18 });
   assert.equal(finished.errorBank.filter((entry) => entry.pacQuestion).length, 20);
-  assert.equal(finished.errorBank.find((entry) => entry.id === pacQuestionKey("a", 4, 3))?.pacQuestion?.reason, "Não deu tempo");
-  assert.equal(finished.errorBank.find((entry) => entry.id === pacQuestionKey("a", 4, 2))?.causeAnalysis, "Confundi o sinal");
+  const bankRecord = (number: number) => finished.errorBank.find((entry) => entry.id === pacQuestionKey("a", 4, number));
+  assert.deepEqual([1, 2, 3].map((number) => bankRecord(number)?.pacQuestion?.reason), ["Foi chute", "Não deu tempo", "Fiquei entre alternativas"]);
+  assert.equal(bankRecord(2)?.causeAnalysis, "Rever o tempo de resolução");
+  assert.equal(bankRecord(3)?.causeAnalysis, "");
   const edited = finished.errorBank.map((entry) => entry.id === pacQuestionKey("a", 4, 2) && entry.pacQuestion ? {
     ...entry, causeAnalysis: "Rever a interpretação", pacQuestion: { ...entry.pacQuestion, reason: pacReasons.wrong[1] },
   } : entry);
