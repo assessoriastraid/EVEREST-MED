@@ -180,6 +180,55 @@ type StudyAccount = Omit<EverestAccount, "everests"> & {
 };
 
 const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
+const journeyDeletionKey = (userId: string) => `everwesty:journey-deletions:${userId}`;
+
+function readPendingJourneyDeletions(userId: string | null): string[] {
+  if (!userId) return [];
+  try {
+    const value = JSON.parse(localStorage.getItem(journeyDeletionKey(userId)) ?? "[]");
+    return Array.isArray(value) ? value.filter((id): id is string => typeof id === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function writePendingJourneyDeletions(userId: string | null, ids: string[]) {
+  if (!userId) return;
+  try {
+    if (ids.length) localStorage.setItem(journeyDeletionKey(userId), JSON.stringify([...new Set(ids)]));
+    else localStorage.removeItem(journeyDeletionKey(userId));
+  } catch {
+    // The in-memory deletion still proceeds when browser storage is unavailable.
+  }
+}
+
+function removeEssayTestData(data: StudyData): { data: StudyData; changed: boolean } {
+  const ids = new Set(data.essays?.filter((essay) => essay.testSample).map((essay) => essay.id));
+  if (!ids.size) return { data, changed: false };
+  return {
+    changed: true,
+    data: {
+      ...data,
+      essays: data.essays?.filter((essay) => !ids.has(essay.id)),
+      assessments: data.assessments?.map((assessment) =>
+        assessment.essayId && ids.has(assessment.essayId)
+          ? { ...assessment, essayId: undefined }
+          : assessment,
+      ),
+    },
+  };
+}
+
+function clearEssayTestDraft(userId: string | null, journeyId: string) {
+  if (!userId) return;
+  const key = `everwesty:essay-draft:${userId}:${journeyId}`;
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? "null");
+    if (value?.draft?.essay?.testSample) localStorage.removeItem(key);
+  } catch {
+    // Invalid or inaccessible drafts do not block server cleanup.
+  }
+}
 
 type PendingPac = { id: string; journeyId: string; action: PacAction };
 const pacStorageKey = (userId: string) => `everwesty:pac-pending:${userId}`;
@@ -275,11 +324,24 @@ export function useStudyData() {
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
         let restored = false;
-        loaded.everests = loaded.everests.map((everest) => {
-          const data = restoreMedicine(everest.objective, everest.data);
-          if (data === everest.data) return everest;
+        const pendingJourneyDeletions = new Set(readPendingJourneyDeletions(userId.current));
+        if (pendingJourneyDeletions.size) {
+          loaded.everests = loaded.everests.filter((everest) => !pendingJourneyDeletions.has(everest.id));
+          if (!loaded.everests.some((everest) => everest.id === loaded.activeId))
+            loaded.activeId = loaded.everests[0]?.id ?? null;
+          if (loaded.draftEverestId && pendingJourneyDeletions.has(loaded.draftEverestId)) {
+            loaded.draft = undefined;
+            loaded.draftEverestId = undefined;
+          }
           restored = true;
-          return { ...everest, data };
+        }
+        loaded.everests = loaded.everests.map((everest) => {
+          const restoredData = restoreMedicine(everest.objective, everest.data);
+          const cleaned = removeEssayTestData(restoredData);
+          if (cleaned.changed) clearEssayTestDraft(userId.current, everest.id);
+          if (restoredData === everest.data && !cleaned.changed) return everest;
+          restored = true;
+          return { ...everest, data: cleaned.data };
         });
         const pendingPac = readPendingPac(userId.current);
         let recoveredPac = false;
@@ -423,6 +485,12 @@ export function useStudyData() {
           for (const id of pacIds) pacPendingIds.current.delete(id);
           writePendingPac(saveUser, readPendingPac(saveUser).filter((entry) => !pacIds.has(entry.id)));
         }
+        writePendingJourneyDeletions(
+          saveUser,
+          readPendingJourneyDeletions(saveUser).filter((id) =>
+            payload.everests.some((everest) => everest.id === id),
+          ),
+        );
         setConflict(false);
         setSaveError("");
       } catch (error) {
@@ -596,6 +664,7 @@ export function useStudyData() {
     const nextActive = current.activeId === id
       ? (remaining[0]?.id ?? null)
       : current.activeId;
+    writePendingJourneyDeletions(userId.current, [...readPendingJourneyDeletions(userId.current), id]);
     commit({ ...current, activeId: nextActive, everests: remaining, draft: undefined, draftEverestId: undefined });
   };
   const save = () =>
