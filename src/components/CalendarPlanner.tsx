@@ -140,7 +140,7 @@ export function CalendarPlanner({
         <div>
           <span className="section-eyebrow"><CalendarClock size={14} /> PLANEJAMENTO DIÁRIO</span>
           <h2>{new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(`${selectedDay}T12:00:00`))}</h2>
-          <p>{daysToExam === null ? "Defina sua prova para calcular o seu ritmo." : `${daysToExam} dias até a prova`}</p>
+          <p>{daysToExam === null ? "Defina sua prova para calcular o seu ritmo." : "Planejamento e registros do período."}</p>
         </div>
         <button className="calendar-edit-plan" type="button" onClick={() => onPlanningOpenChange(!planningOpen)}>
           <CalendarClock size={17} /> {planningOpen ? "Fechar edição" : "Editar planejamento"}
