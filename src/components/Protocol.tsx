@@ -184,6 +184,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const step = draft?.records.length ?? 0;
   const stage = pacStages[step];
   const { phase, elapsed, remaining, finishedOnTime } = pacClock(draft, Math.max(now, draft?.clock?.startedAt ?? 0));
+  const reviewingQuestions = phase === "recording" && stage.goal > 0;
   const priorSeconds = draft?.records.reduce((sum, record) => sum + record.elapsed, 0) ?? 0;
   const lastFailed = active && data.fiveStepSessions.find((session) => session.topicId === active.topic.id && !session.interrupted);
   const recovery = step === 3 ? draft?.records[2] : undefined;
@@ -308,7 +309,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
             {step === 4 ? "Terminei o exercício" : step === 1 ? "Prosseguir" : "Avançar etapa"}
           </button>
         )}
-        {phase === "recording" && (step === 1 ? (
+        {phase === "recording" && !reviewingQuestions && (step === 1 ? (
           <button type="button" className="pac-primary" onClick={completeFeynman}>Prosseguir</button>
         ) : (
           <button type="button" className="pac-timer-jump pac-primary" onClick={openStageLog}>Ver registro</button>
@@ -348,13 +349,15 @@ export function Protocol({ data, objective, selected, dispatch }: {
               setResultId("");
             } : undefined} />
         ) : (
-          <section className="pac-workbench" aria-label="Execução do protocolo" data-phase={phase}>
+          <section className="pac-workbench" aria-label="Execução do protocolo" data-phase={phase} data-reviewing={reviewingQuestions || undefined}>
             <div className="pac-timer-pane" inert={timerExpanded || undefined}>
               <div className="pac-timer-heading">
                 <span className="pac-kicker">Etapa {stageNumber(step)} / 05</span>
                 <h2>{stage.name}</h2>
               </div>
-              <TimerFace phase={phase} remaining={remaining} duration={stage.seconds} />
+              {reviewingQuestions ? (
+                <span className="pac-review-time">Tempo restante <strong role="timer">{timerText(remaining)}</strong></span>
+              ) : <TimerFace phase={phase} remaining={remaining} duration={stage.seconds} />}
               {timerActions}
             </div>
 
@@ -413,13 +416,16 @@ export function Protocol({ data, objective, selected, dispatch }: {
                 <progress value={step} max={5} aria-label="Etapas concluídas" />
                 <small>{step} de 5 etapas concluídas</small>
               </div>
-              {phase === "recording" && draft && step !== 1 && (
-                <>
-                  {step === 4 && !finishedOnTime && <p className="pac-callout">O prazo da validação terminou. Registre o que conseguiu resolver.</p>}
-                  <PacStageForm key={`${draft.id}:${step}`} id={draft.id} step={step} initialInput={draft.pendingInput} onConfirm={confirm} />
-                </>
+              {phase === "recording" && draft && step === 0 && (
+                <PacStageForm key={`${draft.id}:${step}`} id={draft.id} step={step} initialInput={draft.pendingInput} onConfirm={confirm} />
               )}
             </div>
+            {reviewingQuestions && draft && (
+              <div className="pac-review-pane">
+                {step === 4 && !finishedOnTime && <p className="pac-callout">O prazo da validação terminou. Registre o que conseguiu resolver.</p>}
+                <PacStageForm key={`${draft.id}:${step}`} id={draft.id} step={step} initialInput={draft.pendingInput} onConfirm={confirm} />
+              </div>
+            )}
           </section>
         )}
       </div>
