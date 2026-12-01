@@ -2890,3 +2890,216 @@ body .study-brand .v1-brand svg {
   .frequency-particles,
   .frequency-command .mood-options button.active { animation: none; }
 }
+
+/* Frequency character: borderless 2.5D scene blended into the hero. */
+.study-shell .frequency-hero-visual {
+  position: relative;
+  display: block;
+  min-height: 360px;
+  overflow: visible;
+  perspective: 1100px;
+}
+
+.study-shell .frequency-hero-visual::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, rgba(7,7,8,.5), transparent 25%, transparent 72%, rgba(7,7,8,.22)),
+    linear-gradient(0deg, rgba(7,7,8,.7), transparent 36%);
+}
+
+.frequency-character-scene {
+  --scene-rotate-x: 0deg;
+  --scene-rotate-y: 0deg;
+  position: absolute;
+  z-index: 1;
+  inset: -42px -26px -38px -34px;
+  overflow: hidden;
+  pointer-events: auto;
+  transform: rotateX(var(--scene-rotate-x)) rotateY(var(--scene-rotate-y));
+  transform-style: preserve-3d;
+  transition: transform .2s ease-out;
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 88%, transparent 100%);
+}
+
+.frequency-character-layer {
+  position: absolute;
+  inset: -4%;
+  background-position: center 34%;
+  background-repeat: no-repeat;
+  background-size: cover;
+  will-change: transform;
+}
+
+.frequency-character-base {
+  z-index: 1;
+  animation: frequencyBody3d 6.5s ease-in-out infinite;
+  -webkit-mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+  mask-image: linear-gradient(180deg, #000 0%, #000 78%, transparent 100%);
+}
+
+.frequency-character-hood {
+  z-index: 3;
+  opacity: .58;
+  transform-origin: 52% 34%;
+  animation: frequencyHood3d 4.8s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(ellipse 24% 24% at 52% 33%, #000 18%, rgba(0,0,0,.76) 52%, transparent 76%);
+  mask-image: radial-gradient(ellipse 24% 24% at 52% 33%, #000 18%, rgba(0,0,0,.76) 52%, transparent 76%);
+}
+
+.frequency-character-cloak {
+  z-index: 2;
+  opacity: .52;
+  transform-origin: 50% 78%;
+  animation: frequencyCloak3d 5.7s ease-in-out infinite;
+  -webkit-mask-image: radial-gradient(ellipse 62% 43% at 50% 75%, #000 24%, rgba(0,0,0,.72) 58%, transparent 82%);
+  mask-image: radial-gradient(ellipse 62% 43% at 50% 75%, #000 24%, rgba(0,0,0,.72) 58%, transparent 82%);
+}
+
+.frequency-character-aura {
+  position: absolute;
+  z-index: 0;
+  inset: 2% 6%;
+  border-radius: 50%;
+  opacity: calc(.22 + var(--frequency-level) * .045);
+  background: radial-gradient(ellipse at 52% 47%, rgba(255,38,62,.42), rgba(161,0,26,.14) 42%, transparent 69%);
+  filter: blur(calc(16px + var(--frequency-level) * 1px));
+  animation: frequencyAura3d 3.6s ease-in-out infinite;
+}
+
+.frequency-character-mist {
+  position: absolute;
+  z-index: 4;
+  width: 120%;
+  height: 21%;
+  left: -10%;
+  border-radius: 50%;
+  opacity: .2;
+  background: rgba(220,211,216,.35);
+  filter: blur(24px);
+  animation: frequencyMist3d 8s linear infinite;
+}
+
+.frequency-character-mist-one { bottom: 20%; }
+.frequency-character-mist-two { bottom: 4%; animation-direction: reverse; animation-duration: 10s; }
+
+.frequency-character-particles {
+  position: absolute;
+  z-index: 5;
+  inset: 8%;
+  pointer-events: none;
+  opacity: calc(.12 + var(--frequency-level) * .05);
+  background:
+    radial-gradient(circle at 19% 67%, #ff334b 0 1px, transparent 2px),
+    radial-gradient(circle at 78% 22%, #ff6173 0 1px, transparent 2px),
+    radial-gradient(circle at 86% 73%, #ed1c2e 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 31% 28%, #ff334b 0 1px, transparent 2px),
+    radial-gradient(circle at 64% 55%, #ff6173 0 1px, transparent 2px);
+  animation: frequencyParticles3d 6.8s ease-in-out infinite;
+}
+
+.study-shell .frequency-hero-copy {
+  position: absolute;
+  z-index: 4;
+  right: 0;
+  bottom: 22px;
+  width: min(47%, 230px);
+  padding: 18px 0 16px 24px;
+  background: linear-gradient(90deg, rgba(8,8,9,.78), rgba(8,8,9,.34) 70%, transparent);
+  text-shadow: 0 2px 18px #000;
+}
+
+/* Keep all five journey indicators in one compact line. */
+.study-shell .journey-numbers {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 10px;
+  overflow-x: auto;
+  padding: 2px 2px 6px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(237,28,46,.42) transparent;
+}
+
+.study-shell .journey-numbers > details {
+  min-width: 0;
+  min-height: 112px;
+  padding: 15px;
+  border-color: rgba(255,255,255,.13);
+  border-radius: 16px;
+  background: linear-gradient(145deg, rgba(255,255,255,.055), rgba(255,255,255,.018));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.05);
+}
+
+.study-shell .journey-numbers summary {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  list-style: none;
+}
+
+.study-shell .journey-numbers summary::-webkit-details-marker { display: none; }
+.study-shell .journey-numbers .metric-sig { color: #d8d0d5; font-size: 13px; font-weight: 700; letter-spacing: .08em; }
+.study-shell .journey-numbers summary strong { margin-top: auto; font-size: clamp(23px, 2.5vw, 34px); white-space: nowrap; }
+.study-shell .journey-numbers .metric-priority {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255,208,111,.38);
+  border-radius: 999px;
+  color: #ffd87e;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+
+.study-shell .journey-numbers > .metric-featured {
+  border-color: rgba(226,173,67,.5);
+  background: linear-gradient(145deg, rgba(121,20,32,.34), rgba(48,34,14,.52));
+  box-shadow: inset 0 1px 0 rgba(255,222,153,.13), 0 14px 36px rgba(95,9,20,.16);
+}
+
+.study-shell .journey-numbers > .metric-featured .metric-sig { color: #ffd477; }
+
+@keyframes frequencyBody3d {
+  0%, 100% { transform: translate3d(0, 0, 8px) scale(1.015); }
+  50% { transform: translate3d(0, -1.1%, 18px) scale(1.03); }
+}
+
+@keyframes frequencyHood3d {
+  0%, 100% { transform: translate3d(-.25%, 0, 28px) rotate(-.25deg) scale(1.012); }
+  50% { transform: translate3d(.4%, -.8%, 34px) rotate(.35deg) scale(1.022); }
+}
+
+@keyframes frequencyCloak3d {
+  0%, 100% { transform: translate3d(-.5%, .2%, 20px) skewX(-.15deg) scale(1.012); }
+  50% { transform: translate3d(.75%, -.45%, 26px) skewX(.35deg) scale(1.025); }
+}
+
+@keyframes frequencyAura3d { 0%,100% { opacity: .55; transform: scale(.96); } 50% { opacity: 1; transform: scale(1.05); } }
+@keyframes frequencyMist3d { 0% { transform: translateX(-10%); } 50% { transform: translateX(8%); } 100% { transform: translateX(-10%); } }
+@keyframes frequencyParticles3d { 0%,100% { transform: translateY(3%) scale(.98); } 50% { transform: translateY(-5%) scale(1.02); } }
+
+@media (max-width: 1050px) {
+  .study-shell .frequency-hero-visual { min-height: 330px; }
+  .frequency-character-scene { inset: -34px -12px -28px -22px; }
+}
+
+@media (max-width: 720px) {
+  .study-shell .frequency-hero-visual { min-height: 390px; }
+  .study-shell .frequency-hero-copy { right: 4px; bottom: 22px; width: min(49%, 210px); padding-left: 16px; }
+  .study-shell .journey-numbers { grid-template-columns: repeat(5, minmax(132px, 1fr)); }
+  .study-shell .journey-numbers > details { min-height: 104px; padding: 13px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .frequency-character-layer,
+  .frequency-character-aura,
+  .frequency-character-mist,
+  .frequency-character-particles { animation: none; }
+}
