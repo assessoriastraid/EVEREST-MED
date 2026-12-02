@@ -1,79 +1,73 @@
-import type { CSSProperties } from "react";
+import { useId } from "react";
+
+const embers = [
+  [203, 81], [98, 133], [189, 56], [231, 121], [115, 87], [208, 39],
+  [78, 167], [239, 95], [151, 51], [84, 106], [223, 59],
+];
 
 export function FrequencyFlameIcon({ level }: { level: number }) {
-  const power = Math.min(11, Math.max(1, level));
-  const scale = 0.48 + power * 0.045;
-  const style = { "--flame-level": power } as CSSProperties;
+  const id = useId();
+  const power = Math.max(1, Math.min(11, Math.trunc(level) || 1));
+  const scale = 0.82 + (power - 1) * 0.018;
+  const paint = (name: string) => `url(#${id}-${name})`;
 
   return (
-    <svg
-      className="frequency-flame-icon"
-      style={style}
-      viewBox="0 0 320 320"
-      role="img"
-      aria-label={`Chama da frequência no nível ${power}`}
-    >
+    <svg className="frequency-flame-icon" viewBox="0 0 320 320"
+      role="img" aria-label={`Chama da frequência, nível ${power} de 11`}>
       <defs>
-        <radialGradient id={`flame-moon-${power}`} cx="50%" cy="45%" r="58%">
-          <stop offset="0" stopColor="#ff5264" />
-          <stop offset=".55" stopColor="#e3122d" />
-          <stop offset="1" stopColor="#650610" />
+        <radialGradient id={`${id}-aura`}>
+          <stop stopColor="#ff4121" stopOpacity=".46" />
+          <stop offset=".53" stopColor="#d51c21" stopOpacity=".18" />
+          <stop offset="1" stopColor="#ab132c" stopOpacity="0" />
         </radialGradient>
-        <linearGradient id={`flame-outer-${power}`} x1="0" y1="1" x2=".5" y2="0">
-          <stop offset="0" stopColor="#9a0718" />
-          <stop offset=".5" stopColor="#ed1c2e" />
-          <stop offset="1" stopColor="#ff5a68" />
+        <linearGradient id={`${id}-fire`} gradientUnits="userSpaceOnUse" x1="191" y1="51" x2="126" y2="262">
+          <stop stopColor="#fff0bc" />
+          <stop offset=".18" stopColor="#ff9d64" />
+          <stop offset=".48" stopColor="#ff573e" />
+          <stop offset=".76" stopColor="#e92236" />
+          <stop offset="1" stopColor="#81132d" />
         </linearGradient>
-        <linearGradient id={`flame-core-${power}`} x1="0" y1="1" x2=".5" y2="0">
-          <stop stopColor="#ff2b42" />
-          <stop offset=".68" stopColor="#ff8b65" />
-          <stop offset="1" stopColor="#fff2d7" />
+        <linearGradient id={`${id}-ribbon`} x1="1" y1="0" x2=".24" y2="1">
+          <stop stopColor="#ffd28a" /><stop offset=".5" stopColor="#ff6a38" /><stop offset="1" stopColor="#ff293b" />
+        </linearGradient>
+        <linearGradient id={`${id}-heart`} x1=".8" y1="0" x2=".25" y2="1">
+          <stop stopColor="#fff9da" /><stop offset=".49" stopColor="#ffcb79" /><stop offset="1" stopColor="#ff7645" />
         </linearGradient>
       </defs>
 
-      <circle className="frequency-flame-moon" cx="160" cy="150" r="108" fill={`url(#flame-moon-${power})`} opacity={0.24 + power * 0.045} />
-      {power >= 7 && <circle className="frequency-flame-ring" cx="160" cy="151" r="116" fill="none" stroke="#ff3047" strokeWidth="2" />}
-
-      <g className="frequency-flame-body" transform={`translate(160 174) scale(${scale}) translate(-160 -174)`}>
-        <path
-          className="frequency-flame-outer"
-          d="M160 286C105 286 75 255 82 210 88 172 117 154 126 116 136 139 135 157 151 166 148 122 169 91 193 52 194 100 225 120 231 164 235 194 218 214 215 230 234 217 244 194 244 177 263 205 268 235 252 259 234 286 199 294 160 286Z"
-          fill={`url(#flame-outer-${power})`}
-        />
-        <path
-          className="frequency-flame-middle"
-          d="M159 277C126 277 107 256 111 229 115 205 134 193 137 165 149 181 153 191 162 197 164 172 175 151 190 132 189 164 210 181 211 210 212 245 193 277 159 277Z"
-          fill="#ff3548"
-        />
-        <path
-          className="frequency-flame-core"
-          d="M160 271C140 271 130 257 133 241 136 225 151 216 158 198 163 214 178 224 184 242 188 258 178 271 160 271Z"
-          fill={`url(#flame-core-${power})`}
-        />
-
-        {power >= 4 && <path className="frequency-flame-tongue flame-tongue-left" d="M100 246C72 232 70 201 89 178 87 201 105 207 113 224Z" fill="#d80f27" />}
-        {power >= 5 && <path className="frequency-flame-tongue flame-tongue-right" d="M220 248C251 230 253 199 234 174 237 202 216 208 207 230Z" fill="#ef1c35" />}
-        {power >= 6 && <path className="frequency-flame-tongue flame-tongue-top" d="M155 167C139 135 147 104 169 78 164 111 181 127 176 157Z" fill="#ff4054" />}
+      <ellipse cx="160" cy="175" rx="151" ry="135" fill={paint("aura")} />
+      <g fill="none" strokeWidth="2.2" strokeLinecap="round" transform="rotate(136 160 160)">
+        {Array.from({ length: 11 }, (_, i) => (
+          <circle key={i} cx="160" cy="160" r="127" pathLength="360"
+            stroke={i < power ? "#ffaf7a" : "#f5b1a1"} opacity={i < power ? 1 : 0.2}
+            transform={`rotate(${i * 25} 160 160)`} strokeDasharray="16 344" />
+        ))}
       </g>
 
-      {power >= 8 && (
-        <g className="frequency-flame-sparks" fill="#ff5365">
-          <circle cx="92" cy="147" r="4" />
-          <circle cx="230" cy="126" r="5" />
-          <circle cx="116" cy="89" r="3" />
-          {power >= 10 && <circle cx="206" cy="72" r="4" />}
-          {power >= 11 && <circle cx="74" cy="202" r="3" />}
+      <g transform={`translate(160 211) scale(${scale}) translate(-160 -211)`}>
+        <g className="ember-crown">
+          <path fill={paint("fire")} d="M145 263C99 252 79 220 88 184C93 164 111 146 109 122C122 131 128 147 127 160C145 139 132 118 144 94C155 72 180 65 186 38C194 75 167 95 177 124C182 139 194 146 193 165C209 151 215 133 210 111C237 132 246 163 234 192C246 183 251 169 251 157C266 204 236 241 191 259L158 270Z" />
+          <path fill="#a81c33" d="M109 122C115 154 92 177 98 203C101 217 109 228 123 237C99 202 120 180 127 160C128 147 122 131 109 122Z" />
+          <path fill={paint("ribbon")} d="M128 247C107 225 106 202 122 181C137 162 153 151 156 130C168 149 161 164 151 180C177 163 183 144 177 124C191 142 209 160 201 180C198 193 188 203 187 215C206 199 224 195 230 173C240 211 209 243 184 255L157 265Z" />
+          <path className="ember-heart" fill={paint("heart")} d="M138 245C125 222 137 206 154 191C165 181 174 172 176 158C187 179 178 194 168 207C183 200 191 193 195 186C198 210 178 220 178 236C186 233 193 227 198 220C193 240 175 254 158 262Z" />
+          {power >= 4 && <path fill={paint("fire")} d="M89 218C70 202 66 184 72 164C73 184 88 192 89 218Z" />}
+          {power >= 7 && <path fill={paint("ribbon")} d="M198 118C187 101 203 86 202 70C219 91 204 107 198 118Z" />}
+          {power >= 10 && <path fill={paint("heart")} d="M231 131C229 114 246 103 244 86C258 107 242 122 231 131Z" />}
         </g>
-      )}
+        {/* A dark summit interrupts the luminous core, tying the mark to the journey. */}
+        <path fill="#250f19" d="M98 254L132 225L144 233L166 201L187 229L196 221L225 247L190 260L158 272L127 264Z" />
+        <path fill="#ffad78" d="M116 246L132 225L144 233L166 201L154 234L149 231L143 243L133 234Z" />
+        <path fill="#884148" d="M166 201L187 229L196 221L215 240L196 230L186 238Z" />
+      </g>
 
-      {power >= 9 && (
-        <g className="frequency-flame-bolts" fill="none" stroke="#ff6b7b" strokeWidth="3" strokeLinecap="round">
-          <path d="M79 179 57 161 70 145 49 130" />
-          <path d="M241 177 264 158 251 142 273 126" />
-        </g>
-      )}
-
-      <ellipse cx="160" cy="288" rx={48 + power * 4} ry="9" fill="#000" opacity=".55" />
+      <g fill="#ffd197">
+        {embers.slice(0, power).map(([x, y], i) => (
+          <g key={x} transform={`translate(${x} ${y})`}>
+            <path className="ember-spark" style={{ animationDelay: `${-0.53 * i}s` }}
+              d="M0 4Q-3 0 2 -5Q3 -1 0 4Z" />
+          </g>
+        ))}
+      </g>
     </svg>
   );
 }
