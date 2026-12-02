@@ -1,10 +1,12 @@
 import { reviewQueue } from "../utils/retention";
 import { AssessmentForm } from "./AssessmentForm";
 import { useState } from "react";
+import { Modal } from "./ui/WorkspaceUI";
+import { ReviewDashboard } from "./ReviewDashboard";
+import "./reviews.css";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
-import { fromOrdinal, ordinal } from "../utils/journey";
-import { dateKey } from "../utils/dates";
+import { dateKey, displayDate } from "../utils/dates";
 function ExternalFolder({
   value,
   label,
@@ -17,7 +19,7 @@ function ExternalFolder({
   const [address, setAddress] = useState(value ?? ""),
     [message, setMessage] = useState("");
   return (
-    <details open={!value}>
+    <details>
       <summary>{label}</summary>
       <form
         onSubmit={(e) => {
@@ -60,7 +62,7 @@ function ExternalFolder({
           </button>
         </>
       )}
-      <p role="status">{message}</p>
+      {message && <p role="status">{message}</p>}
     </details>
   );
 }
@@ -121,41 +123,58 @@ export function Assessments({
 export function Reviews({ data, update }: { data: StudyData; update: Update }) {
   const [topic, selectTopic] = useState(data.topics[0]?.id ?? ""),
     [checkpoint, selectCheckpoint] = useState(""),
-    [error, setError] = useState("");
-  const queue = reviewQueue(data),
+    [error, setError] = useState(""),
+    [editing, setEditing] = useState(false),
+    [notice, setNotice] = useState("");
+  const today = dateKey(),
+    queue = reviewQueue(data),
+    history = [...(data.reviewLog ?? [])].sort((a, b) =>
+      b.date.localeCompare(a.date) || (b.recordedAt ?? 0) - (a.recordedAt ?? 0)),
     nameOf = (id: string) =>
       data.topics.find((t) => t.id === id)?.name ?? "Conteúdo arquivado";
+  function startReview(topicId = data.topics[0]?.id ?? "", checkpointId = "") {
+    selectTopic(topicId);
+    selectCheckpoint(checkpointId);
+    setError("");
+    setNotice("");
+    setEditing(true);
+  }
   return (
-    <section className="v1-panel">
-      <span className="section-eyebrow">EVERESTY · MEDICINA</span>
-      <h1>Plano de retenção</h1>
-      <h2>Verificações de retenção</h2>
-      {!queue.length && <p>Nenhuma revisão prevista.</p>}
+    <div className="screen-stack reviews-tab">
+      <ReviewDashboard today={today} queue={queue} history={history} />
+      <section className="surface-panel reviews-section">
+        <header className="reviews-heading">
+          <h2>Fila de revisões <small>({queue.length})</small></h2>
+          <button className="button-primary" disabled={!data.topics.length} onClick={() => startReview()}>Registrar revisão</button>
+        </header>
+      {notice && <p role="status">{notice}</p>}
+      {!queue.length && <p>Nenhuma revisão agendada.</p>}
+      {!data.topics.length && <p>Adicione um conteúdo à jornada para registrar a primeira revisão.</p>}
+      <ul className="reviews-list">
       {queue.map((r) => (
-        <p key={r.id}>
-          {r.name || nameOf(r.topicId)} · {r.due} ·{" "}
-          {r.due < dateKey() ? "Atrasada" : "Prevista"}{" "}
-          {r.due <= dateKey() &&
+        <li key={r.id}>
+          <div><strong>{r.name || nameOf(r.topicId)}</strong>
+          <time dateTime={r.due}>{displayDate(r.due)}</time></div>
+          <span className="review-status" data-priority={r.due <= today}>
+            {r.due < today ? "Atrasada" : r.due === today ? "Hoje" : "Agendada"}
+          </span>
+          {r.due <= today &&
             data.topics.some((t) => t.id === r.topicId) && (
               <button
                 type="button"
-                aria-pressed={checkpoint === r.id}
-                onClick={() => {
-                  selectTopic(r.topicId);
-                  selectCheckpoint(r.id);
-                }}
+                className="button-secondary"
+                aria-label={`Registrar revisão de ${r.name || nameOf(r.topicId)}`}
+                onClick={() => startReview(r.topicId, r.id)}
               >
-                {checkpoint === r.id ? "Selecionada" : "Registrar esta revisão"}
+                Registrar
               </button>
             )}
-        </p>
+        </li>
       ))}
-      <ExternalFolder
-        label="ferramenta de revisão"
-        value={data.reviewUrl}
-        save={(reviewUrl) => update((c) => ({ ...c, reviewUrl }))}
-      />
-      <form
+      </ul>
+      </section>
+      {editing && <Modal title="Registrar revisão" onClose={() => setEditing(false)}>
+      <form className="review-entry-form"
         onSubmit={(e) => {
           e.preventDefault();
           const f = new FormData(e.currentTarget);
@@ -188,7 +207,8 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
             reviewLog: [record, ...(c.reviewLog ?? [])],
           }));
           selectCheckpoint("");
-          e.currentTarget.reset();
+          setEditing(false);
+          setNotice("Revisão registrada.");
         }}
       >
         <label>
@@ -233,7 +253,7 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
             </option>
           </select>
         </label>
-        <p role="alert">{error}</p>
+        {error && <p role="alert">{error}</p>}
         <label>
           Resultado
           <textarea name="notes" required />
@@ -242,15 +262,28 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
           Próxima revisão
           <input name="due" type="date" />
         </label>
-        <button disabled={!data.topics.length}>Registrar revisão</button>
+        <button className="button-primary" disabled={!data.topics.length}>Salvar revisão</button>
       </form>
-      {data.reviewLog?.map((x) => (
-        <p key={x.id}>
-          {x.date} · {data.topics.find((t) => t.id === x.topicId)?.name} ·{" "}
-          {x.notes}
-          {x.due ? " · Revisar em " + x.due : ""}
-        </p>
-      ))}
-    </section>
+      </Modal>}
+      <section className="surface-panel reviews-section">
+        <h2>Histórico de revisões</h2>
+        {!history.length && <p>Suas revisões aparecerão aqui depois do primeiro registro.</p>}
+        <ul className="reviews-list">
+          {history.map((entry) => (
+            <li key={entry.id}>
+              <details>
+                <summary>{entry.topicName || nameOf(entry.topicId)} · {displayDate(entry.date)}</summary>
+                <p>{entry.count} flashcards revisados{entry.outcome === "retained" && " · Retenção confirmada"}{entry.outcome === "revalidate" && " · Revalidar domínio"}{entry.outcome === "practice" && " · Prática sem verificação"}</p>
+                <p>{entry.notes}</p>
+                {entry.due && <p>Próxima revisão em {displayDate(entry.due)}</p>}
+              </details>
+            </li>
+          ))}
+        </ul>
+      </section>
+      <section className="v1-panel reviews-tool">
+        <ExternalFolder label="Ferramenta de revisão" value={data.reviewUrl} save={(reviewUrl) => update((c) => ({ ...c, reviewUrl }))} />
+      </section>
+    </div>
   );
 }
