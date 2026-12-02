@@ -13,6 +13,7 @@ import {
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
+import { MetricVisual } from "./MetricVisual";
 import {
   attendance,
   capacity,
@@ -75,6 +76,11 @@ export function Metrics({ data }: { data: StudyData }) {
     },
   ];
   return (
+    <section className="journey-indicators" aria-label="Indicadores da jornada">
+      <div className="journey-indicators-heading">
+        <span className="section-eyebrow">VISÃO DA JORNADA</span>
+        <h2>Seus indicadores</h2>
+      </div>
     <div className="journey-numbers">
       {rows.map(({ sig, name, value, unit, text, featured }) => (
         <details key={sig} className={featured ? "metric-featured" : ""}>
@@ -85,6 +91,7 @@ export function Metrics({ data }: { data: StudyData }) {
               {fmt(value)}{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
+            <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
           </summary>
           <b>{name}</b>
           <p>{text}</p>
@@ -94,6 +101,7 @@ export function Metrics({ data }: { data: StudyData }) {
         </details>
       ))}
     </div>
+    </section>
   );
 }
 export function Overview({
@@ -159,6 +167,7 @@ export function Overview({
           <small>{data.plan ? displayDate(data.plan.end) : "Defina o prazo no calendário"}</small>
         </div>
       </header>
+      <Metrics data={data} />
       <section className="v1-panel frequency-command" style={visualStyle}>
         <div className="frequency-section-heading">
           <div>
@@ -218,7 +227,6 @@ export function Overview({
         </fieldset>
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
-      <Metrics data={data} />
     </div>
   );
 }
