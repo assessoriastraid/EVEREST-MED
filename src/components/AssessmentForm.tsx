@@ -3,7 +3,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { ErrorEntry } from "../types";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
-import { competencies, essayCategoryList, essayReport, essayTotal, numberedEssays, type NumberedEssay } from "../utils/essays";
+import { competencies, essayCategoryList, essayReport, essayTotal, numberedEssays, plannedEssayCount, type NumberedEssay } from "../utils/essays";
 import { blankPacQuestions, pacOutcomeLabels, pacOutcomes, pacQuestionTotals, pacReasons, type PacQuestionItem } from "../utils/pacQuestions";
 import { PacReasonRail } from "./PacReasonRail";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
@@ -34,6 +34,7 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
   const [essayDraft, setEssayDraft] = useState<EssayEditorDraft>();
   const [report, setReport] = useState("");
   const essays = numberedEssays(data.essays);
+  const mockTarget = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
   const patch = (part: Partial<Assessment>) => set((current) => ({ ...current, ...part }));
   const area = r.areas?.find((item) => item.name === activeArea);
   const items = area?.questions;
@@ -146,7 +147,7 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
       <div className="assessment-actions"><button className="button-primary" type="submit">Salvar simulado</button>{data.assessments?.some((entry) => entry.id === r.id) && <button type="button" className="button-secondary" onClick={() => { set(fresh()); setActiveArea(firstAreas[0]); }}>Cancelar edição</button>}</div>
     </form>
     <section className="assessment-history"><h2>Histórico de simulados</h2>
-      <p>{data.assessments?.length ?? 0}{data.examGoals?.mockCount != null ? ` de ${data.examGoals.mockCount}` : ""} registrados</p>
+      <p>{data.assessments?.length ?? 0}{mockTarget != null ? ` de ${mockTarget}` : ""} registrados</p>
       {(data.assessments ?? []).map((entry) => {
         const essay = essays.find((row) => row.assessmentId === entry.id || row.id === entry.essayId);
         return <article key={entry.id} className="assessment-record">

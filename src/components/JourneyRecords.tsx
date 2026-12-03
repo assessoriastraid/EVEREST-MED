@@ -7,6 +7,7 @@ import "./reviews.css";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
+import { plannedEssayCount } from "../utils/essays";
 function ExternalFolder({
   value,
   label,
@@ -73,11 +74,12 @@ export function Assessments({
   data: StudyData;
   update: Update;
 }) {
+  const mockTarget = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
   return (
     <div className="assessment-page">
       <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
-        <div><span>Simulados</span><strong>{data.assessments?.length ?? 0}{data.examGoals?.mockCount != null ? ` / ${data.examGoals.mockCount}` : ""}</strong></div>
+        <div><span>Simulados</span><strong>{data.assessments?.length ?? 0}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong></div>
         <div><span>Melhor nota geral</span><strong>{data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)).toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong></div>
         {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
           const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
