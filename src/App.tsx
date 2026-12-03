@@ -444,7 +444,7 @@ function StudyWorkspace({
             )}
             {activeTab === "user" && (
               <>
-                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} update={update} />
+                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
               </>
             )}
             {activeTab === "pillars" && (

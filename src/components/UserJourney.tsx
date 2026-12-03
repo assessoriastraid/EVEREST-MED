@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Clock3, FileText, Save, Target, Trophy } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
@@ -92,12 +92,14 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
 
 const examAreas = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
-export function UserJourney({ name = "", objective, data, onSave, update }: {
+export function UserJourney({ name = "", objective, data, onSave, update, saving, saveFailed }: {
   name?: string;
   objective: string;
   data: StudyData;
   onSave: (name: string, objective: string, plan?: Plan) => void;
   update: Update;
+  saving: boolean;
+  saveFailed: boolean;
 }) {
   const today = dateKey();
   const [defaultPlan] = useState(newStudyPlan);
@@ -113,6 +115,9 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
   const [overallScore, setOverallScore] = useState(data.targetScore?.toString() ?? "");
   const [essayScore, setEssayScore] = useState(data.essaySettings?.target?.toString() ?? "");
   const [error, setError] = useState("");
+  const [goalsNotice, setGoalsNotice] = useState("");
+  const [goalsPending, setGoalsPending] = useState(false);
+  const goalsWasSaving = useRef(false);
   const planChanged = !sameStudyPlan(savedPlan, plan);
   const dirty = planChanged || draftName.trim() !== name || draftObjective.trim() !== objective;
   const activeDays = plan.minutes.filter(Boolean).length;
@@ -121,6 +126,15 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
   const areaTarget = examAreaTarget(overallScore === "" ? undefined : Number(overallScore), essayScore === "" ? undefined : Number(essayScore));
   const correctEstimate = estimatedAreaCorrect(areaTarget);
   const competenceTargets = essayCompetencyTargets(essayScore === "" ? undefined : Number(essayScore));
+
+  useEffect(() => {
+    if (!goalsPending) return;
+    if (saving) { goalsWasSaving.current = true; return; }
+    if (!goalsWasSaving.current && !saveFailed) return;
+    setGoalsNotice(saveFailed ? "As metas ainda não foram salvas. Verifique o aviso de conexão acima e tente novamente." : "Metas salvas com sucesso.");
+    setGoalsPending(false);
+    goalsWasSaving.current = false;
+  }, [goalsPending, saving, saveFailed]);
 
   function patchPlan(patch: Partial<Plan>) {
     setError("");
@@ -203,10 +217,17 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
           <button type="submit" className="button-primary" disabled={!dirty}><Save size={17} aria-hidden="true" /> Salvar alterações</button>
         </div>
       </form>
-      <form className="user-journey-form user-goals" onSubmit={(event) => {
+      <form className="user-journey-form user-goals" noValidate onInputCapture={() => setGoalsNotice("")} onSubmit={(event) => {
         event.preventDefault();
+        if (!event.currentTarget.checkValidity()) {
+          setGoalsNotice("Revise os campos destacados: use valores dentro dos limites indicados.");
+          event.currentTarget.reportValidity();
+          return;
+        }
         const fields = new FormData(event.currentTarget);
         const optional = (key: string) => fields.get(key) === "" ? undefined : Number(fields.get(key));
+        setGoalsNotice("Salvando metas…");
+        setGoalsPending(true);
         update((current) => ({
           ...current,
           targetScore: overallScore === "" ? undefined : Number(overallScore),
@@ -255,7 +276,7 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
         <fieldset><legend><Target size={17} aria-hidden="true" /> Notas por competência da redação</legend><div className="user-goals-competencies">
           {competencies.map((item, index) => <div key={item.title}><span>C{index + 1} · {item.title}</span><output>{competenceTargets?.[index] ?? "—"}</output></div>)}
         </div><p className="user-goals-help">A meta é distribuída em pontuações possíveis de 40 pontos por competência.</p></fieldset>
-        <div className="user-journey-actions"><button className="button-primary" type="submit"><Save size={17} /> Salvar metas</button></div>
+        <div className="user-journey-actions"><p className="user-goals-notice" role="status" aria-live="polite">{goalsNotice}</p><button className="button-primary" type="submit" disabled={saving}><Save size={17} /> {saving && goalsPending ? "Salvando…" : "Salvar metas"}</button></div>
       </form>
       <JourneyProjection plan={plan} data={data} today={today} />
     </div>
