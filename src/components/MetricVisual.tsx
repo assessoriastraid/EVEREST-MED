@@ -68,24 +68,20 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     const topics = data.topics.filter((topic) => topic.area === area);
     return topics.filter((topic) => evidence.get(topic.id)).length / topics.length;
   });
-  const vertices = Array.from({ length: 5 }, (_, index) => {
-    const angle = -Math.PI / 2 + index * Math.PI * 2 / 5;
-    return { x: 80 + Math.cos(angle) * 42, y: 36 + Math.sin(angle) * 30 };
-  });
-  const polygon = vertices.map(({ x, y }, index) => {
-    const ratio = ratios[index] ?? 0;
-    return (80 + (x - 80) * ratio) + "," + (36 + (y - 36) * ratio);
-  }).join(" ");
-  return <div className="metric-chart metric-radar" role="img"
-    aria-label={areas.length ? "Validação por área: " + areas.map((area, index) => area + " " + Math.round(ratios[index] * 100) + "%").join(", ") : "Adicione conteúdos para ver validação por área"}>
-    <svg viewBox="0 0 160 72" aria-hidden="true">
-      <polygon points={vertices.map(({ x, y }) => x + "," + y).join(" ")} fill="none" stroke="currentColor" opacity=".28" />
-      {vertices.map(({ x, y }, index) => <path key={index} d={"M80 36L" + x + " " + y} stroke="currentColor" opacity=".16" />)}
-      <polygon points={polygon} fill="currentColor" fillOpacity=".28" stroke="currentColor" strokeWidth="2" />
-    </svg>
-    {areas.length > 0 && <div className="metric-radar-legend">{areas.map((area, index) =>
-      <span key={area}>{area} <b>{Math.round(ratios[index] * 100)}%</b></span>
-    )}</div>}
-    <small>Validação por área</small>
+  return <div className="metric-chart metric-area-progress" aria-label="Validação por área">
+    <p>{value === null ? "Adicione conteúdos para acompanhar a preparação." : value === 0 ? "Primeira validação ainda não registrada" : "Progresso dos conteúdos validados"}</p>
+    <div className="metric-ipc-total" role="img" aria-label={value === null ? "Índice indisponível" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " de 200 pontos"}>
+      <i style={{ width: Math.min(100, Math.max(0, (value ?? 0) / 2)) + "%" }} />
+      <span>0</span><span>200</span>
+    </div>
+    <div className="metric-area-list">
+      {areas.map((area, index) => <div key={area} className="metric-area-row">
+        <span>{area}</span><b>{Math.round(ratios[index] * 100)}%</b>
+        <div className="metric-area-track" role="img" aria-label={area + ": " + Math.round(ratios[index] * 100) + "% validado"}>
+          <i style={{ width: Math.round(ratios[index] * 100) + "%" }} />
+        </div>
+      </div>)}
+      {!areas.length && <small>Sem áreas cadastradas.</small>}
+    </div>
   </div>;
 }
