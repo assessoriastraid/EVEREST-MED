@@ -445,7 +445,7 @@ function StudyWorkspace({
             )}
             {activeTab === "user" && (
               <>
-                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} />
+                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} update={update} />
                 {access.owner && <EssayModuleSettings journeyId={journeyId} objective={objective} enabled={access.essays} refresh={access.refresh} />}
               </>
             )}

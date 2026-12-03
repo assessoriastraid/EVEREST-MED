@@ -20,6 +20,12 @@
   border-radius: 18px;
   background: linear-gradient(147deg, #1b1a1f, #111114 67%);
 }
+.user-goals-area { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid #ffffff24; border-radius: 12px; background: #ffffff08; }
+.user-goals-area strong { color: #fff; }
+.user-goals > p { color: #b9b4bd; }
+.user-goals-extra { display: grid; gap: 10px; padding-top: 12px; }
+.user-goals-category { display: flex; gap: 8px; min-width: 0; }
+.user-goals-category input { flex: 1; }
 
 .user-journey :is(h2, p, dl, figure) { margin: 0; }
 .user-journey h2 { color: #fff; font-size: clamp(1.3rem, 2.5vw, 1.75rem); }

@@ -47,9 +47,11 @@ export type EssayRecord = {
   archived?: boolean;
   savedAt?: string;
   testSample?: true;
+  assessmentId?: string;
 };
 export type NumberedEssay = EssayRecord & { number: number };
 export type EssaySettings = {
+  count?: number;
   target?: number;
   competenceTargets?: (number | null)[];
   weekly?: number;

@@ -58,6 +58,7 @@ export type ErrorCategory =
   | "Erro Estratégico";
 
 export type ErrorEntry = {
+  assessmentId?: string;
   flashcard?: boolean;
   source?: string;
   given?: string;

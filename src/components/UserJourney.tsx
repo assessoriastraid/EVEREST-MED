@@ -2,9 +2,11 @@ import { useMemo, useState } from "react";
 import { CalendarDays, Clock3, Save, Target } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
+import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import { capacity, indicators, newStudyPlan, ordinal, plannedHoursSeries, sameStudyPlan, weekdays, type Plan } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
+import { competencies, defaultEssayCategories, driveFolder, normalizeEssayText, type EssayCategory } from "../utils/essays";
 import "./user-journey.css";
 
 const weekOrder = [1, 2, 3, 4, 5, 6, 0];
@@ -86,11 +88,14 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
   );
 }
 
-export function UserJourney({ name = "", objective, data, onSave }: {
+const examAreas = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
+
+export function UserJourney({ name = "", objective, data, onSave, update }: {
   name?: string;
   objective: string;
   data: StudyData;
   onSave: (name: string, objective: string, plan?: Plan) => void;
+  update: Update;
 }) {
   const today = dateKey();
   const [defaultPlan] = useState(newStudyPlan);
@@ -100,6 +105,10 @@ export function UserJourney({ name = "", objective, data, onSave }: {
   const [plan, setPlan] = useState(savedPlan);
   const [daily, setDaily] = useState(() => minimum(savedPlan));
   const [error, setError] = useState("");
+  const [goalsError, setGoalsError] = useState("");
+  const [driveAddress, setDriveAddress] = useState(data.driveUrl ?? "");
+  const [categories, setCategories] = useState<EssayCategory[]>(data.essaySettings?.categories ?? defaultEssayCategories);
+  const [newCategory, setNewCategory] = useState("");
   const planChanged = !sameStudyPlan(savedPlan, plan);
   const dirty = planChanged || draftName.trim() !== name || draftObjective.trim() !== objective;
   const activeDays = plan.minutes.filter(Boolean).length;
@@ -184,6 +193,70 @@ export function UserJourney({ name = "", objective, data, onSave }: {
           {dirty && <button type="button" className="button-secondary" onClick={reset}>Descartar alterações</button>}
           <button type="submit" className="button-primary" disabled={!dirty}><Save size={17} aria-hidden="true" /> Salvar alterações</button>
         </div>
+      </form>
+      <form className="user-journey-form user-goals" onSubmit={(event) => {
+        event.preventDefault();
+        const fields = new FormData(event.currentTarget);
+        const optional = (key: string) => fields.get(key) === "" ? undefined : Number(fields.get(key));
+        const folder = driveFolder(driveAddress);
+        if (driveAddress.trim() && !folder) { setGoalsError("Informe um link válido de pasta do Google Drive."); return; }
+        const names = categories.map((item) => normalizeEssayText(item.label));
+        if (names.some((item) => !item) || new Set(names).size !== names.length) { setGoalsError("As categorias precisam ter nomes distintos e preenchidos."); return; }
+        setGoalsError("");
+        update((current) => ({
+          ...current,
+          driveUrl: folder,
+          targetScore: optional("overallScore"),
+          targetUnit: "Pontos ENEM",
+          essaySettings: {
+            ...current.essaySettings,
+            weekly: optional("essayWeekly"),
+            monthly: optional("essayMonthly"),
+            count: optional("essayCount"),
+            target: optional("essayScore"),
+            categories,
+            competenceTargets: competencies.map((_, index) => optional(`competence:${index}`) ?? null),
+          },
+          examGoals: {
+            mockCount: optional("mockCount"),
+            areaScores: Object.fromEntries(examAreas.map((area) => [area, optional(`score:${area}`)]).filter(([, value]) => value !== undefined)),
+            areaCorrect: Object.fromEntries(examAreas.map((area) => [area, optional(`correct:${area}`)]).filter(([, value]) => value !== undefined)),
+          },
+        }));
+      }}>
+        <h2>Metas</h2>
+        <p>Defina aqui as metas usadas nas redações e nos simulados.</p>
+        <div className="user-journey-fields">
+          <label>Quantidade total de redações<input name="essayCount" type="number" min="0" defaultValue={data.essaySettings?.count ?? ""} /></label>
+          <label>Redações por semana<input name="essayWeekly" type="number" min="0" max="100" defaultValue={data.essaySettings?.weekly ?? ""} /></label>
+          <label>Redações por mês<input name="essayMonthly" type="number" min="0" max="1000" defaultValue={data.essaySettings?.monthly ?? ""} /></label>
+          <label>Nota desejada na redação<input name="essayScore" type="number" min="0" max="1000" defaultValue={data.essaySettings?.target ?? ""} /></label>
+          <label>Quantidade de simulados<input name="mockCount" type="number" min="0" defaultValue={data.examGoals?.mockCount ?? ""} /></label>
+          <label>Nota geral no ENEM<input name="overallScore" type="number" min="0" max="1000" step="any" defaultValue={data.targetScore ?? ""} /></label>
+        </div>
+        <fieldset><legend>Metas por área</legend><div className="user-journey-fields">
+          {examAreas.map((area) => <div className="user-goals-area" key={area}>
+            <strong>{area}</strong>
+            <label>Nota desejada<input name={`score:${area}`} type="number" min="0" max="1000" step="any" defaultValue={data.examGoals?.areaScores?.[area] ?? ""} /></label>
+            <label>Acertos desejados (de 45)<input name={`correct:${area}`} type="number" min="0" max="45" defaultValue={data.examGoals?.areaCorrect?.[area] ?? ""} /></label>
+          </div>)}
+        </div></fieldset>
+        <details><summary>Metas por competência da redação</summary><div className="user-journey-fields">
+          {competencies.map((item, index) => <label key={item.title}>C{index + 1} · {item.title}<input name={`competence:${index}`} type="number" min="0" max="200" defaultValue={data.essaySettings?.competenceTargets?.[index] ?? ""} /></label>)}
+        </div></details>
+        <details><summary>Drive e categorias das redações</summary>
+          <div className="user-goals-extra">
+            <label>Pasta principal do Google Drive<input type="url" value={driveAddress} onChange={(event) => setDriveAddress(event.target.value)} placeholder="https://drive.google.com/drive/folders/…" /></label>
+            <p>Categorias de diagnóstico</p>
+            {categories.map((item) => <div className="user-goals-category" key={item.id}>
+              <input aria-label={`Categoria ${item.label}`} value={item.label} onChange={(event) => setCategories((rows) => rows.map((row) => row.id === item.id ? { ...row, label: event.target.value } : row))} />
+              <button type="button" className="button-secondary" onClick={() => setCategories((rows) => rows.filter((row) => row.id !== item.id))}>Remover</button>
+            </div>)}
+            <div className="user-goals-category"><input aria-label="Nova categoria" value={newCategory} onChange={(event) => setNewCategory(event.target.value)} /><button type="button" className="button-secondary" onClick={() => { if (newCategory.trim()) { setCategories((rows) => [...rows, { id: crypto.randomUUID(), label: newCategory.trim() }]); setNewCategory(""); } }}>Adicionar</button></div>
+          </div>
+        </details>
+        {goalsError && <p className="user-journey-error" role="alert">{goalsError}</p>}
+        <div className="user-journey-actions"><button className="button-primary" type="submit"><Save size={17} /> Salvar metas</button></div>
       </form>
       <JourneyProjection plan={plan} data={data} today={today} />
     </div>
