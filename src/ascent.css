@@ -3542,3 +3542,64 @@ body .study-brand .v1-brand svg {
   .study-shell .journey-indicators .journey-numbers { grid-template-columns: 1fr; }
   .study-shell .journey-indicators .journey-numbers > .metric-featured { grid-column: auto; }
 }
+
+/* Give each graph its own plotting area, with the principal indicator first. */
+.study-shell .journey-indicators .journey-numbers {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 20px);
+}
+.study-shell .journey-indicators .journey-numbers > details {
+  min-height: 255px;
+  padding: clamp(18px, 2.2vw, 26px);
+}
+.study-shell .journey-indicators .journey-numbers > .metric-featured {
+  grid-column: 1 / -1;
+  min-height: 200px;
+}
+.study-shell .journey-indicators .journey-numbers summary { gap: 4px; }
+.study-shell .journey-indicators .journey-numbers .metric-name {
+  margin-top: 5px;
+  color: #d9d0d4;
+  font-size: clamp(12px, 1.35vw, 15px);
+  font-weight: 570;
+  line-height: 1.25;
+}
+.study-shell .journey-indicators .journey-numbers summary strong {
+  margin-top: 5px;
+  font-size: clamp(30px, 3.4vw, 44px);
+}
+.study-shell .journey-indicators .journey-numbers > details[open] { min-height: 0; }
+.study-shell .journey-indicators .journey-numbers .metric-chart {
+  min-height: 120px;
+  margin-top: 12px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.1);
+}
+.study-shell .journey-indicators .metric-chart svg { width: 100%; height: 110px; max-height: none; }
+.study-shell .journey-indicators .metric-bars { gap: 14px; }
+.study-shell .journey-indicators .metric-bars > span { gap: 6px; }
+.study-shell .journey-indicators .metric-bars > span > span { font-size: 12px; }
+.study-shell .journey-indicators .metric-bars b { font-size: 12px; }
+.study-shell .journey-indicators .metric-bars i { height: 12px; }
+.study-shell .journey-indicators .metric-arc svg { height: 112px; }
+.study-shell .journey-indicators .metric-target-track { height: 23px; }
+.study-shell .journey-indicators .metric-target-track > span { top: -7px; height: 37px; }
+.study-shell .journey-indicators .metric-chart small { font-size: 11px; }
+.study-shell .journey-indicators .metric-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 9px;
+  color: #bcb0b6;
+}
+.study-shell .journey-indicators .metric-line svg { height: 110px; }
+.study-shell .journey-indicators .metric-radar svg { height: 116px; }
+.study-shell .journey-indicators .metric-radar-legend { display: flex; flex-wrap: wrap; gap: 5px 12px; margin-top: 8px; }
+.study-shell .journey-indicators .metric-radar-legend span { color: #d1c1bb; font-size: 10px; }
+.study-shell .journey-indicators .metric-radar-legend b { color: #ffd3a5; }
+@media (max-width: 660px) {
+  .study-shell .journey-indicators .journey-numbers { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .journey-indicators .journey-numbers > .metric-featured { grid-column: auto; }
+  .study-shell .journey-indicators .journey-numbers > details { min-height: 240px; }
+  .study-shell .journey-indicators .journey-numbers summary strong { font-size: clamp(30px, 9vw, 40px); }
+}
