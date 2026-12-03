@@ -1,0 +1,42 @@
+import { Area, AreaChart, Bar, BarChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import type { StudyData } from "../hooks/useStudyData";
+import { dateKey, displayDate } from "../utils/dates";
+import { plannedEssayCount } from "../utils/essays";
+import { chartTooltip } from "./ui/chartStyle";
+
+const areas = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
+
+export function MockAnalytics({ data }: { data: StudyData }) {
+  const assessments = data.assessments ?? [];
+  const recordedIds = new Set(assessments.map((entry) => entry.id));
+  const records = [
+    ...assessments.map((entry) => ({ id: entry.id, date: entry.date, areas: entry.areas?.map((area) => ({ name: area.name, correct: area.correct })) ?? [] })),
+    ...data.mockTests.filter((entry) => !recordedIds.has(entry.id)).map((entry) => ({ id: entry.id, date: entry.date, areas: [
+      { name: "Linguagens", correct: entry.correctLinguagens }, { name: "Ciências Humanas", correct: entry.correctHumanas },
+      { name: "Ciências da Natureza", correct: entry.correctNatureza }, { name: "Matemática", correct: entry.correctMatematica },
+    ] })),
+  ].filter((entry) => entry.date).sort((a, b) => a.date.localeCompare(b.date));
+  const goal = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
+  const start = data.plan?.start || records[0]?.date || dateKey();
+  const end = data.plan?.end && data.plan.end > start ? data.plan.end : dateKey() > start ? dateKey() : start;
+  const dates = [...new Set([start, ...records.map((record) => record.date), end])].sort();
+  if (dates.length === 1) dates.push(dates[0]);
+  const progress = dates.map((day) => ({ day, total: records.filter((record) => record.date <= day).length }));
+  const byArea = areas.map((area) => ({
+    area: area === "Ciências da Natureza" ? "Natureza" : area === "Ciências Humanas" ? "Humanas" : area,
+    acertos: Math.max(0, ...records.flatMap((record) => record.areas?.filter((item) => item.name === area).map((item) => item.correct) ?? [])),
+    meta: data.examGoals?.areaCorrect?.[area] ?? 0,
+  }));
+  const percentage = goal ? Math.min(100, Math.round(records.length * 100 / goal)) : 0;
+  return <div className="assessment-charts">
+    <section className="assessment-chart-card"><header><div><span className="section-eyebrow">HISTÓRICO DA JORNADA</span><h3>Evolução dos simulados</h3></div><strong>{records.length}{goal != null ? ` / ${goal}` : ""}</strong></header>
+      <div className="assessment-progress" role="progressbar" aria-valuenow={records.length} aria-valuemin={0} aria-valuemax={goal || Math.max(1, records.length)}><i style={{ width: `${percentage}%` }} /></div>
+      <div className="assessment-chart-frame"><ResponsiveContainer width="100%" height="100%" minWidth={0}>
+        <AreaChart data={progress} margin={{ top: 18, right: 16, bottom: 2, left: 0 }}><defs><linearGradient id="mock-progress-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff3048" stopOpacity={.4}/><stop offset="1" stopColor="#ff3048" stopOpacity={.02}/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#c7c1c8", fontSize: 11 }} minTickGap={22}/><YAxis allowDecimals={false} domain={[0, Math.max(1, goal ?? records.length)]} width={30} tick={{ fill: "#c7c1c8", fontSize: 11 }}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [value, "Simulados realizados"]}/>{goal != null && <ReferenceLine y={goal} stroke="#e5c7ce" strokeDasharray="5 5"/>}<Area dataKey="total" type="stepAfter" stroke="#ff3048" strokeWidth={3} fill="url(#mock-progress-fill)" isAnimationActive={false} dot={{ r: 3 }}/></AreaChart>
+      </ResponsiveContainer></div>
+    </section>
+    <section className="assessment-chart-card"><header><div><span className="section-eyebrow">DESEMPENHO POR ÁREA</span><h3>Acertos e metas</h3></div><strong>45 <small>questões por área</small></strong></header>
+      <div className="assessment-chart-frame"><ResponsiveContainer width="100%" height="100%" minWidth={0}><BarChart data={byArea} layout="vertical" margin={{ top: 12, right: 18, bottom: 0, left: 0 }}><CartesianGrid stroke="#ffffff18" horizontal={false}/><XAxis type="number" domain={[0, 45]} tick={{ fill: "#c7c1c8", fontSize: 11 }}/><YAxis type="category" dataKey="area" width={83} tick={{ fill: "#c7c1c8", fontSize: 11 }}/><Tooltip {...chartTooltip}/><Bar dataKey="meta" name="Meta estimada" fill="#ffffff35" radius={[0, 4, 4, 0]}/><Bar dataKey="acertos" name="Melhor resultado" fill="#ff3048" radius={[0, 4, 4, 0]}/></BarChart></ResponsiveContainer></div>
+    </section>
+  </div>;
+}

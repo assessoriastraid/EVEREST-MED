@@ -1,5 +1,6 @@
 import { reviewQueue } from "../utils/retention";
 import { AssessmentForm } from "./AssessmentForm";
+import { MockAnalytics } from "./MockAnalytics";
 import { useState } from "react";
 import { Modal } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
@@ -75,11 +76,13 @@ export function Assessments({
   update: Update;
 }) {
   const mockTarget = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
+  const registeredIds = new Set((data.assessments ?? []).map((entry) => entry.id));
+  const mockCount = (data.assessments?.length ?? 0) + data.mockTests.filter((entry) => !registeredIds.has(entry.id)).length;
   return (
     <div className="assessment-page">
       <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
-        <div><span>Simulados</span><strong>{data.assessments?.length ?? 0}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong></div>
+        <div><span>Simulados</span><strong>{mockCount}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong></div>
         <div><span>Melhor nota geral</span><strong>{data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)).toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong></div>
         {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
           const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
@@ -90,9 +93,10 @@ export function Assessments({
           return <div key={area}><span>{area}</span><strong>{best ?? "—"}{target != null ? ` / ${target}` : ""} <small>acertos</small></strong><span>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</span></div>;
         })}
       </div>
+      <MockAnalytics data={data} />
       <AssessmentForm data={data} update={update} />
-      {data.mockTests.length > 0 && <section className="assessment-history assessment-legacy"><h2>Registros anteriores</h2>
-        {data.mockTests.map((x) => <div className="assessment-record" key={x.id}><strong>{x.title}</strong><span>{displayDate(x.date)}</span></div>)}
+      {data.mockTests.some((entry) => !registeredIds.has(entry.id)) && <section className="assessment-history assessment-legacy"><h2>Registros anteriores</h2>
+        {data.mockTests.filter((entry) => !registeredIds.has(entry.id)).map((x) => <div className="assessment-record" key={x.id}><strong>{x.title}</strong><span>{displayDate(x.date)}</span></div>)}
       </section>}
     </div>
   );
