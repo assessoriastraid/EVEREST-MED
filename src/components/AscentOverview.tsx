@@ -39,6 +39,14 @@ export function Metrics({ data }: { data: StudyData }) {
   const m = indicators(data);
   const rows = [
     {
+      sig: "IDV",
+      name: "Índice de Desempenho Validado",
+      value: m.idv,
+      unit: "%",
+      text: "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
+      featured: true,
+    },
+    {
       sig: "MA",
       name: "Motor de Ascensão",
       value: m.estimate,
@@ -66,14 +74,6 @@ export function Metrics({ data }: { data: StudyData }) {
       unit: "/200",
       text: "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
     },
-    {
-      sig: "IDV",
-      name: "Índice de Desempenho Validado",
-      value: m.idv,
-      unit: "%",
-      text: "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
-      featured: true,
-    },
   ];
   return (
     <section className="journey-indicators" aria-label="Indicadores da jornada">
@@ -87,13 +87,13 @@ export function Metrics({ data }: { data: StudyData }) {
           <summary>
             <span className="metric-sig">{sig}</span>
             {featured && <span className="metric-priority">Principal</span>}
+            <span className="metric-name">{name}</span>
             <strong>
               {fmt(value)}{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
             <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
           </summary>
-          <b>{name}</b>
           <p>{text}</p>
           {sig === "IDV" && m.idvSource && <p>Fonte · {m.idvSource}</p>}
           {sig === "MA" && data.essayModuleEnabled && m.essay.weeklyLeft != null && <p>Redações restantes na meta semanal · {m.essay.weeklyLeft}</p>}

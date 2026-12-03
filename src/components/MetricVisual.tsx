@@ -16,7 +16,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     return <div className="metric-chart metric-bars" role="img"
       aria-label={value === null ? "Carga estimada ainda indisponível" : "Carga estimada " + Math.round(value) + " horas, disponíveis " + Math.round(availableHours ?? 0) + " horas"}>
       <span><span>Carga estimada <b>{value === null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h"}</b></span>
-        <i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%" }} /></span>
+        <i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%", minWidth: value && value > 0 ? 4 : 0 }} /></span>
       <span><span>Horas disponíveis <b>{availableHours === null ? "—" : Math.round(availableHours).toLocaleString("pt-BR") + " h"}</b></span>
         <i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span>
     </div>;
@@ -26,19 +26,19 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     return <div className="metric-chart metric-target" role="img"
       aria-label={value === null ? "Sem avaliação registrada para comparar à meta" : Math.round(value) + " por cento da meta de desempenho"}>
       <div className="metric-target-track"><i style={{ width: percent + "%" }} /><span /></div>
-      <small>{data.targetScore ? "Meta de desempenho" : "Defina uma meta"}</small>
+      <div className="metric-scale"><small>0%</small><small>{data.targetScore ? "Meta · 100%" : "Defina uma meta"}</small></div>
     </div>;
   }
   if (kind === "IVT") {
     const percent = Math.min(100, Math.max(0, value ?? 0));
     return <div className="metric-chart metric-arc" role="img"
       aria-label={value === null ? "Sem dados para o indicador" : Math.round(value) + " por cento, referência visual de 100 por cento"}>
-      <svg viewBox="0 0 160 65" aria-hidden="true">
-        <path d="M15 57 A65 65 0 0 1 145 57" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" opacity=".18" />
-        <path d="M15 57 A65 65 0 0 1 145 57" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"
+      <svg viewBox="0 0 160 78" aria-hidden="true">
+        <path d="M15 72 A65 65 0 0 1 145 72" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" opacity=".18" />
+        <path d="M15 72 A65 65 0 0 1 145 72" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"
           pathLength="100" strokeDasharray={percent + " 100"} />
       </svg>
-      <small>Referência 100%</small>
+      <small>{value !== null && value > 100 ? "Acima da referência de 100%" : "Referência · 100%"}</small>
     </div>;
   }
   if (kind === "RDA") {
@@ -58,6 +58,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
         <polyline points={points} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         {counts.map((count, index) => <circle key={index} cx={8 + index * 48} cy={48 - count / peak * 35} r="3" fill="currentColor" />)}
       </svg>
+      <div className="metric-scale"><small>Há 4 semanas</small><small>Esta semana</small></div>
       <small>Validações nas últimas 4 semanas</small>
     </div>;
   }
@@ -82,6 +83,9 @@ export function MetricVisual({ kind, value, data, availableHours }: {
       {vertices.map(({ x, y }, index) => <path key={index} d={"M80 36L" + x + " " + y} stroke="currentColor" opacity=".16" />)}
       <polygon points={polygon} fill="currentColor" fillOpacity=".28" stroke="currentColor" strokeWidth="2" />
     </svg>
+    {areas.length > 0 && <div className="metric-radar-legend">{areas.map((area, index) =>
+      <span key={area}>{area} <b>{Math.round(ratios[index] * 100)}%</b></span>
+    )}</div>}
     <small>Validação por área</small>
   </div>;
 }
