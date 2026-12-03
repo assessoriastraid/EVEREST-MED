@@ -69,7 +69,7 @@ export function MockDashboard({ data, today }: { data: StudyData; today: string 
   }));
   const records = [...assessments, ...legacy]
     .map((row) => ({ ...row, day: normalizeDay(row.date) }))
-    .filter((row) => row.day <= ordinal(today) && Number.isFinite(row.score));
+    .filter((row) => row.day <= ordinal(today) && Number.isFinite(row.score) && row.score > 0);
   const units = [...new Set(records.map((item) => item.unit))];
   const unit = units.find((item) => item === chosenUnit) ?? units.find((item) => item === data.targetUnit) ?? units[0] ?? "";
   const grades = records.filter((item) => item.unit === unit).sort((a, b) => a.day - b.day);

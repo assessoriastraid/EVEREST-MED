@@ -76,41 +76,19 @@ export function Assessments({
   return (
     <section className="v1-panel">
       <span className="section-eyebrow">EVERESTY · MEDICINA</span>
-      <h1>Metas e avaliações</h1>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          const f = new FormData(e.currentTarget);
-          update((c) => ({
-            ...c,
-            targetScore: Number(f.get("score")),
-            targetUnit: String(f.get("unit")).trim(),
-          }));
-        }}
-      >
-        <h2>Meta da jornada</h2>
-        <label>
-          Meta
-          <input
-            name="score"
-            required
-            type="number"
-            min=".01"
-            step="any"
-            defaultValue={data.targetScore}
-          />
-        </label>
-        <label>
-          Unidade
-          <input
-            name="unit"
-            required
-            defaultValue={data.targetUnit}
-            placeholder="Pontos ENEM"
-          />
-        </label>
-        <button>Salvar meta</button>
-      </form>
+      <h1>Desempenho e Evolução</h1>
+      <div className="assessment-summary" aria-label="Desempenho em relação às metas">
+        <div><span>Simulados</span><strong>{data.assessments?.length ?? 0}{data.examGoals?.mockCount != null ? ` / ${data.examGoals.mockCount}` : ""}</strong></div>
+        <div><span>Melhor nota geral</span><strong>{data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)).toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong></div>
+        {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
+          const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
+          const best = results.length ? Math.max(...results.map((item) => item.correct)) : null;
+          const target = data.examGoals?.areaCorrect?.[area];
+          const scores = results.map((item) => item.score).filter((value): value is number => value != null);
+          const scoreTarget = data.examGoals?.areaScores?.[area];
+          return <div key={area}><span>{area}</span><strong>{best ?? "—"}{target != null ? ` / ${target}` : ""} <small>acertos</small></strong><span>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</span></div>;
+        })}
+      </div>
       <AssessmentForm data={data} update={update} />
       {data.mockTests.map((x) => (
         <p key={x.id}>

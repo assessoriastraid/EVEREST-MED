@@ -203,7 +203,7 @@ export function indicators(data: StudyData, today = dateKey()) {
   ).length;
   const weeks = time && time.week > 0 ? time.minutes / time.week : 0;
   const assessment = data.assessments
-    ?.filter((a) => a.unit === data.targetUnit && a.date <= today)
+    ?.filter((a) => a.unit === data.targetUnit && a.date <= today && a.score > 0)
     .sort((a, b) => b.date.localeCompare(a.date))[0];
   const essay = essayPerformance(data, today);
   const essayUnit = /\bredacao\b/.test(normalizeEssayText(data.targetUnit ?? ""));

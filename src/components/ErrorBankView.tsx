@@ -43,6 +43,7 @@ export function ErrorBankView({
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("Todas");
   const [status, setStatus] = useState("all");
+  const [origin, setOrigin] = useState("all");
   const [form, setForm] = useState<ErrorEntry | null>(null);
   const [flashOnly, setFlashOnly] = useState(false),
     [selected, setSelected] = useState<string[]>([]),
@@ -50,6 +51,7 @@ export function ErrorBankView({
   const filtered = errors.filter(
     (e) =>
       (!flashOnly || e.flashcard) &&
+      (origin === "all" || (origin === "mock" ? !!e.assessmentId : !e.assessmentId)) &&
       (category === "Todas" || e.category === category) &&
       (status === "all" ||
         (status === "resolved" ? e.resolved : !e.resolved)) &&
@@ -147,6 +149,7 @@ export function ErrorBankView({
         </div>
       </section>
       <section className="filter-grid surface-panel workbench-light">
+        <label>Origem<select value={origin} onChange={(event) => setOrigin(event.target.value)}><option value="all">Todos os erros</option><option value="pillars">Erros dos pilares</option><option value="mock">Erros dos simulados</option></select></label>
         <label>
           Buscar
           <input

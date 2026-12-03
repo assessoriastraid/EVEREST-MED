@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowUpRight, Copy, FileText, FolderOpen, Pencil, Plus, Settings2, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Archive, ArrowUpRight, Copy, FileText, FolderOpen, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
@@ -63,26 +63,6 @@ function EssayConfiguration({ initial, drive, categories, onSave }: {
     <label>Link da pasta principal do Google Drive
       <input type="url" value={address} placeholder="https://drive.google.com/drive/folders/…" onChange={(event) => setAddress(event.target.value)} />
     </label>
-    <fieldset className="essay-fields"><legend>Metas da jornada</legend>
-      {([["target", "Meta de pontuação", 1000], ["weekly", "Redações por semana", 100], ["monthly", "Redações por mês", 1000]] as const)
-        .map(([key, label, max]) => <label key={key}>{label}
-          <input type="number" min={1} max={max} step={1} value={settings[key] ?? ""} onChange={(event) =>
-            setSettings({ ...settings, [key]: event.target.value === "" ? undefined : Number(event.target.value) })} />
-        </label>)}
-    </fieldset>
-    <details>
-      <summary>Metas específicas por competência</summary>
-      <div className="essay-fields">
-        {competencies.map((item, index) => <label key={item.title}>C{index + 1} · {item.title}
-          <input type="number" min={0} max={200} step={1} placeholder={settings.target == null ? undefined : String(settings.target / 5)}
-            value={settings.competenceTargets?.[index] ?? ""} onChange={(event) => setSettings({
-              ...settings, competenceTargets: competencies.map((_, i) => i === index
-                ? event.target.value === "" ? null : Number(event.target.value) : settings.competenceTargets?.[i] ?? null),
-            })} />
-        </label>)}
-      </div>
-      <p className="essay-muted">Campos vazios usam um quinto da meta geral, quando definida.</p>
-    </details>
     <details className="essay-category-settings">
       <summary>Gerenciar categorias de erro</summary>
       <div className="essay-actions"><label>Nova categoria<input value={newLabel} onChange={(event) => setNewLabel(event.target.value)} onKeyDown={(event) => {
@@ -134,6 +114,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const [message, setMessage] = useState("");
   const [modalMessage, setModalMessage] = useState("");
   const [period, setPeriod] = useState("all");
+  const [origin, setOrigin] = useState("all");
   const [from, setFrom] = useState(today);
   const [to, setTo] = useState(today);
   const [filter, setFilter] = useState<EssayFilter>(emptyEssayFilter);
@@ -146,7 +127,8 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const categories = useMemo(() => essayCategoryList(settings, records), [data.essaySettings, records]);
   const range = essayRange(period, today, from, to);
   const earlierRange = previousEssayRange(range, period);
-  const scope = onlyTests && testRecords.length ? testRecords : records;
+  const scope = (onlyTests && testRecords.length ? testRecords : records).filter((row) =>
+    origin === "all" || (origin === "mock" ? !!row.assessmentId : !row.assessmentId));
   const visible = filterEssays(scope, filter, range);
   const stats = essayStats(visible, categories);
   const diagnosis = filter.category || filter.part || filter.competence
@@ -295,7 +277,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
 
   function changeFilter(patch: Partial<EssayFilter>) { setFilter({ ...filter, ...patch }); setPage(0); }
   const countCards = [
-    ["Realizadas", visible.length], ["Corrigidas", stats.corrected.length], ["Aguardando correção", visible.length - stats.corrected.length],
+    ["Realizadas", visible.length], ["Meta de redações", settings.count], ["Corrigidas", stats.corrected.length], ["Aguardando correção", visible.length - stats.corrected.length],
     ["Média geral", stats.average], ["Maior nota", stats.best], ["Última nota", stats.latest], ["Meta de pontuação", settings.target],
     ["Distância até a meta", settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null],
   ] as const;
@@ -306,7 +288,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <div className="essay-actions">
         <button className="button-primary" type="button" onClick={() => start()}><Plus size={18} /> Nova redação</button>
         {folder ? <a className="button-secondary essay-drive" href={folder} target="_blank" rel="noopener noreferrer"><FolderOpen size={17} /> Acessar Drive</a>
-          : <button type="button" className="button-secondary" onClick={() => setSettingsOpen(true)}><FolderOpen size={17} /> Acessar Drive</button>}
+          : <button type="button" className="button-secondary" onClick={() => setMessage("Configure a pasta em Usuário > Metas > Drive e categorias das redações.")}><FolderOpen size={17} /> Acessar Drive</button>}
         <button className="button-secondary" type="button" disabled={!folder} onClick={() => void copy(folder, "link")}><Copy size={17} /> Copiar link do Drive</button>
       </div>
     </header>
@@ -324,9 +306,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <button className="button-secondary" type="button" onClick={() => setEditorOpen(true)}>Retomar rascunho</button>
     </div>}
     <section className="essay-section" aria-labelledby="essay-indicators">
-      <div className="essay-panel-head"><h2 id="essay-indicators">Indicadores gerais</h2>
-        <button className="button-secondary" type="button" onClick={() => setSettingsOpen(true)}><Settings2 size={17} /> Metas, Drive e categorias</button>
-      </div>
+      <div className="essay-panel-head"><h2 id="essay-indicators">Indicadores gerais</h2></div>
       <dl className="essay-metrics">{countCards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{fmt(value)}</dd></div>)}</dl>
       {(settings.weekly != null || settings.monthly != null) && <p className="essay-muted">
         {settings.weekly != null && `Meta semanal · ${settings.weekly}`}{settings.weekly != null && settings.monthly != null && "  /  "}
@@ -337,6 +317,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
 
     <section className="essay-panel essay-filters" aria-label="Filtros da central">
       <div className="essay-fields">
+        <label>Origem<select value={origin} onChange={(event) => { setOrigin(event.target.value); setPage(0); }}><option value="all">Todas as redações</option><option value="independent">Redações independentes</option><option value="mock">Redações dos simulados</option></select></label>
         <label>Pesquisar<input type="search" placeholder="Tema ou número" value={filter.query} onChange={(event) => changeFilter({ query: event.target.value })} /></label>
         <label>Período<select value={period} onChange={(event) => { setPeriod(event.target.value); setPage(0); }}>
           {rangeOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
@@ -389,7 +370,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
           return <li key={row.id}>
             <input type="checkbox" aria-label={`Selecionar ${essayLabel(row)}`} checked={selectedIds.includes(row.id)}
               onChange={(event) => setSelectedIds(event.target.checked ? [...selectedIds, row.id] : selectedIds.filter((id) => id !== row.id))} />
-            <div><span>{essayLabel(row)} · {displayDate(row.date)}</span><strong>{row.theme}</strong></div>
+            <div><span>{essayLabel(row)} · {displayDate(row.date)} · {row.assessmentId ? `Simulado: ${data.assessments?.find((entry) => entry.id === row.assessmentId)?.name ?? "prova registrada"}` : "Independente"}</span><strong>{row.theme}</strong></div>
             <div className="essay-row-status" data-corrected={score != null}><strong>{score == null ? "—" : `${fmt(score)} pts`}</strong><span>{score == null ? "Aguardando correção" : "Corrigida"}</span></div>
             <div className="essay-actions">
               <button className="button-secondary" type="button" onClick={() => setView(row)}>Abrir <ArrowUpRight size={15} /></button>
