@@ -74,9 +74,8 @@ export function Assessments({
   update: Update;
 }) {
   return (
-    <section className="v1-panel">
-      <span className="section-eyebrow">EVERESTY · MEDICINA</span>
-      <h1>Desempenho e Evolução</h1>
+    <div className="assessment-page">
+      <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
         <div><span>Simulados</span><strong>{data.assessments?.length ?? 0}{data.examGoals?.mockCount != null ? ` / ${data.examGoals.mockCount}` : ""}</strong></div>
         <div><span>Melhor nota geral</span><strong>{data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)).toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong></div>
@@ -90,12 +89,10 @@ export function Assessments({
         })}
       </div>
       <AssessmentForm data={data} update={update} />
-      {data.mockTests.map((x) => (
-        <p key={x.id}>
-          {x.date} · {x.title}
-        </p>
-      ))}
-    </section>
+      {data.mockTests.length > 0 && <section className="assessment-history assessment-legacy"><h2>Registros anteriores</h2>
+        {data.mockTests.map((x) => <div className="assessment-record" key={x.id}><strong>{x.title}</strong><span>{displayDate(x.date)}</span></div>)}
+      </section>}
+    </div>
   );
 }
 export function Reviews({ data, update }: { data: StudyData; update: Update }) {

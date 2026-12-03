@@ -1,4 +1,5 @@
 import type { EssayDraft } from "../types";
+import type { Plan } from "./journey";
 import { dateKey, displayDate, parseStudyDate } from "./dates";
 
 export const essayScores = [0, 40, 80, 120, 160, 200];
@@ -59,6 +60,25 @@ export type EssaySettings = {
   nextNumber?: number;
   categories?: EssayCategory[];
 };
+
+export function plannedEssayCount(plan: Plan | undefined, settings: EssaySettings | undefined): number | null {
+  if (!plan?.start || !plan.end || plan.end < plan.start) return null;
+  const weekly = settings?.weekly;
+  const monthly = settings?.monthly;
+  if (weekly == null && monthly == null) return null;
+  const selectedDays = plan.minutes.filter((minutes) => minutes > 0).length;
+  if (!selectedDays) return 0;
+  const start = Date.parse(`${plan.start}T00:00:00Z`);
+  const end = Date.parse(`${plan.end}T00:00:00Z`);
+  if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
+  const span = Math.floor((end - start) / 86_400_000) + 1;
+  let availableDays = Math.floor(span / 7) * selectedDays;
+  for (let index = 0; index < span % 7; index += 1) {
+    if (plan.minutes[new Date(start + index * 86_400_000).getUTCDay()] > 0) availableDays += 1;
+  }
+  const weeks = availableDays / selectedDays;
+  return Math.ceil(weeks * (weekly ?? monthly! * 12 / 52));
+}
 
 const body: EssayPart[] = ["d1", "d2"];
 const category = (id: string, label: string, competences: number[], parts: EssayPart[] = []): EssayCategory =>

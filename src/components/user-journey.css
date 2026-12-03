@@ -27,9 +27,8 @@
 .user-goals-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .user-goals-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--journey-line); border-radius: 12px; background: linear-gradient(135deg, #1b171d, #101013); }
 .user-goals-area strong { grid-column: 1 / -1; padding-left: 10px; border-left: 2px solid var(--journey-red); color: #fff; font-size: .95rem; }
-.user-goals-extra { display: grid; gap: 10px; padding-top: 12px; }
-.user-goals-category { display: flex; gap: 8px; min-width: 0; }
-.user-goals-category input { flex: 1; }
+.user-goals-total { display: flex; align-items: center; min-height: 46px; padding: 8px 12px; border: 1px solid #ff243978; border-radius: 8px; background: linear-gradient(110deg, #ad0c2a55, #161014); color: #fff; font-size: 1.35rem; font-weight: 720; font-variant-numeric: tabular-nums; }
+.user-goals-help { color: var(--journey-muted); font-size: .8rem; line-height: 1.5; }
 
 .user-journey :is(h2, p, dl, figure) { margin: 0; }
 .user-journey h2 { color: #fff; font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
@@ -80,9 +79,7 @@
 .study-shell .user-journey-day[aria-pressed="true"] { border-color: #ff243990; background: #c6102726; }
 .user-journey-day[aria-pressed="true"] small { color: #fff; }
 .user-journey-duration { margin-top: 12px; }
-.user-journey-input-unit { position: relative; width: min(100%, 130px); }
-.study-shell .page-content .user-journey-input-unit input { padding-inline-end: 44px; }
-.user-journey-input-unit > span { position: absolute; inset-inline-end: 11px; inset-block-start: 13px; color: var(--journey-muted); pointer-events: none; }
+.user-journey-duration > input[type="time"] { width: min(100%, 170px) !important; }
 .user-journey-duration > small, .user-journey-empty { color: var(--journey-muted); font-size: .79rem; line-height: 1.45; }
 .user-journey-error { color: #ff8c97; font-size: .86rem; }
 .user-journey-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 12px; border-top: 1px solid var(--journey-line); }

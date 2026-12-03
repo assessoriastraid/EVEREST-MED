@@ -11,7 +11,6 @@ import { Protocol } from "./components/Protocol";
 import { clearPacInput, savedPacInput } from "./components/PacStageForm";
 import { Overview } from "./components/AscentOverview";
 import { CalendarPlanner } from "./components/CalendarPlanner";
-import { EssayModuleSettings } from "./components/EssayModuleSettings";
 import { requestedEssayDrive, requestedEssaySamples } from "./utils/essays";
 import {
   Assessments,
@@ -370,7 +369,7 @@ function StudyWorkspace({
                     {calendarDaysLeft === null ? (
                       <span>Defina a data da prova</span>
                     ) : (
-                      <><span>Faltam</span><strong>{calendarDaysLeft}</strong><small>dias até a prova</small></>
+                      <><span>CONTAGEM REGRESSIVA</span><strong>{calendarDaysLeft} <small>dias</small></strong><small>até a prova · {data.plan?.end ? new Date(`${data.plan.end}T12:00:00`).toLocaleDateString("pt-BR") : ""}</small></>
                     )}
                   </div>
                   <button
@@ -446,7 +445,6 @@ function StudyWorkspace({
             {activeTab === "user" && (
               <>
                 <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} update={update} />
-                {access.owner && <EssayModuleSettings journeyId={journeyId} objective={objective} enabled={access.essays} refresh={access.refresh} />}
               </>
             )}
             {activeTab === "pillars" && (

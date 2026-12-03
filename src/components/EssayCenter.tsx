@@ -1,11 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowUpRight, Copy, FileText, FolderOpen, Pencil, Plus, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Archive, ArrowUpRight, Copy, FileText, FolderOpen, Pencil, Plus, Settings2, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import {
   competencies, driveFolder, emptyEssayFilter, essayCategoryList, essayLabel, essayParts, essayRange, essayReport, essayStats, essayRecordText,
-  essayTotal, filterEssays, formatEssayNumber as fmt, matchesEssayError, normalizeEssayText, numberedEssays, partKeys, previousEssayRange, requestedEssayDrive, requestedEssaySamples,
+  essayTotal, filterEssays, formatEssayNumber as fmt, matchesEssayError, normalizeEssayText, numberedEssays, partKeys, plannedEssayCount, previousEssayRange, requestedEssayDrive, requestedEssaySamples,
   type EssayCategory, type EssayFilter, type EssaySettings, type NumberedEssay,
 } from "../utils/essays";
 import { Modal } from "./ui/WorkspaceUI";
@@ -277,7 +277,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
 
   function changeFilter(patch: Partial<EssayFilter>) { setFilter({ ...filter, ...patch }); setPage(0); }
   const countCards = [
-    ["Realizadas", visible.length], ["Meta de redações", settings.count], ["Corrigidas", stats.corrected.length], ["Aguardando correção", visible.length - stats.corrected.length],
+    ["Realizadas", visible.length], ["Meta de redações", plannedEssayCount(data.plan, settings) ?? settings.count], ["Corrigidas", stats.corrected.length], ["Aguardando correção", visible.length - stats.corrected.length],
     ["Média geral", stats.average], ["Maior nota", stats.best], ["Última nota", stats.latest], ["Meta de pontuação", settings.target],
     ["Distância até a meta", settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null],
   ] as const;
@@ -288,8 +288,9 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <div className="essay-actions">
         <button className="button-primary" type="button" onClick={() => start()}><Plus size={18} /> Nova redação</button>
         {folder ? <a className="button-secondary essay-drive" href={folder} target="_blank" rel="noopener noreferrer"><FolderOpen size={17} /> Acessar Drive</a>
-          : <button type="button" className="button-secondary" onClick={() => setMessage("Configure a pasta em Usuário > Metas > Drive e categorias das redações.")}><FolderOpen size={17} /> Acessar Drive</button>}
+          : <button type="button" className="button-secondary" onClick={() => setSettingsOpen(true)}><FolderOpen size={17} /> Acessar Drive</button>}
         <button className="button-secondary" type="button" disabled={!folder} onClick={() => void copy(folder, "link")}><Copy size={17} /> Copiar link do Drive</button>
+        <button className="button-secondary" type="button" onClick={() => setSettingsOpen(true)}><Settings2 size={17} /> Drive e categorias</button>
       </div>
     </header>
     {!!testRecords.length && <div className="essay-panel-head essay-panel">
