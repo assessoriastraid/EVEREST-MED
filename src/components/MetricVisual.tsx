@@ -15,8 +15,10 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     const max = Math.max(1, value ?? 0, availableHours ?? 0);
     return <div className="metric-chart metric-bars" role="img"
       aria-label={value === null ? "Carga estimada ainda indisponível" : "Carga estimada " + Math.round(value) + " horas, disponíveis " + Math.round(availableHours ?? 0) + " horas"}>
-      <span>Carga estimada <i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%" }} /></span>
-      <span>Horas disponíveis <i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span>
+      <span><span>Carga estimada <b>{value === null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h"}</b></span>
+        <i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%" }} /></span>
+      <span><span>Horas disponíveis <b>{availableHours === null ? "—" : Math.round(availableHours).toLocaleString("pt-BR") + " h"}</b></span>
+        <i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span>
     </div>;
   }
   if (kind === "IDV") {
