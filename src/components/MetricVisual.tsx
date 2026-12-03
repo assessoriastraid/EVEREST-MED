@@ -13,12 +13,14 @@ export function MetricVisual({ kind, value, data, availableHours }: {
 }) {
   if (kind === "MA") {
     const max = Math.max(1, value ?? 0, availableHours ?? 0);
+    const availablePosition = availableHours === null ? null : Math.min(100, availableHours / max * 100);
     return <div className="metric-chart metric-bars" role="img"
-      aria-label={value === null ? "Carga estimada ainda indisponível" : "Carga estimada " + Math.round(value) + " horas, disponíveis " + Math.round(availableHours ?? 0) + " horas"}>
+      aria-label={value === null ? "Carga estimada ainda indisponível" : "Carga estimada " + Math.round(value) + " horas; limite de " + Math.round(availableHours ?? 0) + " horas disponíveis"}>
       <span><span>Carga estimada <b>{value === null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h"}</b></span>
-        <i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%", minWidth: value && value > 0 ? 4 : 0 }} /></span>
+        <span className="metric-bar-track"><i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%", minWidth: value && value > 0 ? 4 : 0 }} />{availablePosition !== null && <em className="metric-goal-tick" style={{ left: availablePosition + "%" }} />}</span></span>
       <span><span>Horas disponíveis <b>{availableHours === null ? "—" : Math.round(availableHours).toLocaleString("pt-BR") + " h"}</b></span>
-        <i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span>
+        <span className="metric-bar-track"><i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span></span>
+      <small className="metric-goal-note">{availableHours === null ? "Defina sua disponibilidade no plano" : `Limite do plano · ${Math.round(availableHours).toLocaleString("pt-BR")} h`}</small>
     </div>;
   }
   if (kind === "IDV") {
@@ -27,6 +29,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
       aria-label={value === null ? "Sem avaliação registrada para comparar à meta" : Math.round(value) + " por cento da meta de desempenho"}>
       <div className="metric-target-track"><i style={{ width: percent + "%" }} /><span /></div>
       <div className="metric-scale"><small>0%</small><small>{data.targetScore ? "Meta · 100%" : "Defina uma meta"}</small></div>
+      {data.targetScore != null && <small className="metric-goal-note">Meta definida · {data.targetScore.toLocaleString("pt-BR")} pontos</small>}
     </div>;
   }
   if (kind === "IVT") {
@@ -37,8 +40,9 @@ export function MetricVisual({ kind, value, data, availableHours }: {
         <path d="M15 72 A65 65 0 0 1 145 72" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round" opacity=".18" />
         <path d="M15 72 A65 65 0 0 1 145 72" fill="none" stroke="currentColor" strokeWidth="8" strokeLinecap="round"
           pathLength="100" strokeDasharray={percent + " 100"} />
+        <circle className="metric-arc-goal" cx="145" cy="72" r="6" />
       </svg>
-      <small>{value !== null && value > 100 ? "Acima da referência de 100%" : "Referência · 100%"}</small>
+      <small className="metric-goal-note">Meta · 100% de viabilidade {value !== null && value > 100 ? "(superada)" : ""}</small>
     </div>;
   }
   if (kind === "RDA") {
@@ -49,17 +53,20 @@ export function MetricVisual({ kind, value, data, availableHours }: {
       if (!session.interrupted && session.passedValidation && Number.isFinite(age) && age >= 0 && age < 28)
         counts[3 - Math.floor(age / 7)]++;
     }
-    const peak = Math.max(1, ...counts);
+    const peak = Math.max(1, ...counts, value ?? 0);
+    const targetY = value != null && value > 0 ? 48 - value / peak * 35 : null;
     const points = counts.map((count, index) => (8 + index * 48) + "," + (48 - count / peak * 35)).join(" ");
     return <div className="metric-chart metric-line" role="img"
-      aria-label={"Conteúdos validados nas últimas quatro semanas: " + counts.join(", ")}>
+      aria-label={"Conteúdos validados nas últimas quatro semanas: " + counts.join(", ") + (value != null ? "; meta semanal de " + value.toFixed(1) : "")}>
       <svg viewBox="0 0 160 54" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 48H160" stroke="currentColor" opacity=".2" />
+        {targetY !== null && <path className="metric-line-goal" d={`M0 ${targetY}H160`} />}
         <polyline points={points} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
         {counts.map((count, index) => <circle key={index} cx={8 + index * 48} cy={48 - count / peak * 35} r="3" fill="currentColor" />)}
       </svg>
       <div className="metric-scale"><small>Há 4 semanas</small><small>Esta semana</small></div>
       <small>Validações nas últimas 4 semanas</small>
+      <small className="metric-goal-note">{value != null ? `Linha pontilhada · ritmo necessário ${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/sem` : "Ritmo necessário aparece após definir o plano"}</small>
     </div>;
   }
   const evidence = masteryEvidence(data);
@@ -72,7 +79,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     <p>{value === null ? "Adicione conteúdos para acompanhar a preparação." : value === 0 ? "Primeira validação ainda não registrada" : "Progresso dos conteúdos validados"}</p>
     <div className="metric-ipc-total" role="img" aria-label={value === null ? "Índice indisponível" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " de 200 pontos"}>
       <i style={{ width: Math.min(100, Math.max(0, (value ?? 0) / 2)) + "%" }} />
-      <span>0</span><span>200</span>
+      <em className="metric-goal-tick" /><span>0</span><span>Meta · 200</span>
     </div>
     <div className="metric-area-list">
       {areas.map((area, index) => <div key={area} className="metric-area-row">
