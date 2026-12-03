@@ -10,6 +10,7 @@ import type { SubjectInfo } from "../data/subjectPillarsData";
 import { SUBJECTS_PILLARS_DATA } from "../data/subjectPillarsData";
 import { defaultWeeklySchedule } from "../utils/initialStudyData";
 import { restoreMedicine } from "../utils/restoreMedicine";
+import { createTestJourneyData } from "../utils/testJourney";
 import { applyStudyPlan, newStudyPlan, type Plan } from "../utils/journey";
 import { applyPacAction, type PacAction, type ProtocolDraft } from "../utils/pac";
 import type { Achievement } from "../utils/achievements";
@@ -39,6 +40,8 @@ export type Reward = {
   claimedAt?: string;
 };
 export type StudyData = {
+  testSourceId?: string;
+  testGeneratedAt?: string;
   plan?: import("../utils/journey").Plan;
   planHistory?: { until: string; plan: import("../utils/journey").Plan }[];
   moods?: Record<string, number>;
@@ -595,6 +598,26 @@ export function useStudyData() {
       everests: [...current.everests, { id, objective, data }],
     });
   };
+  const createTestEverest = (sourceId: string) => {
+    const current = latest.current;
+    const source = current?.everests.find((item) => item.id === sourceId);
+    if (!current || !source || source.data.testSourceId) return;
+    const existing = current.everests.find((item) => item.data.testSourceId === sourceId);
+    if (existing) {
+      selectEverest(existing.id);
+      return;
+    }
+    const id = crypto.randomUUID();
+    commit({
+      ...current,
+      activeId: id,
+      everests: [...current.everests, {
+        id,
+        objective: `${source.objective} · TESTE (40 DIAS)`,
+        data: createTestJourneyData(source.data, sourceId),
+      }],
+    });
+  };
   const completeEverestSetup = (
     id: string,
     objective: string,
@@ -740,6 +763,7 @@ export function useStudyData() {
     },
     selectEverest,
     createEverest,
+    createTestEverest,
     completeEverestSetup,
     editEverestSetup,
     saveJourneyProfile,
