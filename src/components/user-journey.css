@@ -20,9 +20,13 @@
   border-radius: 18px;
   background: linear-gradient(147deg, #1b1a1f, #111114 67%);
 }
-.user-goals-area { display: grid; gap: 8px; min-width: 0; padding: 14px; border: 1px solid #ffffff24; border-radius: 12px; background: #ffffff08; }
-.user-goals-area strong { color: #fff; }
-.user-goals > p { color: #b9b4bd; }
+.user-goals { background: radial-gradient(ellipse at 100% 0%, #e5052129, transparent 56%), #111115; }
+.user-goals-heading { display: grid; gap: 7px; padding-bottom: 4px; }
+.user-goals-heading .section-eyebrow { color: #ff5265; font-size: .7rem; font-weight: 700; letter-spacing: .14em; }
+.user-goals-heading p { color: var(--journey-muted); font-size: .88rem; }
+.user-goals-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.user-goals-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--journey-line); border-radius: 12px; background: linear-gradient(135deg, #1b171d, #101013); }
+.user-goals-area strong { grid-column: 1 / -1; padding-left: 10px; border-left: 2px solid var(--journey-red); color: #fff; font-size: .95rem; }
 .user-goals-extra { display: grid; gap: 10px; padding-top: 12px; }
 .user-goals-category { display: flex; gap: 8px; min-width: 0; }
 .user-goals-category input { flex: 1; }
@@ -51,6 +55,10 @@
   font: inherit;
   font-size: 1rem;
 }
+.study-shell .page-content .user-goals :is(input, select):focus-visible { border-color: var(--journey-red); outline: 2px solid #ff24393d; outline-offset: 1px; }
+.user-goals summary { padding: 12px 14px; border: 1px solid var(--journey-line); border-radius: 10px; background: #ffffff08; color: #fff; cursor: pointer; font-weight: 620; }
+.user-goals details[open] summary { border-color: #ff243978; background: #99102628; }
+.user-goals details > .user-journey-fields { padding-top: 13px; }
 .study-shell .page-content .user-journey-form input[type="date"] { -webkit-appearance: none; appearance: none; }
 .user-journey-form input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: start; }
 
@@ -98,12 +106,13 @@
 .user-journey-pace div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
 .user-journey-pace dd { margin: 0; color: #f3eff3; font-size: .8rem; font-weight: 630; }
 
-@container user-journey (min-width: 900px) {
-  .user-journey { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+@container user-journey (max-width: 900px) {
+  .user-goals-areas { grid-template-columns: minmax(0, 1fr); }
 }
 
 @container user-journey (max-width: 430px) {
   .user-journey-fields { grid-template-columns: minmax(0, 1fr); }
+  .user-goals-area { grid-template-columns: minmax(0, 1fr); }
   .user-journey-days { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .user-journey-actions button { flex: 1 1 100%; }
 }

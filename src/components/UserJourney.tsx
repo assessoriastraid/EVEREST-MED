@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { CalendarDays, Clock3, Save, Target } from "lucide-react";
+import { CalendarDays, Clock3, FileText, Save, Target, Trophy } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
@@ -224,17 +224,18 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
           },
         }));
       }}>
-        <h2>Metas</h2>
-        <p>Defina aqui as metas usadas nas redações e nos simulados.</p>
-        <div className="user-journey-fields">
+        <div className="user-goals-heading"><span className="section-eyebrow">EVOLUÇÃO DA JORNADA</span><h2>Metas</h2><p>Seus objetivos alimentam os indicadores de redações e simulados.</p></div>
+        <fieldset><legend><FileText size={17} aria-hidden="true" /> Redações</legend><div className="user-journey-fields">
           <label>Quantidade total de redações<input name="essayCount" type="number" min="0" defaultValue={data.essaySettings?.count ?? ""} /></label>
           <label>Redações por semana<input name="essayWeekly" type="number" min="0" max="100" defaultValue={data.essaySettings?.weekly ?? ""} /></label>
           <label>Redações por mês<input name="essayMonthly" type="number" min="0" max="1000" defaultValue={data.essaySettings?.monthly ?? ""} /></label>
           <label>Nota desejada na redação<input name="essayScore" type="number" min="0" max="1000" defaultValue={data.essaySettings?.target ?? ""} /></label>
+        </div></fieldset>
+        <fieldset><legend><Trophy size={17} aria-hidden="true" /> Simulados e ENEM</legend><div className="user-journey-fields">
           <label>Quantidade de simulados<input name="mockCount" type="number" min="0" defaultValue={data.examGoals?.mockCount ?? ""} /></label>
           <label>Nota geral no ENEM<input name="overallScore" type="number" min="0" max="1000" step="any" defaultValue={data.targetScore ?? ""} /></label>
-        </div>
-        <fieldset><legend>Metas por área</legend><div className="user-journey-fields">
+        </div></fieldset>
+        <fieldset><legend><Target size={17} aria-hidden="true" /> Metas por área</legend><div className="user-goals-areas">
           {examAreas.map((area) => <div className="user-goals-area" key={area}>
             <strong>{area}</strong>
             <label>Nota desejada<input name={`score:${area}`} type="number" min="0" max="1000" step="any" defaultValue={data.examGoals?.areaScores?.[area] ?? ""} /></label>
