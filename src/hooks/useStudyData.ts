@@ -50,7 +50,7 @@ export type StudyData = {
   reviewMinutes?: number;
   targetScore?: number;
   targetUnit?: string;
-  examGoals?: { mockCount?: number; areaScores?: Record<string, number>; areaCorrect?: Record<string, number> };
+  examGoals?: { mockCount?: number; mockWeekly?: number; mockMonthly?: number; areaScores?: Record<string, number>; areaCorrect?: Record<string, number> };
   assessments?: import("../components/AssessmentForm").Assessment[];
   activities?: {
     id: string;

@@ -7,6 +7,7 @@ import { dateKey, displayDate } from "../utils/dates";
 import { capacity, indicators, newStudyPlan, ordinal, plannedHoursSeries, sameStudyPlan, weekdays, type Plan } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 import { competencies, plannedEssayCount } from "../utils/essays";
+import { essayCompetencyTargets, estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
 import "./user-journey.css";
 
 const weekOrder = [1, 2, 3, 4, 5, 6, 0];
@@ -107,11 +108,19 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
   const [daily, setDaily] = useState(() => timeValue(Number(minimum(savedPlan))));
   const [essayWeekly, setEssayWeekly] = useState(data.essaySettings?.weekly?.toString() ?? "");
   const [essayMonthly, setEssayMonthly] = useState(data.essaySettings?.monthly?.toString() ?? "");
+  const [mockWeekly, setMockWeekly] = useState(data.examGoals?.mockWeekly?.toString() ?? "");
+  const [mockMonthly, setMockMonthly] = useState(data.examGoals?.mockMonthly?.toString() ?? "");
+  const [overallScore, setOverallScore] = useState(data.targetScore?.toString() ?? "");
+  const [essayScore, setEssayScore] = useState(data.essaySettings?.target?.toString() ?? "");
   const [error, setError] = useState("");
   const planChanged = !sameStudyPlan(savedPlan, plan);
   const dirty = planChanged || draftName.trim() !== name || draftObjective.trim() !== objective;
   const activeDays = plan.minutes.filter(Boolean).length;
   const essayTotal = plannedEssayCount(plan, { weekly: essayWeekly === "" ? undefined : Number(essayWeekly), monthly: essayMonthly === "" ? undefined : Number(essayMonthly) });
+  const mockTotal = plannedEssayCount(plan, { weekly: mockWeekly === "" ? undefined : Number(mockWeekly), monthly: mockMonthly === "" ? undefined : Number(mockMonthly) });
+  const areaTarget = examAreaTarget(overallScore === "" ? undefined : Number(overallScore), essayScore === "" ? undefined : Number(essayScore));
+  const correctEstimate = estimatedAreaCorrect(areaTarget);
+  const competenceTargets = essayCompetencyTargets(essayScore === "" ? undefined : Number(essayScore));
 
   function patchPlan(patch: Partial<Plan>) {
     setError("");
@@ -200,44 +209,52 @@ export function UserJourney({ name = "", objective, data, onSave, update }: {
         const optional = (key: string) => fields.get(key) === "" ? undefined : Number(fields.get(key));
         update((current) => ({
           ...current,
-          targetScore: optional("overallScore"),
+          targetScore: overallScore === "" ? undefined : Number(overallScore),
           targetUnit: "Pontos ENEM",
           essaySettings: {
             ...current.essaySettings,
             weekly: optional("essayWeekly"),
             monthly: optional("essayMonthly"),
             count: essayTotal ?? undefined,
-            target: optional("essayScore"),
-            competenceTargets: competencies.map((_, index) => optional(`competence:${index}`) ?? null),
+            target: essayScore === "" ? undefined : Number(essayScore),
+            competenceTargets: competenceTargets ?? competencies.map(() => null),
           },
           examGoals: {
-            mockCount: optional("mockCount"),
-            areaScores: Object.fromEntries(examAreas.map((area) => [area, optional(`score:${area}`)]).filter(([, value]) => value !== undefined)),
-            areaCorrect: Object.fromEntries(examAreas.map((area) => [area, optional(`correct:${area}`)]).filter(([, value]) => value !== undefined)),
+            mockCount: mockTotal ?? undefined,
+            mockWeekly: optional("mockWeekly"),
+            mockMonthly: optional("mockMonthly"),
+            areaScores: areaTarget == null ? {} : Object.fromEntries(examAreas.map((area) => [area, areaTarget])),
+            areaCorrect: correctEstimate == null ? {} : Object.fromEntries(examAreas.map((area) => [area, correctEstimate])),
           },
         }));
       }}>
         <div className="user-goals-heading"><span className="section-eyebrow">EVOLUÇÃO DA JORNADA</span><h2>Metas</h2><p>Seus objetivos alimentam os indicadores de redações e simulados.</p></div>
-        <fieldset><legend><Trophy size={17} aria-hidden="true" /> Simulados e ENEM</legend><div className="user-journey-fields">
-          <label>Quantidade de simulados<input name="mockCount" type="number" min="0" defaultValue={data.examGoals?.mockCount ?? ""} /></label>
-          <label>Nota geral no ENEM<input name="overallScore" type="number" min="0" max="1000" step="any" defaultValue={data.targetScore ?? ""} /></label>
-        </div></fieldset>
-        <fieldset><legend><FileText size={17} aria-hidden="true" /> Redações</legend><div className="user-journey-fields">
-          <label>Quantidade total no período<output className="user-goals-total" aria-live="polite">{essayTotal ?? "—"}</output></label>
-          <label>Redações por semana<input name="essayWeekly" type="number" min="0" max="100" value={essayWeekly} onChange={(event) => setEssayWeekly(event.target.value)} /></label>
-          <label>Redações por mês<input name="essayMonthly" type="number" min="0" max="1000" value={essayMonthly} onChange={(event) => setEssayMonthly(event.target.value)} /></label>
-          <label>Nota desejada na redação<input name="essayScore" type="number" min="0" max="1000" defaultValue={data.essaySettings?.target ?? ""} /></label>
-        </div><p className="user-goals-help">Total calculado pelo período, dias disponíveis e meta semanal. Se a meta semanal estiver vazia, usamos a meta mensal.</p></fieldset>
+        <fieldset><legend><Trophy size={17} aria-hidden="true" /> Simulados e ENEM</legend><div className="user-goals-program">
+          <div className="user-goals-total-card"><span>Total de simulados no período</span><output aria-live="polite">{mockTotal ?? "—"}</output><small>Calculado pelo seu plano</small></div>
+          <div className="user-goals-controls">
+            <label>Simulados por semana<input name="mockWeekly" type="number" min="0" max="100" value={mockWeekly} onChange={(event) => setMockWeekly(event.target.value)} /></label>
+            <label>Simulados por mês<input name="mockMonthly" type="number" min="0" max="1000" value={mockMonthly} onChange={(event) => setMockMonthly(event.target.value)} /></label>
+            <label>Nota geral desejada<input name="overallScore" type="number" min="0" max="1000" step="any" value={overallScore} onChange={(event) => setOverallScore(event.target.value)} /></label>
+          </div>
+        </div><p className="user-goals-help">O total considera o período, os dias disponíveis e a meta semanal; quando ela está vazia, usa a meta mensal.</p></fieldset>
         <fieldset><legend><Target size={17} aria-hidden="true" /> Metas por área</legend><div className="user-goals-areas">
           {examAreas.map((area) => <div className="user-goals-area" key={area}>
             <strong>{area}</strong>
-            <label>Nota desejada<input name={`score:${area}`} type="number" min="0" max="1000" step="any" defaultValue={data.examGoals?.areaScores?.[area] ?? ""} /></label>
-            <label>Acertos desejados (de 45)<input name={`correct:${area}`} type="number" min="0" max="45" defaultValue={data.examGoals?.areaCorrect?.[area] ?? ""} /></label>
+            <div><span>Meta de nota</span><output>{areaTarget ?? "—"}</output></div>
+            <div><span>Acertos estimados</span><output>{correctEstimate == null ? "—" : `${correctEstimate} de 45`}</output></div>
           </div>)}
-        </div></fieldset>
-        <fieldset><legend><Target size={17} aria-hidden="true" /> Notas por competência da redação</legend><div className="user-journey-fields">
-          {competencies.map((item, index) => <label key={item.title}>C{index + 1} · {item.title}<input name={`competence:${index}`} type="number" min="0" max="200" defaultValue={data.essaySettings?.competenceTargets?.[index] ?? ""} /></label>)}
-        </div></fieldset>
+        </div><p className="user-goals-help">A meta por área considera a média das quatro áreas e da redação. Os acertos são uma estimativa: a TRI não permite converter nota em um mínimo exato.</p></fieldset>
+        <fieldset><legend><FileText size={17} aria-hidden="true" /> Redações</legend><div className="user-goals-program">
+          <div className="user-goals-total-card"><span>Total de redações no período</span><output aria-live="polite">{essayTotal ?? "—"}</output><small>Calculado pelo seu plano</small></div>
+          <div className="user-goals-controls">
+            <label>Redações por semana<input name="essayWeekly" type="number" min="0" max="100" value={essayWeekly} onChange={(event) => setEssayWeekly(event.target.value)} /></label>
+            <label>Redações por mês<input name="essayMonthly" type="number" min="0" max="1000" value={essayMonthly} onChange={(event) => setEssayMonthly(event.target.value)} /></label>
+            <label>Nota desejada na redação<input name="essayScore" type="number" min="0" max="1000" value={essayScore} onChange={(event) => setEssayScore(event.target.value)} /></label>
+          </div>
+        </div><p className="user-goals-help">O total considera o período, os dias disponíveis e a meta semanal; quando ela está vazia, usa a meta mensal.</p></fieldset>
+        <fieldset><legend><Target size={17} aria-hidden="true" /> Notas por competência da redação</legend><div className="user-goals-competencies">
+          {competencies.map((item, index) => <div key={item.title}><span>C{index + 1} · {item.title}</span><output>{competenceTargets?.[index] ?? "—"}</output></div>)}
+        </div><p className="user-goals-help">A meta é distribuída em pontuações possíveis de 40 pontos por competência.</p></fieldset>
         <div className="user-journey-actions"><button className="button-primary" type="submit"><Save size={17} /> Salvar metas</button></div>
       </form>
       <JourneyProjection plan={plan} data={data} today={today} />
