@@ -39,6 +39,7 @@
 .user-goals-competencies { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
 .user-goals-competencies > div { padding: 14px; border: 1px solid var(--journey-line); border-radius: 11px; background: #ffffff08; }
 .user-goals-help { color: var(--journey-muted); font-size: .8rem; line-height: 1.5; }
+.user-goals-notice { flex: 1 1 220px; align-self: center; color: #ffd6dc; font-size: .85rem; }
 
 .user-journey :is(h2, p, dl, figure) { margin: 0; }
 .user-journey h2 { color: #fff; font-size: clamp(1.3rem, 2.5vw, 1.75rem); }
