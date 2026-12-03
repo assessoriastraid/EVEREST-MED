@@ -17,11 +17,14 @@ export function MockAnalytics({ data }: { data: StudyData }) {
     ] })),
   ].filter((entry) => entry.date).sort((a, b) => a.date.localeCompare(b.date));
   const goal = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
-  const start = data.plan?.start || records[0]?.date || dateKey();
-  const end = data.plan?.end && data.plan.end > start ? data.plan.end : dateKey() > start ? dateKey() : start;
-  const dates = [...new Set([start, ...records.map((record) => record.date), end])].sort();
+  const today = dateKey();
+  const start = [data.plan?.start, records[0]?.date, today].filter((day): day is string => Boolean(day)).sort()[0];
+  // The history ends at the latest recorded result (or today), never at the future exam date.
+  const dates = [...new Set([start, ...records.map((record) => record.date), today])].sort();
   if (dates.length === 1) dates.push(dates[0]);
   const progress = dates.map((day) => ({ day, total: records.filter((record) => record.date <= day).length }));
+  // Keep the history readable while the final goal is still far away. The bar above shows goal progress.
+  const chartMaximum = Math.max(2, Math.ceil(records.length * 1.2), goal != null && goal <= records.length + 2 ? goal : 0);
   const byArea = areas.map((area) => ({
     area: area === "Ciências da Natureza" ? "Natureza" : area === "Ciências Humanas" ? "Humanas" : area,
     acertos: Math.max(0, ...records.flatMap((record) => record.areas?.filter((item) => item.name === area).map((item) => item.correct) ?? [])),
@@ -32,7 +35,7 @@ export function MockAnalytics({ data }: { data: StudyData }) {
     <section className="assessment-chart-card"><header><div><span className="section-eyebrow">HISTÓRICO DA JORNADA</span><h3>Evolução dos simulados</h3></div><strong>{records.length}{goal != null ? ` / ${goal}` : ""}</strong></header>
       <div className="assessment-progress" role="progressbar" aria-valuenow={records.length} aria-valuemin={0} aria-valuemax={goal || Math.max(1, records.length)}><i style={{ width: `${percentage}%` }} /></div>
       <div className="assessment-chart-frame"><ResponsiveContainer width="100%" height="100%" minWidth={0}>
-        <AreaChart data={progress} margin={{ top: 18, right: 16, bottom: 2, left: 0 }}><defs><linearGradient id="mock-progress-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff3048" stopOpacity={.4}/><stop offset="1" stopColor="#ff3048" stopOpacity={.02}/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#c7c1c8", fontSize: 11 }} minTickGap={22}/><YAxis allowDecimals={false} domain={[0, Math.max(1, goal ?? records.length)]} width={30} tick={{ fill: "#c7c1c8", fontSize: 11 }}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [value, "Simulados realizados"]}/>{goal != null && <ReferenceLine y={goal} stroke="#e5c7ce" strokeDasharray="5 5"/>}<Area dataKey="total" type="stepAfter" stroke="#ff3048" strokeWidth={3} fill="url(#mock-progress-fill)" isAnimationActive={false} dot={{ r: 3 }}/></AreaChart>
+        <AreaChart data={progress} margin={{ top: 18, right: 16, bottom: 2, left: 0 }}><defs><linearGradient id="mock-progress-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff3048" stopOpacity={.4}/><stop offset="1" stopColor="#ff3048" stopOpacity={.02}/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#c7c1c8", fontSize: 11 }} minTickGap={22}/><YAxis allowDecimals={false} domain={[0, chartMaximum]} width={30} tick={{ fill: "#c7c1c8", fontSize: 11 }}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [value, "Simulados realizados"]}/>{goal != null && goal <= chartMaximum && <ReferenceLine y={goal} stroke="#e5c7ce" strokeDasharray="5 5"/>}<Area dataKey="total" type="stepAfter" stroke="#ff3048" strokeWidth={3} fill="url(#mock-progress-fill)" isAnimationActive={false} dot={{ r: 3 }}/></AreaChart>
       </ResponsiveContainer></div>
     </section>
     <section className="assessment-chart-card"><header><div><span className="section-eyebrow">DESEMPENHO POR ÁREA</span><h3>Acertos e metas</h3></div><strong>45 <small>questões por área</small></strong></header>
