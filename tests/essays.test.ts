@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   defaultEssayCategories, driveFolder, emptyEssayFilter, essayCategoryList, essayPerformance, essayProduction, essayRange,
-  essayReport, essayStats, essayTotal, filterEssays, numberedEssays, previousEssayRange, type EssayRecord,
+  essayReport, essayStats, essayTotal, filterEssays, numberedEssays, plannedEssayCount, previousEssayRange, type EssayRecord,
 } from "../src/utils/essays";
 import { indicators } from "../src/utils/journey";
 import type { StudyData } from "../src/hooks/useStudyData";
@@ -10,6 +10,13 @@ import { addEssayTestRecords, removeEssayTestRecords } from "../src/utils/essayT
 
 const record = (id: string, date: string, scores: number[] | null): EssayRecord => ({
   id, date, theme: "Educação digital", scores, feedback: ["Norma-padrão", "", "", "", ""], notes: "",
+});
+
+test("meta total de redações acompanha período e dias disponíveis", () => {
+  const plan = { start: "2026-12-07", end: "2026-12-20", mode: "prova" as const, minutes: [0, 300, 0, 0, 0, 0, 0] };
+  assert.equal(plannedEssayCount(plan, { weekly: 2 }), 4);
+  assert.equal(plannedEssayCount({ ...plan, end: "2026-12-13" }, { weekly: 2 }), 2);
+  assert.equal(plannedEssayCount({ ...plan, minutes: Array(7).fill(0) }, { weekly: 2 }), 0);
 });
 
 test("redações mantêm números contínuos, compatibilidade antiga e status sem nota zero fictícia", () => {
