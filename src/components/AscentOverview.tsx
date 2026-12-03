@@ -119,6 +119,7 @@ export function Overview({
     a = attendance(data),
     checked = data.attendanceHistory[today] === "present";
   const [mood, setMood] = useState(data.moods?.[today] ?? 3);
+  const moodConfirmed = data.moods?.[today] === mood;
   const daysLeft = data.plan
     ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
     : null;
@@ -167,7 +168,6 @@ export function Overview({
           <small>{data.plan ? displayDate(data.plan.end) : "Defina o prazo no calendário"}</small>
         </div>
       </header>
-      <Metrics data={data} />
       <section className="v1-panel frequency-command" style={visualStyle}>
         <div className="frequency-section-heading">
           <div>
@@ -223,10 +223,19 @@ export function Overview({
             aria-label={`Estado atual: ${moodOptions[mood - 1]?.label}`}
             onChange={(event) => setMood(Number(event.target.value))}
           />
-          <output>{moodOptions[mood - 1]?.label}</output>
+          <div className="mood-confirm-row">
+            <output>{moodOptions[mood - 1]?.label}</output>
+            <button type="button" className="mood-confirm-button" disabled={moodConfirmed} onClick={() =>
+              update((current) => ({ ...current, moods: { ...current.moods, [today]: mood } }))
+            }>
+              <CheckCircle2 size={17} aria-hidden="true" />
+              {moodConfirmed ? "Estado mental confirmado" : "Confirmar estado mental"}
+            </button>
+          </div>
         </fieldset>
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
+      <Metrics data={data} />
     </div>
   );
 }
