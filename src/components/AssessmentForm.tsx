@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { ArrowLeft, ArrowRight, Check, ClipboardCheck, Minus, NotebookPen, X } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { ErrorEntry } from "../types";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
-import { competencies, essayCategoryList, essayReport, essayTotal, numberedEssays, plannedEssayCount, type NumberedEssay } from "../utils/essays";
+import { competencies, essayCategoryList, essayReport, essayTotal, numberedEssays, type NumberedEssay } from "../utils/essays";
 import { blankPacQuestions, pacOutcomeLabels, pacOutcomes, pacQuestionTotals, pacReasons, type PacQuestionItem } from "../utils/pacQuestions";
 import { PacReasonRail } from "./PacReasonRail";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
@@ -24,24 +25,28 @@ const secondAreas = ["Ciências da Natureza", "Matemática"];
 const areasFor = (day: Assessment["day"]) => day === "first" ? firstAreas : day === "second" ? secondAreas : [...firstAreas, ...secondAreas];
 const newArea = (name: string): AssessmentArea => ({ name, total: 45, correct: 0, omitted: 45, questions: blankPacQuestions(45) });
 const scoreText = (value?: number) => value == null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
+const outcomeIcons = { correct: Check, wrong: X, blank: Minus };
 
 export function AssessmentForm({ data, update }: { data: StudyData; update: Update }) {
   const fresh = (): Assessment => ({ id: crypto.randomUUID(), name: "", source: "", date: dateKey(), score: 0, unit: "Pontos ENEM", day: "first", type: "Simulado", origin: "Correção externa", areas: firstAreas.map(newArea) });
   const [r, set] = useState<Assessment>(fresh);
   const [activeArea, setActiveArea] = useState(firstAreas[0]);
   const [selected, setSelected] = useState(0);
+  const [noteQuestion, setNoteQuestion] = useState<string | null>(null);
   const [error, setError] = useState("");
   const [essayDraft, setEssayDraft] = useState<EssayEditorDraft>();
+  const [pendingEssay, setPendingEssay] = useState<NumberedEssay | null>(null);
   const [report, setReport] = useState("");
   const essays = numberedEssays(data.essays);
-  const mockTarget = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
   const patch = (part: Partial<Assessment>) => set((current) => ({ ...current, ...part }));
   const area = r.areas?.find((item) => item.name === activeArea);
   const items = area?.questions;
   const item = items?.[selected];
   const totals = items ? pacQuestionTotals(items) : undefined;
+  const activePendingEssay = pendingEssay?.assessmentId === r.id ? pendingEssay : null;
   function changeDay(day: Assessment["day"]) {
     patch({ day, areas: areasFor(day).map((name) => r.areas?.find((item) => item.name === name) ?? newArea(name)), essayId: day === "second" ? undefined : r.essayId });
+    if (day === "second") setPendingEssay(null);
     setActiveArea(areasFor(day)[0]); setSelected(0);
   }
   function changeItem(part: Partial<PacQuestionItem>) {
@@ -56,7 +61,7 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
     } : entry) });
   }
   function openEssay(assessment: Assessment) {
-    const existing = essays.find((entry) => entry.assessmentId === assessment.id || entry.id === assessment.essayId);
+    const existing = pendingEssay?.assessmentId === assessment.id ? pendingEssay : essays.find((entry) => entry.assessmentId === assessment.id || entry.id === assessment.essayId);
     const row: NumberedEssay = existing ? { ...existing, assessmentId: assessment.id } : {
       id: `simulado:${assessment.id}:redacao`, number: Math.max(data.essaySettings?.nextNumber ?? 1, ...essays.map((entry) => entry.number + 1)),
       assessmentId: assessment.id, date: assessment.date, theme: "", scores: null,
@@ -86,15 +91,19 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
       return {
         ...current,
         assessments: [next, ...(current.assessments ?? []).filter((entry) => entry.id !== next.id)],
+        ...(activePendingEssay ? {
+          essays: [{ ...activePendingEssay, assessmentId: next.id, date: next.date, savedAt: new Date().toISOString() }, ...(current.essays ?? []).filter((essay) => essay.id !== activePendingEssay.id && essay.assessmentId !== next.id)],
+          essaySettings: { ...current.essaySettings, nextNumber: Math.max(current.essaySettings?.nextNumber ?? 1, activePendingEssay.number + 1) },
+        } : {}),
         errorBank: [...entries.map((entry) => ({ ...entry, ...(() => {
           const prior = oldById.get(entry.id);
           return prior ? { category: prior.category, causeAnalysis: prior.causeAnalysis || entry.causeAnalysis, correctionAction: prior.correctionAction, resolved: prior.resolved, flashcard: prior.flashcard } : {};
         })() })), ...current.errorBank.filter((entry) => entry.assessmentId !== next.id)],
       };
     });
-    set(fresh()); setActiveArea(firstAreas[0]); setSelected(0); setError("");
+    set(fresh()); setActiveArea(firstAreas[0]); setSelected(0); setPendingEssay(null); setError("");
   }
-  return <div className="assessment-workspace">
+  return <div className="assessment-workspace pac-board">
     <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); saveAssessment(); }}>
       <h2>{data.assessments?.some((entry) => entry.id === r.id) ? "Editar simulado" : "Registrar simulado"}</h2>
       <div className="assessment-fields">
@@ -106,11 +115,12 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
         </select></label>
       </div>
       <p className="assessment-hint">Registre cada questão com os mesmos critérios da Ascensão Cognitiva. Questões em branco sem motivo informado ficam fora do Banco de Erros.</p>
+      {r.day !== "second" && <div className="assessment-essay-entry"><div><strong>Redação do primeiro dia</strong><p>Use o mesmo registro de Redações: tema, C1–C5, diagnóstico e critérios de correção.</p>{activePendingEssay && <small>Redação pronta para salvar com este simulado · {essayTotal(activePendingEssay) ?? "Aguardando correção"} pontos</small>}</div><button type="button" className="button-secondary" onClick={() => openEssay(r)}>{activePendingEssay || r.essayId ? "Editar redação" : "Registrar redação"}</button></div>}
       <div className="assessment-area-tabs" role="tablist" aria-label="Áreas do ENEM">
         {r.areas?.map((entry) => <button type="button" role="tab" aria-selected={activeArea === entry.name} key={entry.name} onClick={() => { setActiveArea(entry.name); setSelected(0); }}>{entry.name}</button>)}
       </div>
-      {area && <section className="assessment-area" key={area.name}>
-        <header><h3>{area.name}</h3><div className="assessment-totals"><span>{area.correct} acertos</span><span>{area.total - area.correct - area.omitted} erros</span><span>{area.omitted} em branco</span></div></header>
+      {area && <section className="assessment-area pac-log" key={area.name}>
+        <header className="pac-log-heading"><div><h3><ClipboardCheck size={18} aria-hidden="true" /> Registro de {area.name}</h3><p><strong>{area.total - area.omitted}/{area.total}</strong> respondidas</p></div><div className="pac-question-summary" aria-label="Resumo das respostas"><span data-outcome="correct"><Check size={14} /> {area.correct} acertos</span><span data-outcome="wrong"><X size={14} /> {area.total - area.correct - area.omitted} erros</span><span data-outcome="blank"><Minus size={14} /> {area.omitted} em branco</span></div></header>
         <div className="assessment-fields">
           <label>Nota obtida (quando disponível)<input type="number" min="0" max="1000" step="any" value={area.score ?? ""} onChange={(event) => patch({ areas: r.areas?.map((entry) => entry.name === area.name ? { ...entry, score: event.target.value === "" ? undefined : Number(event.target.value) } : entry) })} /></label>
           <div className="assessment-target">Meta · {scoreText(data.examGoals?.areaScores?.[area.name])} pontos · {scoreText(data.examGoals?.areaCorrect?.[area.name])} acertos</div>
@@ -120,20 +130,17 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
           <p className="assessment-hint">Registro anterior mantido. Os totais continuam editáveis.</p>
         </div>}
         {items && item && totals && <>
-          <div className="assessment-question-grid" role="group" aria-label={`Questões de ${area.name}`}>
-            {items.map((question, index) => <button type="button" key={index} aria-pressed={selected === index} data-outcome={question.outcome} onClick={() => setSelected(index)}>{String(index + 1).padStart(2, "0")}</button>)}
+          <div className="assessment-question-grid pac-question-grid" role="group" aria-label={`Questões de ${area.name}`}>
+            {items.map((question, index) => { const Icon = outcomeIcons[question.outcome]; return <button type="button" key={index} aria-pressed={selected === index} data-outcome={question.outcome} onClick={() => setSelected(index)}><span>{String(index + 1).padStart(2, "0")}</span><Icon size={13} aria-hidden="true" /></button>; })}
           </div>
-          <div className="assessment-question-editor">
-            <h4>Questão {String(selected + 1).padStart(2, "0")}</h4>
-            <div className="assessment-outcomes" role="group" aria-label="Resultado da questão">
-              {pacOutcomes.map((outcome) => <button type="button" key={outcome} aria-pressed={item.outcome === outcome} data-outcome={outcome} onClick={() => changeItem({ outcome, reason: undefined, saveToBank: undefined })}>{pacOutcomeLabels[outcome]}</button>)}
+          <div className="assessment-question-editor pac-question-editor">
+            <div className="pac-question-editor-head"><h4>Questão {String(selected + 1).padStart(2, "0")}</h4><div className="pac-question-nav"><button type="button" className="pac-question-arrow" disabled={selected === 0} aria-label="Questão anterior" onClick={() => setSelected(selected - 1)}><ArrowLeft size={17} /></button><button type="button" className="pac-question-arrow" disabled={selected === items.length - 1} aria-label="Próxima questão" onClick={() => setSelected(selected + 1)}><ArrowRight size={17} /></button></div></div>
+            <div className="pac-question-fields"><div className="pac-outcome-picker" role="group" aria-label="Resultado da questão">
+              {pacOutcomes.map((outcome) => { const Icon = outcomeIcons[outcome]; return <button type="button" key={outcome} aria-pressed={item.outcome === outcome} data-outcome={outcome} onClick={() => { changeItem({ outcome, reason: undefined, saveToBank: undefined, observation: outcome === "correct" ? undefined : item.observation }); setNoteQuestion(null); }}><Icon size={15} /> {pacOutcomeLabels[outcome]}</button>; })}
             </div>
-            <p id="pac-reason-label">{item.outcome === "correct" ? "Por que acertou?" : item.outcome === "wrong" ? "Por que errou?" : "Por que ficou em branco?"}</p>
-            <p id="pac-reason-help" className="assessment-hint">Toque no motivo correspondente.</p>
-            <PacReasonRail key={`${area.name}:${selected}:${item.outcome}`} options={pacReasons[item.outcome]} value={item.reason} onSelect={(reason) => changeItem({ reason })} />
-            <label>Observação para revisão<textarea rows={2} value={item.observation ?? ""} onChange={(event) => changeItem({ observation: event.target.value })} /></label>
-            {item.outcome === "correct" && <label className="assessment-check"><input type="checkbox" checked={!!item.saveToBank} onChange={(event) => changeItem({ saveToBank: event.target.checked })} /> Guardar acerto para revisão</label>}
-            <div className="assessment-question-nav"><button type="button" disabled={selected === 0} onClick={() => setSelected(selected - 1)}>Anterior</button><button type="button" disabled={selected === items.length - 1} onClick={() => setSelected(selected + 1)}>Próxima</button></div>
+            <div className="pac-question-reasons" data-outcome={item.outcome}><div className="pac-reason-heading"><p className="pac-field-label" id="pac-reason-label">{item.outcome === "correct" ? "Por que acertou?" : item.outcome === "wrong" ? "Por que errou?" : "Por que ficou em branco?"}</p><p className="pac-log-hint" id="pac-reason-help">Toque num ponto ou arraste pela linha.</p></div><PacReasonRail key={`${area.name}:${selected}:${item.outcome}`} options={pacReasons[item.outcome]} value={item.reason} onSelect={(reason) => changeItem({ reason })} /></div>
+            <div className="pac-question-notes">{item.outcome === "correct" ? <label className="pac-check"><input type="checkbox" checked={!!item.saveToBank} onChange={(event) => changeItem({ saveToBank: event.target.checked })} /> Guardar este acerto para revisão no Banco de Erros</label> : <><div className="pac-note-actions"><button type="button" className="pac-tool" onClick={() => setNoteQuestion(noteQuestion === `${activeArea}:${selected}` ? null : `${activeArea}:${selected}`)}><NotebookPen size={16} /> {item.observation?.trim() ? "Editar observação" : "Adicionar observação"}</button><p className="pac-log-hint">Você pode registrar depois no Banco de Erros.</p></div>{noteQuestion === `${activeArea}:${selected}` && <label>Observação para revisão<textarea rows={2} value={item.observation ?? ""} onChange={(event) => changeItem({ observation: event.target.value })} /></label>}</>}</div>
+            </div>
           </div>
         </>}
       </section>}
@@ -146,8 +153,7 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
       {error && <p role="alert">{error}</p>}
       <div className="assessment-actions"><button className="button-primary" type="submit">Salvar simulado</button>{data.assessments?.some((entry) => entry.id === r.id) && <button type="button" className="button-secondary" onClick={() => { set(fresh()); setActiveArea(firstAreas[0]); }}>Cancelar edição</button>}</div>
     </form>
-    <section className="assessment-history"><h2>Histórico de simulados</h2>
-      <p>{data.assessments?.length ?? 0}{mockTarget != null ? ` de ${mockTarget}` : ""} registrados</p>
+    {(data.assessments?.length ?? 0) > 0 && <section className="assessment-history"><h2>Provas registradas</h2>
       {(data.assessments ?? []).map((entry) => {
         const essay = essays.find((row) => row.assessmentId === entry.id || row.id === entry.essayId);
         return <article key={entry.id} className="assessment-record">
@@ -160,10 +166,16 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
           </div>
         </article>;
       })}
-    </section>
+    </section>}
     {essayDraft && <Modal title="Redação do simulado" onClose={() => setEssayDraft(undefined)} className="essay-modal">
       <EssayEditor draft={essayDraft} categories={essayCategoryList(data.essaySettings ?? {}, essays)} onChange={setEssayDraft} onSave={(essay) => {
         const assessmentId = essay.assessmentId ?? essay.id.split(":")[1];
+        if (!data.assessments?.some((entry) => entry.id === assessmentId)) {
+          setPendingEssay(essay);
+          patch({ essayId: essay.id });
+          setEssayDraft(undefined);
+          return;
+        }
         update((current) => ({ ...current,
           essays: [{ ...essay, assessmentId, savedAt: new Date().toISOString() }, ...(current.essays ?? []).filter((row) => row.id !== essay.id && row.assessmentId !== assessmentId)],
           assessments: current.assessments?.map((row) => row.id === assessmentId ? { ...row, essayId: essay.id } : row),
