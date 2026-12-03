@@ -96,6 +96,7 @@ function AppContent({
     setDraft,
     selectEverest,
     createEverest,
+    createTestEverest,
     completeEverestSetup,
     editEverestSetup,
     saveJourneyProfile,
@@ -175,6 +176,10 @@ function AppContent({
             if (account.draftEverestId)
               completeEverestSetup(account.draftEverestId, ...args);
             else createEverest(...args);
+            setChoosing(false);
+          }}
+          onCreateTest={(id) => {
+            createTestEverest(id);
             setChoosing(false);
           }}
           onEdit={(id) => editEverestSetup(id)}

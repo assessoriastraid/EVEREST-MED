@@ -1,6 +1,6 @@
 import { Brand } from "./Brand";
 import { useState } from "react";
-import { ArrowUpRight, LogOut, Mountain, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, FlaskConical, LogOut, Mountain, Plus, Trash2 } from "lucide-react";
 import {
   capacity,
   indicators,
@@ -20,6 +20,7 @@ type Props = {
   onDraft: (d: Draft | undefined) => void;
   onSelect: (id: string) => void;
   onCreate: (objective: string, plan: Plan, name: string) => void;
+  onCreateTest: (id: string) => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onBackup: () => void;
@@ -33,6 +34,7 @@ export function JourneyPortal({
   onDraft,
   onSelect,
   onCreate,
+  onCreateTest,
   onEdit,
   onDelete,
   onBackup,
@@ -289,6 +291,7 @@ export function JourneyPortal({
               <ul className="summit-grid">
                 {journeys.map((j) => {
                   const m = indicators(j.data);
+                  const existingTest = journeys.some((entry) => entry.data.testSourceId === j.id);
                   return (
                     <li key={j.id}>
                       <button
@@ -311,6 +314,11 @@ export function JourneyPortal({
                         </small>
                       </button>
                       <div className="summit-card-actions">
+                        {!j.data.testSourceId && (
+                          <button type="button" className="summit-test" onClick={() => onCreateTest(j.id)}>
+                            <FlaskConical size={15} aria-hidden="true" /> {existingTest ? "Abrir teste de 40 dias" : "Criar teste de 40 dias"}
+                          </button>
+                        )}
                         <button
                           type="button"
                           className="summit-edit"

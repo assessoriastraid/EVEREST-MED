@@ -2509,8 +2509,11 @@ body { background: var(--k-bg); }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  flex-wrap: wrap;
+  gap: 8px 12px;
 }
+.everest-portal .summit-test { display: inline-flex; align-items: center; gap: 6px; min-height: 34px; padding: 6px 10px; border: 1px solid rgba(237,28,46,.42); border-radius: 9px; background: rgba(237,28,46,.1); color: #f2c8ce; font-size: 12px; font-weight: 650; cursor: pointer; }
+.everest-portal .summit-test:hover, .everest-portal .summit-test:focus-visible { border-color: #ff5265; background: rgba(237,28,46,.2); color: #fff; }
 
 .everest-portal .summit-edit {
   justify-self: start;
@@ -2533,6 +2536,7 @@ body { background: var(--k-bg); }
 
 .everest-portal .summit-delete {
   display: grid;
+  margin-left: auto;
   place-items: center;
   width: 34px;
   height: 34px;
