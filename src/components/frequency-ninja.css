@@ -10,7 +10,7 @@
 .lunar-bolt { opacity: .9; }
 @media (prefers-reduced-motion: no-preference) {
   .lunar-lids {
-    transform-origin: 131px 146px;
+    transform-origin: 131px 131px;
     animation: lunar-blink 5.1s ease-in-out infinite;
   }
   .lunar-bolt {
