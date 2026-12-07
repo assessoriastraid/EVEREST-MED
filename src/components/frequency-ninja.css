@@ -1,34 +1,41 @@
-.study-shell .lunar-portrait {
+.study-shell .ink-ninja {
   display: block;
-  align-self: center;
-  justify-self: center;
+  place-self: center;
   width: min(100%, 292px);
   min-width: 0;
   height: auto;
   aspect-ratio: 1;
 }
-.lunar-bolt { opacity: .9; }
+.ink-ninja-eyes { fill: #ff5360; }
+.lunar-bolt { opacity: .85; }
+
 @media (prefers-reduced-motion: no-preference) {
-  .lunar-lids {
-    transform-origin: 131px 131px;
-    animation: lunar-blink 5.1s ease-in-out infinite;
+  .ink-ninja-eyes {
+    transform-origin: 160px 104px;
+    animation: ink-ninja-blink 3.8s ease-in-out infinite;
   }
-  .lunar-bolt {
-    animation: lunar-discharge 3.6s linear infinite;
-    filter: drop-shadow(0 0 2px #f13450);
+  .ink-ninja-ties {
+    transform-origin: 118px 91px;
+    animation: ink-ninja-breeze 3s ease-in-out infinite alternate;
   }
-  .lunar-echo { animation-delay: -.22s; }
+  .lunar-bolt { animation: ink-ninja-spark 3.8s linear infinite; }
+  .lunar-echo { animation-delay: .08s; }
 }
-@keyframes lunar-blink {
-  0%, 70%, 75%, 100% { transform: scaleY(1); }
-  72% { transform: scaleY(.05); }
+@keyframes ink-ninja-blink {
+  0%, 50%, 100% { transform: scaleY(1); fill: #fff2e9; }
+  53% { transform: scaleY(.035); fill: #fff2e9; }
+  56%, 73% { transform: scaleY(1); fill: #ff3049; }
 }
-@keyframes lunar-discharge {
-  0%, 24%, 100% { opacity: 0; }
-  4% { opacity: .97; }
-  10% { opacity: .4; }
-  14% { opacity: .85; }
+@keyframes ink-ninja-spark {
+  0%, 54%, 75%, 100% { opacity: 0; }
+  59% { opacity: 1; }
+  65% { opacity: .35; }
+  68% { opacity: .8; }
+}
+@keyframes ink-ninja-breeze {
+  from { transform: skewY(-3deg); }
+  to { transform: skewY(4deg); }
 }
 @container overview (max-width: 550px) {
-  .study-shell .lunar-portrait { max-width: 172px; }
+  .study-shell .ink-ninja { max-width: 172px; }
 }
