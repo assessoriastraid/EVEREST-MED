@@ -1,0 +1,82 @@
+.study-shell .evolving-ninja {
+  display: block;
+  align-self: center;
+  justify-self: center;
+  width: min(100%, 292px);
+  min-width: 0;
+  height: auto;
+  aspect-ratio: 1;
+  overflow: visible;
+  filter: drop-shadow(0 16px 17px rgba(0, 0, 0, .5));
+}
+
+.evolving-ninja-figure { transform-origin: 160px 275px; }
+.evolving-ninja-head { transform-origin: 160px 111px; }
+.evolving-ninja-eyes { transform-origin: 160px 112px; filter: drop-shadow(0 0 5px #f31d3d); }
+.evolving-ninja-scarf { transform-origin: 190px 154px; }
+.evolving-ninja-cape { transform-origin: 160px 158px; }
+.evolving-ninja-moon { transform-origin: 160px 124px; filter: drop-shadow(0 0 14px rgba(243, 29, 61, .4)); }
+.evolving-ninja-aura { transform-origin: 160px 158px; }
+.evolving-ninja-shadow { transform-origin: 160px 295px; }
+.evolving-ninja-embers path { transform-box: fill-box; transform-origin: center; }
+.evolving-ninja-glint { filter: drop-shadow(0 0 5px #fff); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .evolving-ninja-figure { animation: ninja-breathe 4s ease-in-out infinite; }
+  .evolving-ninja-figure.is-floating { animation: ninja-hover 3.5s ease-in-out infinite; }
+  .evolving-ninja-eyes { animation: ninja-blink 5.8s ease-in-out infinite; }
+  .evolving-ninja-scarf { animation: ninja-scarf-wave 2.8s ease-in-out infinite; }
+  .evolving-ninja-cape { animation: ninja-cape-wave 3.7s ease-in-out infinite; }
+  .evolving-ninja-moon { animation: ninja-moon-breathe 5s ease-in-out infinite; }
+  .evolving-ninja-aura { animation: ninja-aura-pulse 4.2s ease-in-out infinite; }
+  .evolving-ninja[data-level="10"] .evolving-ninja-shadow,
+  .evolving-ninja[data-level="11"] .evolving-ninja-shadow { animation: ninja-shadow 3.5s ease-in-out infinite; }
+  .evolving-ninja-embers path { animation: ninja-ember-rise 3s ease-out infinite; }
+  .evolving-ninja-glint { animation: ninja-blade-glint 4s ease-in-out infinite; }
+}
+
+@keyframes ninja-breathe {
+  0%, 100% { transform: translateY(0) scale(1); }
+  50% { transform: translateY(-3px) scale(1.008); }
+}
+@keyframes ninja-hover {
+  0%, 100% { transform: translateY(2px) rotate(-.5deg); }
+  50% { transform: translateY(-11px) rotate(.5deg); }
+}
+@keyframes ninja-blink {
+  0%, 43%, 48%, 83%, 88%, 100% { transform: scaleY(1); opacity: 1; }
+  45%, 85% { transform: scaleY(.08); opacity: .55; }
+}
+@keyframes ninja-scarf-wave {
+  0%, 100% { transform: rotate(-4deg) skewY(-2deg); }
+  50% { transform: rotate(5deg) skewY(3deg); }
+}
+@keyframes ninja-cape-wave {
+  0%, 100% { transform: skewX(-1deg) scaleX(.98); }
+  50% { transform: skewX(3deg) scaleX(1.02); }
+}
+@keyframes ninja-moon-breathe {
+  0%, 100% { opacity: .82; transform: scale(.98); }
+  50% { opacity: 1; transform: scale(1.025); }
+}
+@keyframes ninja-aura-pulse {
+  0%, 100% { opacity: .42; transform: scale(.96); }
+  50% { opacity: .9; transform: scale(1.03); }
+}
+@keyframes ninja-shadow {
+  0%, 100% { opacity: .7; transform: scale(1); }
+  50% { opacity: .38; transform: scale(.77); }
+}
+@keyframes ninja-ember-rise {
+  0% { opacity: 0; transform: translateY(6px) scale(.7); }
+  25% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-21px) scale(1.15); }
+}
+@keyframes ninja-blade-glint {
+  0%, 73%, 100% { opacity: .18; }
+  78%, 84% { opacity: 1; }
+}
+
+@container overview (max-width: 550px) {
+  .study-shell .evolving-ninja { max-width: 172px; }
+}

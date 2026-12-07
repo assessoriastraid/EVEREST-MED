@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
-import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
+import { FrequencyNinjaIcon } from "./FrequencyNinjaIcon";
 import { MetricVisual } from "./MetricVisual";
 import {
   attendance,
@@ -136,7 +136,7 @@ export function Overview({
           <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
         </div>
         <div className="frequency-hero-visual">
-          <FrequencyFlameIcon level={a.level} />
+          <FrequencyNinjaIcon level={a.level} />
           <div className="frequency-hero-copy">
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
             <strong>NÍVEL {a.level}</strong>
