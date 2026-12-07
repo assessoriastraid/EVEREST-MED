@@ -1,163 +1,103 @@
-import { useId, type CSSProperties, type ReactNode } from "react";
+import { useId } from "react";
 import "./frequency-ninja.css";
 
-const ink = "#0b0b10";
-const edge = "#b8aeb7";
-const red = "#f31d3d";
+const stages = [
+  "Serenidade", "Atenção", "Foco", "Determinação", "Tensão", "Desafio",
+  "Centelha", "Intensidade", "Fúria", "Tempestade", "Ira lunar",
+];
 
-function Pose({ level }: { level: number }) {
-  switch (level) {
-    case 1:
-      return <>
-        <path d="M127 155Q160 142 193 155L205 219Q160 236 115 219Z" fill={ink} stroke={edge} strokeWidth="2" />
-        <path d="M122 211Q91 207 79 232Q68 255 122 259L160 247L198 259Q252 255 241 232Q229 207 198 211L160 229Z" fill={ink} stroke={edge} strokeWidth="2.5" />
-        <path d="M137 173Q141 199 160 209Q179 199 183 173M148 203L160 217L172 203" fill="none" stroke="#efe8e8" strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
-      </>;
-    case 2:
-      return <>
-        <path d="M124 158Q155 141 194 158L210 208L182 225L143 205L116 226L92 219L119 174Z" fill={ink} stroke={edge} strokeWidth="2.5" />
-        <path d="M143 202L108 245L70 250M177 217L219 241L251 242" fill="none" stroke={ink} strokeWidth="26" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M77 251L109 247L144 206M178 216L219 242L248 243" fill="none" stroke={edge} strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M117 175L94 228L75 229M199 177L231 225L248 226" fill="none" stroke={ink} strokeWidth="17" strokeLinecap="round" />
-        <path d="M137 165L178 196" stroke="#f0ecec" strokeWidth="8" />
-      </>;
-    case 3:
-      return <>
-        <path d="M130 151Q162 139 192 153L207 223L184 232L143 226L119 212Z" fill={ink} stroke={edge} strokeWidth="2.5" />
-        <path d="M145 219L102 253L68 254M177 224L207 261L247 261" fill="none" stroke={ink} strokeWidth="29" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M73 255L102 254L144 221M178 225L208 261L245 261" fill="none" stroke={edge} strokeWidth="2.5" strokeLinecap="round" />
-        <path d="M128 166L109 216L91 225M189 166L212 217L223 222" fill="none" stroke={ink} strokeWidth="18" strokeLinecap="round" />
-        <path d="M142 157L179 205" stroke="#f4eeef" strokeWidth="9" />
-      </>;
-    case 6:
-      return <>
-        <path d="M125 150Q155 137 191 149L207 195L184 225L145 217L111 194Z" fill={ink} stroke={edge} strokeWidth="2.5" />
-        <path d="M140 205L84 250L54 258M177 211L218 250L270 240" fill="none" stroke={ink} strokeWidth="25" strokeLinecap="round" />
-        <path d="M58 258L84 251L140 207M177 213L217 251L268 241" fill="none" stroke={edge} strokeWidth="2" strokeLinecap="round" />
-        <path d="M130 162L96 196L71 200M191 163L234 175L255 171" fill="none" stroke={ink} strokeWidth="20" strokeLinecap="round" />
-        <path d="M128 160L184 208" stroke="#f2e9eb" strokeWidth="9" />
-      </>;
-    case 8:
-      return <>
-        <path className="evolving-ninja-cape" d="M134 151Q95 166 44 187L78 188L49 231L97 211L73 257Q116 239 143 211L187 159Z" fill={ink} stroke={edge} strokeWidth="2" />
-        <path d="M130 151Q163 139 193 154L212 211L185 229L144 218L111 211Z" fill={ink} stroke={edge} strokeWidth="2.4" />
-        <path d="M145 211L106 257L73 269M179 219L222 254L255 260" fill="none" stroke={ink} strokeWidth="25" strokeLinecap="round" strokeLinejoin="round" />
-        <path d="M75 270L105 258L145 213M180 220L222 255L255 261" fill="none" stroke={edge} strokeWidth="2.2" strokeLinecap="round" />
-        <path d="M130 168L102 199L76 197M190 168L231 192L254 183" fill="none" stroke={ink} strokeWidth="18" strokeLinecap="round" />
-        <path d="M141 155L187 206" stroke="#f4e9eb" strokeWidth="9" strokeLinecap="round" />
-      </>;
-    case 9:
-      return <>
-        <path className="evolving-ninja-cape" d="M133 152Q92 184 58 218L88 207L62 250L104 224L78 282Q135 262 155 215L189 158Z" fill={ink} stroke={edge} strokeWidth="2" />
-        <path d="M128 151Q160 139 191 152L213 222L193 235L179 205L179 278L153 281L149 226L113 247L102 230L128 199L105 222L91 211L110 166Z" fill={ink} stroke={edge} strokeWidth="2.5" strokeLinejoin="round" />
-        <path d="M153 269L119 286L88 286M176 273L190 288L220 286" fill="none" stroke={ink} strokeWidth="20" strokeLinecap="round" />
-        <path d="M94 287L122 286L152 270M178 274L190 288L219 287" fill="none" stroke={edge} strokeWidth="2" />
-        <path d="M141 155L181 204" stroke="#f4e9eb" strokeWidth="9" strokeLinecap="round" />
-        <path d="M110 208L130 197M176 232L193 228" stroke={red} strokeWidth="3" />
-      </>;
-    case 11:
-      return <>
-        <path className="evolving-ninja-cape" d="M130 153Q89 163 38 204L80 198L47 258L107 222L78 290L146 239L174 239L246 290L215 223L274 259L239 199L282 204Q232 164 191 153Z" fill={ink} stroke={edge} strokeWidth="2" />
-        <path d="M133 153Q160 143 189 153L202 220L179 250L158 226L138 250L116 221Z" fill={ink} stroke={edge} strokeWidth="2.5" />
-        <path d="M141 241L121 276L96 282M177 242L200 275L226 281" fill="none" stroke={ink} strokeWidth="24" strokeLinecap="round" />
-        <path d="M99 282L121 277L142 241M178 242L200 276L224 281" fill="none" stroke={edge} strokeWidth="2" />
-        <path d="M124 171L75 207L57 209M196 171L245 207L264 209" fill="none" stroke={ink} strokeWidth="22" strokeLinecap="round" />
-        <path d="M58 209L75 207L125 172M195 172L245 207L262 209" fill="none" stroke={edge} strokeWidth="2" />
-        <path d="M141 155L180 206" stroke="#fff0f0" strokeWidth="10" strokeLinecap="round" />
-        <path d="M148 225L160 238L172 225" fill="none" stroke={red} strokeWidth="4" />
-      </>;
-    default: {
-      const cloak = level >= 7;
-      const floating = level >= 10;
-      return <>
-        {cloak && <path className="evolving-ninja-cape" d={level >= 10
-          ? "M136 154Q92 179 53 201Q99 197 82 242Q118 218 95 279Q135 262 152 222L182 222Q210 261 268 272Q240 238 269 209Q223 218 187 153Z"
-          : level === 8
-            ? "M133 153Q94 173 58 199L88 195L60 241L107 218L83 271Q130 252 148 213L190 169Z"
-            : "M135 151Q99 171 75 208L101 202L77 252L117 228L98 272Q143 257 159 213L186 160Z"}
-          fill={ink} stroke={edge} strokeWidth="2" />}
-        <path d={floating
-          ? "M128 152Q160 139 191 152L214 223L198 248L184 208L189 273L165 282L157 235L145 281L120 274L130 204L113 247L93 225L107 171Z"
-          : "M128 153Q160 140 191 153L212 222L192 237L183 202L187 278L166 283L158 230L147 284L125 282L132 202L113 236L93 227L105 169Z"}
-          fill={ink} stroke={edge} strokeWidth="2.3" strokeLinejoin="round" />
-        <path d="M141 157L183 209" fill="none" stroke="#f4e9eb" strokeWidth="10" strokeLinecap="round" />
-        {level >= 7 && <path d="M107 169L135 198M191 172L213 201" stroke="#f5eaed" strokeWidth="2.2" opacity=".55" />}
-        {level >= 9 && <path d="M113 227L133 219M185 220L205 229" stroke={red} strokeWidth="3" strokeLinecap="round" />}
-      </>;
-    }
-  }
-}
-
-function Sword({ second = false, level }: { second?: boolean; level: number }) {
-  const handle = second ? "M94 183L88 164" : level === 9 ? "M206 178L220 200" : level === 6 ? "M205 194L220 177" : "M205 170L218 151";
-  const blade = second ? "M88 164L53 67L62 62L99 157Z" : level === 9
-    ? "M220 200L268 289L277 284L230 192Z" : level === 6
-      ? "M220 177L284 95L275 89L211 167Z" : "M218 151L260 66L251 61L208 142Z";
-  return <g className="evolving-ninja-sword">
-    <path d={blade} fill="#d8d1d6" stroke="#fff" strokeWidth="1.3" strokeLinejoin="round" />
-    <path d={handle} stroke="#f31d3d" strokeWidth="9" strokeLinecap="round" />
-    <path d={second ? "M78 159L102 151" : level === 9 ? "M209 202L233 190" : level === 6 ? "M210 165L224 178" : "M206 141L222 156"} stroke="#eee7eb" strokeWidth="5" strokeLinecap="round" />
-    {level >= 9 && <path className="evolving-ninja-glint" d={second ? "M72 115L63 90" : level === 9 ? "M245 244L258 265" : "M234 119L247 96"} stroke="#fff" strokeWidth="2" strokeLinecap="round" />}
+function Eye({ rank, mirrored, clip }: { rank: number; mirrored?: boolean; clip: string }) {
+  // Lower the inner corner and lift the outer one as the brow tenses.
+  const tilt = (rank - 1) * 1.6;
+  const outer = 145 - tilt * .45;
+  const inner = 147 + tilt * .52;
+  const opening = `M110 ${outer} Q128 ${130 + tilt * .45} 148 ${inner} Q128 158 114 151Z`;
+  return <g transform={mirrored ? "translate(320 0) scale(-1 1)" : undefined}>
+    <defs><clipPath id={clip}><path d={opening}/></clipPath></defs>
+    <g className="lunar-lids">
+      <path d={opening} fill={rank >= 7 ? "#ffad98" : "#e2bfae"} />
+      <g clipPath={`url(#${clip})`}>
+        <circle cx="131" cy="145" r="8.2" fill={rank >= 5 ? "#fc3750" : "#ac3346"} />
+        <ellipse cx="131" cy="145" rx={rank >= 9 ? 1.8 : 3.6} ry="6" fill="#230b18"/>
+        <circle cx="128.5" cy="142" r="1.6" fill="#fff3df"/>
+      </g>
+    </g>
+    <path d={`M106 ${outer - 7} Q124 ${outer - 14} 151 ${inner - 5} L147 ${inner - 1} Q125 ${outer - 8} 106 ${outer - 4}Z`} fill="#211822"/>
+    {rank >= 4 && <path d={`M139 ${inner - 13}l11 6 3 5`} fill="none" stroke="#86574f" strokeWidth="2"/>}
   </g>;
 }
 
-function Embers({ count }: { count: number }) {
-  const positions = [[65, 119], [241, 103], [47, 186], [271, 172], [99, 48], [224, 45], [142, 34], [278, 123]];
-  return <g className="evolving-ninja-embers" fill={red}>
-    {positions.slice(0, count).map(([x, y], index) =>
-      <path key={index} style={{ animationDelay: `${-index * .37}s` }} d={`M${x} ${y + 5}q-4-6 1-12q4 7-1 12Z`} />)}
+function Discharge({ mirrored, rank }: { mirrored?: boolean; rank: number }) {
+  const path = rank >= 10 ? "M131 145L108 140 113 132 88 137 92 125 66 123 73 114 48 104"
+    : rank >= 8 ? "M131 145L110 141 114 134 92 137 96 128 76 123"
+    : "M131 145L115 141 118 136 101 137";
+  return <g transform={mirrored ? "translate(320 0) scale(-1 1)" : undefined}>
+    <g className={mirrored ? "lunar-bolt lunar-echo" : "lunar-bolt"} fill="none" strokeLinejoin="miter">
+      <path d={path} stroke="#fb2345" strokeWidth="4.4" />
+      <path d={path} stroke="#ffe2c7" strokeWidth="1.5" />
+      {rank >= 9 && <path d="M93 136l-8 9-8-1-9 6" stroke="#ff705f" strokeWidth="1.5"/>}
+      {rank === 11 && <path d="M74 124l-4-15-9 1-10-19" stroke="#ffb49e" strokeWidth="1.8"/>}
+    </g>
   </g>;
 }
 
 export function FrequencyNinjaIcon({ level }: { level: number }) {
-  const power = Math.max(1, Math.min(11, Math.trunc(level) || 1));
+  const rank = Math.max(1, Math.min(11, Math.trunc(level) || 1));
   const id = useId();
-  const moon = power >= 7;
-  const floating = power >= 10;
-  const details: ReactNode = power >= 4 && <g className="evolving-ninja-scarf" fill="#d71936" stroke="#ff5269" strokeWidth="1.2">
-    <path d={power >= 8
-      ? "M190 148Q217 145 239 158Q258 168 277 151Q269 181 238 183Q263 196 280 188Q256 215 226 192Q205 178 180 163Z"
-      : "M190 148Q213 142 226 160Q244 173 263 157Q256 181 235 182Q252 194 262 190Q241 206 222 184Q207 173 181 164Z"} />
-    <path d="M190 152Q213 165 233 174" fill="none" stroke="#ff8b92" strokeWidth="2" opacity=".7" />
-  </g>;
-
-  return <svg className="evolving-ninja" data-level={power} style={{ "--ninja-level": power } as CSSProperties}
-    viewBox="0 0 320 320" role="img" aria-label={`Ninja da frequência, nível ${power} de 11`}>
+  const paint = (key: string) => `url(#${id}-${key})`;
+  return <svg className="lunar-portrait" viewBox="0 0 320 320" role="img"
+    aria-label={`Ninja da frequência · nível ${rank} de 11 · ${stages[rank - 1]}`}>
     <defs>
-      <radialGradient id={`${id}-moon`} cx="42%" cy="38%" r="65%">
-        <stop stopColor="#ff465e" /><stop offset=".54" stopColor="#d91634" /><stop offset="1" stopColor="#6c0b20" />
-      </radialGradient>
-      <radialGradient id={`${id}-halo`}><stop stopColor="#ef173b" stopOpacity=".34" /><stop offset="1" stopColor="#ef173b" stopOpacity="0" /></radialGradient>
-      <linearGradient id={`${id}-coat`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#181820" /><stop offset=".55" stopColor="#0b0b10" /><stop offset="1" stopColor="#050509" /></linearGradient>
+      <linearGradient id={`${id}-moon`} x2=".36" y2="1"><stop stopColor="#ffae88"/><stop offset=".43" stopColor="#fb665f"/><stop offset="1" stopColor="#9b243e"/></linearGradient>
+      <linearGradient id={`${id}-cloth`} x2=".78" y2=".94"><stop stopColor="#686173"/><stop offset=".37" stopColor="#383443"/><stop offset=".72" stopColor="#211e2b"/><stop offset="1" stopColor="#111019"/></linearGradient>
+      <linearGradient id={`${id}-mask`} x2=".85" y2=".65"><stop stopColor="#504955"/><stop offset=".56" stopColor="#2f2936"/><stop offset="1" stopColor="#191723"/></linearGradient>
+      <linearGradient id={`${id}-skin`} y2=".4"><stop stopColor="#a77c73"/><stop offset=".42" stopColor="#d5a893"/><stop offset="1" stopColor="#8a6063"/></linearGradient>
+      <pattern id={`${id}-grain`} width="5" height="5" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".9" fill="#4e1a32"/></pattern>
+      <clipPath id={`${id}-disc`}><circle cx="164" cy="139" r="94"/></clipPath>
     </defs>
-    <ellipse cx="160" cy="154" rx="139" ry="137" fill={`url(#${id}-halo)`} />
-    {moon ? <g className="evolving-ninja-moon"><circle cx="160" cy="124" r={power >= 10 ? 99 : 87} fill={`url(#${id}-moon)`} />
-      {power >= 9 && <><circle cx="113" cy="102" r="14" fill="#650b20" opacity=".3" /><circle cx="199" cy="87" r="22" fill="#650b20" opacity=".27" /><circle cx="190" cy="152" r="11" fill="#650b20" opacity=".24" /></>}
-    </g> : <circle cx="160" cy="135" r={power <= 3 ? 59 : 68} fill={`url(#${id}-moon)`} opacity={power <= 3 ? ".25" : ".43"} />}
-    {power >= 10 && <g className="evolving-ninja-aura" fill="none" stroke={red} strokeWidth="1.8">
-      <path d="M40 165Q61 55 161 25Q263 51 281 165" strokeDasharray="15 11" />
-      {power === 11 && <path d="M26 182Q28 41 160 15Q291 39 294 181" strokeDasharray="4 16" />}
-    </g>}
-    <ellipse className="evolving-ninja-shadow" cx="160" cy="295" rx={floating ? 56 : 76} ry="7" fill="#020205" opacity=".72" />
-    <g className={floating ? "evolving-ninja-figure is-floating" : "evolving-ninja-figure"}>
-      {power >= 5 && <Sword level={power} />}
-      {power >= 8 && <Sword second level={power} />}
-      <g className="evolving-ninja-pose">
-        <Pose level={power} />
-        {power >= 7 && <path className="evolving-ninja-hat" d={power === 11 ? "M83 86L160 33L238 86Q160 99 83 86Z" : "M91 86L160 45L230 86Q160 98 91 86Z"} fill={ink} stroke={edge} strokeWidth="2.5" />}
-        <g className="evolving-ninja-head" transform={power <= 2 ? "translate(18 19) scale(.89)" : power === 6 ? "rotate(-7 160 108)" : undefined}>
-          <path d="M105 71Q160 36 215 71Q221 111 201 145Q182 159 160 161Q138 159 119 145Q99 111 105 71Z" fill={`url(#${id}-coat)`} stroke={edge} strokeWidth="2.7" strokeLinejoin="round" />
-          <path d="M106 90Q160 75 214 90" fill="none" stroke="#34313b" strokeWidth="4" />
-          <path d="M121 132Q160 149 199 132" fill="none" stroke="#34313b" strokeWidth="2" opacity=".65" />
-          <g className="evolving-ninja-eyes" fill={red}>
-            <path d="M119 103Q138 105 153 118Q136 121 122 115Z" />
-            <path d="M201 103Q182 105 167 118Q184 121 198 115Z" />
-          </g>
-          {power >= 9 && <path d="M152 126L160 133L168 126" fill="none" stroke="#a22a3d" strokeWidth="2" />}
-        </g>
-        {details}
-      </g>
+
+    <circle cx="164" cy="139" r="94" fill={paint("moon")} />
+    <g clipPath={paint("disc")} opacity=".22">
+      <path d="M63 136Q109 115 120 80T183 35Q146 66 147 91T112 146L76 166Z M212 54Q195 82 216 86T255 111L274 74Z M198 188Q218 159 242 158L272 149 260 212 218 236Z" fill="#a04155"/>
+      <path d="M69 147Q107 119 140 111Q122 173 74 188Z M208 167L264 114V211H202Z" fill={paint("grain")}/>
     </g>
-    {power >= 7 && <Embers count={power - 5} />}
+
+    {/* Portrait cut like a woodblock print, with the hood lit from the moon at left. */}
+    <path d="M66 229Q74 212 109 201L125 181H193L213 199Q245 209 255 230Q220 262 161 273Q105 263 66 229Z" fill={paint("cloth")} stroke="#201b27" strokeWidth="2"/>
+    <path d="M68 229Q94 208 119 207L158 243L93 241Z" fill="#57505d"/>
+    <path d="M88 241L125 219L169 250L132 259Z" fill="#302b39"/>
+    <path d="M108 249L160 231L216 204L243 217Q203 220 132 259Z" fill="#45404c"/>
+    <path d="M146 266L220 224L252 228Q225 254 162 273Z" fill="#201d29"/>
+    <path d="M94 224L113 215M197 243L230 228" fill="none" stroke="#82727a" strokeWidth="1.4"/>
+
+    <path d="M98 137C95 99 114 73 150 63L173 57Q215 64 224 98Q232 124 221 162L209 196L173 226L145 223L112 197Z" fill={paint("cloth")} stroke="#1b1622" strokeWidth="2.5"/>
+    <path d="M100 122Q102 82 146 66L171 60Q150 72 136 88L115 100Z" fill="#88808a"/>
+    <path d="M112 108Q144 75 186 71Q154 83 136 104Z" fill="#635c6a"/>
+    <path d="M101 117Q143 92 211 88L220 99Q162 104 99 133Z" fill="#292532"/>
+    <path d="M100 123Q143 99 216 94" fill="none" stroke="#756976" strokeWidth="1.6"/>
+    <path d="M206 77Q231 97 222 136L210 146L213 112L195 111L218 103Z" fill="#191622"/>
+    {rank >= 2 && <path d="M102 118Q143 94 198 91L183 97Q136 104 101 124Z" fill="#ab4255"/>}
+    {rank >= 3 && <path d="M107 111Q147 89 179 87L167 92L113 112Z" fill="#d37b76"/>}
+    <path d="M103 140Q123 121 160 130Q190 118 216 132L208 163L163 181L116 165Z" fill={paint("skin")} />
+    <Eye rank={rank} clip={`${id}-left`} />
+    <Eye rank={rank} mirrored clip={`${id}-right`} />
+    <path d="M104 150L121 157Q143 163 161 150Q175 155 191 155L218 143L213 175Q208 202 169 225L151 224Q115 208 108 180Z" fill={paint("mask")} stroke="#29232c" strokeWidth="2"/>
+    <path d="M110 158Q141 173 161 152L176 159Q150 167 140 180Z" fill="#69606a"/>
+    <path d="M116 176L153 187L204 161Q180 180 154 191Z" fill="#201c27"/>
+    <path d="M123 194L153 202L188 187L156 209Z" fill="#45404c"/>
+    <path d="M158 218L200 185L214 163Q211 197 168 223Z" fill="#16141e"/>
+    {rank >= 5 && <path d="M180 178l24-13-7 8-21 11Z" fill="#c04960"/>}
+    {rank >= 6 && <path d="M181 188l17-11-7 9-15 8Z" fill="#f07978"/>}
+    {rank >= 8 && <path d="M110 160l19 11-4 2-14-7Z" fill="#e16971"/>}
+    {rank >= 9 && <path d="M149 101l11-12 12 8-10-4Z" fill="#ecada2"/>}
+    {rank === 11 && <path d="M142 101l18-21 20 15-20-9Z" fill="#ffcfac"/>}
+    {rank >= 7 && <Discharge rank={rank}/>}
+    {rank >= 8 && <Discharge mirrored rank={rank}/>}
+
+    <g fill="none" strokeWidth="2.6" strokeLinecap="round">
+      {stages.map((stage, index) => <circle key={stage} cx="160" cy="160" r="133" pathLength="360"
+        transform={`rotate(${136 + index * 25} 160 160)`} strokeDasharray="16 344"
+        stroke={index < rank ? "#ffac89" : "#6a535e"} />)}
+    </g>
   </svg>;
 }
