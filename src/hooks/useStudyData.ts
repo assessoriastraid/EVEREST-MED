@@ -35,6 +35,7 @@ export type Reward = {
   id: string;
   title: string;
   description: string;
+  metric?: import("../utils/achievements").AchievementMetric;
   requiredLevel: number;
   isClaimed: boolean;
   claimedAt?: string;
@@ -94,6 +95,7 @@ export type StudyData = {
   rewards: Reward[];
   achievements?: Achievement[];
   hiddenAchievementIds?: string[];
+  hiddenRewardIds?: string[];
   pillarsData: SubjectInfo[];
   seenSublevels: Record<string, boolean>;
   stepDurations: Record<number, number>;
@@ -139,6 +141,7 @@ export function validateBackup(
     "rewards",
     "achievements",
     "hiddenAchievementIds",
+    "hiddenRewardIds",
     "pillarsData",
   ])
     if (record[key] !== undefined && !Array.isArray(record[key]))
@@ -166,6 +169,7 @@ export function normalizeStudyData(
     rewards: array(raw.rewards, []),
     achievements: array(raw.achievements, []),
     hiddenAchievementIds: array(raw.hiddenAchievementIds, []),
+    hiddenRewardIds: array(raw.hiddenRewardIds, []),
     pillarsData: array(raw.pillarsData, legacy ? SUBJECTS_PILLARS_DATA : []),
     seenSublevels: (raw.seenSublevels ?? {}) as Record<string, boolean>,
     stepDurations: {

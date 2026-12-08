@@ -1,11 +1,11 @@
-.awards-page { --awards-red: #e80c22; }
+.awards-page { --awards-red: #ed1c2e; }
 .study-shell .awards-page .section-headline h1 em { color: var(--awards-red); }
 .study-shell .awards-page .awards-filters { flex-wrap: wrap; margin-bottom: 0; }
 .study-shell .awards-filters button[aria-pressed="true"],
 .study-shell .awards-primary.button-primary,
 .app-modal .awards-primary.button-primary {
-  border-color: #f3162a;
-  background: #d90920;
+  border-color: #ed1c2e;
+  background: #ed1c2e;
   color: #fff;
 }
 .study-shell .awards-primary.button-primary:hover,
@@ -27,7 +27,12 @@
   border-radius: 18px;
 }
 .study-shell .awards-grid .award-card[data-reached="true"] { border-color: #e80c226b; }
+.study-shell .awards-grid .award-card[data-locked="true"] {
+  border-color: #ffffff1c;
+  background: linear-gradient(145deg, #17161a, #111114);
+}
 .award-card > header, .award-progress-details { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.award-lock { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #a8a0a7; font-size: 11px; }
 .award-symbol {
   display: grid;
   width: 49px;
@@ -41,6 +46,8 @@
   color: #ffc95f;
 }
 .award-symbol svg { filter: drop-shadow(0 0 5px #ffd07288); }
+.award-card[data-locked="true"] .award-symbol { border-color: #ffffff2b; background: #222126; box-shadow: none; color: #9d969f; }
+.award-card[data-locked="true"] .award-symbol svg { filter: none; }
 .award-card[data-reached="true"] .award-symbol {
   border-color: #ffd375bf;
   background: radial-gradient(circle at 28% 18%, #a36a265e, transparent 78%), #2a1d10;
@@ -63,6 +70,7 @@
 .award-progress progress::-webkit-progress-bar { border-radius: 999px; background: #39343a; }
 .award-progress progress::-webkit-progress-value { border-radius: 999px; background: var(--awards-red); }
 .award-progress progress::-moz-progress-bar { border-radius: 999px; background: var(--awards-red); }
+.award-card[data-locked="true"] .award-progress progress { height: 8px; }
 .award-progress-details { flex-wrap: wrap; }
 .award-progress-details small { color: #c6bfc4; font-size: .75rem; }
 .award-status {

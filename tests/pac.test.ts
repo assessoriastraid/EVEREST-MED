@@ -7,8 +7,9 @@ import {
   type PacAction, type PacStageInput,
 } from "../src/utils/pac";
 import { dateKey } from "../src/utils/dates";
-import { indicators, questionEntries } from "../src/utils/journey";
+import { fromOrdinal, indicators, ordinal, questionEntries } from "../src/utils/journey";
 import { achievementProgress, deleteAchievement, listAchievements } from "../src/utils/achievements";
+import { claimReward, deleteReward, listRewards } from "../src/utils/rewards";
 import { blankPacQuestions, pacQuestionKey, pacQuestionTotals, pacReasonCounts, pacReasons } from "../src/utils/pacQuestions";
 import { pacReport } from "../src/components/PacResultCharts";
 import { filterPacHistory, pacHistoryEntries } from "../src/utils/pacHistory";
@@ -213,9 +214,46 @@ test("excluir tentativa remove questões e revisões derivadas e preserva regist
 test("conquistas padrão removidas continuam ocultas e as personalizadas podem ser excluídas", () => {
   const custom = { id: "custom", title: "Mais foco", description: "", metric: "sessions", target: 3 } as const;
   const data = { ...base, achievements: [custom] };
+  assert.equal(listAchievements(data).length, 26);
   const hidden = deleteAchievement(data, "first-session");
-  assert.deepEqual(listAchievements(hidden).map((item) => item.id), ["one-week", "ten-mastered", "custom"]);
-  assert.deepEqual(listAchievements(deleteAchievement(hidden, custom.id)).map((item) => item.id), ["one-week", "ten-mastered"]);
+  assert.equal(listAchievements(hidden).length, 25);
+  assert(!listAchievements(hidden).some((item) => item.id === "first-session"));
+  assert.equal(listAchievements(deleteAchievement(hidden, custom.id)).length, 24);
+  assert.equal(new Set(listAchievements(base).map((item) => item.id)).size, 25);
+});
+
+test("25 recompensas ficam bloqueadas até a meta e resgate persiste sem duplicar", () => {
+  assert.equal(listRewards(base).length, 25);
+  const id = "reward-sessions-3";
+  assert.equal(claimReward(base, id), base);
+  const ready: StudyData = { ...base, fiveStepSessions: [1, 2, 3].map((n) => ({
+    id: String(n), topicId: `topic-${n}`, topicName: "Biologia", date: "2026-12-08",
+    step3Correct: 0, step4Correct: 0, step5Correct: 0, passedValidation: false,
+  })) };
+  const claimed = claimReward(ready, id, "2026-12-08T12:00:00Z");
+  assert.equal(listRewards(claimed).length, 25);
+  assert.equal(listRewards(claimed).find((item) => item.id === id)?.isClaimed, true);
+  assert.equal(listRewards(claimed).find((item) => item.id === id)?.claimedAt, "2026-12-08T12:00:00Z");
+  assert.equal(claimReward(claimed, id), claimed);
+  assert.equal(listRewards(deleteReward(claimed, id)).length, 24);
+});
+
+test("recorde de frequência mantém a recompensa liberada após perder a sequência", () => {
+  const today = dateKey();
+  const older = fromOrdinal(ordinal(today) - 3);
+  const newer = fromOrdinal(ordinal(today) - 2);
+  const data = { ...base, attendanceHistory: { [older]: "present", [newer]: "present", [today]: "absent" } };
+  assert.equal(achievementProgress(data).streak, 2);
+  assert.equal(claimReward(data, "reward-streak-2").rewards.length, 1);
+});
+
+test("domínio das conquistas acompanha validações concluídas", () => {
+  const data: StudyData = { ...base, topics: [topic], fiveStepSessions: [{
+    id: "validated", topicId: topic.id, topicName: topic.name, date: dateKey(),
+    step3Correct: 8, step4Correct: 8, step5Correct: 18, passedValidation: true,
+  }] };
+  assert.equal(achievementProgress(data).mastery, 1);
+  assert.equal(achievementProgress({ ...data, fiveStepSessions: [] }).mastery, 0);
 });
 
 test("Feynman pode concluir sem escrever e deixa a próxima etapa aguardando PLAY", () => {
