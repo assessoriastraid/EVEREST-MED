@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
-import { applyStudyPlan, capacity, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
+import { applyStudyPlan, capacity, frequencyDayStatus, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
 import { pacDuration } from "../utils/pac";
 import { reviewQueue } from "../utils/retention";
@@ -88,25 +88,22 @@ export function CalendarPlanner({
   const graphDays = Array.from({ length: 28 }, (_, index) => fromOrdinal(ordinal(today) - 27 + index));
   const frequency = graphDays.reduce(
     (series, date) => {
-      const planned = data.attendanceHistory[date] === "absent" || data.attendanceHistory[date] === "present" || !data.plan || data.calendarDaysRequired || data.plan.minutes[weekday(ordinal(date))] > 0;
-      if (planned && date <= today) {
-        if (data.attendanceHistory[date] === "present") series.present += 1;
-        else if (date < today) series.missed += 1;
-      }
+      const status = frequencyDayStatus(data, date, today);
+      if (status === "present") series.present += 1;
+      if (status === "missed") series.missed += 1;
       return series;
     },
     { present: 0, missed: 0 },
   );
   const recentDays = graphDays.slice(-14);
-  const moodValues = recentDays.map((date) => data.moods?.[date]).filter((value): value is number => !!value);
+  const moodValues = recentDays
+    .filter((date) => date >= (data.plan?.start ?? today))
+    .map((date) => data.moods?.[date])
+    .filter((value): value is number => !!value);
   const averageMood = moodValues.length ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length : null;
-  const attendanceStatus = (date: string) => {
-    if (data.attendanceHistory[date] === "present") return "present";
-    if (date > today) return "future";
-    if (data.attendanceHistory[date] === "absent") return "missed";
-    const planned = !data.plan || data.calendarDaysRequired || data.plan.minutes[weekday(ordinal(date))] > 0;
-    return planned ? "missed" : "rest";
-  };
+  const attendanceStatus = (date: string) => frequencyDayStatus(data, date, today);
+  const frequencyRate = frequency.present + frequency.missed
+    ? Math.round(100 * frequency.present / (frequency.present + frequency.missed)) : null;
   const selectActivity = (id?: string) => {
     const activity = (data.activities ?? []).find((item) => item.id === id);
     if (!activity) {
@@ -202,18 +199,33 @@ export function CalendarPlanner({
       </section>
 
       <section className="calendar-tracking">
-        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>Cada quadrado é um dia até a prova. Verde é presença e vermelho é falta.</p></div><strong>{journeyDays.length}<small> dias</small></strong></header>
+        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>A contagem começa em {displayDate(data.plan?.start ?? today)}. Dias anteriores não entram como falta.</p></div><strong>{journeyDays.length}<small> dias</small></strong></header>
         <div className="calendar-day-map" aria-label="Frequência até a prova">{journeyDays.map((date) => <button key={date} type="button" data-status={attendanceStatus(date)} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
         <div className="calendar-charts">
-          <article><header><div><span>Presença · últimos 28 dias</span><strong>{frequency.present + frequency.missed ? Math.round(100 * frequency.present / (frequency.present + frequency.missed)) : 0}%</strong></div><small>{frequency.present} ativos · {frequency.missed} ausentes</small></header>
-            <div className="calendar-status-chart" role="img" aria-label="Presenças dos últimos 14 dias">
-              {recentDays.map((date) => <div key={date} title={`${displayDate(date)} · ${attendanceStatus(date)}`}><i data-status={attendanceStatus(date)} /><small>{date.slice(-2)}</small></div>)}
-            </div><p>Verde: ativo · Vermelho: inativo · Cinza: descanso</p>
+          <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong>{frequencyRate == null ? "—" : `${frequencyRate}%`}</strong></div><small>{frequency.present} ativos · {frequency.missed} faltas</small></header>
+            <div className="calendar-frequency-progress" role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`}>
+              <i style={{ width: `${frequencyRate ?? 0}%` }} /><em aria-hidden="true" />
+            </div>
+            <div className="calendar-progress-scale"><span>0%</span><span>Meta · 100%</span></div>
+            <div className="calendar-daily-grid" aria-label="Presença dia a dia">
+              {recentDays.map((date) => {
+                const status = attendanceStatus(date);
+                const label = { present: "Ativo", missed: "Falta", rest: "Descanso", pending: "Hoje", future: "Futuro", outside: "Antes do início" }[status];
+                return <div key={date} className="calendar-daily-tile" data-status={status} title={`${displayDate(date)} · ${label}`} aria-label={`${displayDate(date)} · ${label}`}>
+                  <small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong><span>{status === "present" ? "✓" : status === "missed" ? "×" : "—"}</span>
+                </div>;
+              })}
+            </div><p>Verde: presença · Vermelho: falta · Cinza: fora do plano, descanso ou dia em aberto</p>
           </article>
-          <article><header><div><span>Estado mental · últimos 14 dias</span><strong>{averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`}</strong></div><small>{moodValues.length} registros</small></header>
-            <div className="calendar-mood-chart" role="img" aria-label="Estado mental registrado nos últimos 14 dias, escala de 1 a 5">
-              {recentDays.map((date) => <div key={date} title={`${displayDate(date)} · ${data.moods?.[date] ? `${data.moods[date]}/5` : "sem registro"}`}><span><i style={{ height: `${data.moods?.[date] ? data.moods[date] / 5 * 100 : 0}%` }} /></span><small>{date.slice(-2)}</small></div>)}
-            </div><p>Barras mais altas indicam melhor disposição.</p>
+          <article className="calendar-mood-panel"><header><div><span>Estado mental · últimos 14 dias</span><strong>{averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`}</strong></div><small>{moodValues.length} registros</small></header>
+            <div className="calendar-daily-grid" aria-label="Estado mental dia a dia">
+              {recentDays.map((date) => {
+                const mood = date >= (data.plan?.start ?? today) ? data.moods?.[date] : undefined;
+                return <div key={date} className="calendar-daily-tile" data-mood={mood ?? 0} title={`${displayDate(date)} · ${mood ? `${mood}/5` : "sem registro"}`} aria-label={`${displayDate(date)} · ${mood ? `${mood}/5` : "sem registro"}`}>
+                  <small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong><span>{mood ?? "—"}</span>
+                </div>;
+              })}
+            </div><p>Nota diária de 1 a 5. Quadrados vazios não entram na média.</p>
           </article>
         </div>
       </section>

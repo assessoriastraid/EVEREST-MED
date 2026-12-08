@@ -90,6 +90,7 @@ export function attendance(data: StudyData, today = dateKey()) {
       (d) =>
         data.attendanceHistory[d] === "present" &&
         Number.isInteger(ordinal(d)) &&
+        (!data.plan || d >= data.plan.start) &&
         d <= today,
     )
     .sort();
@@ -129,6 +130,31 @@ export function attendance(data: StudyData, today = dateKey()) {
     stage: stages[level - 1],
     next: level === 11 ? null : level * 3 + 1 - current,
   };
+}
+
+export function frequencyDayStatus(data: StudyData, day: string, today = dateKey()) {
+  if (data.plan && day < data.plan.start) return "outside";
+  if (day > today) return "future";
+  if (data.attendanceHistory[day] === "present") return "present";
+  if (data.attendanceHistory[day] === "absent") return "missed";
+  if (day === today) return "pending";
+  const required = data.calendarDaysRequired || !!data.plan?.minutes[weekday(ordinal(day))];
+  return required ? "missed" : "rest";
+}
+
+export function weeklyValidationCounts(data: StudyData, today = dateKey()) {
+  const firstPass = new Map<string, string>();
+  for (const session of data.fiveStepSessions) {
+    if (session.interrupted || !session.passedValidation || !session.date) continue;
+    const previous = firstPass.get(session.topicId);
+    if (!previous || session.date < previous) firstPass.set(session.topicId, session.date);
+  }
+  const counts = [0, 0, 0, 0];
+  for (const date of firstPass.values()) {
+    const age = ordinal(today) - ordinal(date);
+    if (Number.isInteger(age) && age >= 0 && age < 28) counts[3 - Math.floor(age / 7)]++;
+  }
+  return counts;
 }
 export function curriculum(data: StudyData) {
   const key = studyContentKey;
@@ -191,17 +217,7 @@ export function indicators(data: StudyData, today = dateKey()) {
       reviewHours +
       assessmentHours
     : null;
-  const previousWeek = fromOrdinal(ordinal(today) - 6);
-  const firstPass = new Map<string, string>();
-  for (const s of data.fiveStepSessions)
-    if (
-      s.passedValidation && !s.interrupted &&
-      (!firstPass.has(s.topicId) || firstPass.get(s.topicId)! > s.date)
-    )
-      firstPass.set(s.topicId, s.date);
-  const realized = [...firstPass.values()].filter(
-    (d) => d >= previousWeek && d <= today,
-  ).length;
+  const realized = weeklyValidationCounts(data, today)[3];
   const weeks = time && time.week > 0 ? time.minutes / time.week : 0;
   const assessment = data.assessments
     ?.filter((a) => a.unit === data.targetUnit && a.date <= today && a.score > 0)

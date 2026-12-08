@@ -4,11 +4,13 @@ import {
   applyStudyPlan,
   attendance,
   capacity,
+  frequencyDayStatus,
   fromOrdinal,
   indicators,
   ordinal,
   plannedHoursSeries,
   questionSeries,
+  weeklyValidationCounts,
 } from "../src/utils/journey";
 import { parseCurriculum, template } from "../src/utils/importCurriculum";
 import type { StudyData } from "../src/hooks/useStudyData";
@@ -88,7 +90,7 @@ test("interpreta cabeçalhos Markdown e listas simples abaixo do pilar", () => {
   assert.equal(parseCurriculum("- Lua\n" + template, []).errors.length, 1);
 });
 test("todos os níveis, perda de sequência e descanso", () => {
-  const d = { ...data, attendanceHistory: {} as Record<string, string> };
+  const d = { ...data, plan: { ...plan, start: "2024-02-01" }, attendanceHistory: {} as Record<string, string> };
   const start = ordinal("2024-02-01");
   for (let i = 0; i < 40; i++) {
     const day = fromOrdinal(start + i);
@@ -111,6 +113,29 @@ test("todos os níveis, perda de sequência e descanso", () => {
     attendance({ ...rest, calendarDaysRequired: true }, "2024-03-04").current,
     1,
   );
+});
+test("frequência começa na nova data do plano, sem faltas herdadas", () => {
+  const shifted = {
+    ...data,
+    plan: { ...plan, start: "2024-03-03", end: "2024-03-12" },
+    attendanceHistory: { "2024-03-01": "absent", "2024-03-02": "present", "2024-03-03": "present" },
+  } as StudyData;
+  assert.equal(frequencyDayStatus(shifted, "2024-03-01", "2024-03-04"), "outside");
+  assert.equal(frequencyDayStatus(shifted, "2024-03-02", "2024-03-04"), "outside");
+  assert.equal(frequencyDayStatus(shifted, "2024-03-03", "2024-03-04"), "present");
+  assert.equal(frequencyDayStatus(shifted, "2024-03-04", "2024-03-04"), "pending");
+  assert.equal(attendance(shifted, "2024-03-03").total, 1);
+});
+test("RDA conta cada conteúdo na primeira validação, sem duplicar ciclos", () => {
+  const sessions = [
+    { topicId: "a", date: "2024-03-04", passedValidation: true },
+    { topicId: "a", date: "2024-03-05", passedValidation: true },
+    { topicId: "b", date: "2024-03-10", passedValidation: true },
+    { topicId: "c", date: "2024-03-12", passedValidation: true },
+  ];
+  const sample = { ...data, fiveStepSessions: sessions } as StudyData;
+  assert.deepEqual(weeklyValidationCounts(sample, "2024-03-10"), [0, 0, 0, 2]);
+  assert.equal(indicators(sample, "2024-03-10").realized, 2);
 });
 test("marcação manual e frequência não alteram domínio; revalidação reprovada revoga evidência", () => {
   const t = {

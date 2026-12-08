@@ -250,7 +250,7 @@ export function Overview({
           {monthDays.map((day) => {
             const available = day >= frequencyStart && day <= today;
             const active = data.attendanceHistory[day] === "present";
-            return <button key={day} type="button" data-status={!available ? "future" : active ? "present" : "absent"} disabled={!available}
+            return <button key={day} type="button" data-status={!available ? "outside" : active ? "present" : "absent"} disabled={!available}
               aria-label={`${displayDate(day)} · ${!available ? "fora do período" : active ? "ativo" : "inativo"}`}
               aria-pressed={active}
               onClick={() => update((current) => ({ ...current, attendanceHistory: { ...current.attendanceHistory, [day]: active ? "absent" : "present" } }))}>
