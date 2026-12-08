@@ -3456,6 +3456,8 @@ body .study-brand .v1-brand svg {
   .ember-tongue:nth-child(even) { animation-delay: -.9s; animation-duration: 2.2s; }
   .ember-aura { transform-origin: 160px 175px; animation: ember-aura-breathe 3s ease-in-out infinite; }
   .ember-level-active { animation: ember-level-glow 3.8s ease-in-out infinite; }
+  .ember-energy { transform-origin: 160px 169px; animation: ember-energy-turn 18s linear infinite; }
+  .ember-flashes { animation: ember-flash-pulse 3.1s ease-in-out infinite; }
 }
 
 @keyframes ember-sway {
@@ -3482,6 +3484,16 @@ body .study-brand .v1-brand svg {
 @keyframes ember-level-glow {
   0%, 100% { opacity: .7; }
   50% { opacity: 1; }
+}
+
+@keyframes ember-energy-turn {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes ember-flash-pulse {
+  0%, 65%, 100% { opacity: 0; }
+  70%, 76% { opacity: .9; }
+  73% { opacity: .25; }
 }
 
 .page-dashboard > .page-content { container: overview / inline-size; }
