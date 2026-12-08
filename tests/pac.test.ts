@@ -8,8 +8,8 @@ import {
 } from "../src/utils/pac";
 import { dateKey } from "../src/utils/dates";
 import { fromOrdinal, indicators, ordinal, questionEntries } from "../src/utils/journey";
-import { achievementProgress, deleteAchievement, listAchievements } from "../src/utils/achievements";
-import { claimReward, deleteReward, listRewards } from "../src/utils/rewards";
+import { achievementProgress, claimAchievement, deleteAchievement, listAchievements, updateAchievement } from "../src/utils/achievements";
+import { claimReward, deleteReward, listRewards, updateReward } from "../src/utils/rewards";
 import { blankPacQuestions, pacQuestionKey, pacQuestionTotals, pacReasonCounts, pacReasons } from "../src/utils/pacQuestions";
 import { pacReport } from "../src/components/PacResultCharts";
 import { filterPacHistory, pacHistoryEntries } from "../src/utils/pacHistory";
@@ -254,6 +254,35 @@ test("domínio das conquistas acompanha validações concluídas", () => {
   }] };
   assert.equal(achievementProgress(data).mastery, 1);
   assert.equal(achievementProgress({ ...data, fiveStepSessions: [] }).mastery, 0);
+});
+
+test("editar, resgatar e mudar a meta de uma conquista padrão preserva o catálogo", () => {
+  const session = { id: "one", topicId: "topic-1", topicName: "Biologia", date: dateKey(),
+    step3Correct: 0, step4Correct: 0, step5Correct: 0, passedValidation: false };
+  const data: StudyData = { ...base, fiveStepSessions: [session] };
+  const claimed = claimAchievement(data, "first-session", "2026-12-08T12:00:00Z");
+  assert.equal(listAchievements(claimed).find((item) => item.id === "first-session")?.isClaimed, true);
+  assert.equal(listAchievements(claimed).length, 25);
+  const renamed = updateAchievement(claimed, "first-session", { title: "Meu primeiro passo", description: "Personalizada", metric: "sessions", target: 1 });
+  assert.equal(listAchievements(renamed).find((item) => item.id === "first-session")?.title, "Meu primeiro passo");
+  assert.equal(listAchievements(renamed).find((item) => item.id === "first-session")?.isClaimed, true);
+  const raised = updateAchievement(renamed, "first-session", { title: "Meu primeiro passo", description: "Personalizada", metric: "sessions", target: 4 });
+  assert.equal(listAchievements(raised).find((item) => item.id === "first-session")?.isClaimed, false);
+  assert.equal(claimAchievement(raised, "first-session"), raised);
+  assert.equal(listAchievements(deleteAchievement(raised, "first-session")).length, 24);
+});
+
+test("editar uma recompensa resgatada mantém o resgate ao mudar só o texto", () => {
+  const session = (id: string) => ({ id, topicId: id, topicName: "Biologia", date: dateKey(),
+    step3Correct: 0, step4Correct: 0, step5Correct: 0, passedValidation: false });
+  const data: StudyData = { ...base, fiveStepSessions: [session("a"), session("b"), session("c")] };
+  const claimed = claimReward(data, "reward-sessions-3", "2026-12-08T12:00:00Z");
+  const edited = updateReward(claimed, "reward-sessions-3", { title: "Playlist escolhida", description: "Nova descrição", metric: "sessions", requiredLevel: 3 });
+  assert.equal(listRewards(edited).find((item) => item.id === "reward-sessions-3")?.isClaimed, true);
+  assert.equal(listRewards(edited).find((item) => item.id === "reward-sessions-3")?.title, "Playlist escolhida");
+  const raised = updateReward(edited, "reward-sessions-3", { title: "Playlist escolhida", description: "Nova descrição", metric: "sessions", requiredLevel: 5 });
+  assert.equal(listRewards(raised).find((item) => item.id === "reward-sessions-3")?.isClaimed, false);
+  assert.equal(listRewards(raised).length, 25);
 });
 
 test("Feynman pode concluir sem escrever e deixa a próxima etapa aguardando PLAY", () => {
