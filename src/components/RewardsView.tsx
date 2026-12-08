@@ -1,11 +1,11 @@
-import { useState } from "react";
-import { Award, Check, LockKeyhole, Medal, Plus, Trophy, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Award, Check, LockKeyhole, Medal, Pencil, Plus, Trophy, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import {
-  achievementMetrics, achievementProgress, deleteAchievement, listAchievements,
+  achievementMetrics, achievementProgress, claimAchievement, deleteAchievement, listAchievements, updateAchievement,
   type AchievementMetric,
 } from "../utils/achievements";
-import { claimReward, deleteReward, listRewards } from "../utils/rewards";
+import { claimReward, deleteReward, listRewards, updateReward } from "../utils/rewards";
 import type { Update } from "./Protocol";
 import { PageHeader, Metric, Modal, EmptyState } from "./ui/WorkspaceUI";
 import "./rewards.css";
@@ -13,6 +13,7 @@ import "./rewards.css";
 const icons = { sessions: Trophy, streak: Medal, mastery: Award };
 
 type MilestoneForm = {
+  id?: string;
   title: string;
   description: string;
   metric: AchievementMetric;
@@ -26,7 +27,8 @@ export function RewardsView({ mode, objective, data, update }: {
   update: Update;
 }) {
   const [form, setForm] = useState<MilestoneForm | null>(null);
-  const [filter, setFilter] = useState<"all" | "pending" | "done">("all");
+  const [filter, setFilter] = useState<"all" | "pending" | "ready" | "claimed">("all");
+  useEffect(() => { setFilter("all"); setForm(null); }, [mode]);
   const achievements = mode === "achievements";
   const noun = achievements ? "conquista" : "recompensa";
   const createLabel = achievements ? "Criar nova conquista" : "Criar recompensa";
@@ -35,9 +37,9 @@ export function RewardsView({ mode, objective, data, update }: {
   const cards = achievements
     ? listAchievements(data).map((item) => ({
         ...item,
-        value: progress[item.metric],
-        done: progress[item.metric] >= item.target,
-        available: false,
+        value: item.isClaimed ? item.target : progress[item.metric],
+        done: !!item.isClaimed,
+        available: !item.isClaimed && progress[item.metric] >= item.target,
         icon: icons[item.metric],
       }))
     : listRewards(data).map((reward) => ({
@@ -49,30 +51,50 @@ export function RewardsView({ mode, objective, data, update }: {
         icon: icons[reward.metric ?? "streak"],
       }));
   const doneCount = cards.filter((card) => card.done).length;
-  const pendingCount = cards.length - doneCount;
-  const visible = filter === "all" ? cards : cards.filter((card) => card.done === (filter === "done"));
+  const readyCount = cards.filter((card) => card.available).length;
+  const pendingCount = cards.length - doneCount - readyCount;
+  const visible = cards.filter((card) => filter === "all" ||
+    filter === "pending" && !card.done && !card.available ||
+    filter === "ready" && card.available ||
+    filter === "claimed" && card.done).sort((a, b) => {
+      const rank = (card: typeof a) => card.available ? 0 : card.done ? 2 : 1;
+      const difference = rank(a) - rank(b);
+      if (difference) return difference;
+      if (!a.done && !a.available) {
+        const proximity = b.value / b.target - a.value / a.target;
+        if (proximity) return proximity;
+        const remaining = (a.target - a.value) - (b.target - b.value);
+        if (remaining) return remaining;
+      }
+      return a.title.localeCompare(b.title, "pt-BR");
+    });
   const filters = [
     ["all", "Todas"],
-    ["pending", achievements ? "Em andamento" : "Pendentes"],
-    ["done", achievements ? "Concluídas" : "Resgatadas"],
+    ["pending", "Em andamento"],
+    ["ready", achievements ? "Conquistadas" : "Concluídas"],
+    ["claimed", "Resgatadas"],
   ] as const;
 
-  function create() {
+  function saveForm() {
     if (!form) return;
     const title = form.title.trim();
     if (!title || !Number.isInteger(form.target) || form.target < 1 || form.target > 3650) return;
-    const id = crypto.randomUUID();
     const description = form.description.trim();
-    update((current) => achievements
-      ? { ...current, achievements: [...(current.achievements ?? []), { ...form, id, title, description }] }
-      : { ...current, rewards: [...current.rewards, { id, title, description, metric: form.metric, requiredLevel: form.target, isClaimed: false }] },
-    );
+    update((current) => {
+      if (form.id) return achievements
+        ? updateAchievement(current, form.id, { title, description, metric: form.metric, target: form.target })
+        : updateReward(current, form.id, { title, description, metric: form.metric, requiredLevel: form.target });
+      const id = crypto.randomUUID();
+      return achievements
+        ? { ...current, achievements: [...(current.achievements ?? []), { id, title, description, metric: form.metric, target: form.target }] }
+        : { ...current, rewards: [...current.rewards, { id, title, description, metric: form.metric, requiredLevel: form.target, isClaimed: false }] };
+    });
     setFilter("all");
     setForm(null);
   }
 
   function claim(id: string) {
-    update((current) => claimReward(current, id));
+    update((current) => achievements ? claimAchievement(current, id) : claimReward(current, id));
   }
 
   return (
@@ -92,25 +114,11 @@ export function RewardsView({ mode, objective, data, update }: {
           </button>
         )}
       />
-      <section className={`metrics-grid ${achievements ? "four" : "three"} workbench-light`} aria-label="Resumo">
-        {achievements ? (
-          <>
-            <Metric label="Maior sequência" value={streak} />
-            <Metric label="Sessões concluídas" value={sessions} />
-            <Metric label="Conteúdos dominados" value={mastery} />
-            <Metric
-              label="Total de conquistas"
-              value={cards.length}
-              detail={`${doneCount} ${doneCount === 1 ? "concluída" : "concluídas"} · ${pendingCount} em andamento`}
-            />
-          </>
-        ) : (
-          <>
-            <Metric label="Total de recompensas" value={cards.length} />
-            <Metric label="Pendentes" value={pendingCount} />
-            <Metric label="Resgatadas" value={doneCount} />
-          </>
-        )}
+      <section className="metrics-grid four workbench-light awards-summary" aria-label="Resumo">
+        <div className="awards-summary-featured"><Metric label={achievements ? "Conquistadas" : "Concluídas"} value={readyCount} detail="Prontas para resgatar" /></div>
+        <Metric label={achievements ? "Total de conquistas" : "Total de recompensas"} value={cards.length} />
+        <Metric label="Em andamento" value={pendingCount} />
+        <Metric label="Resgatadas" value={doneCount} />
       </section>
       <div className="section-tabs awards-filters" role="group" aria-label={`Filtrar ${noun}s`}>
         {filters.map(([id, label]) => (
@@ -122,14 +130,15 @@ export function RewardsView({ mode, objective, data, update }: {
           {visible.map((card) => {
             const current = Math.max(0, Math.min(card.value, card.target));
             const status = card.done
-              ? (achievements ? "Concluído" : "Resgatada")
-              : (card.available ? "Pronta para resgatar" : "Bloqueada");
+              ? "Resgatada"
+              : (card.available ? achievements ? "Conquistada" : "Concluída" : "Em andamento");
             const Icon = card.icon;
             return (
               <article className="surface-panel award-card" data-reached={card.done || card.available} data-locked={!card.done && !card.available} key={card.id}>
                 <header>
                   <span className="award-symbol"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
                   {!card.done && !card.available && <span className="award-lock" title="Ainda não desbloqueada"><LockKeyhole size={16} aria-hidden="true" /><span>Bloqueada</span></span>}
+                  <button type="button" className="icon-button award-edit" aria-label={`Editar ${noun} ${card.title}`} onClick={() => setForm({ id: card.id, title: card.title, description: card.description, metric: card.metric ?? "streak", target: card.target })}><Pencil size={16} aria-hidden="true" /></button>
                   <button type="button" className="icon-button award-delete" aria-label={`Excluir ${noun} ${card.title}`} onClick={() => {
                     if (window.confirm(`Excluir ${noun} “${card.title}”?`)) {
                       update((current) => achievements
@@ -154,7 +163,7 @@ export function RewardsView({ mode, objective, data, update }: {
                 </div>
                 {card.available && (
                   <button type="button" className="button-primary awards-primary" onClick={() => claim(card.id)}>
-                    Resgatar recompensa
+                    {achievements ? "Resgatar conquista" : "Resgatar recompensa"}
                   </button>
                 )}
               </article>
@@ -165,8 +174,8 @@ export function RewardsView({ mode, objective, data, update }: {
         <EmptyState title={cards.length ? `Nenhuma ${noun} neste filtro` : `Suas ${noun}s ficam aqui`} />
       )}
       {form && (
-        <Modal title={createLabel} onClose={() => setForm(null)}>
-          <form className="app-form" onSubmit={(event) => { event.preventDefault(); create(); }}>
+        <Modal title={form.id ? `Editar ${noun}` : createLabel} onClose={() => setForm(null)}>
+          <form className="app-form" onSubmit={(event) => { event.preventDefault(); saveForm(); }}>
             <label>
               {achievements ? "Nome da conquista" : "Nome da recompensa"}
               <input required maxLength={100} value={form.title}
@@ -191,7 +200,7 @@ export function RewardsView({ mode, objective, data, update }: {
             </label>
             <div className="form-actions">
               <button type="button" className="button-secondary" onClick={() => setForm(null)}>Cancelar</button>
-              <button type="submit" className="button-primary awards-primary">{createLabel}</button>
+              <button type="submit" className="button-primary awards-primary">{form.id ? "Salvar alterações" : createLabel}</button>
             </div>
           </form>
         </Modal>

@@ -39,6 +39,16 @@ export function listRewards(data: StudyData): Reward[] {
   ];
 }
 
+export function updateReward(data: StudyData, id: string, patch: Pick<Reward, "title" | "description" | "metric" | "requiredLevel">): StudyData {
+  const original = listRewards(data).find((item) => item.id === id);
+  if (!original) return data;
+  const goalChanged = (original.metric ?? "streak") !== (patch.metric ?? "streak") || original.requiredLevel !== patch.requiredLevel;
+  const updated = { ...original, ...patch, isClaimed: goalChanged ? false : original.isClaimed, claimedAt: goalChanged ? undefined : original.claimedAt };
+  return { ...data, rewards: data.rewards.some((item) => item.id === id)
+    ? data.rewards.map((item) => item.id === id ? updated : item)
+    : [...data.rewards, updated] };
+}
+
 export function claimReward(data: StudyData, id: string, claimedAt = new Date().toISOString()): StudyData {
   const reward = listRewards(data).find((item) => item.id === id);
   if (!reward || reward.isClaimed || achievementProgress(data)[reward.metric ?? "streak"] < reward.requiredLevel) return data;

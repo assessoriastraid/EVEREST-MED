@@ -10,6 +10,12 @@
 }
 .study-shell .awards-primary.button-primary:hover,
 .app-modal .awards-primary.button-primary:hover { background: #bd071a; }
+.study-shell .awards-page .awards-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; overflow: visible; border: 0; background: transparent; }
+.study-shell .awards-summary > .awards-summary-featured { grid-column: 1 / -1; }
+.study-shell .awards-summary .metric-card { height: 100%; border: 1px solid #ffffff24; border-radius: 16px; }
+.study-shell .awards-summary-featured .metric-card { min-height: 155px; border-color: #ed1c2e92; background: radial-gradient(circle at 94% 20%, #ed1c2e47, transparent 40%), #241419; }
+.study-shell .awards-summary-featured .metric-card > span { color: #ff7480; font-size: 13px; }
+.study-shell .awards-summary-featured .metric-card > strong { color: #fff; font-size: clamp(42px, 6vw, 68px); line-height: 1; }
 .awards-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
@@ -54,6 +60,9 @@
   box-shadow: inset 0 1px 0 #ffdc8d53, 0 0 24px #efad3855;
   color: #ffdc7a;
 }
+.study-shell .award-edit:hover { border-color: #ed1c2e; color: #fff; background: #ed1c2e30; }
+.award-card > header .award-edit { margin-left: auto; }
+.award-card > header .award-lock + .award-edit { margin-left: 0; }
 .study-shell .award-delete:hover { border-color: #e80c22; color: #fff; background: #ba0c2052; }
 .award-copy { overflow-wrap: anywhere; }
 .award-copy h2 { margin: 0; font-size: 1.07rem; }

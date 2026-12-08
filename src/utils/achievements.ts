@@ -15,6 +15,8 @@ export type Achievement = {
   description: string;
   metric: AchievementMetric;
   target: number;
+  isClaimed?: boolean;
+  claimedAt?: string;
 };
 
 const defaults: Achievement[] = [
@@ -55,16 +57,40 @@ export function achievementProgress(data: StudyData) {
 }
 
 export function listAchievements(data: StudyData) {
+  const saved = new Map((data.achievements ?? []).map((item) => [item.id, item]));
+  const defaultIds = new Set(defaults.map((item) => item.id));
   return [
-    ...defaults.filter((item) => !data.hiddenAchievementIds?.includes(item.id)),
-    ...(data.achievements ?? []),
+    ...defaults.filter((item) => !data.hiddenAchievementIds?.includes(item.id))
+      .map((item) => ({ ...item, ...saved.get(item.id) })),
+    ...(data.achievements ?? []).filter((item) => !defaultIds.has(item.id)),
   ];
+}
+
+export function updateAchievement(data: StudyData, id: string, patch: Pick<Achievement, "title" | "description" | "metric" | "target">): StudyData {
+  const original = listAchievements(data).find((item) => item.id === id);
+  if (!original) return data;
+  const goalChanged = original.metric !== patch.metric || original.target !== patch.target;
+  const updated = { ...original, ...patch, isClaimed: goalChanged ? false : original.isClaimed, claimedAt: goalChanged ? undefined : original.claimedAt };
+  const stored = data.achievements ?? [];
+  return { ...data, achievements: stored.some((item) => item.id === id)
+    ? stored.map((item) => item.id === id ? updated : item)
+    : [...stored, updated] };
+}
+
+export function claimAchievement(data: StudyData, id: string, claimedAt = new Date().toISOString()): StudyData {
+  const item = listAchievements(data).find((entry) => entry.id === id);
+  if (!item || item.isClaimed || achievementProgress(data)[item.metric] < item.target) return data;
+  const claimed = { ...item, isClaimed: true, claimedAt };
+  const stored = data.achievements ?? [];
+  return { ...data, achievements: stored.some((entry) => entry.id === id)
+    ? stored.map((entry) => entry.id === id ? claimed : entry)
+    : [...stored, claimed] };
 }
 
 export function deleteAchievement(data: StudyData, id: string): StudyData {
   if (defaults.some((item) => item.id === id)) {
     if (data.hiddenAchievementIds?.includes(id)) return data;
-    return { ...data, hiddenAchievementIds: [...(data.hiddenAchievementIds ?? []), id] };
+    return { ...data, hiddenAchievementIds: [...(data.hiddenAchievementIds ?? []), id], achievements: data.achievements?.filter((item) => item.id !== id) };
   }
   return { ...data, achievements: data.achievements?.filter((item) => item.id !== id) };
 }
