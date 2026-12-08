@@ -5,41 +5,53 @@ const embers = [
   [78, 167], [239, 95], [151, 51], [84, 106], [223, 59],
 ];
 
+const palettes = {
+  ember: { light: "#ffd7aa", mid: "#ff6549", edge: "#d92042", deep: "#66142c", core: "#ffe5b7", spark: "#ff9277", ring: "#fb806a", glow: "#ec2443" },
+  warm: { light: "#fff0bc", mid: "#ff784a", edge: "#e92236", deep: "#81132d", core: "#fff9da", spark: "#ffd197", ring: "#ffaf7a", glow: "#ff4121" },
+  gold: { light: "#fffbe2", mid: "#ffbf67", edge: "#f75c32", deep: "#90212d", core: "#ffffff", spark: "#ffe4a8", ring: "#ffd18c", glow: "#ff8d27" },
+  violet: { light: "#fff0ee", mid: "#fa76d4", edge: "#bd3ee8", deep: "#5c1a8f", core: "#ffe8fa", spark: "#ffb7ed", ring: "#e4a0ff", glow: "#a148e8" },
+  blue: { light: "#f3ffff", mid: "#7ee9ff", edge: "#298df5", deep: "#16409d", core: "#ffffff", spark: "#a4f3ff", ring: "#86dcff", glow: "#2d9bf7" },
+} as const;
+
 export function FrequencyFlameIcon({ level }: { level: number }) {
   const id = useId();
   const power = Math.max(1, Math.min(11, Math.trunc(level) || 1));
-  const scale = 0.68 + (power - 1) * 0.035;
+  const scale = 0.62 + (power - 1) * 0.042;
+  const colors = power >= 9 ? palettes.blue : power >= 7 ? palettes.violet : power >= 5 ? palettes.gold : power >= 3 ? palettes.warm : palettes.ember;
   const paint = (name: string) => `url(#${id}-${name})`;
 
   return (
     <svg className="frequency-flame-icon" data-level={power} viewBox="0 0 320 320"
-      role="img" aria-label={`Chama da frequência, nível ${power} de 11`}>
+      role="img" aria-label={`Chama da frequência, nível ${power} de 11${power >= 9 ? ", azul" : ""}`}>
       <defs>
         <radialGradient id={`${id}-aura`}>
-          <stop stopColor="#ff4121" stopOpacity=".46" />
-          <stop offset=".53" stopColor="#d51c21" stopOpacity=".18" />
-          <stop offset="1" stopColor="#ab132c" stopOpacity="0" />
+          <stop stopColor={colors.glow} stopOpacity=".56" />
+          <stop offset=".53" stopColor={colors.edge} stopOpacity=".19" />
+          <stop offset="1" stopColor={colors.deep} stopOpacity="0" />
         </radialGradient>
         <linearGradient id={`${id}-fire`} gradientUnits="userSpaceOnUse" x1="191" y1="51" x2="126" y2="262">
-          <stop stopColor="#fff0bc" />
-          <stop offset=".18" stopColor="#ff9d64" />
-          <stop offset=".48" stopColor="#ff573e" />
-          <stop offset=".76" stopColor="#e92236" />
-          <stop offset="1" stopColor="#81132d" />
+          <stop stopColor={colors.light} />
+          <stop offset=".2" stopColor={colors.mid} />
+          <stop offset=".58" stopColor={colors.edge} />
+          <stop offset="1" stopColor={colors.deep} />
         </linearGradient>
         <linearGradient id={`${id}-ribbon`} x1="1" y1="0" x2=".24" y2="1">
-          <stop stopColor="#ffd28a" /><stop offset=".5" stopColor="#ff6a38" /><stop offset="1" stopColor="#ff293b" />
+          <stop stopColor={colors.light} /><stop offset=".5" stopColor={colors.mid} /><stop offset="1" stopColor={colors.edge} />
         </linearGradient>
         <linearGradient id={`${id}-heart`} x1=".8" y1="0" x2=".25" y2="1">
-          <stop stopColor="#fff9da" /><stop offset=".49" stopColor="#ffcb79" /><stop offset="1" stopColor="#ff7645" />
+          <stop stopColor={colors.core} /><stop offset=".49" stopColor={colors.light} /><stop offset="1" stopColor={colors.mid} />
         </linearGradient>
       </defs>
 
       <ellipse className="ember-aura" cx="160" cy="175" rx={115 + power * 3} ry={105 + power * 2.7} fill={paint("aura")} />
+      {power >= 7 && <g className="ember-energy" fill="none" stroke={colors.ring} strokeWidth={power >= 10 ? 2 : 1.3}>
+        <ellipse cx="160" cy="169" rx="106" ry="99" strokeDasharray="12 26" opacity=".58" />
+        {power >= 9 && <ellipse cx="160" cy="169" rx="113" ry="106" strokeDasharray="4 30" opacity=".7" />}
+      </g>}
       <g fill="none" strokeWidth="2.2" strokeLinecap="round" transform="rotate(136 160 160)">
         {Array.from({ length: 11 }, (_, i) => (
           <circle key={i} className={i < power ? "ember-level-active" : undefined} cx="160" cy="160" r="127" pathLength="360"
-            stroke={i < power ? "#ffaf7a" : "#f5b1a1"} opacity={i < power ? 1 : 0.2}
+            stroke={i < power ? colors.ring : "#f5b1a1"} opacity={i < power ? 1 : 0.2}
             transform={`rotate(${i * 25} 160 160)`} strokeDasharray="16 344" />
         ))}
       </g>
@@ -47,7 +59,7 @@ export function FrequencyFlameIcon({ level }: { level: number }) {
       <g transform={`translate(160 211) scale(${scale}) translate(-160 -211)`}>
         <g className="ember-crown">
           <path fill={paint("fire")} d="M145 263C99 252 79 220 88 184C93 164 111 146 109 122C122 131 128 147 127 160C145 139 132 118 144 94C155 72 180 65 186 38C194 75 167 95 177 124C182 139 194 146 193 165C209 151 215 133 210 111C237 132 246 163 234 192C246 183 251 169 251 157C266 204 236 241 191 259L158 270Z" />
-          <path fill="#a81c33" d="M109 122C115 154 92 177 98 203C101 217 109 228 123 237C99 202 120 180 127 160C128 147 122 131 109 122Z" />
+          <path fill={colors.deep} d="M109 122C115 154 92 177 98 203C101 217 109 228 123 237C99 202 120 180 127 160C128 147 122 131 109 122Z" />
           <path fill={paint("ribbon")} d="M128 247C107 225 106 202 122 181C137 162 153 151 156 130C168 149 161 164 151 180C177 163 183 144 177 124C191 142 209 160 201 180C198 193 188 203 187 215C206 199 224 195 230 173C240 211 209 243 184 255L157 265Z" />
           <path className="ember-heart" fill={paint("heart")} d="M138 245C125 222 137 206 154 191C165 181 174 172 176 158C187 179 178 194 168 207C183 200 191 193 195 186C198 210 178 220 178 236C186 233 193 227 198 220C193 240 175 254 158 262Z" />
           {power >= 2 && <path className="ember-tongue" fill={paint("ribbon")} d="M112 236C102 221 106 208 109 197C112 213 122 221 112 236Z" />}
@@ -63,11 +75,11 @@ export function FrequencyFlameIcon({ level }: { level: number }) {
         </g>
         {/* A dark summit interrupts the luminous core, tying the mark to the journey. */}
         <path fill="#250f19" d="M98 254L132 225L144 233L166 201L187 229L196 221L225 247L190 260L158 272L127 264Z" />
-        <path fill="#ffad78" d="M116 246L132 225L144 233L166 201L154 234L149 231L143 243L133 234Z" />
-        <path fill="#884148" d="M166 201L187 229L196 221L215 240L196 230L186 238Z" />
+        <path fill={colors.light} d="M116 246L132 225L144 233L166 201L154 234L149 231L143 243L133 234Z" />
+        <path fill={colors.deep} d="M166 201L187 229L196 221L215 240L196 230L186 238Z" />
       </g>
 
-      <g fill="#ffd197">
+      <g fill={colors.spark}>
         {embers.slice(0, power).map(([x, y], i) => (
           <g key={x} transform={`translate(${x} ${y})`}>
             <path className="ember-spark" style={{ animationDelay: `${-0.53 * i}s` }}
@@ -75,6 +87,11 @@ export function FrequencyFlameIcon({ level }: { level: number }) {
           </g>
         ))}
       </g>
+      {power >= 10 && <g className="ember-flashes" fill="none" stroke={colors.light} strokeWidth="2" strokeLinecap="round">
+        <path d="M75 123l-9-10 7-6-10-12" />
+        <path d="M243 95l12-11-5-8 12-9" />
+        {power === 11 && <path d="M67 192l-13-5 5-9-10-7" />}
+      </g>}
     </svg>
   );
 }
