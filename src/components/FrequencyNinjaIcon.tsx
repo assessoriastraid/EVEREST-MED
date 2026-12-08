@@ -1,3 +1,4 @@
+import { useId } from "react";
 import "./frequency-ninja.css";
 
 const stages = [
@@ -32,39 +33,72 @@ function Discharge({ mirrored, rank }: { mirrored?: boolean; rank: number }) {
 
 export function FrequencyNinjaIcon({ level }: { level: number }) {
   const rank = Math.max(1, Math.min(11, Math.trunc(level) || 1));
+  const id = useId();
+  const paint = (name: string) => `url(#${id}-${name})`;
+  const sides = ["", "translate(320 0) scale(-1 1)"];
   return <svg className="ink-ninja" viewBox="0 0 320 320" role="img"
     aria-label={`Ninja da frequência · nível ${rank} de 11 · ${stages[rank - 1]}`}>
-    <circle cx="162" cy="151" r="102" fill="#ae3045" />
-    <g fill="#111016" stroke="#9c797f" strokeWidth="1.35" strokeLinejoin="round">
-      {rank >= 5 && <g transform="rotate(35 170 160)">
-        <rect x="184" y="59" width="9" height="60" rx="3" />
-        <path d="M178 101h22v5h-22z M182 107h13l-1 117-11 12z" />
-        <path d="m185 67 7 4m-7 3 7 4m-7 3 7 4" fill="none" stroke="#b56369" strokeWidth="2" />
+    <defs>
+      <linearGradient id={id+"-moon"} x2="0" y2="1">
+        <stop stopColor="#ffac92"/><stop offset=".4" stopColor="#d54b60"/><stop offset="1" stopColor="#462037"/>
+      </linearGradient>
+      <linearGradient id={id+"-cloth"} x2=".64" y2="1">
+        <stop stopColor="#685468"/><stop offset=".38" stopColor="#3b3143"/><stop offset=".72" stopColor="#231e2e"/><stop offset="1" stopColor="#14121e"/>
+      </linearGradient>
+      <linearGradient id={id+"-silk"} x2="0" y2="1">
+        <stop stopColor="#d57580"/><stop offset=".52" stopColor="#9c3d55"/><stop offset="1" stopColor="#67293f"/>
+      </linearGradient>
+    </defs>
+    <circle cx="160" cy="151" r="106" fill={paint("moon")} />
+    <ellipse cx="160" cy="265" rx="65" ry="5" fill="#0b0a10" opacity=".64"/>
+    {sides.map(side => <g key={side} transform={side}>
+      {rank >= 5 && <g transform="rotate(-34 125 153)">
+        <path d="M121 73q4-4 8 0v40h-8Z" fill="#24202c" stroke="#b38891"/>
+        <path d="m122 78 6 3m-6 4 6 3m-6 4 6 3" stroke="#c9727c" strokeWidth="2.5"/>
+        <path d="M114 108h22v5h-22z M119 114h12l-2 106-8 10Z" fill={paint("cloth")} stroke="#856679"/>
       </g>}
-      {rank >= 6 && <path fill="#781e31" d="M147 136Q116 150 99 140Q80 131 64 146Q79 143 87 151L72 160Q94 159 104 156Q124 163 152 146Z" />}
-      {/* A single cut-paper silhouette keeps the feet, hands and shoulders legible at icon size. */}
-      <path d="M145 128L174 128L182 140Q197 146 203 160L213 191Q216 201 208 205L202 206L199 199L202 195L189 174L183 193L194 251Q196 260 186 260L176 259L162 212L155 211L144 258L128 261Q120 261 122 253L132 197L132 175L119 195L120 201L114 206Q103 204 105 194L116 162Q121 148 139 139Z"/>
-      <path d="M140 139Q126 129 121 120Q113 105 114 86L118 75Q136 62 161 64Q184 63 201 74Q209 90 205 107Q203 122 185 135L166 142Z"/>
-      <g className="ink-ninja-ties">
-        <path d="M119 87Q102 78 91 86Q82 92 75 90Q83 103 98 95Q107 89 119 93Z"/>
-        <path d="M115 92Q102 95 99 108Q96 119 88 124Q103 125 108 115L120 94Z"/>
+      <path d="M155 191l6 19-13 21-10 21-18 1-6-12 5-16-7-12 12-21Z" fill={paint("cloth")} stroke="#856979" strokeWidth="1.15"/>
+      <path d="m122 216 22 5-6 5-18-1Z" fill="#191724"/>
+      <path d="m118 230 23-3-4 9-21 4Z m-2 10 21-4-3 8-20 4Z" fill="#665465"/>
+      <path d="M116 245l19-3 2 15-13 5-25 1q-5-3 0-7l12-4Z" fill="#211d2c" stroke="#917783" strokeWidth="1.1"/>
+      <path d="m98 260 15-2 6-4-2 5 17-3" fill="none" stroke="#ad8792" strokeWidth="1.2"/>
+    </g>)}
+    <g className="seal-breath">
+      {sides.map(side => <g key={side} transform={side}>
+        <path className="seal-silk" fill={rank >= 6 ? paint("silk") : "#473344"} d="M128 94C110 94 108 108 94 106S74 100 62 108Q74 105 86 115C104 125 116 103 128 101Z"/>
+        <path className="ink-ninja-ties" fill="#342332" d="M126 98C109 108 115 121 101 131Q120 130 124 114L132 101Z"/>
+      </g>)}
+      <path d="M139 133q21 10 42 0l20 14-8 32-3 13 10 23-18 6-22-15-22 15-18-6 10-23-3-13-8-32Z" fill={paint("cloth")} stroke="#785c70" strokeWidth="1.25"/>
+      {sides.map(side => <g key={side} transform={side}>
+        <path d="m138 137 22 24-8 10-22-26Z" fill="#bdabb3"/>
+        <path d="m130 194 23 3-16 17-10-2Z" fill="#292331"/>
+      </g>)}
+      <path d="M130 184q30 7 60 0v11q-30 7-60 0Z" fill={paint("silk")}/>
+      <path d="m151 191 9-4 9 4-9 5Z" fill="#e49ba0"/>
+      {rank >= 9 && <path d="m155 196 5 2 5-2 4 21-9-6-9 6Z" fill="#a04056"/>}
+      {sides.map(side => <g key={side} transform={side}>
+        <path d="M135 142q-14-3-21 7l-11 22 3 12 16 6 34-17-6-13-22 7 6-10Z" fill={paint("cloth")} stroke="#a18391" strokeWidth="1.25"/>
+        <path d="M115 150q7-7 17-6l-4 6-16 8Z" fill="#665568"/>
+        <path d="m112 178 17-10 7 11-13 7Z" fill="#211d2c"/>
+        {rank >= 3 && <path d="m132 165 4-1 6 12-4 2Z" fill="#c29da9"/>}
+        <path d="m147 162 5-5 1-13q0-4 3-3l2 13 2 2v13l-8 4Z" fill="#665160" stroke="#bc99a0" strokeWidth="1.2"/>
+      </g>)}
+      <path d="M115 94q0-20 17-29 13-8 28-11 15 3 28 11 17 9 17 29l-5 24q-7 14-25 20l-15 5-15-5q-18-6-25-20Z" fill={paint("cloth")} stroke="#ae8591" strokeWidth="1.5"/>
+      <path d="M121 88q13-22 39-29l-11 9-16 8Z" fill="#766072"/>
+      <path d="M116 93q44-13 88 0l-1 8q-43-13-86 0Z" fill="#201c2a"/>
+      {rank >= 2 && <path d="M119 92q41-13 82 0-41-8-82 4Z" fill={paint("silk")}/>}
+      <path d="M120 99q20-6 40-2 20-4 40 2l-5 15-23 5-12-5-12 5-23-5Z" fill="#100f18"/>
+      <Eyes rank={rank}/>
+      <path d="M122 112q21 7 38-1 17 8 38 1-6 18-26 26l-12 4-12-4q-20-8-26-26Z" fill={paint("cloth")}/>
+      <path d="m133 120 27 6 27-6-27 11Z" fill="#201b29"/>
+      {rank >= 4 && <path d="m139 130 21 7 21-7-9 8-12 4-12-4Z" fill="#8c354b"/>}
+      {rank >= 10 && <path d="m151 82 9-10 9 10-9-5Z" fill="#d7a8ab"/>}
+      {rank === 11 && <path d="m147 80 13-15 13 15-13-10Z" fill="#f6d2c0"/>}
+      <g transform="translate(32 -14) scale(.8)">
+        {rank >= 7 && <Discharge rank={rank}/>}
+        {rank >= 8 && <Discharge mirrored rank={rank}/>}
       </g>
     </g>
-    <path d="M144 138Q155 148 173 166L186 183L182 194Q165 170 138 145Z" fill="#e5dadd"/>
-    <path d="M131 190Q153 195 184 185L183 192Q156 201 131 197Z" fill="#42313c"/>
-    {rank >= 2 && <path d="M117 87Q145 71 182 75Q142 77 118 93Z" fill="#843448"/>}
-    {rank >= 3 && <path d="M130 183l-3 7-11-5 3-6Z M197 184l10-5 2 6-9 5Z" fill="#b59699"/>}
-    {rank >= 4 && <path d="M132 128Q150 140 183 132L176 141Q150 150 136 139Z" fill="#ac3448"/>}
-    {rank >= 8 && <path d="M171 118l20-10-5 7-13 7Z" fill="#ca4c62"/>}
-    {rank >= 9 && <path d="M136 196l11 1-5 15-6-5-6 3Z" fill="#ab354b"/>}
-    {rank >= 10 && <path d="M149 87l11-10 11 9-11-5Z" fill="#f5999a"/>}
-    {rank === 11 && <path d="M144 84l16-15 16 14-16-9Z" fill="#f5d3c9"/>}
-    <Eyes rank={rank} />
-    <g transform="translate(32 -14) scale(.8)">
-      {rank >= 7 && <Discharge rank={rank}/>}
-      {rank >= 8 && <Discharge mirrored rank={rank}/>}
-    </g>
-
     <g fill="none" strokeWidth="2.6" strokeLinecap="round">
       {stages.map((stage, index) => <circle key={stage} cx="160" cy="160" r="133" pathLength="360"
         transform={`rotate(${136 + index * 25} 160 160)`} strokeDasharray="16 344"

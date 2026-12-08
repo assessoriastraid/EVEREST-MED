@@ -39,3 +39,27 @@
 @container overview (max-width: 550px) {
   .study-shell .ink-ninja { max-width: 172px; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .seal-breath {
+    transform-origin: 160px 195px;
+    animation: seal-breathe 3.8s ease-in-out infinite;
+  }
+  .seal-silk { animation: seal-ripple 3s ease-in-out infinite alternate; }
+  .lunar-bolt path {
+    stroke-dasharray: 150;
+    animation: seal-arc 3.8s linear infinite;
+  }
+}
+@keyframes seal-breathe {
+  0%, 100% { transform: scaleY(1); }
+  48% { transform: scaleY(1.025); }
+}
+@keyframes seal-ripple {
+  from { d: path("M128 94C110 94 108 108 94 106S74 100 62 108Q74 105 86 115C104 125 116 103 128 101Z"); }
+  to { d: path("M128 94C111 95 107 101 94 101S76 112 62 108Q76 118 86 113C103 101 116 107 128 101Z"); }
+}
+@keyframes seal-arc {
+  0%, 54% { stroke-dashoffset: 150; }
+  60%, 100% { stroke-dashoffset: 0; }
+}
