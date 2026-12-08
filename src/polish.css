@@ -71,13 +71,17 @@
 .metric-viability-track { position: relative; height: 18px; border-radius: 99px; background: #ffffff1b; }
 .metric-viability-track > i { display: block; height: 100%; border-radius: inherit; background: #ed1c2e; }
 .study-shell .metric-viability-track .metric-goal-tick { top: -5px; height: 28px; background: #fff; box-shadow: 0 0 0 3px #171319; }
-.metric-rhythm-chart { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; height: 120px; padding-top: 12px; }
-.metric-rhythm-week { z-index: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
-.metric-rhythm-week b { color: #fff; font-size: 12px; }
-.metric-rhythm-week .metric-rhythm-track { display: flex; align-items: end; justify-content: center; flex: 1; width: 100%; border-bottom: 1px solid #ffffff33; }
-.metric-rhythm-track i { width: min(100%, 35px); background: #ed1c2e; border-radius: 4px 4px 0 0; }
-.metric-rhythm-week small { margin-top: 5px; }
-.metric-rhythm-goal { position: absolute; z-index: 2; left: 0; right: 0; border-top: 2px dashed #f4e9ea; pointer-events: none; }
+.metric-rhythm-summary { display: flex; justify-content: space-between; gap: 8px; color: #bdb5bc; font-size: 11px; }
+.metric-rhythm-summary span { display: grid; gap: 3px; }
+.metric-rhythm-summary span:last-child { text-align: right; }
+.metric-rhythm-summary b { color: #fff; font-size: 13px; }
+.metric-rhythm-chart { display: grid; gap: 8px; margin-top: 12px; }
+.metric-rhythm-week { display: grid; grid-template-columns: 65px minmax(0,1fr) 24px; align-items: center; gap: 8px; min-width: 0; }
+.metric-rhythm-week small { margin: 0; color: #aaa2a8; font-size: 10px; }
+.metric-rhythm-week b { color: #fff; font-size: 12px; text-align: right; }
+.metric-rhythm-track { position: relative; height: 10px; border-radius: 99px; background: #ffffff1e; }
+.metric-rhythm-track i { display: block; height: 100%; border-radius: inherit; background: #ed1c2e; }
+.metric-rhythm-goal { position: absolute; z-index: 1; top: -4px; width: 3px; height: 18px; border-radius: 2px; background: #ffd477; box-shadow: 0 0 0 2px #171319; transform: translateX(-50%); }
 
 /* Frequency editing uses the same dated tiles as the calendar. */
 .frequency-motto { margin: 6px 0 0; color: #f3d8dc; font-size: 12px; }
@@ -189,4 +193,43 @@
 .study-shell .back-to-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 @media (max-width: 900px) {
   .study-shell .back-to-top { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
+
+/* The principal indicator keeps its gold frame; red is reserved for measured progress. */
+.study-shell .journey-indicators .journey-numbers > .metric-featured {
+  border-color: #d6aa55a8;
+  background: radial-gradient(circle at 95% 10%, #b88b382b, transparent 45%), linear-gradient(125deg, #35271d, #191719 65%);
+  box-shadow: inset 0 1px #f4d38e35, 0 15px 35px #0004;
+}
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-sig,
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { color: #f4cf82; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { border-color: #d6aa55a8; }
+
+/* Daily tiles use the date shape from the planning calendar. */
+.study-shell .calendar-daily-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; margin-top: 17px; }
+.study-shell .calendar-daily-tile { position: relative; display: grid; place-items: center; gap: 3px; min-width: 0; min-height: 67px; padding: 7px 2px; border: 1px solid #ffffff24; border-radius: 12px; background: #111115; color: #aaa4aa; text-align: center; }
+.study-shell .calendar-daily-tile small { margin: 0; color: inherit; font-size: 9px; text-transform: capitalize; }
+.study-shell .calendar-daily-tile strong { color: #fff; font-size: 17px; line-height: 1; }
+.study-shell .calendar-daily-tile span { font-size: 12px; font-weight: 700; line-height: 1; }
+.study-shell .calendar-daily-tile[data-status=present] { border-color: #40c77b91; background: #173528; color: #84e1ac; }
+.study-shell .calendar-daily-tile[data-status=missed] { border-color: #ed1c2e; background: #71131f; color: #fff; }
+.study-shell .calendar-daily-tile[data-status=pending] { border-color: #ffffff66; color: #fff; }
+.study-shell .calendar-daily-tile[data-status=outside],
+.study-shell .calendar-daily-tile[data-status=future] { opacity: .42; }
+.study-shell .calendar-frequency-progress { position: relative; height: 13px; margin-top: 18px; border-radius: 99px; background: #ffffff22; }
+.study-shell .calendar-frequency-progress i { display: block; height: 100%; border-radius: inherit; background: #40c77b; }
+.study-shell .calendar-frequency-progress em { position: absolute; top: -4px; right: 0; width: 3px; height: 21px; border-radius: 2px; background: #ed1c2e; box-shadow: 0 0 0 2px #171319; }
+.study-shell .calendar-progress-scale { display: flex; justify-content: space-between; margin-top: 6px; color: #a9a1a9; font-size: 10px; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood]:not([data-mood="0"]) { border-color: #ed1c2e70; color: #ff7b87; }
+.study-shell .calendar-mood-panel .calendar-daily-tile::after { position: absolute; right: 6px; bottom: 3px; left: 6px; height: 3px; border-radius: 9px; background: #ed1c2e; content: ""; transform-origin: left; scale: 0 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="1"]::after { scale: .2 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="2"]::after { scale: .4 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="3"]::after { scale: .6 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="4"]::after { scale: .8 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="5"]::after { scale: 1 1; }
+.study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="0"] { opacity: .42; }
+@media (max-width: 440px) {
+  .study-shell .calendar-daily-grid { gap: 4px; }
+  .study-shell .calendar-daily-tile { min-height: 58px; padding: 6px 1px; border-radius: 9px; }
+  .study-shell .calendar-daily-tile strong { font-size: 15px; }
 }

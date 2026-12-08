@@ -1,7 +1,6 @@
 import type { StudyData } from "../hooks/useStudyData";
-import { ordinal } from "../utils/journey";
+import { weeklyValidationCounts } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
-import { dateKey } from "../utils/dates";
 
 type Kind = "MA" | "IVT" | "RDA" | "IPC" | "IDV";
 
@@ -46,23 +45,19 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     </div>;
   }
   if (kind === "RDA") {
-    const today = ordinal(dateKey());
-    const counts = [0, 0, 0, 0];
-    for (const session of data.fiveStepSessions) {
-      const age = today - ordinal(session.date ?? "");
-      if (!session.interrupted && session.passedValidation && Number.isFinite(age) && age >= 0 && age < 28)
-        counts[3 - Math.floor(age / 7)]++;
-    }
-    const peak = Math.max(1, ...counts, value ?? 0);
-    return <div className="metric-chart metric-rhythm" aria-label={"Validações semanais: " + counts.join(", ") + (value != null ? "; ritmo necessário de " + value.toFixed(1) : "")}>
-      <div className="metric-rhythm-chart">
+    const counts = weeklyValidationCounts(data);
+    const goal = value == null ? null : Math.ceil(value);
+    const scale = Math.max(1, ...counts, goal ?? 0);
+    return <div className="metric-chart metric-rhythm" aria-label={"Conteúdos validados por semana, das semanas anteriores à atual: " + counts.join(", ") + (goal != null ? `; meta atual de ${goal} por semana` : "")}>
+      <div className="metric-rhythm-summary"><span>Últimos 7 dias <b>{counts[3]} conteúdos</b></span><span>Meta atual <b>{goal == null ? "—" : `${goal} conteúdos`}</b></span></div>
+      <div className="metric-rhythm-chart" role="img" aria-label="Barras vermelhas: conteúdos validados. Marca dourada: meta semanal atual.">
         {counts.map((count, index) => <div className="metric-rhythm-week" key={index}>
-          <b>{count}</b><span className="metric-rhythm-track"><i style={{ height: `${Math.max(0, count / peak * 100)}%` }} /></span>
-          <small>{index === 3 ? "Atual" : `${3 - index} sem`}</small>
+          <small>{index === 3 ? "Atual" : `${3 - index} sem atrás`}</small>
+          <span className="metric-rhythm-track"><i style={{ width: `${count / scale * 100}%` }} />{goal != null && <em className="metric-rhythm-goal" style={{ left: `${goal / scale * 100}%` }} />}</span>
+          <b>{count}</b>
         </div>)}
-        {value != null && <span className="metric-rhythm-goal" style={{ bottom: `${20 + 80 * Math.min(1, value / peak)}px` }} aria-hidden="true" />}
       </div>
-      <small className="metric-goal-note">{value != null ? `Linha clara: ${value.toLocaleString("pt-BR", { maximumFractionDigits: 1 })} validações necessárias por semana` : "Ritmo necessário aparece após definir o plano"}</small>
+      <small className="metric-goal-note">{goal == null ? "Defina disponibilidade e prazo para calcular a meta" : counts[3] >= goal ? "Ritmo dos últimos 7 dias atingiu a meta atual" : `Faltam ${goal - counts[3]} conteúdos para a meta dos últimos 7 dias`}</small>
     </div>;
   }
   const evidence = masteryEvidence(data);
