@@ -3458,6 +3458,10 @@ body .study-brand .v1-brand svg {
   .ember-level-active { animation: ember-level-glow 3.8s ease-in-out infinite; }
   .ember-energy { transform-origin: 160px 169px; animation: ember-energy-turn 18s linear infinite; }
   .ember-flashes { animation: ember-flash-pulse 3.1s ease-in-out infinite; }
+  .legend-corona { transform-origin: 160px 160px; animation: ember-energy-turn 24s linear infinite; }
+  .legend-wings { transform-origin: 160px 235px; animation: legend-wings-breathe 2.7s ease-in-out infinite alternate; }
+  .legend-core { transform-origin: 160px 250px; animation: legend-core-glow 2.4s ease-in-out infinite alternate; }
+  .legend-stars { animation: legend-stars-twinkle 2.8s ease-in-out infinite alternate; }
 }
 
 @keyframes ember-sway {
@@ -3494,6 +3498,21 @@ body .study-brand .v1-brand svg {
   0%, 65%, 100% { opacity: 0; }
   70%, 76% { opacity: .9; }
   73% { opacity: .25; }
+}
+
+@keyframes legend-wings-breathe {
+  from { transform: scaleX(.94) scaleY(.97); opacity: .65; }
+  to { transform: scaleX(1.04) scaleY(1.03); opacity: 1; }
+}
+
+@keyframes legend-core-glow {
+  from { opacity: .78; transform: scale(.96); }
+  to { opacity: 1; transform: scale(1.03); }
+}
+
+@keyframes legend-stars-twinkle {
+  from { opacity: .4; }
+  to { opacity: 1; }
 }
 
 .page-dashboard > .page-content { container: overview / inline-size; }
