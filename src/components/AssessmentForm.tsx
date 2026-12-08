@@ -27,7 +27,7 @@ const newArea = (name: string): AssessmentArea => ({ name, total: 45, correct: 0
 const scoreText = (value?: number) => value == null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const outcomeIcons = { correct: Check, wrong: X, blank: Minus };
 
-export function AssessmentForm({ data, update }: { data: StudyData; update: Update }) {
+export function AssessmentForm({ data, update, onSaved }: { data: StudyData; update: Update; onSaved?: () => void }) {
   const fresh = (): Assessment => ({ id: crypto.randomUUID(), name: "", source: "", date: dateKey(), score: 0, unit: "Pontos ENEM", day: "first", type: "Simulado", origin: "Correção externa", areas: firstAreas.map(newArea) });
   const [r, set] = useState<Assessment>(fresh);
   const [activeArea, setActiveArea] = useState(firstAreas[0]);
@@ -102,6 +102,7 @@ export function AssessmentForm({ data, update }: { data: StudyData; update: Upda
       };
     });
     set(fresh()); setActiveArea(firstAreas[0]); setSelected(0); setPendingEssay(null); setError("");
+    onSaved?.();
   }
   return <div className="assessment-workspace pac-board">
     <form className="assessment-form" onSubmit={(event) => { event.preventDefault(); saveAssessment(); }}>

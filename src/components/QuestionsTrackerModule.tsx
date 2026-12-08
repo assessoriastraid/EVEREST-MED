@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Plus, Trash2, Pencil } from "lucide-react";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
+import { fromOrdinal, ordinal } from "../utils/journey";
 import { Modal, Metric, EmptyState } from "./ui/WorkspaceUI";
 export function QuestionsTrackerModule({
   topics = [],
@@ -18,6 +19,10 @@ export function QuestionsTrackerModule({
   const today = entries.find((e) => e.date === dateKey());
   const total = entries.reduce((n, e) => n + e.count, 0);
   const correct = entries.reduce((n, e) => n + (e.correct || 0), 0);
+  const recentDays = Array.from({ length: 7 }, (_, index) => fromOrdinal(ordinal(dateKey()) - 6 + index));
+  const dayCounts = recentDays.map((day) => entries.filter((entry) => entry.date === day).reduce((sum, entry) => sum + entry.count, 0));
+  const dayPeak = Math.max(1, ...dayCounts);
+  const accuracy = total ? Math.round(correct / total * 100) : 0;
   const open = (entry?: QuestionEntry) => {
     setError("");
     setForm(
@@ -87,11 +92,15 @@ export function QuestionsTrackerModule({
             .filter((e) => e.date === dateKey())
             .reduce((n, e) => n + e.count, 0)}
           detail="questões registradas"
+          visual={<div className="question-week-bars" role="img" aria-label={`Questões nos últimos sete dias: ${dayCounts.join(", ")}`}>
+            {dayCounts.map((count, index) => <span key={recentDays[index]} title={`${displayDate(recentDays[index])}: ${count}`}><i style={{ height: `${Math.max(3, count / dayPeak * 100)}%` }} /><small>{recentDays[index].slice(-2)}</small></span>)}
+          </div>}
         />
         <Metric
           label="Total registrado"
           value={total}
           detail="em todo o histórico"
+          visual={<div className="question-composition"><div role="img" aria-label={`${correct} acertos e ${Math.max(0, total - correct)} outras questões`}><i style={{ width: `${accuracy}%` }} /></div><small>{correct} acertos · {Math.max(0, total - correct)} outras</small></div>}
         />
         <Metric
           label="Aproveitamento"
@@ -101,6 +110,7 @@ export function QuestionsTrackerModule({
               ? `${correct} acertos em ${total} questões`
               : "Adicione questões para acompanhar"
           }
+          visual={<div className="question-accuracy-track"><div role="img" aria-label={`${accuracy}% de aproveitamento`}><i style={{ width: `${accuracy}%` }} /></div><small>{total ? "Acertos / questões registradas" : "Aguardando registros"}</small></div>}
         />
       </div>
       {showHistory && (

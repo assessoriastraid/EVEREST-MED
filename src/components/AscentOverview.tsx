@@ -14,6 +14,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
 import { MetricVisual } from "./MetricVisual";
+import { Modal } from "./ui/WorkspaceUI";
 import {
   attendance,
   capacity,
@@ -48,21 +49,21 @@ export function Metrics({ data }: { data: StudyData }) {
     },
     {
       sig: "MA",
-      name: "Motor de Ascensão",
+      name: "Motor de Ascensão · horas necessárias",
       value: m.estimate,
       unit: "h",
       text: "Carga preliminar para os ciclos restantes. Duração do ciclo × tentativas estimadas por complexidade.",
     },
     {
       sig: "IVT",
-      name: "Índice de Viabilidade Temporal",
+      name: "Viabilidade temporal do plano",
       value: m.ivt,
       unit: "%",
       text: "100 × horas futuras disponíveis ÷ carga estimada.",
     },
     {
       sig: "RDA",
-      name: "Ritmo de Domínio Acadêmico",
+      name: "Ritmo de domínio · meta semanal",
       value: m.rda,
       unit: "/sem",
       text: "Subpilares restantes ÷ semanas de estudo equivalentes.",
@@ -89,7 +90,7 @@ export function Metrics({ data }: { data: StudyData }) {
             {featured && <span className="metric-priority">Principal</span>}
             <span className="metric-name">{name}</span>
             <strong>
-              {fmt(value)}{" "}
+              {sig === "IVT" && value !== null && value > 200 ? ">200" : value !== null && value > 0 && value < .1 ? "<0,1" : fmt(value)}{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
             <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
@@ -119,6 +120,8 @@ export function Overview({
     a = attendance(data),
     checked = data.attendanceHistory[today] === "present";
   const [mood, setMood] = useState(data.moods?.[today] ?? 3);
+  const [editingFrequency, setEditingFrequency] = useState(false);
+  const [frequencyMonth, setFrequencyMonth] = useState(today.slice(0, 7));
   const moodConfirmed = data.moods?.[today] === mood;
   const daysLeft = data.plan
     ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
@@ -127,6 +130,9 @@ export function Overview({
     ? 100
     : Math.max(0, Math.min(100, ((3 - (a.next ?? 0) + 1) / 3) * 100));
   const visualStyle = { "--frequency-level": a.level } as CSSProperties;
+  const monthStart = ordinal(`${frequencyMonth}-01`);
+  const monthDays = Array.from({ length: 31 }, (_, index) => fromOrdinal(monthStart + index)).filter((day) => day.startsWith(frequencyMonth));
+  const frequencyStart = data.plan?.start ?? today;
   return (
     <div className="screen-stack">
       <header className="v1-hero home-ascension-hero" style={visualStyle}>
@@ -144,7 +150,8 @@ export function Overview({
             <div className="frequency-level-progress" aria-label={`${Math.round(levelProgress)}% do nível atual`}>
               <i style={{ width: `${levelProgress}%` }} />
             </div>
-            <button
+            <p className="frequency-motto">Mantenha a chama sempre acesa.</p>
+            <div className="frequency-actions"><button
               className="frequency-register"
               disabled={checked && mood === (data.moods?.[today] ?? 0)}
               onClick={() =>
@@ -157,7 +164,7 @@ export function Overview({
             >
               <CheckCircle2 size={18} aria-hidden="true" />
               {checked ? "Frequência registrada" : "Registrar frequência"}
-            </button>
+            </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}>Editar frequência</button></div>
           </div>
         </div>
         <div className="journey-deadline">
@@ -236,6 +243,25 @@ export function Overview({
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
       <Metrics data={data} />
+      {editingFrequency && <Modal title="Editar frequência" onClose={() => setEditingFrequency(false)} className="frequency-editor-modal">
+        <p>Toque em um dia para alternar entre ativo e inativo. Os dias futuros ficam disponíveis quando chegarem.</p>
+        <label className="frequency-month-label">Mês <input type="month" min={frequencyStart.slice(0, 7)} max={today.slice(0, 7)} value={frequencyMonth} onChange={(event) => setFrequencyMonth(event.target.value)} /></label>
+        <div className="frequency-editor-grid" role="group" aria-label="Dias da frequência">
+          {monthDays.map((day) => {
+            const available = day >= frequencyStart && day <= today;
+            const active = data.attendanceHistory[day] === "present";
+            return <button key={day} type="button" data-status={!available ? "future" : active ? "present" : "absent"} disabled={!available}
+              aria-label={`${displayDate(day)} · ${!available ? "fora do período" : active ? "ativo" : "inativo"}`}
+              aria-pressed={active}
+              onClick={() => update((current) => ({ ...current, attendanceHistory: { ...current.attendanceHistory, [day]: active ? "absent" : "present" } }))}>
+              <small>{new Intl.DateTimeFormat("pt-BR", { weekday: "short" }).format(new Date(`${day}T12:00:00`)).replace(".", "")}</small>
+              <strong>{day.slice(-2)}</strong>
+              <span>{!available ? "—" : active ? "Ativo" : "Inativo"}</span>
+            </button>;
+          })}
+        </div>
+        <div className="frequency-editor-legend"><span><i data-status="present" /> Ativo</span><span><i data-status="absent" /> Inativo</span></div>
+      </Modal>}
     </div>
   );
 }

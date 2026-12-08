@@ -72,3 +72,22 @@
   .reviews-charts { grid-template-columns: minmax(0, 1fr); }
   .reviews-charts figure + figure { border-inline-start: 0; padding-inline-start: 0; padding-top: 18px; border-top: 1px solid #ffffff22; }
 }
+
+.reviews-charts { gap: 16px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.reviews-charts figure { padding: clamp(18px, 2.5vw, 28px); border: 1px solid #ffffff1d; border-radius: 18px; background: linear-gradient(145deg, #211b20, #111114); }
+.reviews-charts figure + figure { border: 1px solid #ffffff1d; padding: clamp(18px, 2.5vw, 28px); }
+.reviews-charts figcaption .section-eyebrow { color: #ed1c2e; font-size: 10px; letter-spacing: .16em; }
+.reviews-charts figcaption h2 { margin-top: 8px; }
+.reviews-charts figcaption p strong { color: #fff; font-size: 21px; }
+.reviews-bars { gap: 8px; margin-top: 24px; }
+.reviews-bars li { min-width: 0; padding: 8px 3px 10px; border: 1px solid #ffffff12; border-radius: 10px; background: #09090d70; }
+.reviews-bars li[data-today=true] { border-color: #ed1c2e80; background: #ed1c2e18; }
+.review-column { height: 125px; border: 0; }
+.review-column b { color: #fff; }
+.review-column i { width: min(70%, 38px); background: #ed1c2e; border-radius: 5px 5px 2px 2px; box-shadow: 0 0 18px #ed1c2e3d; }
+.reviews-deadlines { gap: 17px; margin-top: 25px; }
+.reviews-deadlines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; }
+.reviews-deadline-track { grid-column: 1/-1; height: 9px; border-radius: 99px; background: #ffffff15; overflow: hidden; }
+.reviews-deadline-track i { display: block; height: 100%; border-radius: inherit; }
+.reviews-queue-note { padding-top: 14px; border-top: 1px solid #ffffff18; }
+@media (max-width: 760px) { .reviews-charts { grid-template-columns: 1fr; } }

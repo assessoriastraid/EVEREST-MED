@@ -12,7 +12,7 @@ import { displayDate } from "../utils/dates";
 import { chartTooltip } from "./ui/chartStyle";
 
 const tick = { fill: "#c5bfc4", fontSize: 11 };
-const red = "#f01930";
+const red = "#ed1c2e";
 const shortDate = (date: string) => displayDate(date, { day: "2-digit", month: "2-digit" });
 const labelNumber = (number: number) => "#" + String(number).padStart(3, "0");
 type Stats = ReturnType<typeof essayStats>;

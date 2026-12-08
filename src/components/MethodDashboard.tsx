@@ -1,8 +1,8 @@
 import { useState } from "react";
-import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
+import { Bar, BarChart, ReferenceLine, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
-import { fromOrdinal, ordinal } from "../utils/journey";
+import { fromOrdinal, ordinal, weekday } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
@@ -10,7 +10,6 @@ const axisTick = { fill: "#c5bfc4", fontSize: 12 };
 const shortDate = (day: number) => displayDate(fromOrdinal(Math.round(day)), { day: "2-digit", month: "2-digit" });
 const fullDate = (day: unknown) =>
   Number.isFinite(Number(day)) ? displayDate(fromOrdinal(Math.round(Number(day)))) : "";
-const dateDomain = [(min: number) => min - 1, (max: number) => max + 1] as const;
 const complexityOf = (topic: StudyData["topics"][number]) => topic.complexity ?? Math.min(10, topic.level);
 
 type Segment = { label: string; value: number; tone: "light" | "red" | "muted" };
@@ -63,8 +62,13 @@ export function MethodDashboard({ data }: { data: StudyData }) {
     }
   }
   const totalHours = Array.from(byDay.values()).reduce((sum, value) => sum + value, 0) / 3600;
-  const timeSeries = Array.from(byDay.entries()).sort(([a], [b]) => a - b)
-    .map(([day, seconds]) => ({ day, hours: seconds / 3600 }));
+  const byWeek = new Map<number, number>();
+  for (const [day, seconds] of byDay) {
+    const weekStart = day - ((weekday(day) + 6) % 7);
+    byWeek.set(weekStart, (byWeek.get(weekStart) ?? 0) + seconds / 3600);
+  }
+  const timeSeries = [...byWeek].sort(([a], [b]) => a - b).map(([day, hours]) => ({ day, hours }));
+  const weeklyGoal = data.plan ? data.plan.minutes.reduce((sum, minutes) => sum + minutes, 0) / 60 : 0;
   async function copyReport() {
     const report = [
       "EVERWESTY · Protocolo de Ascensão Cognitiva",
@@ -144,18 +148,19 @@ export function MethodDashboard({ data }: { data: StudyData }) {
           ]} />
         </div>
         <div className="dashboard-method-chart">
-          <h3>Tempo de estudo</h3>
-          {timeSeries.length > 0 && <p className="dashboard-note">{decimal.format(totalHours)} h cronometradas.</p>}
+          <h3>Horas de estudo por semana</h3>
+          {timeSeries.length > 0 && <p className="dashboard-note">{decimal.format(totalHours)} h cronometradas · {weeklyGoal ? `linha clara: ${decimal.format(weeklyGoal)} h disponíveis por semana` : "sem meta semanal definida"}.</p>}
           {timeSeries.length ? (
             <div className="dashboard-chart-frame dashboard-chart-small">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-                <LineChart data={timeSeries} margin={{ top: 12, right: 18 }}>
+                <BarChart data={timeSeries} margin={{ top: 12, right: 18 }}>
                   <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
-                  <XAxis dataKey="day" type="number" domain={dateDomain} tickFormatter={shortDate} allowDecimals={false} tick={axisTick} />
-                  <YAxis width={45} unit=" h" tick={axisTick} />
+                  <XAxis dataKey="day" tickFormatter={shortDate} minTickGap={12} tickLine={false} axisLine={false} tick={axisTick} />
+                  <YAxis width={45} unit=" h" tick={axisTick} domain={[0, (max: number) => Math.max(weeklyGoal, max, 1)]} />
                   <Tooltip {...chartTooltip} labelFormatter={fullDate} formatter={(value) => [`${decimal.format(Number(value))} h`, "Tempo de estudo"]} />
-                  <Line dataKey="hours" stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
-                </LineChart>
+                  {weeklyGoal > 0 && <ReferenceLine y={weeklyGoal} stroke="#f3e7e8" strokeDasharray="5 5" />}
+                  <Bar dataKey="hours" name="Horas" fill="#ed1c2e" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={false} />
+                </BarChart>
               </ResponsiveContainer>
             </div>
           ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no PAC.</p>}

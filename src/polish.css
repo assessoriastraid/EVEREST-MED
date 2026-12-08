@@ -1,0 +1,167 @@
+/* Shared visual language for the journey summaries and their charts. */
+.study-shell { --app-red: #ed1c2e; --action-red: #ed1c2e; }
+.study-shell .button-primary, .study-shell .home-primary,
+.study-shell .frequency-register, .study-shell .calendar-save-plan,
+.study-shell .calendar-day-planner > header > button { background: #ed1c2e; border-color: #ed1c2e; }
+.study-shell .section-eyebrow { color: #ed1c2e; }
+.study-shell .frequency-register:disabled { opacity: 1; cursor: default; }
+.study-shell .calendar-rhythm svg, .study-shell .journey-deadline > svg,
+.study-shell .frequency-stats article > svg { color: #ed1c2e; }
+.study-shell .frequency-command .mood-options button.active { border-color: #ed1c2e; background: #ed1c2e38; }
+.study-shell .essay-center, .app-modal.essay-modal { --essay-red: #ed1c2e; }
+.study-shell .essay-center button.button-primary, .app-modal.essay-modal button.button-primary { background: #ed1c2e; }
+.study-shell .assessment-overview .section-eyebrow, .study-shell .assessment-chart-card .section-eyebrow { color: #ed1c2e; }
+
+.study-shell .metric-card,
+.study-shell .assessment-summary > div,
+.study-shell .essay-metrics > div {
+  position: relative;
+  min-width: 0;
+  min-height: 142px;
+  padding: clamp(16px, 2vw, 21px);
+  border: 1px solid #ffffff24;
+  border-radius: 17px;
+  background: radial-gradient(circle at 95% 105%, #ed1c2e25, transparent 43%), rgba(20,19,23,.9);
+  box-shadow: inset 0 1px #ffffff0b;
+}
+.study-shell .metric-card { display: flex; flex-direction: column; align-items: stretch; }
+.study-shell .metric-card > span,
+.study-shell .assessment-summary > div > span,
+.study-shell .essay-metrics dt { color: #bdb6bd; font-size: 12px; line-height: 1.3; }
+.study-shell .metric-card > strong { margin: 9px 0 0; font-size: clamp(30px, 3.5vw, 43px); font-weight: 700; letter-spacing: -.05em; }
+.study-shell .metric-card > small { margin-top: 5px; color: #b1aab1; font-size: 11px; }
+.metric-card-visual { margin-top: auto; padding-top: 16px; }
+.metric-progress-mini, .question-composition > div, .question-accuracy-track > div {
+  height: 10px; overflow: hidden; border-radius: 99px; background: #ffffff22;
+}
+.metric-progress-mini i, .question-composition i, .question-accuracy-track i { display: block; height: 100%; border-radius: inherit; background: #ed1c2e; }
+.question-composition i { background: #40c77b; }
+.question-composition small, .question-accuracy-track small { display: block; margin-top: 8px; color: #b6afb6; font-size: 11px; }
+.question-week-bars { display: grid; grid-template-columns: repeat(7, minmax(0,1fr)); gap: 5px; height: 61px; }
+.question-week-bars span { display: flex; flex-direction: column; justify-content: end; align-items: center; min-width: 0; height: 100%; }
+.question-week-bars i { display: block; width: min(100%, 21px); min-height: 2px; border-radius: 4px 4px 1px 1px; background: #ed1c2e; }
+.question-week-bars span:last-child i { box-shadow: 0 0 0 1px #fff9; }
+.question-week-bars small { margin-top: 5px; color: #b6afb6; font-size: 10px; }
+.pillar-subject-markers { display: flex; gap: 5px; }
+.pillar-subject-markers i { flex: 1; height: 10px; border-radius: 3px; background: #ffffff20; }
+.pillar-subject-markers i[data-filled=true] { background: #ed1c2e; }
+.study-shell .assessment-summary > div { display: flex; flex-direction: column; justify-content: start; gap: 8px; }
+.study-shell .assessment-summary > div::before { width: 22px; background: #ed1c2e; }
+.study-shell .assessment-summary > div > strong { font-size: clamp(22px,2.4vw,30px); overflow-wrap: anywhere; }
+.study-shell .assessment-summary > div > small { color: #b6afb6; font-size: 11px; }
+.study-shell .assessment-summary > div::after { content: ""; height: 8px; margin-top: auto; border-radius: 99px; background: linear-gradient(90deg, #ed1c2e var(--metric-progress), #ffffff20 var(--metric-progress)); }
+.study-shell .essay-metrics { gap: 12px; }
+.study-shell .essay-metrics > div { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
+.study-shell .essay-metrics > div::after { content: ""; width: 28px; height: 3px; border-radius: 3px; background: #ed1c2e; }
+.study-shell .essay-metrics dd { font-size: clamp(24px,3vw,36px); }
+
+/* Every indicator names the measurement and makes its reference visible. */
+.study-shell .journey-indicators .metric-chart { color: #ed1c2e; }
+.study-shell .journey-indicators .metric-bars i,
+.study-shell .journey-indicators .metric-target-track > i,
+.study-shell .journey-indicators .metric-ipc-total > i,
+.study-shell .journey-indicators .metric-area-track i { background: #ed1c2e; }
+.study-shell .journey-indicators .metric-bars > span:nth-child(2) i { background: #b8b0b7; }
+.study-shell .journey-indicators .metric-goal-note { color: #f3e6e8; }
+.study-shell .journey-indicators .metric-area-row b { color: #fff; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured { background: radial-gradient(circle at 94% 12%, #ed1c2e2f, transparent 42%), #18161a; }
+.study-shell .journey-indicators .metric-viability { justify-content: center; gap: 9px; }
+.metric-viability-head { display: flex; justify-content: space-between; gap: 10px; color: #ddd4da; font-size: 13px; }
+.metric-viability-head b { color: #fff; }
+.metric-viability-track { position: relative; height: 18px; border-radius: 99px; background: #ffffff1b; }
+.metric-viability-track > i { display: block; height: 100%; border-radius: inherit; background: #ed1c2e; }
+.study-shell .metric-viability-track .metric-goal-tick { top: -5px; height: 28px; background: #fff; box-shadow: 0 0 0 3px #171319; }
+.metric-rhythm-chart { position: relative; display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 12px; height: 120px; padding-top: 12px; }
+.metric-rhythm-week { z-index: 1; display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.metric-rhythm-week b { color: #fff; font-size: 12px; }
+.metric-rhythm-week .metric-rhythm-track { display: flex; align-items: end; justify-content: center; flex: 1; width: 100%; border-bottom: 1px solid #ffffff33; }
+.metric-rhythm-track i { width: min(100%, 35px); background: #ed1c2e; border-radius: 4px 4px 0 0; }
+.metric-rhythm-week small { margin-top: 5px; }
+.metric-rhythm-goal { position: absolute; z-index: 2; left: 0; right: 0; border-top: 2px dashed #f4e9ea; pointer-events: none; }
+
+/* Frequency editing uses the same dated tiles as the calendar. */
+.frequency-motto { margin: 6px 0 0; color: #f3d8dc; font-size: 12px; }
+.frequency-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
+.study-shell .frequency-hero-copy .frequency-register { margin-top: 8px; }
+.study-shell .frequency-hero-copy .frequency-edit { min-height: 39px; padding: 8px 12px; border: 1px solid #ffffff45; border-radius: 999px; background: #151216c9; color: #fff; font-size: 12px; font-weight: 650; cursor: pointer; }
+.study-shell .frequency-hero-copy .frequency-edit:hover { border-color: #ed1c2e; }
+.frequency-editor-modal .modal-content > p { margin-top: 0; color: #c6bec3; font-size: 13px; }
+.frequency-month-label { display: grid; gap: 6px; max-width: 240px; margin: 0 0 15px; color: #e9e3e7; font-size: 13px; }
+.frequency-month-label input { min-height: 42px; padding: 7px 10px; border: 1px solid #ffffff31; border-radius: 9px; background: #121116; color: #fff; color-scheme: dark; }
+.frequency-editor-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 7px; }
+.frequency-editor-grid button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-width: 0; min-height: 75px; padding: 8px 2px; border: 1px solid #ffffff26; border-radius: 11px; background: #111114; color: #ddd8dd; cursor: pointer; }
+.frequency-editor-grid button small { font-size: 10px; text-transform: capitalize; }
+.frequency-editor-grid button strong { font-size: 20px; line-height: 1; }
+.frequency-editor-grid button span { font-size: 10px; }
+.frequency-editor-grid button[data-status=present] { border-color: #40c77b9c; background: #123324; color: #dcfdea; }
+.frequency-editor-grid button[data-status=absent] { border-color: #ed1c2e9c; background: #561321; color: #fff; }
+.frequency-editor-grid button[data-status=future] { opacity: .38; cursor: default; }
+.frequency-editor-legend { display: flex; gap: 18px; margin-top: 14px; color: #c6bec3; font-size: 12px; }
+.frequency-editor-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.frequency-editor-legend i { width: 10px; height: 10px; border-radius: 2px; }
+.frequency-editor-legend i[data-status=present] { background: #40c77b; }
+.frequency-editor-legend i[data-status=absent] { background: #ed1c2e; }
+
+/* Clear day-by-day evidence instead of continuous lines through missing days. */
+.study-shell .calendar-charts article { min-width: 0; padding: clamp(16px,2vw,22px); border-radius: 17px; background: radial-gradient(circle at 95% 105%, #ed1c2e16, transparent 43%), #141317; }
+.study-shell .calendar-charts article > header { align-items: start; flex-wrap: wrap; }
+.study-shell .calendar-charts header strong { font-size: 30px; }
+.study-shell .calendar-charts article > p { margin: 10px 0 0; color: #aaa3aa; font-size: 11px; }
+.calendar-status-chart, .calendar-mood-chart { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); align-items: end; gap: 4px; height: 104px; margin-top: 14px; }
+.calendar-status-chart > div, .calendar-mood-chart > div { display: flex; flex-direction: column; align-items: center; justify-content: end; min-width: 0; height: 100%; gap: 5px; }
+.calendar-status-chart i { display: block; width: 100%; height: 52px; border-radius: 4px; background: #77757b; }
+.calendar-status-chart i[data-status=present] { background: #40c77b; }
+.calendar-status-chart i[data-status=missed] { background: #ed1c2e; }
+.calendar-status-chart i[data-status=future] { background: #ffffff1b; }
+.calendar-mood-chart > div > span { display: flex; align-items: end; width: 100%; height: 73px; border-radius: 4px; background: #ffffff13; }
+.calendar-mood-chart i { display: block; width: 100%; border-radius: 4px; background: #ed1c2e; }
+.calendar-status-chart small, .calendar-mood-chart small { color: #a8a1a9; font-size: 9px; }
+
+/* Errors and simulated exams use the same compact chart panels. */
+.study-shell .error-dashboard-grid { grid-template-columns: minmax(0,1.4fr) minmax(250px,.7fr); }
+.study-shell .error-bar-chart, .study-shell .error-resolution-chart { background: #111115b8; border-color: #ffffff24; }
+.study-shell .error-bar-row { grid-template-columns: minmax(90px,165px) minmax(0,1fr) minmax(42px,auto); min-height: 37px; }
+.study-shell .error-bar-row > span { color: #d6ced3; font-size: 12px; }
+.study-shell .error-bar-row > div { height: 10px; background: #ffffff1a; }
+.study-shell .error-bar-row i { background: #ed1c2e; }
+.study-shell .error-bar-row strong small { color: #aaa3aa; font-size: 10px; }
+.error-area-summary { margin-top: 18px; padding-top: 16px; border-top: 1px solid #ffffff20; }
+.study-shell .error-resolution-chart { display: flex; flex-direction: column; align-items: stretch; justify-content: start; gap: 12px; }
+.error-resolution-total { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.error-resolution-total strong { color: #fff; font-size: clamp(30px,3vw,45px); }
+.error-resolution-total span { color: #aaa3aa; font-size: 12px; }
+.error-resolution-track { height: 14px; border-radius: 99px; background: #ffffff1a; }
+.error-resolution-track i { display: block; height: 100%; border-radius: inherit; background: #ed1c2e; }
+.study-shell .error-dashboard-legend { margin-top: 6px; font-size: 12px; }
+.assessment-register-entry { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 18px; padding: clamp(18px,2.5vw,28px); }
+.assessment-register-entry h3 { margin: 6px 0; color: #fff; font-size: clamp(18px,2vw,24px); }
+.assessment-register-entry p { margin: 0; color: #b6afb6; font-size: 13px; }
+.study-shell .assessment-progress i { background: #ed1c2e; }
+.study-shell .assessment-chart-card .section-eyebrow { color: #ff5060; }
+.study-shell .dashboard-board .dashboard-period button[aria-pressed=true] { background: #ed1c2e; }
+.study-shell .dashboard-board .dashboard-chart-frame { min-height: 210px; }
+.study-shell .dashboard-method-chart { display: grid; align-content: start; gap: 8px; }
+.study-shell .dashboard-filter-grid :is(input,select), .study-shell .dashboard-unit select { box-sizing: border-box; width: 100%; min-width: 0; }
+.study-shell .dashboard-filters { min-width: 0; }
+
+@media (max-width: 820px) {
+  .study-shell .error-dashboard-grid { grid-template-columns: minmax(0,1fr); }
+  .frequency-editor-grid { grid-template-columns: repeat(5,minmax(0,1fr)); }
+}
+@media (max-width: 520px) {
+  .study-shell .metrics-grid.three { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 7px; }
+  .study-shell .metrics-grid.three > .metric-card { grid-column: auto; min-height: 124px; padding: 11px; }
+  .study-shell .metrics-grid.three > .metric-card:last-child { grid-column: auto; }
+  .study-shell .metrics-grid.three .metric-card > strong { font-size: clamp(24px,7vw,30px); }
+  .study-shell .metrics-grid.three .metric-card > span { font-size: 10px; }
+  .study-shell .metrics-grid.three .metric-card > small { font-size: 10px; overflow-wrap: anywhere; }
+  .study-shell .metrics-grid.three .metric-card-visual { padding-top: 9px; }
+  .frequency-editor-grid { grid-template-columns: repeat(4,minmax(0,1fr)); }
+  .study-shell .error-bar-row { grid-template-columns: minmax(70px,110px) minmax(0,1fr) minmax(30px,auto); }
+  .calendar-status-chart, .calendar-mood-chart { gap: 2px; }
+  .calendar-status-chart small, .calendar-mood-chart small { font-size: 8px; }
+}
+@media (max-width: 340px) {
+  .study-shell .metrics-grid.three { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .study-shell .metrics-grid.three > .metric-card:last-child { grid-column: 1/-1; }
+}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, Layers3 } from "lucide-react";
 import type {
   StudyTopic,
@@ -68,6 +68,11 @@ export function ErrorBankView({
     .sort((a, b) => b.value - a.value)
     .slice(0, 6);
   const chartMax = Math.max(1, ...chartRows.map((row) => row.value));
+  const areaRows = [...errors.reduce((map, entry) => {
+    const label = entry.area || "Geral";
+    map.set(label, (map.get(label) ?? 0) + 1);
+    return map;
+  }, new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const resolvedCount = errors.filter((entry) => entry.resolved).length;
   const resolvedPercent = errors.length ? Math.round((resolvedCount / errors.length) * 100) : 0;
   const flashcardCount = errors.filter((entry) => entry.flashcard).length;
@@ -100,14 +105,16 @@ export function ErrorBankView({
         }
       />
       <section className="metrics-grid three">
-        <Metric label="Erros registrados" value={errors.filter((entry) => !entry.pacQuestion || entry.pacQuestion.outcome === "wrong").length} />
+        <Metric label="Erros registrados" value={errors.filter((entry) => !entry.pacQuestion || entry.pacQuestion.outcome === "wrong").length} visual={<div className="metric-progress-mini"><i style={{ width: "100%" }} /></div>} />
         <Metric
           label="Para revisar"
           value={errors.filter((e) => !e.resolved).length}
+          visual={<div className="metric-progress-mini" role="img" aria-label={`${100 - resolvedPercent}% pendentes`}><i style={{ width: `${100 - resolvedPercent}%` }} /></div>}
         />
         <Metric
           label="Já resolvidos"
           value={errors.filter((e) => e.resolved).length}
+          visual={<div className="metric-progress-mini" role="img" aria-label={`${resolvedPercent}% resolvidos`}><i style={{ width: `${resolvedPercent}%` }} /></div>}
         />
       </section>
       <section className="surface-panel error-dashboard">
@@ -125,21 +132,15 @@ export function ErrorBankView({
               <div className="error-bar-row" key={row.label}>
                 <span title={row.label}>{row.label}</span>
                 <div><i style={{ width: `${(row.value / chartMax) * 100}%` }} /></div>
-                <strong>{row.value}</strong>
+                <strong>{row.value} <small>({Math.round(row.value / errors.length * 100)}%)</small></strong>
               </div>
             )) : <p>Aguardando registros para gerar o gráfico.</p>}
+            {!!areaRows.length && <div className="error-area-summary"><h3>Áreas mais afetadas</h3>{areaRows.map(([label, count]) => <div className="error-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${count / errors.length * 100}%` }} /></div><strong>{count}</strong></div>)}</div>}
           </div>
           <div className="error-resolution-chart">
             <h3>Progresso das revisões</h3>
-            <div
-              className="error-donut"
-              style={{ "--error-progress": `${resolvedPercent * 3.6}deg` } as React.CSSProperties}
-              role="img"
-              aria-label={`${resolvedPercent}% dos erros resolvidos`}
-            >
-              <strong>{resolvedPercent}%</strong>
-              <span>resolvidos</span>
-            </div>
+            <div className="error-resolution-total"><strong>{resolvedPercent}%</strong><span>dos registros resolvidos</span></div>
+            <div className="error-resolution-track" role="img" aria-label={`${resolvedPercent}% dos erros resolvidos`}><i style={{ width: `${resolvedPercent}%` }} /></div>
             <div className="error-dashboard-legend">
               <span><i className="pending" />{errors.length - resolvedCount} para revisar</span>
               <span><i className="resolved" />{resolvedCount} resolvidos</span>

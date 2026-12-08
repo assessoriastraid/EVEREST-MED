@@ -1,7 +1,7 @@
 import { reviewQueue } from "../utils/retention";
 import { AssessmentForm } from "./AssessmentForm";
 import { MockAnalytics } from "./MockAnalytics";
-import { useState } from "react";
+import { useState, type CSSProperties } from "react";
 import { Modal } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
 import "./reviews.css";
@@ -75,26 +75,33 @@ export function Assessments({
   data: StudyData;
   update: Update;
 }) {
+  const [showRegistration, setShowRegistration] = useState(false);
   const mockTarget = plannedEssayCount(data.plan, { weekly: data.examGoals?.mockWeekly, monthly: data.examGoals?.mockMonthly }) ?? data.examGoals?.mockCount;
   const registeredIds = new Set((data.assessments ?? []).map((entry) => entry.id));
   const mockCount = (data.assessments?.length ?? 0) + data.mockTests.filter((entry) => !registeredIds.has(entry.id)).length;
+  const bestScore = data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)) : 0;
+  const progressStyle = (value: number, target?: number) => ({ "--metric-progress": `${target ? Math.min(100, value / target * 100) : 0}%` }) as CSSProperties;
   return (
     <div className="assessment-page">
       <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
-        <div><span>Simulados</span><strong>{mockCount}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong></div>
-        <div><span>Melhor nota geral</span><strong>{data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)).toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong></div>
+        <div style={progressStyle(mockCount, mockTarget ?? undefined)}><span>Simulados</span><strong>{mockCount}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong><small>{mockTarget ? "Meta da jornada" : "Defina a meta no perfil"}</small></div>
+        <div style={progressStyle(bestScore, data.targetScore ?? undefined)}><span>Melhor nota geral</span><strong>{bestScore ? bestScore.toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong><small>{data.targetScore ? "Meta de nota geral" : "Defina a meta no perfil"}</small></div>
         {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
           const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
           const best = results.length ? Math.max(...results.map((item) => item.correct)) : null;
           const target = data.examGoals?.areaCorrect?.[area];
           const scores = results.map((item) => item.score).filter((value): value is number => value != null);
           const scoreTarget = data.examGoals?.areaScores?.[area];
-          return <div key={area}><span>{area}</span><strong>{best ?? "—"}{target != null ? ` / ${target}` : ""} <small>acertos</small></strong><span>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</span></div>;
+          return <div key={area} style={progressStyle(best ?? 0, target)}><span>{area}</span><strong>{best ?? "—"}{target != null ? ` / ${target}` : ""} <small>acertos</small></strong><small>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</small></div>;
         })}
       </div>
       <MockAnalytics data={data} />
-      <AssessmentForm data={data} update={update} />
+      <section className="assessment-register-entry surface-panel">
+        <div><span className="section-eyebrow">NOVA PROVA</span><h3>Registre seu próximo simulado</h3><p>Questões por área, notas e redação do primeiro dia no mesmo registro.</p></div>
+        <button type="button" className="button-primary" aria-expanded={showRegistration} onClick={() => setShowRegistration(!showRegistration)}>{showRegistration ? "Fechar registro" : "Registrar simulado"}</button>
+      </section>
+      {showRegistration && <AssessmentForm data={data} update={update} onSaved={() => setShowRegistration(false)} />}
       {data.mockTests.some((entry) => !registeredIds.has(entry.id)) && <section className="assessment-history assessment-legacy"><h2>Registros anteriores</h2>
         {data.mockTests.filter((entry) => !registeredIds.has(entry.id)).map((x) => <div className="assessment-record" key={x.id}><strong>{x.title}</strong><span>{displayDate(x.date)}</span></div>)}
       </section>}
