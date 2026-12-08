@@ -3448,6 +3448,14 @@ body .study-brand .v1-brand svg {
   }
   .ember-heart { animation-duration: 2.3s; animation-direction: alternate-reverse; }
   .ember-spark { animation: ember-rise 3.9s ease-out infinite; }
+  .ember-tongue {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: ember-tongue-dance 1.8s ease-in-out infinite alternate;
+  }
+  .ember-tongue:nth-child(even) { animation-delay: -.9s; animation-duration: 2.2s; }
+  .ember-aura { transform-origin: 160px 175px; animation: ember-aura-breathe 3s ease-in-out infinite; }
+  .ember-level-active { animation: ember-level-glow 3.8s ease-in-out infinite; }
 }
 
 @keyframes ember-sway {
@@ -3459,6 +3467,21 @@ body .study-brand .v1-brand svg {
   0% { opacity: 0; transform: translate(0, 8px); }
   32% { opacity: .92; }
   100% { opacity: 0; transform: translate(5px, -14px); }
+}
+
+@keyframes ember-tongue-dance {
+  from { transform: rotate(-4deg) scaleY(.9); opacity: .76; }
+  to { transform: rotate(4deg) scaleY(1.09); opacity: 1; }
+}
+
+@keyframes ember-aura-breathe {
+  0%, 100% { transform: scale(.95); opacity: .72; }
+  50% { transform: scale(1.07); opacity: 1; }
+}
+
+@keyframes ember-level-glow {
+  0%, 100% { opacity: .7; }
+  50% { opacity: 1; }
 }
 
 .page-dashboard > .page-content { container: overview / inline-size; }
