@@ -1,7 +1,8 @@
 import { Brand } from "./Brand";
-import type { ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
+  ArrowUp,
   CalendarDays,
   ListChecks,
   PenLine,
@@ -60,6 +61,15 @@ export function ApplicationShell({
   onSignOut: () => void;
   children: ReactNode;
 }) {
+  const [showBackToTop, setShowBackToTop] = useState(false);
+
+  useEffect(() => {
+    const updateVisibility = () => setShowBackToTop(window.scrollY > 400);
+    updateVisibility();
+    window.addEventListener("scroll", updateVisibility, { passive: true });
+    return () => window.removeEventListener("scroll", updateVisibility);
+  }, [activeTab]);
+
   const tabs = essaysEnabled ? allTabs : allTabs.filter((tab) => tab.id !== "essays");
   return (
     <div className="performance-app study-shell">
@@ -144,6 +154,22 @@ export function ApplicationShell({
         activeTab={activeTab}
         onNavigate={onNavigate}
       />
+      {showBackToTop && (
+        <button
+          type="button"
+          className="back-to-top"
+          aria-label="Voltar ao topo da página"
+          title="Voltar ao topo"
+          onClick={() =>
+            window.scrollTo({
+              top: 0,
+              behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth",
+            })
+          }
+        >
+          <ArrowUp size={20} strokeWidth={2} aria-hidden="true" />
+        </button>
+      )}
     </div>
   );
 }

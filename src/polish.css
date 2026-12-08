@@ -165,3 +165,28 @@
   .study-shell .metrics-grid.three { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .study-shell .metrics-grid.three > .metric-card:last-child { grid-column: 1/-1; }
 }
+
+.study-shell .back-to-top {
+  position: fixed;
+  z-index: 60;
+  right: 18px;
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 1px solid #ffffff3d;
+  border-radius: 14px;
+  background: #19171de8;
+  color: #fff;
+  box-shadow: 0 8px 24px #0008;
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  cursor: pointer;
+}
+.study-shell .back-to-top:hover { border-color: #ed1c2e; background: #3c171e; }
+.study-shell .back-to-top:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (max-width: 900px) {
+  .study-shell .back-to-top { right: 14px; bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+}
