@@ -1,10 +1,11 @@
 import { useState } from "react";
-import { Award, Check, Medal, Plus, Trophy, Trash2 } from "lucide-react";
+import { Award, Check, LockKeyhole, Medal, Plus, Trophy, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import {
   achievementMetrics, achievementProgress, deleteAchievement, listAchievements,
   type AchievementMetric,
 } from "../utils/achievements";
+import { claimReward, deleteReward, listRewards } from "../utils/rewards";
 import type { Update } from "./Protocol";
 import { PageHeader, Metric, Modal, EmptyState } from "./ui/WorkspaceUI";
 import "./rewards.css";
@@ -39,13 +40,13 @@ export function RewardsView({ mode, objective, data, update }: {
         available: false,
         icon: icons[item.metric],
       }))
-    : data.rewards.map((reward) => ({
+    : listRewards(data).map((reward) => ({
         ...reward,
         target: reward.requiredLevel,
-        value: reward.isClaimed ? reward.requiredLevel : streak,
+        value: reward.isClaimed ? reward.requiredLevel : progress[reward.metric ?? "streak"],
         done: reward.isClaimed,
-        available: !reward.isClaimed && streak >= reward.requiredLevel,
-        icon: Trophy,
+        available: !reward.isClaimed && progress[reward.metric ?? "streak"] >= reward.requiredLevel,
+        icon: icons[reward.metric ?? "streak"],
       }));
   const doneCount = cards.filter((card) => card.done).length;
   const pendingCount = cards.length - doneCount;
@@ -64,19 +65,14 @@ export function RewardsView({ mode, objective, data, update }: {
     const description = form.description.trim();
     update((current) => achievements
       ? { ...current, achievements: [...(current.achievements ?? []), { ...form, id, title, description }] }
-      : { ...current, rewards: [...current.rewards, { id, title, description, requiredLevel: form.target, isClaimed: false }] },
+      : { ...current, rewards: [...current.rewards, { id, title, description, metric: form.metric, requiredLevel: form.target, isClaimed: false }] },
     );
     setFilter("all");
     setForm(null);
   }
 
   function claim(id: string) {
-    const claimedAt = new Date().toISOString();
-    update((current) => {
-      const reward = current.rewards.find((item) => item.id === id);
-      if (!reward || reward.isClaimed || achievementProgress(current).streak < reward.requiredLevel) return current;
-      return { ...current, rewards: current.rewards.map((item) => item.id === id ? { ...item, isClaimed: true, claimedAt } : item) };
-    });
+    update((current) => claimReward(current, id));
   }
 
   return (
@@ -87,7 +83,7 @@ export function RewardsView({ mode, objective, data, update }: {
         accent={achievements ? "da subida" : "da jornada"}
         description={achievements
           ? "Acompanhe os marcos da sua jornada e celebre cada avanço."
-          : "Defina como você vai se presentear ao avançar na sua subida."}
+          : "Acompanhe as recompensas sugeridas e crie as suas ao avançar."}
         action={(
           <button type="button" className="button-primary awards-primary" onClick={() =>
             setForm({ title: "", description: "", metric: achievements ? "sessions" : "streak", target: achievements ? 1 : 7 })
@@ -99,7 +95,7 @@ export function RewardsView({ mode, objective, data, update }: {
       <section className={`metrics-grid ${achievements ? "four" : "three"} workbench-light`} aria-label="Resumo">
         {achievements ? (
           <>
-            <Metric label="Dias de constância" value={streak} />
+            <Metric label="Maior sequência" value={streak} />
             <Metric label="Sessões concluídas" value={sessions} />
             <Metric label="Conteúdos dominados" value={mastery} />
             <Metric
@@ -110,7 +106,7 @@ export function RewardsView({ mode, objective, data, update }: {
           </>
         ) : (
           <>
-            <Metric label="Recompensas criadas" value={cards.length} />
+            <Metric label="Total de recompensas" value={cards.length} />
             <Metric label="Pendentes" value={pendingCount} />
             <Metric label="Resgatadas" value={doneCount} />
           </>
@@ -127,17 +123,18 @@ export function RewardsView({ mode, objective, data, update }: {
             const current = Math.max(0, Math.min(card.value, card.target));
             const status = card.done
               ? (achievements ? "Concluído" : "Resgatada")
-              : (card.available ? "Pronta para resgatar" : "Em andamento");
+              : (card.available ? "Pronta para resgatar" : "Bloqueada");
             const Icon = card.icon;
             return (
-              <article className="surface-panel award-card" data-reached={card.done || card.available} key={card.id}>
+              <article className="surface-panel award-card" data-reached={card.done || card.available} data-locked={!card.done && !card.available} key={card.id}>
                 <header>
                   <span className="award-symbol"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
+                  {!card.done && !card.available && <span className="award-lock" title="Ainda não desbloqueada"><LockKeyhole size={16} aria-hidden="true" /><span>Bloqueada</span></span>}
                   <button type="button" className="icon-button award-delete" aria-label={`Excluir ${noun} ${card.title}`} onClick={() => {
                     if (window.confirm(`Excluir ${noun} “${card.title}”?`)) {
                       update((current) => achievements
                         ? deleteAchievement(current, card.id)
-                        : { ...current, rewards: current.rewards.filter((item) => item.id !== card.id) },
+                        : deleteReward(current, card.id),
                       );
                     }
                   }}><Trash2 size={16} aria-hidden="true" /></button>
@@ -152,7 +149,7 @@ export function RewardsView({ mode, objective, data, update }: {
                     <span className="award-status" data-reached={card.done || card.available}>
                       {card.done && <Check size={14} aria-hidden="true" />}{current}/{card.target} · {status}
                     </span>
-                    {!achievements && <small>Meta de {card.target} {card.target === 1 ? "dia de estudo" : "dias seguidos de estudo"}</small>}
+                    <small>{achievementMetrics[card.metric ?? "streak"]}</small>
                   </div>
                 </div>
                 {card.available && (
@@ -181,16 +178,14 @@ export function RewardsView({ mode, objective, data, update }: {
               <textarea rows={3} value={form.description}
                 onChange={(event) => setForm({ ...form, description: event.target.value })} />
             </label>
-            {achievements && (
-              <label>
-                Acompanhar
-                <select value={form.metric} onChange={(event) => setForm({ ...form, metric: event.target.value as AchievementMetric })}>
-                  {Object.entries(achievementMetrics).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
-                </select>
-              </label>
-            )}
             <label>
-              {achievements ? "Quantidade da meta" : "Meta de dias seguidos de estudo"}
+              Acompanhar
+              <select value={form.metric} onChange={(event) => setForm({ ...form, metric: event.target.value as AchievementMetric })}>
+                {Object.entries(achievementMetrics).map(([id, label]) => <option key={id} value={id}>{label}</option>)}
+              </select>
+            </label>
+            <label>
+              Quantidade da meta
               <input required type="number" min={1} max={3650} step={1} value={form.target}
                 onChange={(event) => setForm({ ...form, target: Number(event.target.value) })} />
             </label>
