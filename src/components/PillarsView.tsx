@@ -185,14 +185,16 @@ export function PillarsView({
       />
       <div hidden={!importOpen}>{importPanel}</div>
       <section className="metrics-grid three">
-        <Metric label="Matérias na trilha" value={subjects.length} />
+        <Metric label="Matérias na trilha" value={subjects.length} visual={<div className="pillar-subject-markers" role="img" aria-label={`${subjects.length} matérias cadastradas`}>{Array.from({ length: Math.max(4, Math.min(12, subjects.length)) }, (_, index) => <i key={index} data-filled={index < subjects.length} />)}</div>} />
         <Metric
           label="Conteúdos vistos"
           value={`${totalSeen}/${allKeys.length}`}
+          visual={<div className="metric-progress-mini" role="img" aria-label={`${allKeys.length ? Math.round(totalSeen / allKeys.length * 100) : 0}% dos conteúdos vistos`}><i style={{ width: `${allKeys.length ? totalSeen / allKeys.length * 100 : 0}%` }} /></div>}
         />
         <Metric
           label={subject ? `Progresso em ${subject.name}` : "Progresso"}
           value={`${progress}%`}
+          visual={<div className="metric-progress-mini" role="img" aria-label={`${progress}% de progresso nesta matéria`}><i style={{ width: `${progress}%` }} /></div>}
         />
       </section>
       {!subject ? (

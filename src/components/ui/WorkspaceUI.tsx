@@ -29,16 +29,19 @@ export function Metric({
   label,
   value,
   detail,
+  visual,
 }: {
   label: string;
   value: React.ReactNode;
   detail?: string;
+  visual?: React.ReactNode;
 }) {
   return (
     <div className="metric-card">
       <span>{label}</span>
       <strong>{value}</strong>
       {detail && <small>{detail}</small>}
+      {visual && <div className="metric-card-visual">{visual}</div>}
     </div>
   );
 }

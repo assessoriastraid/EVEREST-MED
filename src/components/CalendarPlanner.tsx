@@ -30,15 +30,6 @@ const isoLabel = (iso: string) =>
     .format(new Date(`${iso}T12:00:00`))
     .replace(".", "");
 
-function points(values: number[], max = 100) {
-  return values
-    .map(
-      (value, index) =>
-        `${(index / Math.max(1, values.length - 1)) * 100},${88 - (value / max) * 72}`,
-    )
-    .join(" ");
-}
-
 export function CalendarPlanner({
   data,
   update,
@@ -96,30 +87,23 @@ export function CalendarPlanner({
   );
   const graphDays = Array.from({ length: 28 }, (_, index) => fromOrdinal(ordinal(today) - 27 + index));
   const frequency = graphDays.reduce(
-    (series, date, index) => {
-      const planned = !data.plan || data.calendarDaysRequired || data.plan.minutes[weekday(ordinal(date))] > 0;
+    (series, date) => {
+      const planned = data.attendanceHistory[date] === "absent" || data.attendanceHistory[date] === "present" || !data.plan || data.calendarDaysRequired || data.plan.minutes[weekday(ordinal(date))] > 0;
       if (planned && date <= today) {
         if (data.attendanceHistory[date] === "present") series.present += 1;
         else if (date < today) series.missed += 1;
       }
-      const total = Math.max(1, series.present + series.missed);
-      series.good[index] = (series.present / total) * 100;
-      series.missedLine[index] = (series.missed / total) * 100;
       return series;
     },
-    { present: 0, missed: 0, good: [] as number[], missedLine: [] as number[] },
+    { present: 0, missed: 0 },
   );
-  const moodSegments = graphDays.reduce<string[]>((lines, date, index) => {
-    const mood = data.moods?.[date];
-    if (!mood) return lines;
-    const point = `${(index / Math.max(1, graphDays.length - 1)) * 100},${88 - ((mood - 1) / 4) * 72}`;
-    if (!data.moods?.[graphDays[index - 1]]) lines.push(point);
-    else lines[lines.length - 1] += ` ${point}`;
-    return lines;
-  }, []);
+  const recentDays = graphDays.slice(-14);
+  const moodValues = recentDays.map((date) => data.moods?.[date]).filter((value): value is number => !!value);
+  const averageMood = moodValues.length ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length : null;
   const attendanceStatus = (date: string) => {
     if (data.attendanceHistory[date] === "present") return "present";
     if (date > today) return "future";
+    if (data.attendanceHistory[date] === "absent") return "missed";
     const planned = !data.plan || data.calendarDaysRequired || data.plan.minutes[weekday(ordinal(date))] > 0;
     return planned ? "missed" : "rest";
   };
@@ -221,8 +205,16 @@ export function CalendarPlanner({
         <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>Cada quadrado é um dia até a prova. Verde é presença e vermelho é falta.</p></div><strong>{journeyDays.length}<small> dias</small></strong></header>
         <div className="calendar-day-map" aria-label="Frequência até a prova">{journeyDays.map((date) => <button key={date} type="button" data-status={attendanceStatus(date)} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
         <div className="calendar-charts">
-          <article><header><div><span>Frequência</span><strong>{Math.round(frequency.good[frequency.good.length - 1] ?? 0)}%</strong></div><small><i data-line="good" /> presença <i data-line="missed" /> falta</small></header><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Evolução da frequência nos últimos 28 dias"><path d="M0 88H100" className="chart-grid" /><polyline points={points(frequency.missedLine)} className="chart-line missed" /><polyline points={points(frequency.good)} className="chart-line good" /></svg></article>
-          <article><header><div><span>Humor</span><strong>{data.moods?.[today] ? `${data.moods[today]}/5` : "—"}</strong></div><small>uma linha de 1 a 5 para o seu ritmo</small></header><svg viewBox="0 0 100 100" preserveAspectRatio="none" role="img" aria-label="Evolução do humor nos últimos 28 dias"><path d="M0 16H100M0 52H100M0 88H100" className="chart-grid" />{moodSegments.map((line, index) => <polyline key={index} points={line} className="chart-line mood" />)}</svg></article>
+          <article><header><div><span>Presença · últimos 28 dias</span><strong>{frequency.present + frequency.missed ? Math.round(100 * frequency.present / (frequency.present + frequency.missed)) : 0}%</strong></div><small>{frequency.present} ativos · {frequency.missed} ausentes</small></header>
+            <div className="calendar-status-chart" role="img" aria-label="Presenças dos últimos 14 dias">
+              {recentDays.map((date) => <div key={date} title={`${displayDate(date)} · ${attendanceStatus(date)}`}><i data-status={attendanceStatus(date)} /><small>{date.slice(-2)}</small></div>)}
+            </div><p>Verde: ativo · Vermelho: inativo · Cinza: descanso</p>
+          </article>
+          <article><header><div><span>Estado mental · últimos 14 dias</span><strong>{averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`}</strong></div><small>{moodValues.length} registros</small></header>
+            <div className="calendar-mood-chart" role="img" aria-label="Estado mental registrado nos últimos 14 dias, escala de 1 a 5">
+              {recentDays.map((date) => <div key={date} title={`${displayDate(date)} · ${data.moods?.[date] ? `${data.moods[date]}/5` : "sem registro"}`}><span><i style={{ height: `${data.moods?.[date] ? data.moods[date] / 5 * 100 : 0}%` }} /></span><small>{date.slice(-2)}</small></div>)}
+            </div><p>Barras mais altas indicam melhor disposição.</p>
+          </article>
         </div>
       </section>
     </section>

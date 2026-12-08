@@ -102,6 +102,7 @@ export function attendance(data: StudyData, today = dateKey()) {
       const schedule =
         data.planHistory?.find((entry) => day < entry.until)?.plan ?? data.plan;
       if (
+        data.attendanceHistory[day] === "absent" ||
         data.calendarDaysRequired ||
         !schedule ||
         schedule.minutes[weekday(n)] > 0
@@ -117,7 +118,7 @@ export function attendance(data: StudyData, today = dateKey()) {
     best = Math.max(best, current);
     previous = n;
   }
-  if (previous !== undefined && requiredBetween(previous, ordinal(today)))
+  if (data.attendanceHistory[today] === "absent" || previous !== undefined && requiredBetween(previous, ordinal(today)))
     current = 0;
   const level = Math.min(11, Math.max(1, Math.ceil(current / 3)));
   return {
@@ -304,7 +305,7 @@ export function questionEntries(data: StudyData) {
 export function questionSeries(data: StudyData, today: string, days: number) {
   const last = ordinal(today);
   const first = last - days + 1;
-  const width = days > 30 ? 7 : 1;
+  const width = days > 30 ? 7 : days > 14 ? 5 : 1;
   const buckets = Array.from({ length: Math.ceil(days / width) }, (_, index) => {
     const start = first + index * width;
     return {
