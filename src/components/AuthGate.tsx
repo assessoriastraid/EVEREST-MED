@@ -61,7 +61,7 @@ export function AuthGate({
   }, [client]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setOpeningElapsed(true), 3500);
+    const timer = window.setTimeout(() => setOpeningElapsed(true), 4200);
     return () => window.clearTimeout(timer);
   }, []);
 

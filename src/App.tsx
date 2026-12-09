@@ -6,6 +6,7 @@ import { ApplicationShell } from "./components/ApplicationShell";
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
 import { JourneyPortal } from "./components/JourneyPortal";
+import { JourneyWelcome } from "./components/JourneyWelcome";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
 import { clearPacInput, savedPacInput } from "./components/PacStageForm";
@@ -112,6 +113,7 @@ function AppContent({
     retryLoad,
   } = useStudyData();
   const [choosing, setChoosing] = useState(true);
+  const [showWelcome, setShowWelcome] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
   const active = account?.everests.find(({ id }) => id === account.activeId);
   const ready = !!account || !!loadError;
@@ -170,16 +172,19 @@ function AppContent({
           onDraft={setDraft}
           onSelect={(id) => {
             selectEverest(id);
+            setShowWelcome(true);
             setChoosing(false);
           }}
           onCreate={(...args) => {
             if (account.draftEverestId)
               completeEverestSetup(account.draftEverestId, ...args);
             else createEverest(...args);
+            setShowWelcome(true);
             setChoosing(false);
           }}
           onCreateTest={(id) => {
             createTestEverest(id);
+            setShowWelcome(true);
             setChoosing(false);
           }}
           onEdit={(id) => editEverestSetup(id)}
@@ -214,6 +219,8 @@ function AppContent({
         )}
       </main>
     );
+  if (showWelcome)
+    return <JourneyWelcome name={account.profileName} plan={active.data.plan} onContinue={() => setShowWelcome(false)} />;
   return (
     <StudyWorkspace
       key={active.id}
@@ -228,7 +235,7 @@ function AppContent({
       updatePac={(action) => updatePac(active.id, action)}
       onSaveProfile={(name, objective, plan) => saveJourneyProfile(active.id, name, objective, plan)}
       replace={(raw) => replace(active.id, raw)}
-      onChooseEverest={() => setChoosing(true)}
+      onChooseEverest={() => { setShowWelcome(false); setChoosing(true); }}
       onSignOut={() => void supabase?.auth.signOut()}
       notice={notice}
     />
