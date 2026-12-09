@@ -9,6 +9,7 @@ import { ChartPanel } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 import { essayLabel, essayPerformance, essayTotal } from "../utils/essays";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import "./dashboard.css";
 
 const tick = { fill: "#c5bfc4", fontSize: 12 };
@@ -27,7 +28,7 @@ function Grades({ grades, unit, ceiling, target }: {
   return (
     <>
       <p className="dashboard-note">Último resultado · <strong><AnimatedValue value={`${number.format(latest.score)}${ceiling ? ` / ${ceiling}` : ""}`} /></strong></p>
-      <div className="dashboard-chart-frame dashboard-chart-small">
+      <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <LineChart data={grades} margin={{ top: 18, right: 16 }}>
             <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
@@ -45,14 +46,14 @@ function Grades({ grades, unit, ceiling, target }: {
               }}
               formatter={(score) => [number.format(Number(score)), unit || "Nota"]}
             />
-            <Line dataKey="score" stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={false} />
+            <Line dataKey="score" stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={animate} animationDuration={950} animationEasing="ease-out" />
             {target != null && (
               <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#f0edf0" strokeDasharray="4 4"
                 label={{ value: "Meta", fill: "#f0edf0", position: "insideTopRight" }} />
             )}
           </LineChart>
         </ResponsiveContainer>
-      </div>
+      }</ChartReveal>
     </>
   );
 }

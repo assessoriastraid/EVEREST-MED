@@ -11,6 +11,7 @@ import { MethodDashboard } from "./MethodDashboard";
 import { EssayDashboard, MockDashboard } from "./AssessmentCharts";
 import { GoalRadar } from "./GoalRadar";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 
@@ -23,14 +24,16 @@ type BarRow = { label: string; value: number; detail: string };
 
 function ComparisonBars({ rows, max }: { rows: BarRow[]; max: number }) {
   return (
-    <ul className="dashboard-bars">
+    <ChartReveal mountOnEnter={false}>{() => <ul className="dashboard-bars">
       {rows.map(({ label, value, detail }) => (
         <li key={label}>
           <div><span>{label}</span><strong>{detail}</strong></div>
-          <meter min={0} max={Math.max(1, max)} value={value} aria-label={label} aria-valuetext={detail} />
+          <div className="dashboard-meter" role="meter" aria-label={label} aria-valuemin={0} aria-valuemax={Math.max(1, max)} aria-valuenow={Math.min(Math.max(0, value), Math.max(1, max))} aria-valuetext={detail}>
+            <span style={{ width: `${Math.min(100, 100 * value / Math.max(1, max))}%` }} />
+          </div>
         </li>
       ))}
-    </ul>
+    </ul>}</ChartReveal>
   );
 }
 
@@ -101,7 +104,7 @@ export function AnalyticsView({ data, objective }: {
             {omitted > 0 && <span><AnimatedValue value={format(omitted)} /> em branco</span>}
           </div>
         </div>
-        <div className="dashboard-chart-frame">
+        <ChartReveal className="dashboard-chart-frame">{(animate) =>
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={series} margin={{ top: 10, left: 0, right: 0, bottom: 0 }}>
               <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
@@ -116,11 +119,11 @@ export function AnalyticsView({ data, objective }: {
                 }}
                 formatter={(value, name) => [name === "Acerto" ? `${format(Number(value))}%` : format(Number(value)), name]}
               />
-              <Bar yAxisId="count" dataKey="count" name="Respondidas" fill="#ed1c2e" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={false} />
-              <Line yAxisId="percent" dataKey="accuracy" name="Acerto" stroke="#fff" strokeWidth={2.5} dot={{ r: 3, fill: "#fff", strokeWidth: 0 }} isAnimationActive={false} />
+              <Bar yAxisId="count" dataKey="count" name="Respondidas" fill="#ed1c2e" radius={[4, 4, 0, 0]} maxBarSize={32} isAnimationActive={animate} animationDuration={850} animationEasing="ease-out" />
+              <Line yAxisId="percent" dataKey="accuracy" name="Acerto" stroke="#fff" strokeWidth={2.5} dot={{ r: 3, fill: "#fff", strokeWidth: 0 }} isAnimationActive={animate} animationDuration={1050} animationEasing="ease-out" />
             </ComposedChart>
           </ResponsiveContainer>
-        </div>
+        }</ChartReveal>
         <p className="dashboard-note">
           {answered ? `${format(100 * correct / answered)}% de acerto entre as questões respondidas no período.` : "Nenhuma questão respondida neste período."}
         </p>

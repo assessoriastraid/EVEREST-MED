@@ -3,6 +3,7 @@ import { dateKey } from "../utils/dates";
 import { activeEssays, essayTotal } from "../utils/essays";
 import { estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import "./goal-radar.css";
 
 type Axis = { key: string; label: string; unit: string; ceiling: number; current: number | null; goal: number | null };
@@ -67,7 +68,7 @@ export function GoalRadar({ data }: { data: StudyData }) {
       <div className="goal-radar-legend" aria-label="Legenda do gráfico"><span><i data-series="current" /> Onde estou</span><span><i data-series="goal" /> Onde quero chegar</span></div>
     </header>
     <div className="goal-radar-body">
-      <div className="goal-radar-visual">
+      <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
         <svg viewBox="0 0 360 355" role="img" aria-label="Gráfico radar de cinco eixos: Linguagens, Ciências Humanas, Ciências da Natureza, Matemática e Redação. A linha vermelha mostra o resultado atual; a dourada tracejada mostra a meta.">
           <defs><radialGradient id="goal-radar-glow"><stop stopColor="#ed1c2e" stopOpacity=".2" /><stop offset="1" stopColor="#ed1c2e" stopOpacity="0" /></radialGradient></defs>
           <circle cx={center.x} cy={center.y} r="150" fill="url(#goal-radar-glow)" />
@@ -87,7 +88,7 @@ export function GoalRadar({ data }: { data: StudyData }) {
           <text x="40" y="130" textAnchor="middle">Redação</text>
         </svg>
         <p>Escala: 45 acertos por área · 1.000 pontos em Redação.</p>
-      </div>
+      </>}</ChartReveal>
       <div className="goal-radar-breakdown">
         <div className="goal-radar-columns"><span>Área</span><span>Atual</span><span>Meta</span></div>
         {axes.map((axis) => <div className="goal-radar-row" key={axis.key}>
