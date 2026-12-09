@@ -26,7 +26,7 @@
 .user-goals-heading p { color: var(--journey-muted); font-size: .88rem; }
 .user-goals-program { display: grid; grid-template-columns: minmax(170px, .32fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
 .user-goals-total-card { display: grid; align-content: center; gap: 6px; min-width: 0; padding: clamp(16px, 2vw, 24px); border: 1px solid #ff24397a; border-radius: 14px; background: radial-gradient(circle at 95% 5%, #f20b3140, transparent 62%), linear-gradient(145deg, #2b1019, #151014); }
-.user-goals-total-card span { color: #e8cbd0; font-size: .77rem; font-weight: 640; }
+.user-goals-total-card > span { color: #e8cbd0; font-size: .77rem; font-weight: 640; }
 .user-goals-total-card output { color: #fff; font-size: clamp(2.8rem, 6vw, 4.5rem); line-height: 1; font-weight: 760; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
 .user-goals-total-card small { color: #ba9ea5; font-size: .72rem; }
 .user-goals-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; align-items: center; }
@@ -34,7 +34,7 @@
 .user-goals-area { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--journey-line); border-radius: 12px; background: linear-gradient(135deg, #1b171d, #101013); }
 .user-goals-area strong { grid-column: 1 / -1; padding-left: 10px; border-left: 2px solid var(--journey-red); color: #fff; font-size: .95rem; }
 .user-goals-area > div, .user-goals-competencies > div { display: grid; gap: 5px; min-width: 0; }
-.user-goals-area > div span, .user-goals-competencies span { color: var(--journey-muted); font-size: .77rem; }
+.user-goals-area > div > span, .user-goals-competencies > div > span { color: var(--journey-muted); font-size: .77rem; }
 .user-goals-area output, .user-goals-competencies output { color: #fff; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
 .user-goals-competencies { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
 .user-goals-competencies > div { padding: 14px; border: 1px solid var(--journey-line); border-radius: 11px; background: #ffffff08; }

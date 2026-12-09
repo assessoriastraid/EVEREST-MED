@@ -8,7 +8,7 @@
 .assessment-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0; }
 .assessment-summary > div { display: grid; gap: 8px; padding: 18px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: linear-gradient(145deg, #17161b, #111115 72%, #6e102226); }
 .assessment-summary > div::before { content: ""; width: 16px; height: 3px; border-radius: 5px; background: #ff314a; }
-.assessment-summary span { color: #b8b2ba; font-size: .82rem; }.assessment-summary strong { color: white; font-size: 1.4rem; }
+.assessment-summary > div > span { color: #b8b2ba; font-size: .82rem; }.assessment-summary strong { color: white; font-size: 1.4rem; }
 .assessment-summary strong small { font-size: .72rem; font-weight: 500; color: #b8b2ba; }
 .assessment-charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-width: 0; }
 .assessment-chart-card { display: grid; gap: 12px; min-width: 0; padding: clamp(17px,2.5vw,28px); border: 1px solid rgba(255,255,255,.14); border-radius: 18px; background: linear-gradient(135deg, #1a191d, #0e0d10); }

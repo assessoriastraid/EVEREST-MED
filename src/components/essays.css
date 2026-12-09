@@ -116,7 +116,7 @@
   padding: 10px 12px; border: 1px solid var(--essay-line); border-radius: 10px; background: #151519;
 }
 .essay-history-month li > div:not(.essay-actions) { display: grid; gap: 3px; overflow-wrap: anywhere; }
-.essay-history-month li span { color: var(--essay-muted); font-size: .77rem; }
+.essay-history-month li > div > span { color: var(--essay-muted); font-size: .77rem; }
 .essay-row-status strong { color: #fff; }
 .essay-history-month button[aria-label] { min-width: 44px; padding-inline: 8px; }
 .app-modal.essay-modal { width: min(830px, calc(100vw - 22px)); max-width: none; }
@@ -124,7 +124,7 @@
 .essay-editor, .essay-editor-section { display: grid; gap: 12px; }
 .essay-editor-header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; padding: 10px; border-radius: 8px; background: #a0081c24; }
 .essay-editor-header > div { display: grid; }
-.essay-editor-header span, .essay-editor-header small, .essay-editor-section p { color: var(--essay-muted); font-size: .8rem; }
+.essay-editor-header > div > span, .essay-editor-header small, .essay-editor-section p { color: var(--essay-muted); font-size: .8rem; }
 .essay-editor-header output { font-size: 2rem; font-weight: 670; color: #fff; }
 .essay-editor-footer { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 9px; padding-top: 10px; border-top: 1px solid var(--essay-line); }
 .essay-tabs { display: flex; flex-wrap: wrap; gap: 5px; }
