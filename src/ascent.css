@@ -2175,7 +2175,7 @@ body { background: var(--k-bg); }
 .study-shell .calendar-rhythm article { position: relative; display: grid; gap: 5px; min-height: 142px; padding: 21px; overflow: hidden; border: 1px solid rgba(255,255,255,.13); border-radius: 17px; background: rgba(20,19,23,.82); }
 .study-shell .calendar-rhythm article::after { content: ""; position: absolute; right: -30px; bottom: -55px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(237,28,46,.22), transparent 68%); pointer-events: none; }
 .study-shell .calendar-rhythm svg { width: 20px; color: #ff5968; }
-.study-shell .calendar-rhythm span { color: #aaa4aa; font-size: 13px; }
+.study-shell .calendar-rhythm article > span { color: #aaa4aa; font-size: 13px; }
 .study-shell .calendar-rhythm strong { color: #fff; font-size: clamp(28px, 3vw, 39px); font-variant-numeric: tabular-nums; line-height: 1; }
 .study-shell .calendar-rhythm small { color: #807b82; font-size: 12px; }
 
@@ -2220,7 +2220,7 @@ body { background: var(--k-bg); }
 .study-shell .calendar-charts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .study-shell .calendar-charts article { padding: 17px; border: 1px solid rgba(255,255,255,.1); border-radius: 15px; background: rgba(5,5,7,.34); }
 .study-shell .calendar-charts article > header { align-items: center; }
-.study-shell .calendar-charts header span { display: block; color: #cac4ca; font-size: 13px; }
+.study-shell .calendar-charts header > div > span { display: block; color: #cac4ca; font-size: 13px; }
 .study-shell .calendar-charts header strong { color: #fff; font-size: 25px; font-variant-numeric: tabular-nums; }
 .study-shell .calendar-charts header small { color: #918b92; font-size: 11px; }
 .study-shell .calendar-charts header i { display: inline-block; width: 7px; height: 7px; margin: 0 4px 1px 8px; border-radius: 50%; background: #38c87a; }
