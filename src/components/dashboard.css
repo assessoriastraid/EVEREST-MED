@@ -104,7 +104,7 @@
 }
 .dashboard-bars li > div:first-child { flex-wrap: wrap; }
 .dashboard-bars strong, .dashboard-breakdown-labels strong { color: #fff; font-size: .875rem; font-variant-numeric: tabular-nums; }
-.dashboard-bars meter, .dashboard-stacked-bar {
+.dashboard-meter, .dashboard-stacked-bar {
   display: flex;
   overflow: hidden;
   width: 100%;
@@ -113,14 +113,25 @@
   border-radius: 999px;
   background: var(--dashboard-track);
 }
-.dashboard-bars meter { appearance: none; border: 0; }
-.dashboard-bars meter::-webkit-meter-bar { border: 0; border-radius: 999px; background: var(--dashboard-track); }
-.dashboard-bars meter::-webkit-meter-optimum-value { border-radius: 999px; background: var(--dashboard-red); }
-.dashboard-bars meter::-moz-meter-bar { border-radius: 999px; background: var(--dashboard-red); }
+.dashboard-meter span { display: block; height: 100%; border-radius: inherit; background: var(--dashboard-red); transition: width 650ms ease-out; }
 .dashboard-stacked-bar span { background: var(--dashboard-red); }
 .dashboard-breakdown span[data-tone="light"] { background: #eee9ed; }
 .dashboard-breakdown span[data-tone="muted"] { background: #77727c; }
 .dashboard-breakdown { height: 17px; margin-top: 18px; }
+.dashboard-breakdown span { transition: width 650ms ease-out; }
+.dashboard-board [data-chart-visible="false"] .dashboard-meter span,
+.dashboard-board [data-chart-visible="false"] .dashboard-breakdown span { transform: scaleX(0); transform-origin: left center; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-meter span,
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-breakdown span { animation: dashboard-bar-reveal 800ms cubic-bezier(.2,.7,.2,1) both; transform-origin: left center; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-bars li:nth-child(2) .dashboard-meter span { animation-delay: 60ms; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-bars li:nth-child(3) .dashboard-meter span { animation-delay: 120ms; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-bars li:nth-child(4) .dashboard-meter span { animation-delay: 180ms; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-bars li:nth-child(5) .dashboard-meter span { animation-delay: 240ms; }
+.dashboard-board [data-chart-visible="true"][data-chart-motion="on"] .dashboard-bars li:nth-child(6) .dashboard-meter span { animation-delay: 300ms; }
+@keyframes dashboard-bar-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-board .dashboard-meter span, .dashboard-board .dashboard-breakdown span { animation: none !important; transition: none; transform: none !important; }
+}
 .dashboard-breakdown-labels li { justify-content: flex-start; align-items: center; }
 .dashboard-breakdown-labels strong { margin-left: auto; }
 

@@ -5,6 +5,7 @@ import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal, weekday } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const axisTick = { fill: "#c5bfc4", fontSize: 12 };
@@ -18,11 +19,13 @@ type Segment = { label: string; value: number; tone: "light" | "red" | "muted" }
 function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; empty: string }) {
   return total ? (
     <>
-      <div className="dashboard-stacked-bar dashboard-breakdown" aria-hidden="true">
-        {rows.map(({ label, value, tone }) => (
-          <span key={label} data-tone={tone} style={{ width: `${100 * value / total}%` }} />
-        ))}
-      </div>
+      <ChartReveal className="dashboard-breakdown-reveal" mountOnEnter={false}>{() =>
+        <div className="dashboard-stacked-bar dashboard-breakdown" aria-hidden="true">
+          {rows.map(({ label, value, tone }) => (
+            <span key={label} data-tone={tone} style={{ width: `${100 * value / total}%` }} />
+          ))}
+        </div>
+      }</ChartReveal>
       <ul className="dashboard-breakdown-labels">
         {rows.map(({ label, value, tone }) => (
           <li key={label}><i data-tone={tone} aria-hidden="true" />{label}<strong><AnimatedValue value={value} /></strong></li>
@@ -152,7 +155,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
           <h3>Horas de estudo por semana</h3>
           {timeSeries.length > 0 && <p className="dashboard-note">{decimal.format(totalHours)} h cronometradas · {weeklyGoal ? `linha clara: ${decimal.format(weeklyGoal)} h disponíveis por semana` : "sem meta semanal definida"}.</p>}
           {timeSeries.length ? (
-            <div className="dashboard-chart-frame dashboard-chart-small">
+            <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={timeSeries} margin={{ top: 12, right: 18 }}>
                   <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
@@ -160,10 +163,10 @@ export function MethodDashboard({ data }: { data: StudyData }) {
                   <YAxis width={45} unit=" h" tick={axisTick} domain={[0, (max: number) => Math.max(weeklyGoal, max, 1)]} />
                   <Tooltip {...chartTooltip} labelFormatter={fullDate} formatter={(value) => [`${decimal.format(Number(value))} h`, "Tempo de estudo"]} />
                   {weeklyGoal > 0 && <ReferenceLine y={weeklyGoal} stroke="#f3e7e8" strokeDasharray="5 5" />}
-                  <Bar dataKey="hours" name="Horas" fill="#ed1c2e" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={false} />
+                  <Bar dataKey="hours" name="Horas" fill="#ed1c2e" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={animate} animationDuration={850} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
-            </div>
+            }</ChartReveal>
           ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no PAC.</p>}
         </div>
       </div>

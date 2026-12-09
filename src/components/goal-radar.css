@@ -31,6 +31,20 @@
 .study-shell .goal-radar-current { fill: #ed1c2e34; stroke: #ed1c2e; stroke-width: 3.5; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ed1c2e99); }
 .study-shell .goal-radar-goal-dot { fill: #e7be70; stroke: #181519; stroke-width: 2; }
 .study-shell .goal-radar-current-dot { fill: #ed1c2e; stroke: #fff; stroke-width: 1.5; }
+.study-shell [data-chart-visible="false"] .goal-radar-goal,
+.study-shell [data-chart-visible="false"] .goal-radar-current,
+.study-shell [data-chart-visible="false"] .goal-radar-goal-dot,
+.study-shell [data-chart-visible="false"] .goal-radar-current-dot { opacity: 0; }
+.study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-goal,
+.study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-current { transform-origin: 180px 175px; animation: radar-reveal 900ms cubic-bezier(.2,.7,.2,1) both; }
+.study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-current { animation-delay: 160ms; }
+.study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-goal-dot,
+.study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-current-dot { animation: radar-dot-reveal 350ms ease-out 750ms both; }
+@keyframes radar-reveal { from { opacity: 0; transform: scale(.05); } to { opacity: 1; transform: scale(1); } }
+@keyframes radar-dot-reveal { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) {
+  .study-shell .goal-radar-visual polygon, .study-shell .goal-radar-visual circle { animation: none !important; }
+}
 .study-shell .goal-radar-visual p { margin: -3px 0 12px; text-align: center; color: #a9a1a8; font-size: 12px; }
 .study-shell .goal-radar-breakdown { min-width: 0; padding: 8px 16px 12px; border: 1px solid #ffffff1d; border-radius: 16px; background: #ffffff06; }
 .study-shell .goal-radar-columns, .study-shell .goal-radar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, .65fr) minmax(70px, .65fr); gap: 8px; align-items: center; }
