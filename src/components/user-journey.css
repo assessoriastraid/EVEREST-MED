@@ -27,7 +27,7 @@
 .user-goals-program { display: grid; grid-template-columns: minmax(170px, .32fr) minmax(0, 1fr); gap: 12px; align-items: stretch; }
 .user-goals-total-card { display: grid; align-content: center; gap: 6px; min-width: 0; padding: clamp(16px, 2vw, 24px); border: 1px solid #ff24397a; border-radius: 14px; background: radial-gradient(circle at 95% 5%, #f20b3140, transparent 62%), linear-gradient(145deg, #2b1019, #151014); }
 .user-goals-total-card > span { color: #e8cbd0; font-size: .77rem; font-weight: 640; }
-.user-goals-total-card output { color: #fff; font-size: clamp(2.8rem, 6vw, 4.5rem); line-height: 1; font-weight: 760; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
+.user-goals-total-card output { color: #fff; font-size: clamp(2.8rem, 6vw, 4.5rem); line-height: 1; font-weight: 850; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
 .user-goals-total-card small { color: #ba9ea5; font-size: .72rem; }
 .user-goals-controls { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; align-items: center; }
 .user-goals-areas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
@@ -35,7 +35,7 @@
 .user-goals-area strong { grid-column: 1 / -1; padding-left: 10px; border-left: 2px solid var(--journey-red); color: #fff; font-size: .95rem; }
 .user-goals-area > div, .user-goals-competencies > div { display: grid; gap: 5px; min-width: 0; }
 .user-goals-area > div > span, .user-goals-competencies > div > span { color: var(--journey-muted); font-size: .77rem; }
-.user-goals-area output, .user-goals-competencies output { color: #fff; font-size: 1.2rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.user-goals-area output, .user-goals-competencies output { color: #fff; font-size: 1.2rem; font-weight: 800; font-variant-numeric: tabular-nums; }
 .user-goals-competencies { display: grid; grid-template-columns: repeat(5,minmax(0,1fr)); gap: 9px; }
 .user-goals-competencies > div { padding: 14px; border: 1px solid var(--journey-line); border-radius: 11px; background: #ffffff08; }
 .user-goals-help { color: var(--journey-muted); font-size: .8rem; line-height: 1.5; }
@@ -101,7 +101,7 @@
 .user-journey-metrics div { display: grid; align-content: space-between; gap: 4px; min-width: 0; padding: 8px; border-inline-start: 1px solid var(--journey-line); }
 .user-journey-metrics div:first-child { border-color: var(--journey-red); }
 .user-journey-metrics dt, .user-journey-pace dt { color: var(--journey-muted); font-size: .77rem; line-height: 1.32; }
-.user-journey-metrics dd { margin: 0; color: #fff; font-size: clamp(1rem, 3.4cqw, 1.65rem); font-weight: 660; overflow-wrap: anywhere; }
+.user-journey-metrics dd { margin: 0; color: #fff; font-size: clamp(1rem, 3.4cqw, 1.65rem); font-weight: 800; overflow-wrap: anywhere; }
 .user-journey-chart { display: grid; min-width: 0; gap: 10px; padding: 12px 10px; border: 1px solid var(--journey-line); border-radius: 12px; background: #0c0c10a6; }
 .user-journey-chart figcaption { color: #fff; font-size: .94rem; font-weight: 640; }
 .user-journey-bars { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; list-style: none; padding: 0; margin: 0; }

@@ -2176,7 +2176,7 @@ body { background: var(--k-bg); }
 .study-shell .calendar-rhythm article::after { content: ""; position: absolute; right: -30px; bottom: -55px; width: 140px; height: 140px; border-radius: 50%; background: radial-gradient(circle, rgba(237,28,46,.22), transparent 68%); pointer-events: none; }
 .study-shell .calendar-rhythm svg { width: 20px; color: #ff5968; }
 .study-shell .calendar-rhythm article > span { color: #aaa4aa; font-size: 13px; }
-.study-shell .calendar-rhythm strong { color: #fff; font-size: clamp(28px, 3vw, 39px); font-variant-numeric: tabular-nums; line-height: 1; }
+.study-shell .calendar-rhythm strong { color: #fff; font-size: clamp(28px, 3vw, 39px); font-weight: 800; font-variant-numeric: tabular-nums; line-height: 1; }
 .study-shell .calendar-rhythm small { color: #807b82; font-size: 12px; }
 
 .study-shell .calendar-day-planner { padding: clamp(20px, 3vw, 30px); }
@@ -2779,7 +2779,7 @@ body .study-brand .v1-brand svg {
 
 .journey-deadline > svg { color: #ff4b5e; }
 .journey-deadline > span { margin-top: 16px; color: #ff9ba5; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .16em; }
-.journey-deadline > strong { color: #fff; font-size: clamp(38px, 5vw, 66px); line-height: .95; letter-spacing: -.075em; }
+.journey-deadline > strong { color: #fff; font-size: clamp(38px, 5vw, 66px); font-weight: 800; line-height: .95; letter-spacing: -.075em; }
 .journey-deadline > p { margin: 8px 0 18px; color: #e5dfe2; font-size: 13px; line-height: 1.35; }
 .journey-deadline > small { color: #938b91; font-size: 11px; }
 
@@ -2823,7 +2823,7 @@ body .study-brand .v1-brand svg {
 
 .frequency-stats article > svg { width: 19px; color: #ef3348; }
 .frequency-stats article > span { align-self: end; margin-top: 17px; color: #9e969c; font-size: 12px; }
-.frequency-stats article > strong { color: #fff; font-size: clamp(26px, 3vw, 39px); line-height: 1; letter-spacing: -.06em; }
+.frequency-stats article > strong { color: #fff; font-size: clamp(26px, 3vw, 39px); font-weight: 800; line-height: 1; letter-spacing: -.06em; }
 .frequency-stats article > strong small { color: #aaa1a7; font-size: 12px; letter-spacing: 0; }
 
 .frequency-stats .frequency-record {
