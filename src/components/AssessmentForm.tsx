@@ -117,7 +117,7 @@ export function AssessmentForm({ data, update, onSaved }: { data: StudyData; upd
         </select></label>
       </div>
       <p className="assessment-hint">Registre cada questão com os mesmos critérios da Ascensão Cognitiva. Questões em branco sem motivo informado ficam fora do Banco de Erros.</p>
-      {r.day !== "second" && <div className="assessment-essay-entry"><div><strong>Redação do primeiro dia</strong><p>Use o mesmo registro de Redações: tema, C1–C5, diagnóstico e critérios de correção.</p>{activePendingEssay && <small>Redação pronta para salvar com este simulado · {essayTotal(activePendingEssay) ?? "Aguardando correção"} pontos</small>}</div><button type="button" className="button-secondary" onClick={() => openEssay(r)}>{activePendingEssay || r.essayId ? "Editar redação" : "Registrar redação"}</button></div>}
+      {r.day !== "second" && <div className="assessment-essay-entry"><div><strong>Redação do primeiro dia</strong><p>Use o mesmo registro de Redações: tema, C1–C5, diagnóstico e critérios de correção.</p>{activePendingEssay && <small>Redação pronta para salvar com este simulado · <AnimatedValue value={essayTotal(activePendingEssay) ?? "Aguardando correção"} /> pontos</small>}</div><button type="button" className="button-secondary" onClick={() => openEssay(r)}>{activePendingEssay || r.essayId ? "Editar redação" : "Registrar redação"}</button></div>}
       <div className="assessment-area-tabs" role="tablist" aria-label="Áreas do ENEM">
         {r.areas?.map((entry) => <button type="button" role="tab" aria-selected={activeArea === entry.name} key={entry.name} onClick={() => { setActiveArea(entry.name); setSelected(0); }}>{entry.name}</button>)}
       </div>
@@ -125,7 +125,7 @@ export function AssessmentForm({ data, update, onSaved }: { data: StudyData; upd
         <header className="pac-log-heading"><div><h3><ClipboardCheck size={18} aria-hidden="true" /> Registro de {area.name}</h3><p><strong><AnimatedValue value={`${area.total - area.omitted}/${area.total}`} /></strong> respondidas</p></div><div className="pac-question-summary" aria-label="Resumo das respostas"><span data-outcome="correct"><Check size={14} /> <AnimatedValue value={area.correct} /> acertos</span><span data-outcome="wrong"><X size={14} /> <AnimatedValue value={area.total - area.correct - area.omitted} /> erros</span><span data-outcome="blank"><Minus size={14} /> <AnimatedValue value={area.omitted} /> em branco</span></div></header>
         <div className="assessment-fields">
           <label>Nota obtida (quando disponível)<input type="number" min="0" max="1000" step="any" value={area.score ?? ""} onChange={(event) => patch({ areas: r.areas?.map((entry) => entry.name === area.name ? { ...entry, score: event.target.value === "" ? undefined : Number(event.target.value) } : entry) })} /></label>
-          <div className="assessment-target">Meta · {scoreText(data.examGoals?.areaScores?.[area.name])} pontos · {scoreText(data.examGoals?.areaCorrect?.[area.name])} acertos</div>
+          <div className="assessment-target">Meta · <AnimatedValue value={scoreText(data.examGoals?.areaScores?.[area.name])} /> pontos · <AnimatedValue value={scoreText(data.examGoals?.areaCorrect?.[area.name])} /> acertos</div>
         </div>
         {!items && <div className="assessment-fields">
           {(["total", "correct", "omitted"] as const).map((key) => <label key={key}>{key === "total" ? "Total de questões" : key === "correct" ? "Acertos" : "Omissões"}<input type="number" min="0" value={area[key]} onChange={(event) => patch({ areas: r.areas?.map((entry) => entry.name === area.name ? { ...entry, [key]: Number(event.target.value) } : entry) })} /></label>)}
@@ -151,7 +151,7 @@ export function AssessmentForm({ data, update, onSaved }: { data: StudyData; upd
         <label>Origem da nota<select value={r.origin ?? "Correção externa"} onChange={(event) => patch({ origin: event.target.value })}><option>Correção externa</option><option>Oficial</option><option>Estimativa</option></select></label>
       </div>
       <label>Diagnóstico e observações<textarea value={r.feedback ?? ""} onChange={(event) => patch({ feedback: event.target.value })} /></label>
-      <p className="assessment-target">Meta geral · {scoreText(data.targetScore)} pontos</p>
+      <p className="assessment-target">Meta geral · <AnimatedValue value={scoreText(data.targetScore)} /> pontos</p>
       {error && <p role="alert">{error}</p>}
       <div className="assessment-actions"><button className="button-primary" type="submit">Salvar simulado</button>{data.assessments?.some((entry) => entry.id === r.id) && <button type="button" className="button-secondary" onClick={() => { set(fresh()); setActiveArea(firstAreas[0]); }}>Cancelar edição</button>}</div>
     </form>

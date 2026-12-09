@@ -160,7 +160,7 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
       ) : goal > 0 && input.questions && (
         <div className="pac-legacy-log">
           <h3>Registro da etapa</h3>
-          <p>Rascunho anterior com {input.questions.answered} respondidas e {input.questions.correct} acertos.</p>
+          <p>Rascunho anterior com <AnimatedValue value={input.questions.answered} /> respondidas e <AnimatedValue value={input.questions.correct} /> acertos.</p>
           <button type="button" className="pac-secondary" onClick={() => change({ ...input, questions: undefined, items: blankPacQuestions(goal) })}>
             Refazer questão por questão
           </button>

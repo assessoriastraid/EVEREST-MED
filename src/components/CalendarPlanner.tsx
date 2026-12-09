@@ -170,7 +170,7 @@ export function CalendarPlanner({
         {(cyclesOnDay.length > 0 || reviewsOnDay.length > 0 || essaysOnDay.length > 0) && (
           <ul className="calendar-pac-records" aria-label="Registros de estudo do dia">
             {essaysOnDay.map((essay) => <li key={essay.id}><strong>{essayLabel(essay)} · {essay.theme}</strong>
-              <small>{essayTotal(essay) == null ? "Aguardando correção" : `Corrigida · ${essayTotal(essay)} pontos`}</small></li>)}
+              <small>{essayTotal(essay) == null ? "Aguardando correção" : <>Corrigida · <AnimatedValue value={essayTotal(essay)!} /> pontos</>}</small></li>)}
             {cyclesOnDay.map((cycle) => (
               <li key={cycle.id}>
                 <strong>{cycle.topicName}</strong>
@@ -203,7 +203,7 @@ export function CalendarPlanner({
         <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>A contagem começa em {displayDate(data.plan?.start ?? today)}. Dias anteriores não entram como falta.</p></div><strong><AnimatedValue value={journeyDays.length} /><small> dias</small></strong></header>
         <div className="calendar-day-map" aria-label="Frequência até a prova">{journeyDays.map((date) => <button key={date} type="button" data-status={attendanceStatus(date)} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
         <div className="calendar-charts">
-          <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : `${frequencyRate}%`} /></strong></div><small>{frequency.present} ativos · {frequency.missed} faltas</small></header>
+          <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : `${frequencyRate}%`} /></strong></div><small><AnimatedValue value={frequency.present} /> ativos · <AnimatedValue value={frequency.missed} /> faltas</small></header>
             <div className="calendar-frequency-progress" role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`}>
               <i style={{ width: `${frequencyRate ?? 0}%` }} /><em aria-hidden="true" />
             </div>

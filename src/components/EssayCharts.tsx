@@ -177,7 +177,7 @@ function ErrorBars({ rows, denominator }: { rows: { label: string; value: number
   const max = Math.max(1, denominator ?? 0, ...rows.map((row) => row.value));
   return <ul className="essay-error-bars">
     {rows.map((row) => <li key={row.label}>
-      <div><span>{row.label}</span><strong>{row.detail ?? row.value}</strong></div>
+      <div><span>{row.label}</span><strong><AnimatedValue value={row.detail ?? row.value} /></strong></div>
       <div className="essay-bar-track" aria-hidden="true"><i style={{ width: `${100 * row.value / max}%` }} /></div>
     </li>)}
   </ul>;

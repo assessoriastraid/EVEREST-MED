@@ -237,7 +237,7 @@ export function PillarsView({
                 <Mountain size={16} /> Subida por nível
               </span>
               <h2>{subject.name}</h2>
-              <p>{selectedSeen} de {selectedKeys.length} conteúdos vistos</p>
+              <p><AnimatedValue value={selectedSeen} /> de {selectedKeys.length} conteúdos vistos</p>
             </div>
             <div
               className="progress-track"
@@ -333,7 +333,7 @@ export function PillarsView({
                           : 0;
                         return <span className="pillar-level-progress">
                           <i><b style={{ width: `${levelProgress}%` }} /></i>
-                          <small>{levelProgress}% concluído · {completed} conteúdos</small>
+                          <small><AnimatedValue value={`${levelProgress}%`} /> concluído · <AnimatedValue value={completed} /> conteúdos</small>
                         </span>;
                       })()}
                     </span>
