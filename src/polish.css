@@ -28,7 +28,7 @@
 .study-shell .metric-card > span,
 .study-shell .assessment-summary > div > span,
 .study-shell .essay-metrics dt { color: #bdb6bd; font-size: 12px; line-height: 1.3; }
-.study-shell .metric-card > strong { margin: 9px 0 0; font-size: clamp(30px, 3.5vw, 43px); font-weight: 700; letter-spacing: -.05em; }
+.study-shell .metric-card > strong { margin: 9px 0 0; font-size: clamp(30px, 3.5vw, 43px); font-weight: 800; letter-spacing: -.05em; }
 .study-shell .metric-card > small { margin-top: 5px; color: #b1aab1; font-size: 11px; }
 .metric-card-visual { margin-top: auto; padding-top: 16px; }
 .metric-progress-mini, .question-composition > div, .question-accuracy-track > div {
@@ -47,13 +47,13 @@
 .pillar-subject-markers i[data-filled=true] { background: #ed1c2e; }
 .study-shell .assessment-summary > div { display: flex; flex-direction: column; justify-content: start; gap: 8px; }
 .study-shell .assessment-summary > div::before { width: 22px; background: #ed1c2e; }
-.study-shell .assessment-summary > div > strong { font-size: clamp(22px,2.4vw,30px); overflow-wrap: anywhere; }
+.study-shell .assessment-summary > div > strong { font-size: clamp(22px,2.4vw,30px); font-weight: 800; overflow-wrap: anywhere; }
 .study-shell .assessment-summary > div > small { color: #b6afb6; font-size: 11px; }
 .study-shell .assessment-summary > div::after { content: ""; height: 8px; margin-top: auto; border-radius: 99px; background: linear-gradient(90deg, #ed1c2e var(--metric-progress), #ffffff20 var(--metric-progress)); }
 .study-shell .essay-metrics { gap: 12px; }
 .study-shell .essay-metrics > div { display: flex; flex-direction: column; justify-content: space-between; gap: 12px; }
 .study-shell .essay-metrics > div::after { content: ""; width: 28px; height: 3px; border-radius: 3px; background: #ed1c2e; }
-.study-shell .essay-metrics dd { font-size: clamp(24px,3vw,36px); }
+.study-shell .essay-metrics dd { font-size: clamp(24px,3vw,36px); font-weight: 800; }
 
 /* Every indicator names the measurement and makes its reference visible. */
 .study-shell .journey-indicators .metric-chart { color: #ed1c2e; }
