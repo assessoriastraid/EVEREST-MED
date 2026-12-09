@@ -23,6 +23,7 @@ import {
   COMPLEXITY_LEVELS,
 } from "../types";
 import { PageHeader } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 type SubjectTrackerProps = {
   topics: StudyTopic[];
@@ -484,11 +485,10 @@ export function SubjectTracker({
                   </span>
                   <span>
                     <strong>{subjectName}</strong>
-                    <small>{list.length} conteúdos na sua preparação</small>
+                    <small><AnimatedValue value={list.length} /> conteúdos na sua preparação</small>
                   </span>
                   <span className="collection-progress">
-                    {list.filter((t) => t.status === "Dominado").length}/
-                    {list.length} dominados
+                    <AnimatedValue value={`${list.filter((t) => t.status === "Dominado").length}/${list.length}`} /> dominados
                   </span>
                   <ChevronDown size={16} />
                 </summary>
@@ -551,7 +551,7 @@ export function SubjectTracker({
                                 <span
                                   className={`px-2 py-0.5 rounded text-[9px] font-bold bg-zinc-800 border border-zinc-700 text-neutral-300`}
                                 >
-                                  Acerto: {hitRate}%
+                                  Acerto: <AnimatedValue value={`${hitRate}%`} />
                                 </span>
                               ) : null}
                             </div>

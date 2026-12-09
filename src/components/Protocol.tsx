@@ -12,6 +12,7 @@ import {
   type PacAction, type PacStageInput,
 } from "../utils/pac";
 import { Modal } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { clearPacInput, PacStageForm, savedPacInput } from "./PacStageForm";
 import { PacHistory } from "./PacHistory";
 import { PacResultCharts, pacReport } from "./PacResultCharts";
@@ -135,7 +136,7 @@ function Result({ session, attempt, errorBank, onRetry, onClose }: {
                 <strong>{name} · {timerText(record.elapsed)}</strong>
                 {totals && (
                   <span>
-                    {totals.answered} respondidas · {totals.correct} acertos · {totals.wrong} erros · {totals.blank} em branco
+                    <AnimatedValue value={totals.answered} /> respondidas · <AnimatedValue value={totals.correct} /> acertos · <AnimatedValue value={totals.wrong} /> erros · <AnimatedValue value={totals.blank} /> em branco
                   </span>
                 )}
                 {record.notes && <p>{record.notes}</p>}
@@ -449,7 +450,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
                 )}
                 {recovery?.questions && (
                   <div className="pac-callout">
-                    <strong>Diagnóstico · {recovery.questions.answered - recovery.questions.correct} erros</strong>
+                    <strong>Diagnóstico · <AnimatedValue value={recovery.questions.answered - recovery.questions.correct} /> erros</strong>
                     {recovery.notes && <p>{recovery.notes}</p>}
                     {recoveryReasons.length > 0 && <p>{recoveryReasons.map(({ label, count }) => `${label} (${count})`).join(" · ")}</p>}
                   </div>
@@ -458,7 +459,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
               <div className="pac-total">
                 <span>Tempo líquido acumulado <strong>{timerText(priorSeconds + elapsed)}</strong></span>
                 <progress value={step} max={5} aria-label="Etapas concluídas" />
-                <small>{step} de 5 etapas concluídas</small>
+                <small><AnimatedValue value={step} /> de 5 etapas concluídas</small>
               </div>
               {phase === "recording" && draft && step === 0 && (
                 <PacStageForm key={`${draft.id}:${step}`} id={draft.id} step={step} initialInput={draft.pendingInput} onConfirm={confirm} />
