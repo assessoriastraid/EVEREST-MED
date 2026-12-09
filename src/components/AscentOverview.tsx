@@ -14,6 +14,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
 import { MetricVisual } from "./MetricVisual";
+import { GoalRadar } from "./GoalRadar";
 import { Modal } from "./ui/WorkspaceUI";
 import {
   attendance,
@@ -242,6 +243,7 @@ export function Overview({
         </fieldset>
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
+      <GoalRadar data={data} />
       <Metrics data={data} />
       {editingFrequency && <Modal title="Editar frequência" onClose={() => setEditingFrequency(false)} className="frequency-editor-modal">
         <p>Toque em um dia para alternar entre ativo e inativo. Os dias futuros ficam disponíveis quando chegarem.</p>

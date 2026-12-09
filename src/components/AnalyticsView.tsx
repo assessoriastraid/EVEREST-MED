@@ -9,6 +9,7 @@ import { curriculum, indicators, questionSeries } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
 import { MethodDashboard } from "./MethodDashboard";
 import { EssayDashboard, MockDashboard } from "./AssessmentCharts";
+import { GoalRadar } from "./GoalRadar";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 
@@ -73,6 +74,7 @@ export function AnalyticsView({ data, objective }: {
         description="Simulados, Questões, Ascensão Cognitiva e Pilares."
       />
 
+      <GoalRadar data={data} />
       <MockDashboard data={data} today={today} />
       <EssayDashboard data={data} today={today} />
 

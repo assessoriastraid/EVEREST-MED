@@ -1,0 +1,48 @@
+.study-shell .goal-radar {
+  min-width: 0;
+  padding: clamp(20px, 3vw, 32px);
+  border: 1px solid #ffffff26;
+  border-radius: 22px;
+  background: radial-gradient(circle at 18% 48%, #ed1c2e1d, transparent 42%), linear-gradient(135deg, #1d1b20f5, #101013f2);
+  box-shadow: 0 20px 55px #0005, inset 0 1px #ffffff0a;
+}
+.study-shell .goal-radar-header {
+  display: flex;
+  align-items: end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px 24px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #ffffff1c;
+}
+.study-shell .goal-radar-header h2 { margin: 7px 0 4px; color: #fff; font-size: clamp(25px, 3vw, 34px); letter-spacing: -.045em; }
+.study-shell .goal-radar-header p { margin: 0; color: #c5bfc4; font-size: 14px; line-height: 1.45; }
+.study-shell .goal-radar-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; color: #e5dfe2; font-size: 13px; }
+.study-shell .goal-radar-legend span { display: inline-flex; align-items: center; gap: 8px; white-space: nowrap; }
+.study-shell .goal-radar-legend i { width: 25px; height: 0; border-top: 3px solid #ed1c2e; border-radius: 2px; box-shadow: 0 0 10px #ed1c2e55; }
+.study-shell .goal-radar-legend i[data-series="goal"] { border-color: #e7be70; border-top-style: dashed; box-shadow: none; }
+.study-shell .goal-radar-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); align-items: center; gap: clamp(10px, 3vw, 40px); }
+.study-shell .goal-radar-visual { min-width: 0; }
+.study-shell .goal-radar-visual svg { display: block; width: 100%; max-width: 440px; height: auto; margin: auto; overflow: visible; }
+.study-shell .goal-radar-visual svg text { fill: #dfd6da; font-size: 12px; font-weight: 650; }
+.study-shell .goal-radar-grid { fill: none; stroke: #ffffff24; stroke-width: 1; }
+.study-shell .goal-radar-axis { stroke: #ffffff20; stroke-width: 1; }
+.study-shell .goal-radar-goal { fill: #e7be7012; stroke: #e7be70; stroke-width: 2.5; stroke-dasharray: 6 5; stroke-linejoin: round; }
+.study-shell .goal-radar-current { fill: #ed1c2e34; stroke: #ed1c2e; stroke-width: 3.5; stroke-linejoin: round; filter: drop-shadow(0 0 6px #ed1c2e99); }
+.study-shell .goal-radar-goal-dot { fill: #e7be70; stroke: #181519; stroke-width: 2; }
+.study-shell .goal-radar-current-dot { fill: #ed1c2e; stroke: #fff; stroke-width: 1.5; }
+.study-shell .goal-radar-visual p { margin: -3px 0 12px; text-align: center; color: #a9a1a8; font-size: 12px; }
+.study-shell .goal-radar-breakdown { min-width: 0; padding: 8px 16px 12px; border: 1px solid #ffffff1d; border-radius: 16px; background: #ffffff06; }
+.study-shell .goal-radar-columns, .study-shell .goal-radar-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(70px, .65fr) minmax(70px, .65fr); gap: 8px; align-items: center; }
+.study-shell .goal-radar-columns { padding: 10px 0; color: #98919a; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.study-shell .goal-radar-columns span:not(:first-child), .study-shell .goal-radar-row span { text-align: right; }
+.study-shell .goal-radar-row { min-height: 49px; border-top: 1px solid #ffffff14; color: #f3eff0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.study-shell .goal-radar-row strong { font-weight: 650; }
+.study-shell .goal-radar-row span:nth-child(2) { color: #ff5b68; font-weight: 750; }
+.study-shell .goal-radar-row span:nth-child(3) { color: #e7be70; font-weight: 750; }
+.study-shell .goal-radar-row small { display: block; color: #aaa1a6; font-size: 10px; font-weight: 500; }
+.study-shell .goal-radar-breakdown p { margin: 12px 0 2px; color: #bcb4ba; font-size: 12px; line-height: 1.45; }
+@media (max-width: 760px) {
+  .study-shell .goal-radar-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .study-shell .goal-radar-visual svg { max-width: 390px; }
+}
