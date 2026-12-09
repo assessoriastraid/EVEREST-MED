@@ -3,6 +3,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { plannedEssayCount } from "../utils/essays";
 import { chartTooltip } from "./ui/chartStyle";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 const areas = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
@@ -32,7 +33,7 @@ export function MockAnalytics({ data }: { data: StudyData }) {
   }));
   const percentage = goal ? Math.min(100, Math.round(records.length * 100 / goal)) : 0;
   return <div className="assessment-charts">
-    <section className="assessment-chart-card"><header><div><span className="section-eyebrow">HISTÓRICO DA JORNADA</span><h3>Evolução dos simulados</h3></div><strong>{records.length}{goal != null ? ` / ${goal}` : ""}</strong></header>
+    <section className="assessment-chart-card"><header><div><span className="section-eyebrow">HISTÓRICO DA JORNADA</span><h3>Evolução dos simulados</h3></div><strong><AnimatedValue value={`${records.length}${goal != null ? ` / ${goal}` : ""}`} /></strong></header>
       <div className="assessment-progress" role="progressbar" aria-valuenow={records.length} aria-valuemin={0} aria-valuemax={goal || Math.max(1, records.length)}><i style={{ width: `${percentage}%` }} /></div>
       <div className="assessment-chart-frame"><ResponsiveContainer width="100%" height="100%" minWidth={0}>
         <AreaChart data={progress} margin={{ top: 18, right: 16, bottom: 2, left: 0 }}><defs><linearGradient id="mock-progress-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ed1c2e" stopOpacity={.35}/><stop offset="1" stopColor="#ed1c2e" stopOpacity={.02}/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#c7c1c8", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/><YAxis allowDecimals={false} domain={[0, chartMaximum]} width={30} tick={{ fill: "#c7c1c8", fontSize: 11 }} tickLine={false} axisLine={false}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [value, "Simulados realizados"]}/>{goal != null && goal <= chartMaximum && <ReferenceLine y={goal} stroke="#f3e7e8" strokeDasharray="5 5"/>}<Area dataKey="total" type="stepAfter" stroke="#ed1c2e" strokeWidth={3} fill="url(#mock-progress-fill)" isAnimationActive={false} dot={false} activeDot={{ r: 5 }}/></AreaChart>

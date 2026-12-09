@@ -1,4 +1,5 @@
 import { PillarOrder } from "./PillarOrder";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import React, { useState, type ReactNode } from "react";
 import {
   Plus,
@@ -258,7 +259,7 @@ export function PillarsView({
             </button>
             <div className="pillar-weekly-target">
               <span>Ritmo para ficar no eixo</span>
-              <strong>{weeklyTarget} conteúdos por semana</strong>
+              <strong><AnimatedValue value={weeklyTarget} /> conteúdos por semana</strong>
               <small>Meta calculada para concluir esta matéria em 12 semanas.</small>
             </div>
           </div>

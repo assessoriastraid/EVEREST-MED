@@ -1,6 +1,7 @@
 import type { StudyData } from "../hooks/useStudyData";
 import { weeklyValidationCounts } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 type Kind = "MA" | "IVT" | "RDA" | "IPC" | "IDV";
 
@@ -15,9 +16,9 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     const availablePosition = availableHours === null ? null : Math.min(100, availableHours / max * 100);
     return <div className="metric-chart metric-bars" role="img"
       aria-label={value === null ? "Carga estimada ainda indisponível" : "Carga estimada " + Math.round(value) + " horas; limite de " + Math.round(availableHours ?? 0) + " horas disponíveis"}>
-      <span><span>Carga estimada <b>{value === null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h"}</b></span>
+      <span><span>Carga estimada <b><AnimatedValue value={value === null ? "—" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " h"} /></b></span>
         <span className="metric-bar-track"><i style={{ width: Math.min(100, (value ?? 0) / max * 100) + "%", minWidth: value && value > 0 ? 4 : 0 }} />{availablePosition !== null && <em className="metric-goal-tick" style={{ left: availablePosition + "%" }} />}</span></span>
-      <span><span>Horas disponíveis <b>{availableHours === null ? "—" : Math.round(availableHours).toLocaleString("pt-BR") + " h"}</b></span>
+      <span><span>Horas disponíveis <b><AnimatedValue value={availableHours === null ? "—" : Math.round(availableHours).toLocaleString("pt-BR") + " h"} /></b></span>
         <span className="metric-bar-track"><i style={{ width: Math.min(100, (availableHours ?? 0) / max * 100) + "%" }} /></span></span>
       <small className="metric-goal-note">{availableHours === null ? "Defina sua disponibilidade no plano" : value == null ? "Aguardando carga estimada" : value <= availableHours ? `${Math.round(availableHours - value).toLocaleString("pt-BR")} h de margem no plano` : `Faltam ${Math.round(value - availableHours).toLocaleString("pt-BR")} h no plano`}</small>
     </div>;
@@ -35,7 +36,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     const scale = Math.max(120, Math.ceil(Math.min(200, value ?? 0) / 20) * 20);
     return <div className="metric-chart metric-viability"
       aria-label={value === null ? "Viabilidade sem dados" : `${Math.round(value)}% de viabilidade; o objetivo é alcançar 100%`}>
-      <div className="metric-viability-head"><span>Capacidade do plano</span><b>{value === null ? "—" : value > 200 ? ">200%" : `${Math.round(value)}%`}</b></div>
+      <div className="metric-viability-head"><span>Capacidade do plano</span><b><AnimatedValue value={value === null ? "—" : value > 200 ? ">200%" : `${Math.round(value)}%`} /></b></div>
       <div className="metric-viability-track" role="img" aria-label="Barra de viabilidade com meta de 100 por cento">
         <i style={{ width: `${Math.max(0, Math.min(100, (value ?? 0) / scale * 100))}%` }} />
         <em className="metric-goal-tick" style={{ left: `${100 / scale * 100}%` }} />
@@ -49,12 +50,12 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     const goal = value == null ? null : Math.ceil(value);
     const scale = Math.max(1, ...counts, goal ?? 0);
     return <div className="metric-chart metric-rhythm" aria-label={"Conteúdos validados por semana, das semanas anteriores à atual: " + counts.join(", ") + (goal != null ? `; meta atual de ${goal} por semana` : "")}>
-      <div className="metric-rhythm-summary"><span>Últimos 7 dias <b>{counts[3]} conteúdos</b></span><span>Meta atual <b>{goal == null ? "—" : `${goal} conteúdos`}</b></span></div>
+      <div className="metric-rhythm-summary"><span>Últimos 7 dias <b><AnimatedValue value={`${counts[3]} conteúdos`} /></b></span><span>Meta atual <b><AnimatedValue value={goal == null ? "—" : `${goal} conteúdos`} /></b></span></div>
       <div className="metric-rhythm-chart" role="img" aria-label="Barras vermelhas: conteúdos validados. Marca dourada: meta semanal atual.">
         {counts.map((count, index) => <div className="metric-rhythm-week" key={index}>
           <small>{index === 3 ? "Atual" : `${3 - index} sem atrás`}</small>
           <span className="metric-rhythm-track"><i style={{ width: `${count / scale * 100}%` }} />{goal != null && <em className="metric-rhythm-goal" style={{ left: `${goal / scale * 100}%` }} />}</span>
-          <b>{count}</b>
+          <b><AnimatedValue value={count} /></b>
         </div>)}
       </div>
       <small className="metric-goal-note">{goal == null ? "Defina disponibilidade e prazo para calcular a meta" : counts[3] >= goal ? "Ritmo dos últimos 7 dias atingiu a meta atual" : `Faltam ${goal - counts[3]} conteúdos para a meta dos últimos 7 dias`}</small>
@@ -74,7 +75,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     </div>
     <div className="metric-area-list">
       {areas.map((area, index) => <div key={area} className="metric-area-row">
-        <span>{area}</span><b>{Math.round(ratios[index] * 100)}%</b>
+        <span>{area}</span><b><AnimatedValue value={`${Math.round(ratios[index] * 100)}%`} /></b>
         <div className="metric-area-track" role="img" aria-label={area + ": " + Math.round(ratios[index] * 100) + "% validado"}>
           <i style={{ width: Math.round(ratios[index] * 100) + "%" }} />
         </div>

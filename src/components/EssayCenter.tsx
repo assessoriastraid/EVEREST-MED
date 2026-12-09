@@ -9,6 +9,7 @@ import {
   type EssayCategory, type EssayFilter, type EssaySettings, type NumberedEssay,
 } from "../utils/essays";
 import { Modal } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { EssayCompetencies, EssayDiagnosis, EssayEmpty, EssayEvolution } from "./EssayCharts";
 import { addEssayTestRecords, removeEssayTestRecords } from "../utils/essayTestRecords";
@@ -294,7 +295,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       </div>
     </header>
     {!!testRecords.length && <div className="essay-panel-head essay-panel">
-      <span><strong>Redações de teste</strong> · {testRecords.length}</span>
+      <span><strong>Redações de teste</strong> · <AnimatedValue value={testRecords.length} /></span>
       <div className="essay-actions">
         <button className="button-secondary" type="button" onClick={() => { setOnlyTests(!onlyTests); setPage(0); }}>
           {onlyTests ? "Exibir todas" : "Exibir só as de teste"}
@@ -308,7 +309,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
     </div>}
     <section className="essay-section" aria-labelledby="essay-indicators">
       <div className="essay-panel-head"><h2 id="essay-indicators">Indicadores gerais</h2></div>
-      <dl className="essay-metrics">{countCards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{fmt(value)}</dd></div>)}</dl>
+      <dl className="essay-metrics">{countCards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><AnimatedValue value={fmt(value)} /></dd></div>)}</dl>
       {(settings.weekly != null || settings.monthly != null) && <p className="essay-muted">
         {settings.weekly != null && `Meta semanal · ${settings.weekly}`}{settings.weekly != null && settings.monthly != null && "  /  "}
         {settings.monthly != null && `Meta mensal · ${settings.monthly}`}
@@ -372,7 +373,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
             <input type="checkbox" aria-label={`Selecionar ${essayLabel(row)}`} checked={selectedIds.includes(row.id)}
               onChange={(event) => setSelectedIds(event.target.checked ? [...selectedIds, row.id] : selectedIds.filter((id) => id !== row.id))} />
             <div><span>{essayLabel(row)} · {displayDate(row.date)} · {row.assessmentId ? `Simulado: ${data.assessments?.find((entry) => entry.id === row.assessmentId)?.name ?? "prova registrada"}` : "Independente"}</span><strong>{row.theme}</strong></div>
-            <div className="essay-row-status" data-corrected={score != null}><strong>{score == null ? "—" : `${fmt(score)} pts`}</strong><span>{score == null ? "Aguardando correção" : "Corrigida"}</span></div>
+            <div className="essay-row-status" data-corrected={score != null}><strong><AnimatedValue value={score == null ? "—" : `${fmt(score)} pts`} /></strong><span>{score == null ? "Aguardando correção" : "Corrigida"}</span></div>
             <div className="essay-actions">
               <button className="button-secondary" type="button" onClick={() => setView(row)}>Abrir <ArrowUpRight size={15} /></button>
               <button className="button-secondary" type="button" aria-label={`Editar ${essayLabel(row)}`} onClick={() => start(row)}><Pencil size={16} /></button>

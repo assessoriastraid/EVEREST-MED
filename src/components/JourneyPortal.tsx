@@ -1,4 +1,5 @@
 import { Brand } from "./Brand";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { useState } from "react";
 import { ArrowUpRight, FlaskConical, LogOut, Mountain, Plus, Trash2 } from "lucide-react";
 import {
@@ -310,7 +311,7 @@ export function JourneyPortal({
                             : "Prazo em aberto"}
                         </span>
                         <small>
-                          {m.mastered} de {m.total} conteúdos validados
+                          <AnimatedValue value={m.mastered} /> de {m.total} conteúdos validados
                         </small>
                       </button>
                       <div className="summit-card-actions">

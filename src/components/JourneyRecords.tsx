@@ -1,6 +1,7 @@
 import { reviewQueue } from "../utils/retention";
 import { AssessmentForm } from "./AssessmentForm";
 import { MockAnalytics } from "./MockAnalytics";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { useState, type CSSProperties } from "react";
 import { Modal } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
@@ -85,15 +86,15 @@ export function Assessments({
     <div className="assessment-page">
       <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
-        <div style={progressStyle(mockCount, mockTarget ?? undefined)}><span>Simulados</span><strong>{mockCount}{mockTarget != null ? ` / ${mockTarget}` : ""}</strong><small>{mockTarget ? "Meta da jornada" : "Defina a meta no perfil"}</small></div>
-        <div style={progressStyle(bestScore, data.targetScore ?? undefined)}><span>Melhor nota geral</span><strong>{bestScore ? bestScore.toLocaleString("pt-BR") : "—"}{data.targetScore != null ? ` / ${data.targetScore}` : ""}</strong><small>{data.targetScore ? "Meta de nota geral" : "Defina a meta no perfil"}</small></div>
+        <div style={progressStyle(mockCount, mockTarget ?? undefined)}><span>Simulados</span><strong><AnimatedValue value={`${mockCount}${mockTarget != null ? ` / ${mockTarget}` : ""}`} /></strong><small>{mockTarget ? "Meta da jornada" : "Defina a meta no perfil"}</small></div>
+        <div style={progressStyle(bestScore, data.targetScore ?? undefined)}><span>Melhor nota geral</span><strong><AnimatedValue value={`${bestScore ? bestScore.toLocaleString("pt-BR") : "—"}${data.targetScore != null ? ` / ${data.targetScore}` : ""}`} /></strong><small>{data.targetScore ? "Meta de nota geral" : "Defina a meta no perfil"}</small></div>
         {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
           const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
           const best = results.length ? Math.max(...results.map((item) => item.correct)) : null;
           const target = data.examGoals?.areaCorrect?.[area];
           const scores = results.map((item) => item.score).filter((value): value is number => value != null);
           const scoreTarget = data.examGoals?.areaScores?.[area];
-          return <div key={area} style={progressStyle(best ?? 0, target)}><span>{area}</span><strong>{best ?? "—"}{target != null ? ` / ${target}` : ""} <small>acertos</small></strong><small>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</small></div>;
+          return <div key={area} style={progressStyle(best ?? 0, target)}><span>{area}</span><strong><AnimatedValue value={`${best ?? "—"}${target != null ? ` / ${target}` : ""}`} /> <small>acertos</small></strong><small>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</small></div>;
         })}
       </div>
       <MockAnalytics data={data} />

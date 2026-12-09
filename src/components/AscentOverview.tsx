@@ -15,6 +15,7 @@ import type { Update } from "./Protocol";
 import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
 import { MetricVisual } from "./MetricVisual";
 import { GoalRadar } from "./GoalRadar";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { Modal } from "./ui/WorkspaceUI";
 import {
   attendance,
@@ -91,7 +92,7 @@ export function Metrics({ data }: { data: StudyData }) {
             {featured && <span className="metric-priority">Principal</span>}
             <span className="metric-name">{name}</span>
             <strong>
-              {sig === "IVT" && value !== null && value > 200 ? ">200" : value !== null && value > 0 && value < .1 ? "<0,1" : fmt(value)}{" "}
+              <AnimatedValue value={sig === "IVT" && value !== null && value > 200 ? ">200" : value !== null && value > 0 && value < .1 ? "<0,1" : fmt(value)} />{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
             <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
@@ -146,7 +147,7 @@ export function Overview({
           <FrequencyFlameIcon level={a.level} />
           <div className="frequency-hero-copy">
             <small>EVOLUÇÃO DA FREQUÊNCIA</small>
-            <strong>NÍVEL {a.level}</strong>
+            <strong>NÍVEL <AnimatedValue value={a.level} /></strong>
             <span>{a.stage}</span>
             <div className="frequency-level-progress" aria-label={`${Math.round(levelProgress)}% do nível atual`}>
               <i style={{ width: `${levelProgress}%` }} />
@@ -171,7 +172,7 @@ export function Overview({
         <div className="journey-deadline">
           <CalendarDays aria-hidden="true" />
           <span>Faltam</span>
-          <strong>{daysLeft ?? "—"}</strong>
+          <strong><AnimatedValue value={daysLeft ?? "—"} /></strong>
           <p>dias para o final da sua jornada</p>
           <small>{data.plan ? displayDate(data.plan.end) : "Defina o prazo no calendário"}</small>
         </div>
@@ -188,22 +189,22 @@ export function Overview({
           <article>
             <Flame aria-hidden="true" />
             <span>Sequência atual</span>
-            <strong>{a.current}<small> dias</small></strong>
+            <strong><AnimatedValue value={a.current} /><small> dias</small></strong>
           </article>
           <article className="frequency-record">
             <Trophy aria-hidden="true" />
             <span>Seu recorde</span>
-            <strong>{a.best}<small> dias</small></strong>
+            <strong><AnimatedValue value={a.best} /><small> dias</small></strong>
           </article>
           <article>
             <CheckCircle2 aria-hidden="true" />
             <span>Presenças</span>
-            <strong>{a.total}</strong>
+            <strong><AnimatedValue value={a.total} /></strong>
           </article>
           <article>
             <Sparkles aria-hidden="true" />
             <span>{a.next === null ? "Manutenção" : "Próximo nível"}</span>
-            <strong>{a.next === null ? "Ativo" : a.next}<small>{a.next === null ? "" : " dias"}</small></strong>
+            <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : " dias"}</small></strong>
           </article>
         </div>
         <fieldset className="mood-selector">

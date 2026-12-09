@@ -5,6 +5,7 @@ import {
   type EssayError, type EssayPart, type NumberedEssay,
 } from "../utils/essays";
 import { dateKey } from "../utils/dates";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 export type EssayEditorDraft = { essay: NumberedEssay; corrected: boolean; grades: (number | null)[] };
 
@@ -108,7 +109,7 @@ export function EssayEditor({ draft, categories, onChange, onSave, onReport }: {
     <form className="essay-editor" onSubmit={(event) => { event.preventDefault(); materialize(false); }} noValidate>
       <header className="essay-editor-header">
         <div><strong>{essayLabel(essay)}</strong><span>Nota total</span></div>
-        <output aria-live="polite">{corrected ? useLegacy ? essay.legacyTotal : total : "—"} <small>/ 1.000</small></output>
+        <output aria-live="polite"><AnimatedValue value={corrected ? useLegacy ? essay.legacyTotal ?? "—" : total : "—"} /> <small>/ 1.000</small></output>
       </header>
       <div className="essay-tabs" role="group" aria-label="Seções do registro">
         {tabs.map((tab, index) => <button type="button" key={tab} aria-pressed={step === index} onClick={() => changeStep(index)}>{tab}</button>)}

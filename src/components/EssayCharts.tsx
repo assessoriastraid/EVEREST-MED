@@ -10,6 +10,7 @@ import {
 } from "../utils/essays";
 import { displayDate } from "../utils/dates";
 import { chartTooltip } from "./ui/chartStyle";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 const tick = { fill: "#c5bfc4", fontSize: 11 };
 const red = "#ed1c2e";
@@ -74,7 +75,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
               <label>Redação<select value={selected.id} onChange={(event) => setPoint(event.target.value)}>
                 {points.map((item) => <option key={item.id} value={item.id}>{essayLabel(item)} · {item.theme}</option>)}
               </select></label>
-              <div><strong>{fmt(selected.score)} pts</strong><span>{displayDate(selected.date)}</span></div>
+              <div><strong><AnimatedValue value={`${fmt(selected.score)} pts`} /></strong><span>{displayDate(selected.date)}</span></div>
               {selected.scores && <p>{selected.scores.map((value, i) => `C${i + 1} ${fmt(value)}`).join(" · ")}</p>}
             </div>}
           </> : <EssayEmpty>Registre uma correção para visualizar as notas.</EssayEmpty>}
@@ -130,8 +131,8 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
         <EssayChartPanel key={row.index} title={`C${row.index + 1} · ${competencies[row.index].title}`}>
           {points.length ? <>
             <dl className="essay-competence-summary">
-              <div><dt>Média</dt><dd>{fmt(row.average)}</dd></div><div><dt>Melhor</dt><dd>{fmt(row.best)}</dd></div>
-              <div><dt>Última</dt><dd>{fmt(row.latest)}</dd></div><div><dt>Até a meta</dt><dd>{fmt(goals[row.index] != null && row.latest != null ? Math.max(0, goals[row.index]! - row.latest) : null)}</dd></div>
+              <div><dt>Média</dt><dd><AnimatedValue value={fmt(row.average)} /></dd></div><div><dt>Melhor</dt><dd><AnimatedValue value={fmt(row.best)} /></dd></div>
+              <div><dt>Última</dt><dd><AnimatedValue value={fmt(row.latest)} /></dd></div><div><dt>Até a meta</dt><dd><AnimatedValue value={fmt(goals[row.index] != null && row.latest != null ? Math.max(0, goals[row.index]! - row.latest) : null)} /></dd></div>
             </dl>
             <div className="essay-chart essay-chart-small">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>

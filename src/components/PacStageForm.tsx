@@ -6,6 +6,7 @@ import {
   type PacQuestionItem,
 } from "../utils/pacQuestions";
 import { PacReasonRail } from "./PacReasonRail";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 const outcomeIcons = { correct: Check, wrong: X, blank: Minus };
 const reasonPrompts = { correct: "Por que acertou?", wrong: "Por que errou?", blank: "Por que ficou em branco?" };
@@ -71,12 +72,12 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
           <header className="pac-log-heading">
             <div>
               <h3><ClipboardCheck size={18} aria-hidden="true" /> Registro da etapa</h3>
-              <p><strong>{totals.answered}/{goal}</strong> respondidas</p>
+              <p><strong><AnimatedValue value={`${totals.answered}/${goal}`} /></strong> respondidas</p>
             </div>
             <div className="pac-question-summary" aria-label="Resumo das respostas">
-              <span data-outcome="correct"><Check size={14} aria-hidden="true" /> {totals.correct} {totals.correct === 1 ? "acerto" : "acertos"}</span>
-              <span data-outcome="wrong"><X size={14} aria-hidden="true" /> {totals.wrong} {totals.wrong === 1 ? "erro" : "erros"}</span>
-              <span data-outcome="blank"><Minus size={14} aria-hidden="true" /> {totals.blank} em branco</span>
+              <span data-outcome="correct"><Check size={14} aria-hidden="true" /> <AnimatedValue value={totals.correct} /> {totals.correct === 1 ? "acerto" : "acertos"}</span>
+              <span data-outcome="wrong"><X size={14} aria-hidden="true" /> <AnimatedValue value={totals.wrong} /> {totals.wrong === 1 ? "erro" : "erros"}</span>
+              <span data-outcome="blank"><Minus size={14} aria-hidden="true" /> <AnimatedValue value={totals.blank} /> em branco</span>
             </div>
           </header>
           <div className="pac-question-grid" role="group" aria-label="Selecionar questão">

@@ -2,6 +2,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import { dateKey } from "../utils/dates";
 import { activeEssays, essayTotal } from "../utils/essays";
 import { estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import "./goal-radar.css";
 
 type Axis = { key: string; label: string; unit: string; ceiling: number; current: number | null; goal: number | null };
@@ -90,7 +91,7 @@ export function GoalRadar({ data }: { data: StudyData }) {
       <div className="goal-radar-breakdown">
         <div className="goal-radar-columns"><span>Área</span><span>Atual</span><span>Meta</span></div>
         {axes.map((axis) => <div className="goal-radar-row" key={axis.key}>
-          <strong>{axis.label}</strong><span>{format(axis.current)} <small>{axis.current === null ? "" : axis.unit}</small></span><span>{format(axis.goal)} <small>{axis.goal === null ? "" : axis.unit}</small></span>
+          <strong>{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
         </div>)}
         <p>{!hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Registre simulados ou redações corrigidas para desenhar a linha atual." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado registrado aparecem no centro do radar." : "Último resultado registrado em cada área."}</p>
       </div>

@@ -10,6 +10,7 @@ import { masteryEvidence } from "../utils/retention";
 import { MethodDashboard } from "./MethodDashboard";
 import { EssayDashboard, MockDashboard } from "./AssessmentCharts";
 import { GoalRadar } from "./GoalRadar";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 
@@ -93,11 +94,11 @@ export function AnalyticsView({ data, objective }: {
           </div>
         </header>
         <div className="dashboard-chart-caption">
-          <strong>{format(answered)} <small>respondidas</small></strong>
+          <strong><AnimatedValue value={format(answered)} /> <small>respondidas</small></strong>
           <div className="dashboard-legend">
             <LegendKey variant="primary">Respondidas</LegendKey>
             <LegendKey variant="line">Acerto (%)</LegendKey>
-            {omitted > 0 && <span>{format(omitted)} em branco</span>}
+            {omitted > 0 && <span><AnimatedValue value={format(omitted)} /> em branco</span>}
           </div>
         </div>
         <div className="dashboard-chart-frame">
@@ -131,7 +132,7 @@ export function AnalyticsView({ data, objective }: {
         {subjects.length ? (
           <>
             <div className="dashboard-chart-caption">
-              <strong>{format(mastered)} / {format(total)} <small>dominados</small></strong>
+              <strong><AnimatedValue value={`${format(mastered)} / ${format(total)}`} /> <small>dominados</small></strong>
               <div className="dashboard-legend">
                 <LegendKey variant="primary">Dominados</LegendKey>
                 <LegendKey variant="secondary">Pendentes</LegendKey>

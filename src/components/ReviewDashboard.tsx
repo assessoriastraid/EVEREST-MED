@@ -1,6 +1,7 @@
 import type { StudyData } from "../hooks/useStudyData";
 import { displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 type Props = {
   today: string;
@@ -32,12 +33,12 @@ export function ReviewDashboard({ today, history, queue }: Props) {
     <section className="surface-panel reviews-section" aria-label="Painel de revisões">
       <div className="reviews-charts">
         <figure>
-          <figcaption><span className="section-eyebrow">RITMO DE REVISÃO</span><h2>Últimos 7 dias</h2><p><strong>{total}</strong> {total === 1 ? "revisão concluída" : "revisões concluídas"}</p></figcaption>
+          <figcaption><span className="section-eyebrow">RITMO DE REVISÃO</span><h2>Últimos 7 dias</h2><p><strong><AnimatedValue value={total} /></strong> {total === 1 ? "revisão concluída" : "revisões concluídas"}</p></figcaption>
           <ol className="reviews-bars">
             {days.map(({ date, count }) => (
               <li key={date} data-today={date === today} aria-label={`${displayDate(date)}: ${count} revisões`}>
                 <div className="review-column">
-                  <b>{count}</b>
+                  <b><AnimatedValue value={count} /></b>
                   <i style={{ height: `${count ? Math.max(9, count / peak * 100) : 0}%` }} />
                 </div>
                 <time dateTime={date}>{date === today ? "Hoje" : displayDate(date, { day: "2-digit", month: "2-digit" })}</time>
@@ -46,11 +47,11 @@ export function ReviewDashboard({ today, history, queue }: Props) {
           </ol>
         </figure>
         <figure>
-          <figcaption><span className="section-eyebrow">PRIORIDADE DA FILA</span><h2>Prazos das revisões</h2><p><strong>{queue.length}</strong> {queue.length === 1 ? "revisão pendente" : "revisões pendentes"}</p></figcaption>
+          <figcaption><span className="section-eyebrow">PRIORIDADE DA FILA</span><h2>Prazos das revisões</h2><p><strong><AnimatedValue value={queue.length} /></strong> {queue.length === 1 ? "revisão pendente" : "revisões pendentes"}</p></figcaption>
           <dl className="reviews-legend reviews-deadlines">
             {deadlines.map(({ label, count, color }) => (
               <div key={label}>
-                <dt><i style={{ background: color }} />{label}</dt><dd>{count}</dd>
+                <dt><i style={{ background: color }} />{label}</dt><dd><AnimatedValue value={count} /></dd>
                 <span className="reviews-deadline-track"><i style={{ width: `${queue.length ? count / queue.length * 100 : 0}%`, background: color }} /></span>
               </div>
             ))}

@@ -8,6 +8,7 @@ import { fromOrdinal, ordinal } from "../utils/journey";
 import { ChartPanel } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 import { essayLabel, essayPerformance, essayTotal } from "../utils/essays";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import "./dashboard.css";
 
 const tick = { fill: "#c5bfc4", fontSize: 12 };
@@ -25,7 +26,7 @@ function Grades({ grades, unit, ceiling, target }: {
   const latest = grades[grades.length - 1];
   return (
     <>
-      <p className="dashboard-note">Último resultado · <strong>{number.format(latest.score)}{ceiling ? ` / ${ceiling}` : ""}</strong></p>
+      <p className="dashboard-note">Último resultado · <strong><AnimatedValue value={`${number.format(latest.score)}${ceiling ? ` / ${ceiling}` : ""}`} /></strong></p>
       <div className="dashboard-chart-frame dashboard-chart-small">
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <LineChart data={grades} margin={{ top: 18, right: 16 }}>

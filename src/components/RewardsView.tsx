@@ -8,6 +8,7 @@ import {
 import { claimReward, deleteReward, listRewards, updateReward } from "../utils/rewards";
 import type { Update } from "./Protocol";
 import { PageHeader, Metric, Modal, EmptyState } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import "./rewards.css";
 
 const icons = { sessions: Trophy, streak: Medal, mastery: Award };
@@ -156,7 +157,7 @@ export function RewardsView({ mode, objective, data, update }: {
                   <progress max={card.target} value={current} aria-label={`Progresso de ${card.title}`} />
                   <div className="award-progress-details">
                     <span className="award-status" data-reached={card.done || card.available}>
-                      {card.done && <Check size={14} aria-hidden="true" />}{current}/{card.target} · {status}
+                      {card.done && <Check size={14} aria-hidden="true" />}<AnimatedValue value={`${current}/${card.target}`} /> · {status}
                     </span>
                     <small>{achievementMetrics[card.metric ?? "streak"]}</small>
                   </div>

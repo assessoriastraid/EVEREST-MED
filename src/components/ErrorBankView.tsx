@@ -7,6 +7,7 @@ import type {
   StudyArea,
 } from "../types";
 import { PageHeader, Metric, EmptyState, Modal } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import { dateKey, displayDate } from "../utils/dates";
 import { pacOutcomeLabels, pacReasons } from "../utils/pacQuestions";
 const categories: ErrorCategory[] = [
@@ -123,7 +124,7 @@ export function ErrorBankView({
             <span className="section-eyebrow">DASHBOARD DO BANCO</span>
             <h2>Onde os erros se concentram</h2>
           </div>
-          <span>{errors.length} registros analisados</span>
+          <span><AnimatedValue value={errors.length} /> registros analisados</span>
         </header>
         <div className="error-dashboard-grid">
           <div className="error-bar-chart" role="img" aria-label="Frequência dos principais tipos de erro">
@@ -132,19 +133,19 @@ export function ErrorBankView({
               <div className="error-bar-row" key={row.label}>
                 <span title={row.label}>{row.label}</span>
                 <div><i style={{ width: `${(row.value / chartMax) * 100}%` }} /></div>
-                <strong>{row.value} <small>({Math.round(row.value / errors.length * 100)}%)</small></strong>
+                <strong><AnimatedValue value={row.value} /> <small>(<AnimatedValue value={`${Math.round(row.value / errors.length * 100)}%`} />)</small></strong>
               </div>
             )) : <p>Aguardando registros para gerar o gráfico.</p>}
-            {!!areaRows.length && <div className="error-area-summary"><h3>Áreas mais afetadas</h3>{areaRows.map(([label, count]) => <div className="error-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${count / errors.length * 100}%` }} /></div><strong>{count}</strong></div>)}</div>}
+            {!!areaRows.length && <div className="error-area-summary"><h3>Áreas mais afetadas</h3>{areaRows.map(([label, count]) => <div className="error-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${count / errors.length * 100}%` }} /></div><strong><AnimatedValue value={count} /></strong></div>)}</div>}
           </div>
           <div className="error-resolution-chart">
             <h3>Progresso das revisões</h3>
-            <div className="error-resolution-total"><strong>{resolvedPercent}%</strong><span>dos registros resolvidos</span></div>
+            <div className="error-resolution-total"><strong><AnimatedValue value={`${resolvedPercent}%`} /></strong><span>dos registros resolvidos</span></div>
             <div className="error-resolution-track" role="img" aria-label={`${resolvedPercent}% dos erros resolvidos`}><i style={{ width: `${resolvedPercent}%` }} /></div>
             <div className="error-dashboard-legend">
-              <span><i className="pending" />{errors.length - resolvedCount} para revisar</span>
-              <span><i className="resolved" />{resolvedCount} resolvidos</span>
-              <span><i className="flashcards" />{flashcardCount} flashcards</span>
+              <span><i className="pending" /><AnimatedValue value={errors.length - resolvedCount} /> para revisar</span>
+              <span><i className="resolved" /><AnimatedValue value={resolvedCount} /> resolvidos</span>
+              <span><i className="flashcards" /><AnimatedValue value={flashcardCount} /> flashcards</span>
             </div>
           </div>
         </div>
