@@ -1,0 +1,46 @@
+.journey-welcome {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  min-height: 100svh;
+  overflow: hidden;
+  padding: max(26px, env(safe-area-inset-top)) clamp(24px, 5vw, 72px) max(28px, env(safe-area-inset-bottom));
+  color: #f7f5f4;
+  background: #050506;
+}
+.journey-welcome-art {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, #050506 5%, #050506ed 39%, #050506a6 72%, #05050662),
+    linear-gradient(0deg, #050506 2%, transparent 54%, #0505066b),
+    url('/images/everwesty-opening-landscape.webp') 62% center / cover no-repeat;
+  opacity: .82;
+}
+.journey-welcome-top { display: flex; align-items: center; justify-content: space-between; gap: 20px; }
+.journey-welcome-top > span:last-child, .journey-welcome-bottom { color: #c7aeb3; font-size: 11px; font-weight: 700; letter-spacing: .2em; }
+.journey-welcome-card { width: min(100%, 720px); padding: 24px 0 34px; }
+.journey-welcome-kicker { display: inline-flex; align-items: center; gap: 9px; color: #ff4c5c; font-size: 12px; font-weight: 800; letter-spacing: .2em; }
+.journey-welcome h1 { margin: 22px 0 0; font-size: clamp(48px, 8vw, 112px); font-weight: 800; line-height: .95; letter-spacing: -.065em; overflow-wrap: anywhere; }
+.journey-welcome h1 span { color: #ed1c2e; }
+.journey-welcome-count { display: flex; align-items: baseline; gap: clamp(10px, 2vw, 22px); margin: 14px 0 0; color: #fff; font-variant-numeric: tabular-nums; }
+.journey-welcome-count strong { font-size: clamp(104px, 19vw, 248px); font-weight: 850; line-height: .88; letter-spacing: -.09em; text-shadow: 0 6px 45px #ed1c2e44; }
+.journey-welcome-count span { font-size: clamp(22px, 4vw, 48px); font-weight: 700; letter-spacing: -.04em; }
+.journey-welcome-destination { margin: 14px 0 0; color: #fff; font-size: clamp(20px, 3vw, 32px); font-weight: 700; }
+.journey-welcome-destination small { color: #b9adb0; font-size: .55em; font-weight: 500; white-space: nowrap; }
+.journey-welcome-message { margin: 28px 0 26px; color: #d9d1d2; font-size: clamp(16px, 1.8vw, 20px); line-height: 1.5; }
+.journey-welcome-continue { display: inline-flex; align-items: center; justify-content: center; gap: 32px; min-width: 210px; min-height: 54px; padding: 14px 22px; border: 1px solid #ff5b68; border-radius: 999px; background: #ed1c2e; color: #fff; box-shadow: 0 14px 38px #ed1c2e40; cursor: pointer; font: 750 16px/1 'Geist Variable', sans-serif; transition: transform .2s ease, box-shadow .2s ease; }
+.journey-welcome-continue:hover { transform: translateY(-2px); box-shadow: 0 18px 44px #ed1c2e66; }
+.journey-welcome-continue:focus-visible { outline: 3px solid #fff; outline-offset: 4px; }
+@media (max-width: 680px) {
+  .journey-welcome-art { background: linear-gradient(0deg, #050506 2%, #050506c9 45%, #050506a6), url('/images/everwesty-opening-portrait.webp') center / cover no-repeat; opacity: .66; }
+  .journey-welcome-top > span:last-child { display: none; }
+  .journey-welcome h1 { font-size: clamp(48px, 14vw, 80px); }
+  .journey-welcome-count { display: block; }
+  .journey-welcome-count strong { display: block; font-size: clamp(88px, 29vw, 180px); }
+  .journey-welcome-count span { display: block; margin-top: 8px; }
+  .journey-welcome-destination small { display: block; margin-top: 6px; }
+}
+@media (prefers-reduced-motion: reduce) { .journey-welcome-continue { transition: none; } }
