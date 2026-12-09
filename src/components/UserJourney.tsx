@@ -8,6 +8,7 @@ import { capacity, indicators, newStudyPlan, ordinal, plannedHoursSeries, sameSt
 import { chartTooltip } from "./ui/chartStyle";
 import { competencies, plannedEssayCount } from "../utils/essays";
 import { essayCompetencyTargets, estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import "./user-journey.css";
 
 const weekOrder = [1, 2, 3, 4, 5, 6, 0];
@@ -32,10 +33,10 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
     <section className="user-journey-projection" aria-labelledby="user-projection-title">
       <h2 id="user-projection-title">Projeção da jornada</h2>
       <dl className="user-journey-metrics">
-        <div><dt>Horas restantes</dt><dd>{points.length ? hours(remaining) : "—"}</dd></div>
-        <div><dt>Horas no período</dt><dd>{plan.end ? hours(total.minutes / 60) : "—"}</dd></div>
-        <div><dt>Horas por semana</dt><dd>{hours(total.week / 60)}</dd></div>
-        <div><dt>Dias de estudo no plano</dt><dd>{plan.end ? total.studyDays : "—"}</dd></div>
+        <div><dt>Horas restantes</dt><dd><AnimatedValue value={points.length ? hours(remaining) : "—"} /></dd></div>
+        <div><dt>Horas no período</dt><dd><AnimatedValue value={plan.end ? hours(total.minutes / 60) : "—"} /></dd></div>
+        <div><dt>Horas por semana</dt><dd><AnimatedValue value={hours(total.week / 60)} /></dd></div>
+        <div><dt>Dias de estudo no plano</dt><dd><AnimatedValue value={plan.end ? total.studyDays : "—"} /></dd></div>
       </dl>
 
       <figure className="user-journey-chart">
@@ -81,8 +82,8 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
         ) : <p className="user-journey-empty">{plan.end && plan.end < today ? "O prazo já passou. Ajuste a data para ver uma nova projeção." : "Defina o período para projetar suas horas de estudo."}</p>}
         {points.length > 0 && projection.estimate != null && (
           <dl className="user-journey-pace">
-            <div><dt>Tempo estimado para o conteúdo restante</dt><dd>{hours(projection.estimate)}</dd></div>
-            {projection.rda != null && <div><dt>Ritmo necessário</dt><dd>{format(projection.rda)} conteúdos/semana</dd></div>}
+            <div><dt>Tempo estimado para o conteúdo restante</dt><dd><AnimatedValue value={hours(projection.estimate)} /></dd></div>
+            {projection.rda != null && <div><dt>Ritmo necessário</dt><dd><AnimatedValue value={`${format(projection.rda)} conteúdos/semana`} /></dd></div>}
           </dl>
         )}
       </figure>
@@ -251,7 +252,7 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
       }}>
         <div className="user-goals-heading"><span className="section-eyebrow">EVOLUÇÃO DA JORNADA</span><h2>Metas</h2><p>Seus objetivos alimentam os indicadores de redações e simulados.</p></div>
         <fieldset><legend><Trophy size={17} aria-hidden="true" /> Simulados e ENEM</legend><div className="user-goals-program">
-          <div className="user-goals-total-card"><span>Total de simulados no período</span><output aria-live="polite">{mockTotal ?? "—"}</output><small>Calculado pelo seu plano</small></div>
+          <div className="user-goals-total-card"><span>Total de simulados no período</span><output aria-live="polite"><AnimatedValue value={mockTotal ?? "—"} /></output><small>Calculado pelo seu plano</small></div>
           <div className="user-goals-controls">
             <label>Simulados por semana<input name="mockWeekly" type="number" min="0" max="100" value={mockWeekly} onChange={(event) => setMockWeekly(event.target.value)} /></label>
             <label>Simulados por mês<input name="mockMonthly" type="number" min="0" max="1000" value={mockMonthly} onChange={(event) => setMockMonthly(event.target.value)} /></label>
@@ -261,12 +262,12 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
         <fieldset><legend><Target size={17} aria-hidden="true" /> Metas por área</legend><div className="user-goals-areas">
           {examAreas.map((area) => <div className="user-goals-area" key={area}>
             <strong>{area}</strong>
-            <div><span>Meta de nota</span><output>{areaTarget ?? "—"}</output></div>
-            <div><span>Acertos estimados</span><output>{correctEstimate == null ? "—" : `${correctEstimate} de 45`}</output></div>
+            <div><span>Meta de nota</span><output><AnimatedValue value={areaTarget ?? "—"} /></output></div>
+            <div><span>Acertos estimados</span><output><AnimatedValue value={correctEstimate == null ? "—" : `${correctEstimate} de 45`} /></output></div>
           </div>)}
         </div><p className="user-goals-help">A meta por área considera a média das quatro áreas e da redação. Os acertos são uma estimativa: a TRI não permite converter nota em um mínimo exato.</p></fieldset>
         <fieldset><legend><FileText size={17} aria-hidden="true" /> Redações</legend><div className="user-goals-program">
-          <div className="user-goals-total-card"><span>Total de redações no período</span><output aria-live="polite">{essayTotal ?? "—"}</output><small>Calculado pelo seu plano</small></div>
+          <div className="user-goals-total-card"><span>Total de redações no período</span><output aria-live="polite"><AnimatedValue value={essayTotal ?? "—"} /></output><small>Calculado pelo seu plano</small></div>
           <div className="user-goals-controls">
             <label>Redações por semana<input name="essayWeekly" type="number" min="0" max="100" value={essayWeekly} onChange={(event) => setEssayWeekly(event.target.value)} /></label>
             <label>Redações por mês<input name="essayMonthly" type="number" min="0" max="1000" value={essayMonthly} onChange={(event) => setEssayMonthly(event.target.value)} /></label>
@@ -274,7 +275,7 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
           </div>
         </div><p className="user-goals-help">O total considera o período, os dias disponíveis e a meta semanal; quando ela está vazia, usa a meta mensal.</p></fieldset>
         <fieldset><legend><Target size={17} aria-hidden="true" /> Notas por competência da redação</legend><div className="user-goals-competencies">
-          {competencies.map((item, index) => <div key={item.title}><span>C{index + 1} · {item.title}</span><output>{competenceTargets?.[index] ?? "—"}</output></div>)}
+          {competencies.map((item, index) => <div key={item.title}><span>C{index + 1} · {item.title}</span><output><AnimatedValue value={competenceTargets?.[index] ?? "—"} /></output></div>)}
         </div><p className="user-goals-help">A meta é distribuída em pontuações possíveis de 40 pontos por competência.</p></fieldset>
         <div className="user-journey-actions"><p className="user-goals-notice" role="status" aria-live="polite">{goalsNotice}</p><button className="button-primary" type="submit" disabled={saving}><Save size={17} /> {saving && goalsPending ? "Salvando…" : "Salvar metas"}</button></div>
       </form>

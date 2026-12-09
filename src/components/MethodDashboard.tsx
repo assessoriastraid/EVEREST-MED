@@ -4,6 +4,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal, weekday } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
+import { AnimatedValue } from "./ui/AnimatedValue";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const axisTick = { fill: "#c5bfc4", fontSize: 12 };
@@ -24,7 +25,7 @@ function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; emp
       </div>
       <ul className="dashboard-breakdown-labels">
         {rows.map(({ label, value, tone }) => (
-          <li key={label}><i data-tone={tone} aria-hidden="true" />{label}<strong>{value}</strong></li>
+          <li key={label}><i data-tone={tone} aria-hidden="true" />{label}<strong><AnimatedValue value={value} /></strong></li>
         ))}
       </ul>
     </>

@@ -7,6 +7,7 @@ import {
   Plus,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import type { Update } from "./Protocol";
 import { applyStudyPlan, capacity, frequencyDayStatus, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
@@ -156,7 +157,7 @@ export function CalendarPlanner({
           [BarChart3, "Ciclo do PAC", `${pacDuration / 60} min`, "tempo previsto para as 5 etapas"],
         ].map(([Icon, label, value, caption]) => {
           const MetricIcon = Icon as typeof Clock3;
-          return <article key={String(label)}><MetricIcon aria-hidden="true" /><span>{label as string}</span><strong>{value as string}</strong><small>{caption as string}</small></article>;
+          return <article key={String(label)}><MetricIcon aria-hidden="true" /><span>{label as string}</span><strong><AnimatedValue value={value as string} /></strong><small>{caption as string}</small></article>;
         })}
       </section>
 
@@ -199,10 +200,10 @@ export function CalendarPlanner({
       </section>
 
       <section className="calendar-tracking">
-        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>A contagem começa em {displayDate(data.plan?.start ?? today)}. Dias anteriores não entram como falta.</p></div><strong>{journeyDays.length}<small> dias</small></strong></header>
+        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>A contagem começa em {displayDate(data.plan?.start ?? today)}. Dias anteriores não entram como falta.</p></div><strong><AnimatedValue value={journeyDays.length} /><small> dias</small></strong></header>
         <div className="calendar-day-map" aria-label="Frequência até a prova">{journeyDays.map((date) => <button key={date} type="button" data-status={attendanceStatus(date)} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
         <div className="calendar-charts">
-          <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong>{frequencyRate == null ? "—" : `${frequencyRate}%`}</strong></div><small>{frequency.present} ativos · {frequency.missed} faltas</small></header>
+          <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : `${frequencyRate}%`} /></strong></div><small>{frequency.present} ativos · {frequency.missed} faltas</small></header>
             <div className="calendar-frequency-progress" role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`}>
               <i style={{ width: `${frequencyRate ?? 0}%` }} /><em aria-hidden="true" />
             </div>
@@ -217,7 +218,7 @@ export function CalendarPlanner({
               })}
             </div><p>Verde: presença · Vermelho: falta · Cinza: fora do plano, descanso ou dia em aberto</p>
           </article>
-          <article className="calendar-mood-panel"><header><div><span>Estado mental · últimos 14 dias</span><strong>{averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`}</strong></div><small>{moodValues.length} registros</small></header>
+          <article className="calendar-mood-panel"><header><div><span>Estado mental · últimos 14 dias</span><strong><AnimatedValue value={averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`} /></strong></div><small>{moodValues.length} registros</small></header>
             <div className="calendar-daily-grid" aria-label="Estado mental dia a dia">
               {recentDays.map((date) => {
                 const mood = date >= (data.plan?.start ?? today) ? data.moods?.[date] : undefined;

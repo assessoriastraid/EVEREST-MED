@@ -9,6 +9,7 @@ import { blankPacQuestions, pacOutcomeLabels, pacOutcomes, pacQuestionTotals, pa
 import { PacReasonRail } from "./PacReasonRail";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { Modal } from "./ui/WorkspaceUI";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import "./pac.css";
 import "./essays.css";
 import "./assessments.css";
@@ -121,7 +122,7 @@ export function AssessmentForm({ data, update, onSaved }: { data: StudyData; upd
         {r.areas?.map((entry) => <button type="button" role="tab" aria-selected={activeArea === entry.name} key={entry.name} onClick={() => { setActiveArea(entry.name); setSelected(0); }}>{entry.name}</button>)}
       </div>
       {area && <section className="assessment-area pac-log" key={area.name}>
-        <header className="pac-log-heading"><div><h3><ClipboardCheck size={18} aria-hidden="true" /> Registro de {area.name}</h3><p><strong>{area.total - area.omitted}/{area.total}</strong> respondidas</p></div><div className="pac-question-summary" aria-label="Resumo das respostas"><span data-outcome="correct"><Check size={14} /> {area.correct} acertos</span><span data-outcome="wrong"><X size={14} /> {area.total - area.correct - area.omitted} erros</span><span data-outcome="blank"><Minus size={14} /> {area.omitted} em branco</span></div></header>
+        <header className="pac-log-heading"><div><h3><ClipboardCheck size={18} aria-hidden="true" /> Registro de {area.name}</h3><p><strong><AnimatedValue value={`${area.total - area.omitted}/${area.total}`} /></strong> respondidas</p></div><div className="pac-question-summary" aria-label="Resumo das respostas"><span data-outcome="correct"><Check size={14} /> <AnimatedValue value={area.correct} /> acertos</span><span data-outcome="wrong"><X size={14} /> <AnimatedValue value={area.total - area.correct - area.omitted} /> erros</span><span data-outcome="blank"><Minus size={14} /> <AnimatedValue value={area.omitted} /> em branco</span></div></header>
         <div className="assessment-fields">
           <label>Nota obtida (quando disponível)<input type="number" min="0" max="1000" step="any" value={area.score ?? ""} onChange={(event) => patch({ areas: r.areas?.map((entry) => entry.name === area.name ? { ...entry, score: event.target.value === "" ? undefined : Number(event.target.value) } : entry) })} /></label>
           <div className="assessment-target">Meta · {scoreText(data.examGoals?.areaScores?.[area.name])} pontos · {scoreText(data.examGoals?.areaCorrect?.[area.name])} acertos</div>
@@ -159,7 +160,7 @@ export function AssessmentForm({ data, update, onSaved }: { data: StudyData; upd
         const essay = essays.find((row) => row.assessmentId === entry.id || row.id === entry.essayId);
         return <article key={entry.id} className="assessment-record">
           <div><strong>{entry.name}</strong><span>{entry.source} · {displayDate(entry.date)} · {entry.day === "first" ? "Primeiro dia" : entry.day === "second" ? "Segundo dia" : "Prova completa"}</span></div>
-          <strong>{entry.score ? `${scoreText(entry.score)} pts` : "Nota pendente"}</strong>
+          <strong><AnimatedValue value={entry.score ? `${scoreText(entry.score)} pts` : "Nota pendente"} /></strong>
           <div className="assessment-actions">
             {entry.day !== "second" && <button type="button" className="button-secondary" onClick={() => openEssay(entry)}>{essay ? "Editar redação" : "Registrar redação"}</button>}
             <button type="button" className="button-secondary" onClick={() => { set(entry); setActiveArea(entry.areas?.[0]?.name ?? firstAreas[0]); setSelected(0); window.scrollTo({ top: 0, behavior: "smooth" }); }}>Editar</button>

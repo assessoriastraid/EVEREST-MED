@@ -1,5 +1,6 @@
 import type { ErrorEntry, FiveStepSession } from "../types";
 import { pacStages } from "../utils/pac";
+import { AnimatedValue } from "./ui/AnimatedValue";
 import {
   pacOutcomeLabels, pacOutcomes, pacQuestionKey, pacQuestionTotals, pacReasonCounts,
   type PacQuestionItem,
@@ -63,7 +64,7 @@ export function PacResultCharts({ report, answered, correct, validationAnswered,
                 <li key={name}>
                   <div className="pac-chart-label">
                     <strong>{name}</strong>
-                    <span>{totals.correct} {totals.correct === 1 ? "acerto" : "acertos"} · {totals.wrong} {totals.wrong === 1 ? "erro" : "erros"} · {totals.blank} em branco</span>
+                    <span><AnimatedValue value={totals.correct} /> {totals.correct === 1 ? "acerto" : "acertos"} · <AnimatedValue value={totals.wrong} /> {totals.wrong === 1 ? "erro" : "erros"} · <AnimatedValue value={totals.blank} /> em branco</span>
                   </div>
                   <div className="pac-stacked-bar" aria-hidden="true">
                     {pacOutcomes.map((outcome) => (
@@ -81,7 +82,7 @@ export function PacResultCharts({ report, answered, correct, validationAnswered,
             <ul className="pac-chart-rows">
               {rates.map(({ label, value }) => (
                 <li key={label}>
-                  <div className="pac-chart-label"><span>{label}</span><strong>{value == null ? "—" : formatPercent(value)}</strong></div>
+                  <div className="pac-chart-label"><span>{label}</span><strong><AnimatedValue value={value == null ? "—" : formatPercent(value)} /></strong></div>
                   {value != null && <div className="pac-stacked-bar" aria-hidden="true"><span data-outcome="correct" style={{ width: `${value}%` }} /></div>}
                 </li>
               ))}
@@ -116,7 +117,7 @@ export function PacResultCharts({ report, answered, correct, validationAnswered,
                     <ul className="pac-chart-rows">
                       {reasons.map(({ label, count }) => (
                         <li key={label}>
-                          <div className="pac-chart-label"><span>{label}</span><strong>{count}</strong></div>
+                          <div className="pac-chart-label"><span>{label}</span><strong><AnimatedValue value={count} /></strong></div>
                           <div className="pac-stacked-bar" aria-hidden="true"><span data-outcome={outcome} style={{ width: `${100 * count / total}%` }} /></div>
                         </li>
                       ))}

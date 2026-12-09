@@ -1,6 +1,7 @@
 import React, { useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { X } from "lucide-react";
+import { AnimatedValue } from "./AnimatedValue";
 export function PageHeader({
   eyebrow,
   title,
@@ -39,7 +40,7 @@ export function Metric({
   return (
     <div className="metric-card">
       <span>{label}</span>
-      <strong>{value}</strong>
+      <strong>{typeof value === "string" || typeof value === "number" ? <AnimatedValue value={value} /> : value}</strong>
       {detail && <small>{detail}</small>}
       {visual && <div className="metric-card-visual">{visual}</div>}
     </div>
