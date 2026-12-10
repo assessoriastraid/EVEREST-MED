@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import "./animated-value.css";
 
 const numberPattern = /\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?/g;
 const parseNumber = (text: string) => Number(text.replaceAll(".", "").replace(",", "."));
@@ -25,25 +24,23 @@ function atProgress(text: string, previous: string, progress: number) {
 export function AnimatedValue({ value }: { value: string | number }) {
   const text = String(value);
   const element = useRef<HTMLSpanElement>(null);
-  const [frame, setFrame] = useState({ text, from: "", progress: 0 });
-  const progress = frame.text === text ? frame.progress : 0;
+  const [frame, setFrame] = useState({ text, from: "", progress: 1 });
+  const progress = frame.text === text ? frame.progress : 1;
   const previous = frame.text === text ? frame.from : frame.text;
 
   useEffect(() => {
     const node = element.current;
-    if (!node || !numberPattern.test(text)) return;
-    numberPattern.lastIndex = 0;
+    if (!node || !/\d/.test(text)) return;
     const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (reduced) {
       setFrame({ text, from: text, progress: 1 });
       return;
     }
-    setFrame((old) => ({ text, from: old.text === text ? old.from : old.text, progress: 0 }));
     let animation = 0;
-    let started = false;
+    let inView = false;
     const animate = () => {
-      if (started) return;
-      started = true;
+      cancelAnimationFrame(animation);
+      setFrame({ text, from: "", progress: 0 });
       const start = performance.now();
       const tick = (now: number) => {
         const elapsed = Math.min(1, (now - start) / 850);
@@ -55,7 +52,13 @@ export function AnimatedValue({ value }: { value: string | number }) {
     if (!window.IntersectionObserver) animate();
     else {
       const observer = new IntersectionObserver((entries) => {
-        if (entries[0]?.isIntersecting) { animate(); observer.disconnect(); }
+        const visible = !!entries[0]?.isIntersecting;
+        if (visible && !inView) animate();
+        if (!visible && inView) {
+          cancelAnimationFrame(animation);
+          setFrame({ text, from: text, progress: 1 });
+        }
+        inView = visible;
       }, { threshold: 0.1 });
       observer.observe(node);
       return () => { observer.disconnect(); cancelAnimationFrame(animation); };

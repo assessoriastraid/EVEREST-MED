@@ -16,6 +16,7 @@ import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
 import { MetricVisual } from "./MetricVisual";
 import { GoalRadar } from "./GoalRadar";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import { Modal } from "./ui/WorkspaceUI";
 import {
   attendance,
@@ -95,7 +96,9 @@ export function Metrics({ data }: { data: StudyData }) {
               <AnimatedValue value={sig === "IVT" && value !== null && value > 200 ? ">200" : value !== null && value > 0 && value < .1 ? "<0,1" : fmt(value)} />{" "}
               <small>{value != null ? unit : ""}</small>
             </strong>
-            <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
+            <ChartReveal className="metric-chart-reveal" mountOnEnter={false}>{() =>
+              <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
+            }</ChartReveal>
           </summary>
           <p>{text}</p>
           {sig === "IDV" && m.idvSource && <p>Fonte · {m.idvSource}</p>}

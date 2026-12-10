@@ -9,6 +9,7 @@ import { chartTooltip } from "./ui/chartStyle";
 import { competencies, plannedEssayCount } from "../utils/essays";
 import { essayCompetencyTargets, estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import "./user-journey.css";
 
 const weekOrder = [1, 2, 3, 4, 5, 6, 0];
@@ -60,7 +61,7 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
       <figure className="user-journey-chart">
         <figcaption>Horas acumuladas até a meta</figcaption>
         {points.length > 0 ? (
-          <div className="user-journey-area" aria-label={`${hours(remaining)} projetadas até ${displayDate(plan.end)}`}>
+          <ChartReveal className="user-journey-area">{(animate) => <div aria-label={`${hours(remaining)} projetadas até ${displayDate(plan.end)}`}>
             <ResponsiveContainer width="100%" height={184} minWidth={0} initialDimension={{ width: 380, height: 184 }}>
               <AreaChart data={points} margin={{ top: 9, right: 12, bottom: 2, left: 0 }}>
                 <defs>
@@ -75,10 +76,10 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
                 <Tooltip {...chartTooltip} labelFormatter={(date) => displayDate(String(date))}
                   formatter={(value) => [typeof value === "number" ? hours(value) : "—", "Horas acumuladas"]} />
                 <Area type="linear" dataKey="hours" stroke="#ff2439" strokeWidth={2.5} fill="url(#user-journey-hours)"
-                  isAnimationActive={false} dot={points.length === 1 ? { r: 4 } : false} />
+                  isAnimationActive={animate} animationDuration={1200} animationEasing="ease-out" dot={points.length === 1 ? { r: 4 } : false} />
               </AreaChart>
             </ResponsiveContainer>
-          </div>
+          </div>}</ChartReveal>
         ) : <p className="user-journey-empty">{plan.end && plan.end < today ? "O prazo já passou. Ajuste a data para ver uma nova projeção." : "Defina o período para projetar suas horas de estudo."}</p>}
         {points.length > 0 && projection.estimate != null && (
           <dl className="user-journey-pace">

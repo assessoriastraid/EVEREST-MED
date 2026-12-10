@@ -29,7 +29,10 @@ import {
   Modal,
 } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
+import { ChartReveal } from "./ui/ChartReveal";
 import { pillarContentKey, studyContentKey } from "../utils/pac";
+import { dateKey, displayDate } from "../utils/dates";
+import { ordinal } from "../utils/journey";
 const areas: StudyArea[] = [
   "Geral",
   "Ciências da Natureza",
@@ -43,6 +46,7 @@ const areas: StudyArea[] = [
 export function PillarsView({
   subjects,
   seen,
+  deadline,
   mastered,
   onUpdateSeen,
   onUpdateSubjects,
@@ -56,6 +60,7 @@ export function PillarsView({
 }: {
   subjects: SubjectInfo[];
   seen: Record<string, boolean>;
+  deadline?: string;
   mastered: ReadonlySet<string>;
   onUpdateSeen: (seen: Record<string, boolean>) => void;
   onUpdateSubjects: (subjects: SubjectInfo[]) => void;
@@ -87,7 +92,10 @@ export function PillarsView({
   const progress = selectedKeys.length
     ? Math.round((selectedSeen / selectedKeys.length) * 100)
     : 0;
-  const weeklyTarget = Math.max(1, Math.ceil(selectedKeys.length / 12));
+  const weeksRemaining = deadline
+    ? Math.max(1, Math.ceil(Math.max(0, ordinal(deadline) - ordinal(dateKey())) / 7))
+    : 12;
+  const weeklyTarget = Math.ceil(Math.max(0, selectedKeys.length - selectedSeen) / weeksRemaining);
   const chart = subject
     ? levels.map((l) => ({
         level: l.level,
@@ -259,8 +267,8 @@ export function PillarsView({
             </button>
             <div className="pillar-weekly-target">
               <span>Ritmo para ficar no eixo</span>
-              <strong><AnimatedValue value={weeklyTarget} /> conteúdos por semana</strong>
-              <small>Meta calculada para concluir esta matéria em 12 semanas.</small>
+              <div className="pillar-weekly-result"><strong><AnimatedValue value={weeklyTarget} /></strong><b>conteúdos por semana</b></div>
+              <small>{deadline ? `Meta para concluir esta matéria até ${displayDate(deadline)} · ${weeksRemaining} semanas restantes.` : "Meta estimada para concluir esta matéria em 12 semanas."}</small>
             </div>
           </div>
           {showChart && (
@@ -268,7 +276,7 @@ export function PillarsView({
               title={`Progresso por nível · ${subject.name}`}
               description="Conteúdos marcados como vistos em cada nível."
             >
-              <div className="chart-frame">
+              <ChartReveal className="chart-frame">{(animate) =>
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                   <AreaChart
                     data={chart}
@@ -302,11 +310,13 @@ export function PillarsView({
                       stroke="#ff172c"
                       strokeWidth={3}
                       fill="url(#pillarProgress)"
-                      isAnimationActive={false}
+                      isAnimationActive={animate}
+                      animationDuration={1100}
+                      animationEasing="ease-out"
                     />
                   </AreaChart>
                 </ResponsiveContainer>
-              </div>
+              }</ChartReveal>
             </ChartPanel>
           )}
           <div className="trail-levels">

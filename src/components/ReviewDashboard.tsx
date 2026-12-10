@@ -2,6 +2,7 @@ import type { StudyData } from "../hooks/useStudyData";
 import { displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 
 type Props = {
   today: string;
@@ -31,7 +32,7 @@ export function ReviewDashboard({ today, history, queue }: Props) {
 
   return (
     <section className="surface-panel reviews-section" aria-label="Painel de revisões">
-      <div className="reviews-charts">
+      <ChartReveal className="reviews-charts" mountOnEnter={false}>{() => <>
         <figure>
           <figcaption><span className="section-eyebrow">RITMO DE REVISÃO</span><h2>Últimos 7 dias</h2><p><strong><AnimatedValue value={total} /></strong> {total === 1 ? "revisão concluída" : "revisões concluídas"}</p></figcaption>
           <ol className="reviews-bars">
@@ -58,7 +59,7 @@ export function ReviewDashboard({ today, history, queue }: Props) {
           </dl>
           <p className="reviews-queue-note">{overdue ? `${overdue} para recuperar primeiro` : dueToday ? "Todas as revisões em dia; veja as de hoje" : "Nenhuma revisão vencida"}</p>
         </figure>
-      </div>
+      </>}</ChartReveal>
     </section>
   );
 }

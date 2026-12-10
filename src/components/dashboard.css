@@ -7,7 +7,14 @@
   gap: var(--dashboard-gap);
 }
 
-.study-shell .dashboard-board .section-header { margin: 0; }
+.study-shell .dashboard-board .section-header {
+  min-height: 0;
+  margin: 0;
+  padding: clamp(24px, 3vw, 38px);
+  align-items: center;
+}
+.study-shell .dashboard-board .section-header h1 { font-size: clamp(38px, 5vw, 58px); }
+.study-shell .dashboard-board .section-header p { margin-top: 9px; }
 .study-shell .dashboard-board .chart-panel {
   min-width: 0;
   height: auto;
@@ -18,6 +25,9 @@
 .study-shell .dashboard-board .dashboard-practice {
   background: radial-gradient(ellipse at 91% 0%, #ed1c2e22, transparent 52%),
     linear-gradient(155deg, #1c1b1ff5, #101012f0);
+}
+@media (max-width: 760px) {
+  .study-shell .dashboard-board .section-header { min-height: 0; padding: 25px 22px; }
 }
 
 .dashboard-panel-header,

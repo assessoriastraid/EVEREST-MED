@@ -19,11 +19,8 @@ export function ChartReveal({ className, children, mountOnEnter = true }: {
     const node = ref.current;
     if (!node) return;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setVisible(true);
-        observer.disconnect();
-      }
-    }, { rootMargin: "100px 0px", threshold: 0.01 });
+      setVisible(entry.isIntersecting);
+    }, { rootMargin: "80px 0px", threshold: 0.01 });
     observer.observe(node);
     return () => observer.disconnect();
   }, [reducedMotion]);
