@@ -1,4 +1,6 @@
 .animated-value { display: inline-block; font-variant-numeric: tabular-nums; }
+.animated-value-number > span[aria-hidden="true"],
+.performance-app.study-shell .animated-value-number > span[aria-hidden="true"] { font-weight: 850; }
 .animated-value-label { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (prefers-reduced-motion: no-preference) {
   .animated-value { animation: value-appear .5s ease-out both; }

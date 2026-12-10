@@ -210,6 +210,13 @@
 .study-shell .calendar-daily-tile { position: relative; display: grid; place-items: center; gap: 3px; min-width: 0; min-height: 67px; padding: 7px 2px; border: 1px solid #ffffff24; border-radius: 12px; background: #111115; color: #aaa4aa; text-align: center; }
 .study-shell .calendar-daily-tile small { margin: 0; color: inherit; font-size: 9px; text-transform: capitalize; }
 .study-shell .calendar-daily-tile strong { color: #fff; font-size: 17px; line-height: 1; }
+.study-shell .calendar-daily-tile strong,
+.study-shell .frequency-editor-grid button strong,
+.study-shell .calendar-week-strip button strong,
+.study-shell .pac-question-grid button > span,
+.study-shell .pac-clock-inner strong,
+.pac-timer-modal .pac-focus-time { font-weight: 850; }
+.study-shell .recharts-cartesian-axis-tick-value { font-weight: 750; }
 .study-shell .calendar-daily-tile span { font-size: 12px; font-weight: 700; line-height: 1; }
 .study-shell .calendar-daily-tile[data-status=present] { border-color: #40c77b91; background: #173528; color: #84e1ac; }
 .study-shell .calendar-daily-tile[data-status=missed] { border-color: #ed1c2e; background: #71131f; color: #fff; }

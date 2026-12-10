@@ -63,7 +63,7 @@ export function AnimatedValue({ value }: { value: string | number }) {
     return () => cancelAnimationFrame(animation);
   }, [text]);
 
-  return <span ref={element} className="animated-value">
+  return <span ref={element} className={/\d/.test(text) ? "animated-value animated-value-number" : "animated-value"}>
     <span aria-hidden="true">{progress >= 1 ? text : atProgress(text, previous, progress)}</span>
     <span className="animated-value-label">{text}</span>
   </span>;
