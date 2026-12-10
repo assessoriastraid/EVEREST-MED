@@ -271,6 +271,18 @@
     animation: chart-track-reveal 1000ms cubic-bezier(.2,.8,.2,1) both;
     transform-origin: left;
   }
+  .study-shell .pac-report-charts[data-chart-visible="true"] .pac-stacked-bar > span,
+  .study-shell .trail-levels[data-chart-visible="true"] .pillar-level-progress b,
+  .study-shell .assessment-progress[data-chart-visible="true"] i,
+  .study-shell .calendar-frequency-progress[data-chart-visible="true"] i,
+  .study-shell [data-chart-visible="true"] .user-journey-bar {
+    animation: chart-track-reveal 900ms cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: left;
+  }
+  .study-shell [data-chart-visible="true"] .user-journey-bar {
+    animation-name: review-column-reveal;
+    transform-origin: bottom;
+  }
   .study-shell .calendar-path[data-chart-visible="true"] .calendar-path-track i { animation: calendar-path-grow 950ms cubic-bezier(.2,.8,.2,1) both; }
   .study-shell .calendar-path[data-chart-visible="true"] .calendar-day-map button { animation: calendar-tile-rise 420ms cubic-bezier(.2,.8,.2,1) both; }
   @keyframes calendar-path-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }

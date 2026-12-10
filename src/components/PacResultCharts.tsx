@@ -1,6 +1,7 @@
 import type { ErrorEntry, FiveStepSession } from "../types";
 import { pacStages } from "../utils/pac";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import {
   pacOutcomeLabels, pacOutcomes, pacQuestionKey, pacQuestionTotals, pacReasonCounts,
   type PacQuestionItem,
@@ -51,7 +52,7 @@ export function PacResultCharts({ report, answered, correct, validationAnswered,
     { label: "Validação", value: validationAnswered ? 100 * validationCorrect / validationAnswered : null },
   ];
   return (
-    <div className="pac-report-charts">
+    <ChartReveal className="pac-report-charts" mountOnEnter={false}>{() => <>
       <section className="pac-report-panel" aria-label="Desempenho por etapa">
         <h3>Desempenho por etapa</h3>
         {stagesWithResults.length ? (
@@ -129,6 +130,6 @@ export function PacResultCharts({ report, answered, correct, validationAnswered,
           </div>
         ) : <p>Esta tentativa não tem motivos registrados por questão.</p>}
       </section>
-    </div>
+    </>}</ChartReveal>
   );
 }
