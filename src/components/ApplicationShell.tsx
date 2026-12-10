@@ -19,10 +19,19 @@ import {
   Timer,
   Trophy,
   Gift,
+  FolderKanban,
+  ClipboardList,
+  Files,
+  Clock3,
+  BookOpen,
+  Target,
+  Sparkles,
+  NotebookPen,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import type { ActiveTab } from "../types";
 import { MobileNavigation } from "./MobileNavigation";
+import { moduleEnabled, moduleLabel, type LearningGoalConfig, type ModuleId } from "../utils/learningGoals";
 
 const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "dashboard", label: "Início", icon: House },
@@ -32,6 +41,10 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "questions", label: "Questões", icon: ListChecks },
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },
+  { id: "projects", label: "Projetos", icon: FolderKanban },
+  { id: "evaluations", label: "Avaliações", icon: ClipboardList },
+  { id: "flashcards", label: "Flashcards", icon: Files },
+  { id: "hours", label: "Horas", icon: Clock3 },
   { id: "errors", label: "Erros", icon: ClipboardCheck },
   { id: "reviews", label: "Revisões", icon: History },
   { id: "analytics", label: "Dashboards", icon: ChartNoAxesCombined },
@@ -39,8 +52,10 @@ const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
   { id: "rewards", label: "Recompensas", icon: Gift },
   { id: "user", label: "Usuário", icon: UserRound },
 ];
+const customIcons: Record<string, LucideIcon> = { House, CalendarDays, BookOpen, Target, Sparkles, NotebookPen, ListChecks, ScrollText, ClipboardCheck, Timer, Trophy, Gift, FolderKanban, Clock3 };
 
 export function ApplicationShell({
+  config,
   essaysEnabled,
   activeTab,
   onNavigate,
@@ -51,6 +66,7 @@ export function ApplicationShell({
   onSignOut,
   children,
 }: {
+  config: LearningGoalConfig;
   essaysEnabled: boolean;
   activeTab: ActiveTab;
   onNavigate: (tab: ActiveTab) => void;
@@ -70,7 +86,12 @@ export function ApplicationShell({
     return () => window.removeEventListener("scroll", updateVisibility);
   }, [activeTab]);
 
-  const tabs = essaysEnabled ? allTabs : allTabs.filter((tab) => tab.id !== "essays");
+  const tabs = allTabs
+    .filter((tab) => (tab.id === "user" || moduleEnabled(config, tab.id as ModuleId)) &&
+      (tab.id !== "essays" || essaysEnabled))
+    .map((tab) => ({ ...tab, label: moduleLabel(config, tab.id as ModuleId), icon: customIcons[config.modules[tab.id]?.icon] ?? tab.icon }))
+    .sort((a, b) => (config.modules[a.id]?.order ?? allTabs.findIndex((item) => item.id === a.id)) -
+      (config.modules[b.id]?.order ?? allTabs.findIndex((item) => item.id === b.id)));
   return (
     <div className="performance-app study-shell">
       <a href="#main-content" className="skip-content">

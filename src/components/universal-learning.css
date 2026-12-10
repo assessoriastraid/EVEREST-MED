@@ -1,0 +1,85 @@
+.study-shell .universal-learning {
+  display: grid;
+  gap: clamp(14px, 2vw, 24px);
+  min-width: 0;
+}
+
+.study-shell .universal-learning .section-header {
+  min-height: 0;
+  margin: 0;
+}
+
+.universal-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr));
+  gap: 14px;
+}
+
+.universal-panel {
+  min-width: 0;
+  padding: clamp(18px, 2.4vw, 28px);
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 95% 0%, #ed1c2e1c, transparent 55%), linear-gradient(155deg, #1d1c20, #111114);
+  color: #f7f3f4;
+}
+
+.universal-panel h2 { margin: 0; font-size: clamp(1.2rem, 2.4vw, 1.65rem); }
+.universal-panel p { margin: 9px 0 0; color: #c5bfc4; overflow-wrap: anywhere; }
+.universal-panel b { color: #f7f3f4; }
+.universal-panel small { color: #c5bfc4; }
+
+.universal-area-list { display: grid; gap: 12px; margin-top: 20px; }
+.universal-area-list article {
+  display: grid;
+  grid-template-columns: minmax(130px, 1fr) minmax(130px, auto);
+  gap: 8px 18px;
+  align-items: center;
+}
+.universal-area-list article > div:first-child,
+.universal-area-score { display: grid; gap: 2px; }
+.universal-area-score { text-align: right; }
+.universal-area-score strong { font-variant-numeric: tabular-nums; }
+.universal-meter { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: #39343a; overflow: hidden; }
+.universal-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ab1225, #ff5364); }
+@keyframes universal-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes universal-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
+.universal-meter i { transform-origin: left center; animation: universal-grow-x 850ms cubic-bezier(.2,.8,.2,1) both; }
+
+.universal-trend { display: flex; align-items: end; gap: clamp(8px, 2vw, 22px); min-height: 155px; margin-top: 18px; }
+.universal-trend > div { display: grid; justify-items: center; align-content: end; gap: 6px; flex: 1; min-width: 0; font-variant-numeric: tabular-nums; }
+.universal-trend > div > div { display: flex; align-items: end; width: min(100%, 52px); height: 112px; background: #ffffff0d; border-radius: 7px 7px 0 0; }
+.universal-trend i { display: block; width: 100%; min-height: 4px; border-radius: 7px 7px 0 0; background: linear-gradient(#ff6474, #c91127); }
+.universal-trend i { transform-origin: center bottom; animation: universal-grow-y 950ms cubic-bezier(.2,.8,.2,1) both; }
+
+.universal-form { display: grid; gap: 17px; }
+.universal-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.universal-form label { display: grid; gap: 6px; min-width: 0; font-size: .86rem; color: #e9e2e5; }
+.universal-form input,
+.universal-form select,
+.universal-form textarea {
+  width: 100%; min-width: 0; padding: 10px 12px;
+  border: 1px solid #ffffff3b; border-radius: 9px;
+  background: #0f1012; color: #fff; font: inherit;
+}
+.universal-form textarea { resize: vertical; }
+.universal-form :is(input, select, textarea):focus-visible { outline: 2px solid #ff6474; outline-offset: 2px; }
+.universal-form .universal-hint { margin: 0; font-size: .82rem; }
+.universal-error { color: #ff9baa !important; }
+.universal-message { margin: 0; color: #e8d5d9; }
+.universal-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
+.universal-form .universal-actions { margin-top: 0; }
+.universal-record-list { display: grid; gap: 12px; }
+.universal-record-head { display: flex; align-items: start; justify-content: space-between; flex-wrap: wrap; gap: 8px 16px; }
+.universal-record-head h2 { margin-top: 4px; overflow-wrap: anywhere; }
+.universal-record-head > strong { font-size: 1.1rem; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.universal-record-list .universal-panel > small { display: block; margin-top: 8px; }
+
+@media (max-width: 620px) {
+  .universal-form-grid { grid-template-columns: 1fr; }
+  .universal-area-list article { grid-template-columns: 1fr; }
+  .universal-area-score { text-align: left; }
+  .universal-trend { gap: 6px; }
+  .universal-trend small { font-size: .7rem; }
+}
+@media (prefers-reduced-motion: reduce) { .universal-meter i, .universal-trend i { animation: none; } }

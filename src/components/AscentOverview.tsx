@@ -11,6 +11,7 @@ import {
   Trophy,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
+import { moduleEnabled, type LearningGoalConfig } from "../utils/learningGoals";
 import type { Update } from "./Protocol";
 import { FrequencyFlameIcon } from "./FrequencyFlameIcon";
 import { MetricVisual } from "./MetricVisual";
@@ -39,7 +40,7 @@ const moodOptions = [
   { value: 4, label: "Focado", icon: Focus },
   { value: 5, label: "Determinado", icon: Flame },
 ] as const;
-export function Metrics({ data }: { data: StudyData }) {
+export function Metrics({ data, config }: { data: StudyData; config?: LearningGoalConfig }) {
   const m = indicators(data);
   const rows = [
     {
@@ -79,6 +80,10 @@ export function Metrics({ data }: { data: StudyData }) {
       text: "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
     },
   ];
+  const visible = rows.filter(({ sig }) => !config || sig === "IDV"
+    ? !config || moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")
+    : moduleEnabled(config, "method"));
+  if (!visible.length) return null;
   return (
     <section className="journey-indicators" aria-label="Indicadores da jornada">
       <div className="journey-indicators-heading">
@@ -86,7 +91,7 @@ export function Metrics({ data }: { data: StudyData }) {
         <h2>Seus indicadores</h2>
       </div>
     <div className="journey-numbers">
-      {rows.map(({ sig, name, value, unit, text, featured }) => (
+      {visible.map(({ sig, name, value, unit, text, featured }) => (
         <details key={sig} className={featured ? "metric-featured" : ""}>
           <summary>
             <span className="metric-sig">{sig}</span>
@@ -115,11 +120,13 @@ export function Overview({
   objective,
   name,
   update,
+  config,
 }: {
   data: StudyData;
   objective: string;
   name?: string;
   update: Update;
+  config?: LearningGoalConfig;
 }) {
   const today = dateKey(),
     a = attendance(data),
@@ -247,8 +254,8 @@ export function Overview({
         </fieldset>
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
-      <GoalRadar data={data} />
-      <Metrics data={data} />
+      {(!config || moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")) && <GoalRadar data={data} />}
+      <Metrics data={data} config={config} />
       {editingFrequency && <Modal title="Editar frequência" onClose={() => setEditingFrequency(false)} className="frequency-editor-modal">
         <p>Toque em um dia para alternar entre ativo e inativo. Os dias futuros ficam disponíveis quando chegarem.</p>
         <label className="frequency-month-label">Mês <input type="month" min={frequencyStart.slice(0, 7)} max={today.slice(0, 7)} value={frequencyMonth} onChange={(event) => setFrequencyMonth(event.target.value)} /></label>

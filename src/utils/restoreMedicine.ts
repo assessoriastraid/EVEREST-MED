@@ -10,8 +10,10 @@ const key = (text: string) =>
     .trim()
     .replace(/\s+/g, " ");
 
-export function restoreMedicine(objective: string, data: StudyData): StudyData {
-  if (key(objective) !== "medicina" || data.medicinaCatalogVersion === 1)
+export function restoreMedicine(templateId: string, data: StudyData): StudyData {
+  // The caller identifies the ENEM template by stable id. The legacy spelling is
+  // retained for old callers and backups, never inferred from a new goal's name.
+  if (!["enem", "medicina"].includes(key(templateId)) || data.medicinaCatalogVersion === 1)
     return data;
   const topicIds = new Set(data.topics.map(({ id }) => id));
   const topicNames = new Set(

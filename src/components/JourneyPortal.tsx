@@ -22,6 +22,7 @@ type Props = {
   onSelect: (id: string) => void;
   onCreate: (objective: string, plan: Plan, name: string) => void;
   onCreateTest: (id: string) => void;
+  onNewGoal: () => void;
   onEdit: (id: string) => void;
   onDelete: (id: string) => void;
   onBackup: () => void;
@@ -36,6 +37,7 @@ export function JourneyPortal({
   onSelect,
   onCreate,
   onCreateTest,
+  onNewGoal,
   onEdit,
   onDelete,
   onBackup,
@@ -284,9 +286,9 @@ export function JourneyPortal({
                 <h2>Jornadas</h2>
                 <button
                   className="summit-primary"
-                  onClick={() => onDraft(fresh())}
+                  onClick={onNewGoal}
                 >
-                  <Plus size={18} /> Criar nova ascensão
+                  <Plus size={18} /> Novo objetivo de aprendizagem
                 </button>
               </div>
               <ul className="summit-grid">
@@ -306,7 +308,7 @@ export function JourneyPortal({
                           </span>
                         </span>
                         <span>
-                          {j.data.plan
+                          {j.data.plan?.end
                             ? displayDate(j.data.plan.end)
                             : "Prazo em aberto"}
                         </span>

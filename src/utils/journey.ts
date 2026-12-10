@@ -199,7 +199,7 @@ export function indicators(data: StudyData, today = dateKey()) {
       ? observed.reduce((n, r) => n + r.count, 0) / observed.length
       : (data.expectedCycles ?? 1);
   const pendingReviews = reviewQueue(data).filter(
-    (r) => !data.plan || r.due <= data.plan.end,
+    (r) => !data.plan?.end || r.due <= data.plan.end,
   ).length;
   const reviewHours = (pendingReviews * (data.reviewMinutes ?? 15)) / 60;
   const assessmentHours = (data.activities ?? [])

@@ -6,6 +6,7 @@ export type Everest = {
 
 export type EverestAccount = {
   everestyVersion: 1;
+  customTemplates?: import("../src/utils/learningGoals").LearningTemplate[];
   profileName?: string;
   draft?: import("../src/utils/journey").Draft;
   draftEverestId?: string;

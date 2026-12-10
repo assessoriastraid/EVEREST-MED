@@ -17,6 +17,9 @@ import type { Achievement } from "../utils/achievements";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
+import { createGoalConfig, legacyGoalConfig, templateCatalog, validTemplate, validateGoalConfig, type LearningGoalConfig, type LearningTemplate } from "../utils/learningGoals";
+import { enemLegacyFromConfig } from "../utils/enemGoalSync";
+import type { LearningRecord } from "../utils/learningEvidence";
 export type { EssayRecord } from "../utils/essays";
 import type { EssayRecord, EssaySettings } from "../utils/essays";
 export type QuestionEntry = {
@@ -41,6 +44,8 @@ export type Reward = {
   claimedAt?: string;
 };
 export type StudyData = {
+  learningGoal?: LearningGoalConfig;
+  learningRecords?: LearningRecord[];
   testSourceId?: string;
   testGeneratedAt?: string;
   plan?: import("../utils/journey").Plan;
@@ -185,6 +190,7 @@ export function normalizeStudyData(
 
 type StudyAccount = Omit<EverestAccount, "everests"> & {
   everests: { id: string; objective: string; data: StudyData }[];
+  customTemplates?: LearningTemplate[];
 };
 
 const onboardingDraftKey = (userId: string) => `everwesty:onboarding:${userId}`;
@@ -279,13 +285,25 @@ function writePendingPac(userId: string | null, entries: PendingPac[]) {
   }
 }
 
-function normalizeAccount(raw: unknown): StudyAccount {
+export function normalizeAccount(raw: unknown): StudyAccount {
   if (isEverestAccount(raw)) {
+    const customTemplates = Array.isArray(raw.customTemplates)
+      ? raw.customTemplates.filter(validTemplate)
+      : [];
     return {
       ...raw,
+      customTemplates,
       everests: raw.everests.map((everest) => ({
         ...everest,
-        data: normalizeStudyData(everest.data),
+        data: (() => {
+          const data = normalizeStudyData(everest.data);
+          return {
+            ...data,
+            learningGoal: validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
+              ? data.learningGoal
+              : legacyGoalConfig(everest.id, everest.objective, data),
+          };
+        })(),
       })),
     };
   }
@@ -300,7 +318,10 @@ function normalizeAccount(raw: unknown): StudyAccount {
       {
         id: "medicina",
         objective: "Medicina",
-        data: normalizeStudyData(raw, true),
+        data: {
+          ...normalizeStudyData(raw, true),
+          learningGoal: legacyGoalConfig("medicina", "Medicina", raw),
+        },
       },
     ],
   };
@@ -343,7 +364,10 @@ export function useStudyData() {
         const raw = await response.json();
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
-        let restored = false;
+        let restored = !isEverestAccount(raw) || raw.everests.some((item) =>
+          !validateGoalConfig(item.data.learningGoal, [...templateCatalog, ...(loaded.customTemplates ?? [])]) ||
+          (item.data.learningGoal as LearningGoalConfig).id !== item.id,
+        );
         const pendingJourneyDeletions = new Set(readPendingJourneyDeletions(userId.current));
         if (pendingJourneyDeletions.size) {
           loaded.everests = loaded.everests.filter((everest) => !pendingJourneyDeletions.has(everest.id));
@@ -356,7 +380,7 @@ export function useStudyData() {
           restored = true;
         }
         loaded.everests = loaded.everests.map((everest) => {
-          const restoredData = restoreMedicine(everest.objective, everest.data);
+          const restoredData = restoreMedicine(everest.data.learningGoal?.templateId ?? (everest.id === "medicina" ? "enem" : ""), everest.data);
           const errorsCleaned = removeOrphanErrorRecords(restoredData);
           const cleaned = removeEssayTestData(errorsCleaned.data);
           if (cleaned.changed) clearEssayTestDraft(userId.current, everest.id);
@@ -591,10 +615,8 @@ export function useStudyData() {
     const current = latest.current;
     if (!current) return;
     const id = crypto.randomUUID();
-    const data = restoreMedicine(
-      objective,
-      normalizeStudyData({ topics: [], plan, onboardingVersion: 1 }),
-    );
+    const config = createGoalConfig(plan.mode, plan.mode === "prova" ? "prova-personalizada" : "habilidade-personalizada", id, objective);
+    const data = normalizeStudyData({ topics: [], plan, onboardingVersion: 1, learningGoal: config });
     commit({
       ...current,
       activeId: id,
@@ -603,6 +625,43 @@ export function useStudyData() {
       draftEverestId: undefined,
       everests: [...current.everests, { id, objective, data }],
     });
+  };
+  const createLearningGoal = (
+    config: LearningGoalConfig,
+    plan: Plan,
+    pillarsData: SubjectInfo[],
+    topics: StudyTopic[],
+    name?: string,
+  ) => {
+    const current = latest.current;
+    if (!current || !validateGoalConfig(config, [...templateCatalog, ...(current.customTemplates ?? [])]) || current.everests.some((item) => item.id === config.id)) return;
+    const data = restoreMedicine(config.templateId, normalizeStudyData({
+      topics, pillarsData, plan, onboardingVersion: 1, learningGoal: config,
+    }));
+    commit({ ...current, activeId: config.id, profileName: name?.trim() || current.profileName,
+      draft: undefined, draftEverestId: undefined,
+      everests: [...current.everests, { id: config.id, objective: config.identification.name, data }],
+    });
+  };
+  const updateLearningGoal = (id: string, config: LearningGoalConfig) => {
+    const current = latest.current;
+    if (!current || config.id !== id || !validateGoalConfig(config, [...templateCatalog, ...(current.customTemplates ?? [])])) return;
+    commit({ ...current, everests: current.everests.map((item) => {
+      if (item.id !== id) return item;
+      const nextConfig = config.settings.kind === "exam" ? {
+        ...config, settings: { ...config.settings, date: config.deadline || undefined },
+      } : config;
+      const data = item.data.plan && config.start &&
+        (item.data.plan.start !== config.start || item.data.plan.end !== config.deadline)
+        ? applyStudyPlan(item.data, { ...item.data.plan, start: config.start, end: config.deadline, mode: config.mode })
+        : item.data;
+      return { ...item, objective: config.identification.name, data: { ...enemLegacyFromConfig(data, nextConfig), learningGoal: nextConfig } };
+    }) });
+  };
+  const saveCustomTemplate = (template: LearningTemplate) => {
+    const current = latest.current;
+    if (!current || !validTemplate(template) || templateCatalog.some((item) => item.id === template.id)) return;
+    commit({ ...current, customTemplates: [...(current.customTemplates ?? []).filter((item) => item.id !== template.id), template] });
   };
   const createTestEverest = (sourceId: string) => {
     const current = latest.current;
@@ -620,7 +679,13 @@ export function useStudyData() {
       everests: [...current.everests, {
         id,
         objective: `${source.objective} · TESTE (40 DIAS)`,
-        data: createTestJourneyData(source.data, sourceId),
+        data: (() => {
+          const data = createTestJourneyData(source.data, sourceId);
+          return { ...data, learningGoal: data.learningGoal ? {
+            ...data.learningGoal, id,
+            identification: { ...data.learningGoal.identification, name: `${source.objective} · TESTE (40 DIAS)` },
+          } : legacyGoalConfig(id, `${source.objective} · TESTE (40 DIAS)`, data) };
+        })(),
       }],
     });
   };
@@ -644,9 +709,13 @@ export function useStudyData() {
           ? {
               ...everest,
               objective,
-              data: restoreMedicine(objective, {
+              data: restoreMedicine(everest.data.learningGoal?.templateId ?? (id === "medicina" ? "enem" : ""), {
                 ...everest.data,
-                plan,
+                plan: { ...plan, mode: everest.data.learningGoal?.mode ?? plan.mode },
+                learningGoal: everest.data.learningGoal ? {
+                  ...everest.data.learningGoal,
+                  identification: { ...everest.data.learningGoal.identification, name: objective },
+                } : undefined,
                 onboardingVersion: 1,
               }),
             }
@@ -696,7 +765,16 @@ export function useStudyData() {
       everests: current.everests.map((everest) => everest.id === id ? {
         ...everest,
         objective: objective.trim(),
-        data: plan ? applyStudyPlan(everest.data, plan) : everest.data,
+        data: { ...(plan ? applyStudyPlan(everest.data, plan) : everest.data),
+          learningGoal: everest.data.learningGoal ? {
+            ...everest.data.learningGoal,
+            identification: { ...everest.data.learningGoal.identification, name: objective.trim() },
+            ...(plan ? { start: plan.start, deadline: plan.end,
+              settings: everest.data.learningGoal.settings.kind === "exam"
+                ? { ...everest.data.learningGoal.settings, date: plan.end }
+                : everest.data.learningGoal.settings,
+            } : {}),
+          } : undefined },
       } : everest),
     });
   };
@@ -721,9 +799,12 @@ export function useStudyData() {
   }, []);
   const replace = (id: string, raw: Record<string, unknown>) => {
     validateBackup(raw);
-    update(id, () =>
+    if (raw.learningGoal !== undefined && (!validateGoalConfig(raw.learningGoal, [...templateCatalog, ...(latest.current?.customTemplates ?? [])]) || raw.learningGoal.id !== id))
+      throw new Error("O backup pertence a outro objetivo ou contém uma configuração inválida.");
+    update(id, (current) =>
       normalizeStudyData({
         ...raw,
+        learningGoal: raw.learningGoal ?? current.learningGoal,
         weeklySchedule: raw.weeklySchedule ?? [],
       }),
     );
@@ -769,6 +850,9 @@ export function useStudyData() {
     },
     selectEverest,
     createEverest,
+    createLearningGoal,
+    updateLearningGoal,
+    saveCustomTemplate,
     createTestEverest,
     completeEverestSetup,
     editEverestSetup,

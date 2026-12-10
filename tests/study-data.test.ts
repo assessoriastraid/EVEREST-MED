@@ -88,3 +88,21 @@ test("aceita identificador de versão fraco emitido por proxy", async (context) 
   } as VercelRequest, result.res);
   assert.equal(result.status(), 200);
 });
+
+test("exige versão lida antes de gravar e limita leituras ao usuário autenticado", async (context) => {
+  const requested: string[] = [];
+  context.mock.method(globalThis, "fetch", async (input: string | URL) => {
+    const url = new URL(input);
+    if (url.pathname === "/auth/v1/user") return Response.json({ id: "usuario-a" });
+    requested.push(url.searchParams.get("user_id") ?? "");
+    return Response.json([{ data: account, updated_at: version }]);
+  });
+  const read = responseRecorder();
+  await handler({ method: "GET", headers: { authorization: token } } as VercelRequest, read.res);
+  assert.equal(read.status(), 200);
+  assert.deepEqual(requested, ["eq.usuario-a"]);
+  const write = responseRecorder();
+  await handler({ method: "POST", headers: { authorization: token }, body: account } as VercelRequest, write.res);
+  assert.equal(write.status(), 428);
+  assert.deepEqual(requested, ["eq.usuario-a"]);
+});
