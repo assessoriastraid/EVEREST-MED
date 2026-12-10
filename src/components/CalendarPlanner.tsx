@@ -222,9 +222,9 @@ export function CalendarPlanner({
         </>}</ChartReveal>
         <div className="calendar-charts">
           <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : `${frequencyRate}%`} /></strong></div><small><AnimatedValue value={frequency.present} /> ativos · <AnimatedValue value={frequency.missed} /> faltas</small></header>
-            <div className="calendar-frequency-progress" role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`}>
-              <i style={{ width: `${frequencyRate ?? 0}%` }} /><em aria-hidden="true" />
-            </div>
+            <ChartReveal className="calendar-frequency-progress" mountOnEnter={false}>{() => <>
+              <i role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`} style={{ width: `${frequencyRate ?? 0}%` }} /><em aria-hidden="true" />
+            </>}</ChartReveal>
             <div className="calendar-progress-scale"><span>0%</span><span>Meta · 100%</span></div>
             <div className="calendar-daily-grid" aria-label="Presença dia a dia">
               {graphDays.map((date) => {

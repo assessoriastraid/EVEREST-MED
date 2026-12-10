@@ -42,7 +42,7 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
 
       <figure className="user-journey-chart">
         <figcaption>Carga semanal</figcaption>
-        <ol className="user-journey-bars" aria-label="Horas de estudo por dia da semana">
+        <ChartReveal mountOnEnter={false}>{() => <ol className="user-journey-bars" aria-label="Horas de estudo por dia da semana">
           {weekOrder.map((day) => {
             const minutes = plan.minutes[day] ?? 0;
             return (
@@ -55,7 +55,7 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
               </li>
             );
           })}
-        </ol>
+        </ol>}</ChartReveal>
       </figure>
 
       <figure className="user-journey-chart">

@@ -319,7 +319,7 @@ export function PillarsView({
               }</ChartReveal>
             </ChartPanel>
           )}
-          <div className="trail-levels">
+          <ChartReveal className="trail-levels" mountOnEnter={false}>{() => <>
             {matches.length ? (
               matches.map((level) => (
                 <details
@@ -408,7 +408,7 @@ export function PillarsView({
                 Tente buscar por outro termo.
               </EmptyState>
             )}
-          </div>
+          </>}</ChartReveal>
         </>
       )}
       {editing && (
