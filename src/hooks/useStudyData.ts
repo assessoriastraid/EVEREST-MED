@@ -518,7 +518,9 @@ export function useStudyData() {
         const message = error instanceof Error ? error.message : "";
         setSaveError(
           message.includes("42501")
-            ? "O banco bloqueou este salvamento por causa de uma permissão. Tente novamente após atualizar a página."
+            ? message.includes("Módulo de redações desativado")
+              ? "Redações não estão habilitadas nesta jornada. Ative o módulo para salvar alterações de redação."
+              : "O banco bloqueou este salvamento por causa de uma permissão. Tente novamente após atualizar a página."
             : message.includes("Sessão encerrada") || message.includes("save:401")
               ? "Sua sessão expirou. Entre novamente para salvar suas alterações."
               : message.includes("save:413")

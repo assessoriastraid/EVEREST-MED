@@ -37,8 +37,10 @@
   border-color: #ffffff1c;
   background: linear-gradient(145deg, #17161a, #111114);
 }
-.award-card > header, .award-progress-details { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.award-lock { display: inline-flex; align-items: center; gap: 5px; margin-left: auto; color: #a8a0a7; font-size: 11px; }
+.award-card > header { display: grid; grid-template-columns: 49px minmax(0, 1fr) 36px 36px; align-items: center; gap: 8px; }
+.award-progress-details { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.award-lock { display: inline-flex; align-items: center; justify-self: start; gap: 5px; min-width: 0; color: #a8a0a7; font-size: 11px; white-space: nowrap; }
+.award-lock svg { flex: none; }
 .award-symbol {
   display: grid;
   width: 49px;
@@ -61,8 +63,8 @@
   color: #ffdc7a;
 }
 .study-shell .award-edit:hover { border-color: #ed1c2e; color: #fff; background: #ed1c2e30; }
-.award-card > header .award-edit { margin-left: auto; }
-.award-card > header .award-lock + .award-edit { margin-left: 0; }
+.award-card > header .award-edit { grid-column: 3; }
+.award-card > header .award-delete { grid-column: 4; }
 .study-shell .award-delete:hover { border-color: #e80c22; color: #fff; background: #ba0c2052; }
 .award-copy { overflow-wrap: anywhere; }
 .award-copy h2 { margin: 0; font-size: 1.07rem; }

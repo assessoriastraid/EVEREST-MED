@@ -35,6 +35,14 @@
   border-radius: 15px;
   background: linear-gradient(147deg,#1b1a20,#111114 70%);
 }
+.essay-panel-content, .essay-panel-content-inner { display: grid; gap: 13px; min-width: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .essay-panel-content[data-chart-visible="true"] .essay-bar-track i {
+    animation: essay-bar-reveal 900ms cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: left;
+  }
+  @keyframes essay-bar-reveal { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+}
 .essay-panel-head, .essay-actions, .essay-chart-point > div {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px 12px;
 }

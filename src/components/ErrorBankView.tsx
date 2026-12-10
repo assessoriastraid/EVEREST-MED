@@ -8,6 +8,7 @@ import type {
 } from "../types";
 import { PageHeader, Metric, EmptyState, Modal } from "./ui/WorkspaceUI";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 import { dateKey, displayDate } from "../utils/dates";
 import { pacOutcomeLabels, pacReasons } from "../utils/pacQuestions";
 const categories: ErrorCategory[] = [
@@ -126,7 +127,7 @@ export function ErrorBankView({
           </div>
           <span><AnimatedValue value={errors.length} /> registros analisados</span>
         </header>
-        <div className="error-dashboard-grid">
+        <ChartReveal className="error-dashboard-grid" mountOnEnter={false}>{() => <>
           <div className="error-bar-chart" role="img" aria-label="Frequência dos principais tipos de erro">
             <h3>Principais causas</h3>
             {chartRows.length ? chartRows.map((row) => (
@@ -148,7 +149,7 @@ export function ErrorBankView({
               <span><i className="flashcards" /><AnimatedValue value={flashcardCount} /> flashcards</span>
             </div>
           </div>
-        </div>
+        </>}</ChartReveal>
       </section>
       <section className="filter-grid surface-panel workbench-light">
         <label>Origem<select value={origin} onChange={(event) => setOrigin(event.target.value)}><option value="all">Todos os erros</option><option value="pillars">Erros dos pilares</option><option value="mock">Erros dos simulados</option></select></label>

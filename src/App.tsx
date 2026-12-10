@@ -463,6 +463,7 @@ function StudyWorkspace({
               <PillarsView
                 subjects={data.pillarsData}
                 seen={data.seenSublevels}
+                deadline={data.plan?.end}
                 mastered={masteredContent(data)}
                 onUpdateSeen={(seen) =>
                   update((c) => ({ ...c, seenSublevels: seen }))

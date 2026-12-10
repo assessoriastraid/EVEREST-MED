@@ -3,7 +3,7 @@ import { test } from "node:test";
 import { normalizeStudyData } from "../src/hooks/useStudyData";
 import { restoreMedicine } from "../src/utils/restoreMedicine";
 import { createTestJourneyData } from "../src/utils/testJourney";
-import { attendance, indicators, ordinal, weekday } from "../src/utils/journey";
+import { attendance, frequencyDayStatus, fromOrdinal, indicators, ordinal, weekday } from "../src/utils/journey";
 import { essayTotal } from "../src/utils/essays";
 import { reviewQueue } from "../src/utils/retention";
 
@@ -77,4 +77,14 @@ test("disponibilidade de segunda a sexta limita os registros diários", () => {
   assert.ok(data.activities!.every((entry) => data.plan!.minutes[weekday(ordinal(entry.date))] > 0));
   assert.ok(data.questionHistory.length < 40);
   assert.ok(data.assessments!.length > 0);
+});
+
+test("o percurso de teste mostra os 40 dias já vividos", () => {
+  const today = "2027-01-15";
+  const data = createTestJourneyData(source, "original", today);
+  const statuses = Array.from({ length: 40 }, (_, index) =>
+    frequencyDayStatus(data, fromOrdinal(ordinal(data.plan!.start) + index), today));
+  assert.equal(statuses.length, 40);
+  assert.equal(statuses.filter((status) => status === "present").length, 39);
+  assert.equal(statuses.filter((status) => status === "missed").length, 1);
 });

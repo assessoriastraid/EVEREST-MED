@@ -1782,7 +1782,9 @@ body { background: var(--k-bg); }
   background: linear-gradient(135deg, rgba(255,23,44,.17), rgba(9,9,11,.54));
 }
 .study-shell .pillar-weekly-target span { color: #ff6675; font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
-.study-shell .pillar-weekly-target strong { color: #fff; font-size: 17px; letter-spacing: -.04em; }
+.study-shell .pillar-weekly-target .pillar-weekly-result { display: flex; align-items: baseline; flex-wrap: wrap; gap: 7px 13px; margin-top: 3px; }
+.study-shell .pillar-weekly-target .pillar-weekly-result strong { color: #fff; font-size: clamp(42px, 6vw, 64px); font-weight: 850; line-height: .95; letter-spacing: -.07em; }
+.study-shell .pillar-weekly-target .pillar-weekly-result b { color: #f7e9ec; font-size: clamp(15px, 2vw, 19px); font-weight: 750; }
 .study-shell .pillar-weekly-target small { color: #c7c1c5; line-height: 1.35; }
 
 .study-shell .trail-level summary { align-items: center; }

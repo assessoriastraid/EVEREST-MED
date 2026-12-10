@@ -235,8 +235,76 @@
 .study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="4"]::after { scale: .8 1; }
 .study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="5"]::after { scale: 1 1; }
 .study-shell .calendar-mood-panel .calendar-daily-tile[data-mood="0"] { opacity: .42; }
+.study-shell .calendar-journey-stat { display: grid; justify-items: end; gap: 3px; flex: none; }
+.study-shell .calendar-journey-stat strong { color: #fff; font-size: clamp(31px, 4vw, 46px); font-weight: 850; line-height: 1; }
+.study-shell .calendar-journey-stat > span { color: #ff8a95; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; }
+.study-shell .calendar-path { margin: 22px 0 18px; padding: clamp(16px, 2.4vw, 24px); border: 1px solid #ffffff20; border-radius: 18px; background: linear-gradient(135deg, #19181d, #101013); }
+.study-shell .calendar-path-heading, .study-shell .calendar-path-scale, .study-shell .calendar-path-legend { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.study-shell .calendar-path-heading > div { display: grid; gap: 4px; }
+.study-shell .calendar-path-heading > div:last-child { text-align: right; }
+.study-shell .calendar-path-heading strong { color: #fff; font-size: 15px; font-weight: 750; }
+.study-shell .calendar-path-heading > div:last-child strong { color: #ff4658; font-size: 29px; font-weight: 850; line-height: 1; }
+.study-shell .calendar-path-heading > div > span, .study-shell .calendar-path-scale { color: #a9a2aa; font-size: 11px; }
+.study-shell .calendar-path-track { height: 9px; margin-top: 17px; overflow: hidden; border-radius: 99px; background: #ffffff1d; }
+.study-shell .calendar-path-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #9c1021, #ed1c2e); box-shadow: 0 0 16px #ed1c2e66; transform-origin: left; }
+.study-shell .calendar-path-scale { margin-top: 7px; }
+.study-shell .calendar-path .calendar-day-map { display: grid; grid-template-columns: repeat(14, minmax(0, 1fr)); gap: 6px; margin: 22px 0 14px; }
+.study-shell .calendar-path .calendar-day-map button { aspect-ratio: 1; min-height: 18px; border: 1px solid #ffffff25; border-radius: 6px; background: #2a292f; transition: transform .2s ease, box-shadow .2s ease; }
+.study-shell .calendar-path .calendar-day-map button:hover { transform: translateY(-3px) scale(1.08); box-shadow: 0 8px 14px #0008; }
+.study-shell .calendar-path .calendar-day-map button[data-status="present"] { border-color: #49d18c; background: #2bbd72; box-shadow: 0 0 11px #2bbd7244; }
+.study-shell .calendar-path .calendar-day-map button[data-status="missed"] { border-color: #ff4d5d; background: #ed1c2e; }
+.study-shell .calendar-path .calendar-day-map button[data-status="rest"] { background: #53515a; }
+.study-shell .calendar-path-legend { justify-content: flex-start; gap: 16px; flex-wrap: wrap; color: #bcb5bc; font-size: 11px; }
+.study-shell .calendar-path-legend span { display: inline-flex; align-items: center; gap: 6px; }
+.study-shell .calendar-path-legend i { width: 9px; height: 9px; border-radius: 3px; background: #53515a; }
+.study-shell .calendar-path-legend i[data-status="present"] { background: #2bbd72; }
+.study-shell .calendar-path-legend i[data-status="missed"] { background: #ed1c2e; }
+.study-shell .calendar-mood-chart-frame { width: 100%; height: 200px; margin: 15px 0 5px; }
+.study-shell .calendar-mood-chart-frame svg { width: 100%; height: 100%; margin: 0; }
+.study-shell .calendar-mood-key { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #c7c0c7; font-size: 11px; }
+.study-shell .calendar-mood-key span { display: inline-flex; align-items: center; gap: 6px; }
+.study-shell .calendar-mood-key i { width: 17px; height: 3px; border-radius: 3px; background: #ed1c2e; }
+.study-shell .calendar-mood-key span:last-child i { background: repeating-linear-gradient(90deg, #f4c876 0 4px, transparent 4px 7px); }
+.study-shell .calendar-mood-empty { display: grid; place-items: center; min-height: 160px; color: #aaa2aa; text-align: center; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-shell .metric-chart-reveal[data-chart-visible="true"] :is(.metric-bar-track, .metric-target-track, .metric-viability-track, .metric-rhythm-track, .metric-ipc-total, .metric-area-track) > i {
+    animation: chart-track-reveal 1000ms cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: left;
+  }
+  .study-shell .calendar-path[data-chart-visible="true"] .calendar-path-track i { animation: calendar-path-grow 950ms cubic-bezier(.2,.8,.2,1) both; }
+  .study-shell .calendar-path[data-chart-visible="true"] .calendar-day-map button { animation: calendar-tile-rise 420ms cubic-bezier(.2,.8,.2,1) both; }
+  @keyframes calendar-path-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @keyframes calendar-tile-rise { from { opacity: .2; transform: translateY(9px) scale(.65); } to { opacity: 1; transform: none; } }
+}
+@media (max-width: 620px) {
+  .study-shell .calendar-tracking > header { align-items: start; }
+  .study-shell .calendar-path .calendar-day-map { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+  .study-shell .calendar-charts { grid-template-columns: minmax(0, 1fr); }
+}
 @media (max-width: 440px) {
   .study-shell .calendar-daily-grid { gap: 4px; }
   .study-shell .calendar-daily-tile { min-height: 58px; padding: 6px 1px; border-radius: 9px; }
   .study-shell .calendar-daily-tile strong { font-size: 15px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-shell .reviews-charts[data-chart-visible="true"] .review-column i {
+    animation: review-column-reveal 850ms cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: bottom;
+  }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(2) .review-column i { animation-delay: 70ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(3) .review-column i { animation-delay: 140ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(4) .review-column i { animation-delay: 210ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(5) .review-column i { animation-delay: 280ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(6) .review-column i { animation-delay: 350ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-bars li:nth-child(7) .review-column i { animation-delay: 420ms; }
+  .study-shell .reviews-charts[data-chart-visible="true"] .reviews-deadline-track i,
+  .study-shell .error-dashboard-grid[data-chart-visible="true"] :is(.error-bar-row i, .error-resolution-track i) {
+    animation: chart-track-reveal 950ms cubic-bezier(.2,.8,.2,1) both;
+    transform-origin: left;
+  }
+  .study-shell .error-dashboard-grid[data-chart-visible="true"] .error-bar-row:nth-child(3) i { animation-delay: 90ms; }
+  .study-shell .error-dashboard-grid[data-chart-visible="true"] .error-bar-row:nth-child(4) i { animation-delay: 180ms; }
+  .study-shell .error-dashboard-grid[data-chart-visible="true"] .error-bar-row:nth-child(5) i { animation-delay: 270ms; }
+  @keyframes review-column-reveal { from { transform: scaleY(0); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
+  @keyframes chart-track-reveal { from { transform: scaleX(0); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
 }

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import {
   BarChart3,
   BookOpenCheck,
@@ -8,6 +9,8 @@ import {
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
+import { chartTooltip } from "./ui/chartStyle";
 import type { Update } from "./Protocol";
 import { applyStudyPlan, capacity, frequencyDayStatus, fromOrdinal, ordinal, weekday, weekdays, type Plan } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
@@ -58,13 +61,18 @@ export function CalendarPlanner({
       setPlan(data.plan ?? { start: today, end: "", mode: "prova", minutes: Array(7).fill(0) });
   }, [data.plan, planningOpen, today]);
 
-  const start = Math.max(ordinal(today), ordinal(plan.start || today));
-  const end = Math.max(start, ordinal(plan.end || today));
-  const daysToExam = plan.end ? Math.max(0, end - ordinal(today)) : null;
+  const daysToExam = plan.end ? Math.max(0, ordinal(plan.end) - ordinal(today)) : null;
+  const journeyStart = ordinal(data.plan?.start || today);
+  const journeyEnd = ordinal(data.plan?.end || today);
+  const elapsedEnd = Math.min(ordinal(today), journeyEnd);
   const journeyDays = useMemo(
-    () => Array.from({ length: Math.max(1, end - start) }, (_, index) => fromOrdinal(start + index)),
-    [end, start],
+    () => Array.from({ length: Math.max(0, elapsedEnd - journeyStart + 1) }, (_, index) => fromOrdinal(journeyStart + index)),
+    [elapsedEnd, journeyStart],
   );
+  const visibleJourneyDays = journeyDays.slice(-56);
+  const totalJourneyDays = Math.max(1, journeyEnd - journeyStart + 1);
+  const journeyProgress = Math.min(100, Math.round(100 * journeyDays.length / totalJourneyDays));
+  const remainingDays = data.plan?.end ? Math.max(0, journeyEnd - ordinal(today)) : null;
   const weekDays = useMemo(() => {
     const weekStart = ordinal(selectedDay) - weekday(ordinal(selectedDay));
     return Array.from({ length: 7 }, (_, index) => fromOrdinal(weekStart + index));
@@ -102,6 +110,10 @@ export function CalendarPlanner({
     .map((date) => data.moods?.[date])
     .filter((value): value is number => !!value);
   const averageMood = moodValues.length ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length : null;
+  const moodSeries = recentDays.map((date) => ({
+    date,
+    mood: date >= (data.plan?.start ?? today) ? data.moods?.[date] ?? null : null,
+  }));
   const attendanceStatus = (date: string) => frequencyDayStatus(data, date, today);
   const frequencyRate = frequency.present + frequency.missed
     ? Math.round(100 * frequency.present / (frequency.present + frequency.missed)) : null;
@@ -200,8 +212,14 @@ export function CalendarPlanner({
       </section>
 
       <section className="calendar-tracking">
-        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>A contagem começa em {displayDate(data.plan?.start ?? today)}. Dias anteriores não entram como falta.</p></div><strong><AnimatedValue value={journeyDays.length} /><small> dias</small></strong></header>
-        <div className="calendar-day-map" aria-label="Frequência até a prova">{journeyDays.map((date) => <button key={date} type="button" data-status={attendanceStatus(date)} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
+        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>Desde {displayDate(data.plan?.start ?? today)}. Cada dia registrado aparece no percurso.</p></div><div className="calendar-journey-stat"><strong><AnimatedValue value={journeyDays.length} /></strong><span>dias vividos</span></div></header>
+        <ChartReveal className="calendar-path" mountOnEnter={false}>{() => <>
+          <div className="calendar-path-heading"><div><strong>Seu caminho até hoje</strong><span>{visibleJourneyDays.length < journeyDays.length ? `Últimos ${visibleJourneyDays.length} dias` : `${journeyDays.length} dias desde o início`}</span></div><div><strong><AnimatedValue value={remainingDays ?? "—"} /></strong><span>{remainingDays === null ? "defina uma data final" : "dias até a prova"}</span></div></div>
+          <div className="calendar-path-track" role="progressbar" aria-label="Progresso do período da jornada" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress}><i style={{ width: `${journeyProgress}%` }} /></div>
+          <div className="calendar-path-scale"><span>{displayDate(data.plan?.start ?? today)}</span><span>{data.plan?.end ? displayDate(data.plan.end) : "Defina o prazo"}</span></div>
+          <div className="calendar-day-map" aria-label="Frequência desde o início da jornada">{visibleJourneyDays.map((date, index) => <button key={date} type="button" data-status={attendanceStatus(date)} style={{ animationDelay: `${index * 12}ms` }} title={`${displayDate(date)} · ${attendanceStatus(date)}`} aria-label={`${displayDate(date)} · ${attendanceStatus(date)}`} onClick={() => setSelectedDay(date)} />)}</div>
+          <div className="calendar-path-legend"><span><i data-status="present" />Presença</span><span><i data-status="missed" />Falta</span><span><i data-status="rest" />Descanso</span></div>
+        </>}</ChartReveal>
         <div className="calendar-charts">
           <article className="calendar-attendance-panel"><header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : `${frequencyRate}%`} /></strong></div><small><AnimatedValue value={frequency.present} /> ativos · <AnimatedValue value={frequency.missed} /> faltas</small></header>
             <div className="calendar-frequency-progress" role="img" aria-label={frequencyRate == null ? "Sem dias avaliados desde o início" : `${frequencyRate}% de presença; meta de 100%`}>
@@ -209,7 +227,7 @@ export function CalendarPlanner({
             </div>
             <div className="calendar-progress-scale"><span>0%</span><span>Meta · 100%</span></div>
             <div className="calendar-daily-grid" aria-label="Presença dia a dia">
-              {recentDays.map((date) => {
+              {graphDays.map((date) => {
                 const status = attendanceStatus(date);
                 const label = { present: "Ativo", missed: "Falta", rest: "Descanso", pending: "Hoje", future: "Futuro", outside: "Antes do início" }[status];
                 return <div key={date} className="calendar-daily-tile" data-status={status} title={`${displayDate(date)} · ${label}`} aria-label={`${displayDate(date)} · ${label}`}>
@@ -219,14 +237,19 @@ export function CalendarPlanner({
             </div><p>Verde: presença · Vermelho: falta · Cinza: fora do plano, descanso ou dia em aberto</p>
           </article>
           <article className="calendar-mood-panel"><header><div><span>Estado mental · últimos 14 dias</span><strong><AnimatedValue value={averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`} /></strong></div><small>{moodValues.length} registros</small></header>
-            <div className="calendar-daily-grid" aria-label="Estado mental dia a dia">
-              {recentDays.map((date) => {
-                const mood = date >= (data.plan?.start ?? today) ? data.moods?.[date] : undefined;
-                return <div key={date} className="calendar-daily-tile" data-mood={mood ?? 0} title={`${displayDate(date)} · ${mood ? `${mood}/5` : "sem registro"}`} aria-label={`${displayDate(date)} · ${mood ? `${mood}/5` : "sem registro"}`}>
-                  <small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong><span>{mood ?? "—"}</span>
-                </div>;
-              })}
-            </div><p>Nota diária de 1 a 5. Quadrados vazios não entram na média.</p>
+            {moodValues.length ? <ChartReveal className="calendar-mood-chart-frame">{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+              <AreaChart data={moodSeries} margin={{ top: 15, right: 8, bottom: 0, left: -18 }}>
+                <defs><linearGradient id="calendar-mood-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ed1c2e" stopOpacity={0.42} /><stop offset="100%" stopColor="#ed1c2e" stopOpacity={0.02} /></linearGradient></defs>
+                <CartesianGrid stroke="#ffffff20" strokeDasharray="4 6" vertical={false} />
+                <XAxis dataKey="date" tickFormatter={(value: string) => value.slice(8)} tickLine={false} axisLine={false} minTickGap={14} tick={{ fill: "#aaa2a9", fontSize: 11 }} />
+                <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tickLine={false} axisLine={false} tick={{ fill: "#aaa2a9", fontSize: 11 }} />
+                <Tooltip {...chartTooltip} labelFormatter={(value) => displayDate(String(value))} formatter={(value) => [`${value}/5`, "Estado mental"]} />
+                {averageMood !== null && <ReferenceLine y={averageMood} stroke="#f4c876" strokeDasharray="5 5" strokeOpacity={0.7} />}
+                <Area type="monotone" dataKey="mood" name="Estado mental" stroke="#ed1c2e" strokeWidth={3} fill="url(#calendar-mood-fill)" connectNulls={false} dot={{ r: 3, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1050} animationEasing="ease-out" />
+              </AreaChart>
+            </ResponsiveContainer>}</ChartReveal> : <p className="calendar-mood-empty">Registre como você se sentiu para ver sua evolução.</p>}
+            <div className="calendar-mood-key"><span><i />Seu humor</span><span><i />Média · {averageMood === null ? "—" : averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5</span></div>
+            <p>Uma linha de 1 a 5 mostra como você se sentiu em cada dia registrado.</p>
           </article>
         </div>
       </section>

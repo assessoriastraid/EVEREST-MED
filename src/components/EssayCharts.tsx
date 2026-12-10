@@ -11,6 +11,7 @@ import {
 import { displayDate } from "../utils/dates";
 import { chartTooltip } from "./ui/chartStyle";
 import { AnimatedValue } from "./ui/AnimatedValue";
+import { ChartReveal } from "./ui/ChartReveal";
 
 const tick = { fill: "#c5bfc4", fontSize: 11 };
 const red = "#ed1c2e";
@@ -21,7 +22,7 @@ type Stats = ReturnType<typeof essayStats>;
 export function EssayChartPanel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
   return <section className="essay-panel">
     <header className="essay-panel-head"><h3>{title}</h3>{action}</header>
-    {children}
+    <ChartReveal className="essay-panel-content" mountOnEnter={false}>{(animate) => <div key={animate ? "visible" : "idle"} className="essay-panel-content-inner">{children}</div>}</ChartReveal>
   </section>;
 }
 export const EssayEmpty = ({ children }: { children: ReactNode }) => <p className="essay-empty">{children}</p>;

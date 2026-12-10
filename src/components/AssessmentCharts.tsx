@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  CartesianGrid, Line, LineChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate, parseStudyDate } from "../utils/dates";
@@ -18,11 +18,12 @@ const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const normalizeDay = (value: string) => ordinal(dateKey(parseStudyDate(value)));
 type Grade = { day: number; score: number; name: string };
 
-function Grades({ grades, unit, ceiling, target }: {
+function Grades({ grades, unit, ceiling, target, gradientId }: {
   grades: Grade[];
   unit?: string;
   ceiling?: number;
   target?: number;
+  gradientId: string;
 }) {
   const latest = grades[grades.length - 1];
   return (
@@ -30,7 +31,8 @@ function Grades({ grades, unit, ceiling, target }: {
       <p className="dashboard-note">Último resultado · <strong><AnimatedValue value={`${number.format(latest.score)}${ceiling ? ` / ${ceiling}` : ""}`} /></strong></p>
       <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-          <LineChart data={grades} margin={{ top: 18, right: 16 }}>
+          <AreaChart data={grades} margin={{ top: 18, right: 16 }}>
+            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ed1c2e" stopOpacity={0.34} /><stop offset="100%" stopColor="#ed1c2e" stopOpacity={0.01} /></linearGradient></defs>
             <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
             <XAxis
               dataKey="day" type="number" domain={dateDomain} tick={tick} minTickGap={18} allowDecimals={false}
@@ -46,12 +48,12 @@ function Grades({ grades, unit, ceiling, target }: {
               }}
               formatter={(score) => [number.format(Number(score)), unit || "Nota"]}
             />
-            <Line dataKey="score" stroke="#ed1c2e" strokeWidth={2.5} dot={{ r: 4 }} isAnimationActive={animate} animationDuration={950} animationEasing="ease-out" />
+            <Area dataKey="score" type="monotone" stroke="#ed1c2e" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
             {target != null && (
               <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#f0edf0" strokeDasharray="4 4"
                 label={{ value: "Meta", fill: "#f0edf0", position: "insideTopRight" }} />
             )}
-          </LineChart>
+          </AreaChart>
         </ResponsiveContainer>
       }</ChartReveal>
     </>
@@ -86,7 +88,7 @@ export function MockDashboard({ data, today }: { data: StudyData; today: string 
         </label>
       )}
       {grades.length ? (
-        <Grades grades={grades} unit={unit} target={unit === data.targetUnit ? data.targetScore : undefined} />
+        <Grades grades={grades} unit={unit} target={unit === data.targetUnit ? data.targetScore : undefined} gradientId="mock-grade-fill" />
       ) : <p className="dashboard-note">Registre um simulado para acompanhar suas notas.</p>}
     </ChartPanel>
   );
@@ -100,6 +102,6 @@ export function EssayDashboard({ data, today }: { data: StudyData; today: string
     return score != null && row.date ? [{ day: normalizeDay(row.date), score, name: `${essayLabel(row)} · ${row.theme}` }] : [];
   });
   return <ChartPanel title="Redações" description={`${performance.corrected} corrigidas · ${performance.pending} pendentes`}>
-    {grades.length ? <Grades grades={grades} ceiling={1000} target={performance.target} /> : <p className="dashboard-note">Aguardando correções.</p>}
+    {grades.length ? <Grades grades={grades} ceiling={1000} target={performance.target} gradientId="essay-grade-fill" /> : <p className="dashboard-note">Aguardando correções.</p>}
   </ChartPanel>;
 }
