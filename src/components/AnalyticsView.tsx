@@ -4,6 +4,7 @@ import {
   Bar, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
+import { moduleEnabled, type LearningGoalConfig } from "../utils/learningGoals";
 import { dateKey, displayDate } from "../utils/dates";
 import { curriculum, indicators, questionSeries } from "../utils/journey";
 import { masteryEvidence } from "../utils/retention";
@@ -44,9 +45,10 @@ function LegendKey({ variant, children }: {
   return <span><i data-legend={variant} aria-hidden="true" />{children}</span>;
 }
 
-export function AnalyticsView({ data, objective }: {
+export function AnalyticsView({ data, objective, config }: {
   data: StudyData;
   objective: string;
+  config: LearningGoalConfig;
 }) {
   const [period, setPeriod] = useState<(typeof periods)[number]>(30);
   const [allSubjects, setAllSubjects] = useState(false);
@@ -75,14 +77,14 @@ export function AnalyticsView({ data, objective }: {
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
         title="Dashboards"
-        description="Simulados, Questões, Ascensão Cognitiva e Pilares."
+        description="Resultados dos módulos ativos nesta jornada."
       />
 
-      <GoalRadar data={data} />
-      <MockDashboard data={data} today={today} />
-      <EssayDashboard data={data} today={today} />
+      {(moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")) && <GoalRadar data={data} />}
+      {moduleEnabled(config, "mocks") && <MockDashboard data={data} today={today} />}
+      {moduleEnabled(config, "essays") && <EssayDashboard data={data} today={today} />}
 
-      <section className="chart-panel dashboard-practice">
+      {moduleEnabled(config, "questions") && <section className="chart-panel dashboard-practice">
         <header className="dashboard-panel-header">
           <div>
             <h2><Activity size={20} aria-hidden="true" /> Questões</h2>
@@ -128,11 +130,11 @@ export function AnalyticsView({ data, objective }: {
         <p className="dashboard-note">
           {answered ? `${format(100 * correct / answered)}% de acerto entre as questões respondidas no período.` : "Nenhuma questão respondida neste período."}
         </p>
-      </section>
+      </section>}
 
-      <MethodDashboard data={data} />
+      {moduleEnabled(config, "method") && <MethodDashboard data={data} />}
 
-      <ChartPanel title="Pilares" description="Domínio por matéria, conforme as validações vigentes.">
+      {moduleEnabled(config, "pillars") && <ChartPanel title="Pilares" description="Domínio por matéria, conforme as validações vigentes.">
         {subjects.length ? (
           <>
             <div className="dashboard-chart-caption">
@@ -161,7 +163,7 @@ export function AnalyticsView({ data, objective }: {
             { label: "Conteúdos a dominar por semana", value: weeklyTarget ?? 0, detail: weeklyTarget === null ? "Aguardando planejamento" : format(weeklyTarget) },
           ]} />
         </div>}
-      </ChartPanel>
+      </ChartPanel>}
     </div>
   );
 }

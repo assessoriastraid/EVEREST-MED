@@ -30,12 +30,16 @@ const areas: StudyArea[] = [
   "Macetes & Estratégia",
 ];
 export function ErrorBankView({
+  areaOptions,
+  initialFlashOnly = false,
   errors,
   topics,
   onAddError,
   onToggleResolveError,
   onDeleteError,
 }: {
+  areaOptions?: string[];
+  initialFlashOnly?: boolean;
   errors: ErrorEntry[];
   topics: StudyTopic[];
   onAddError: (entry: ErrorEntry) => void;
@@ -47,7 +51,7 @@ export function ErrorBankView({
   const [status, setStatus] = useState("all");
   const [origin, setOrigin] = useState("all");
   const [form, setForm] = useState<ErrorEntry | null>(null);
-  const [flashOnly, setFlashOnly] = useState(false),
+  const [flashOnly, setFlashOnly] = useState(initialFlashOnly),
     [selected, setSelected] = useState<string[]>([]),
     [copied, setCopied] = useState("");
   const filtered = errors.filter(
@@ -361,7 +365,7 @@ export function ErrorBankView({
                         setForm({ ...form, area: e.target.value as StudyArea })
                       }
                     >
-                      {areas.map((a) => (
+                      {[...new Set([...(areaOptions?.length ? areaOptions : areas), form.area])].map((a) => (
                         <option key={a}>{a}</option>
                       ))}
                     </select>

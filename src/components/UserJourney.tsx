@@ -2,12 +2,14 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { CalendarDays, Clock3, FileText, Save, Target, Trophy } from "lucide-react";
 import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
+import type { LearningGoalConfig } from "../utils/learningGoals";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import { capacity, indicators, newStudyPlan, ordinal, plannedHoursSeries, sameStudyPlan, weekdays, type Plan } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 import { competencies, plannedEssayCount } from "../utils/essays";
 import { essayCompetencyTargets, estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
+import { enemConfigFromLegacy } from "../utils/enemGoalSync";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
 import "./user-journey.css";
@@ -94,14 +96,16 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
 
 const examAreas = ["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"];
 
-export function UserJourney({ name = "", objective, data, onSave, update, saving, saveFailed }: {
+export function UserJourney({ name = "", objective, data, config, onSave, update, saving, saveFailed, section = "all" }: {
   name?: string;
   objective: string;
   data: StudyData;
+  config: LearningGoalConfig;
   onSave: (name: string, objective: string, plan?: Plan) => void;
   update: Update;
   saving: boolean;
   saveFailed: boolean;
+  section?: "all" | "plan" | "metrics";
 }) {
   const today = dateKey();
   const [defaultPlan] = useState(newStudyPlan);
@@ -121,6 +125,7 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
   const [goalsPending, setGoalsPending] = useState(false);
   const goalsWasSaving = useRef(false);
   const planChanged = !sameStudyPlan(savedPlan, plan);
+  useEffect(() => { if (section === "metrics") setPlan(savedPlan); }, [savedPlan, section]);
   const dirty = planChanged || draftName.trim() !== name || draftObjective.trim() !== objective;
   const activeDays = plan.minutes.filter(Boolean).length;
   const essayTotal = plannedEssayCount(plan, { weekly: essayWeekly === "" ? undefined : Number(essayWeekly), monthly: essayMonthly === "" ? undefined : Number(essayMonthly) });
@@ -162,22 +167,22 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
 
   return (
     <div className="user-journey">
-      <form className="user-journey-form" onSubmit={(event) => {
+      {section !== "metrics" && <form className="user-journey-form" onSubmit={(event) => {
         event.preventDefault();
         if (!dirty || !draftName.trim() || !draftObjective.trim()) return;
-        if (planChanged && (!Number.isInteger(ordinal(plan.start)) || !Number.isInteger(ordinal(plan.end)) || plan.end < plan.start || !activeDays)) {
+        if (planChanged && (!Number.isInteger(ordinal(plan.start)) || (plan.mode === "prova" && !plan.end) || (plan.end && (!Number.isInteger(ordinal(plan.end)) || plan.end < plan.start)) || !activeDays)) {
           setError("Defina um período válido e selecione pelo menos um dia de estudo.");
           return;
         }
         onSave(draftName.trim(), draftObjective.trim(), planChanged ? plan : undefined);
       }}>
-        <h2>Seu plano de estudos</h2>
+        <h2>Perfil pessoal e plano de estudos</h2>
         <fieldset>
           <legend><Target size={17} aria-hidden="true" /> Perfil e objetivo</legend>
           <div className="user-journey-fields">
             <label>Nome<input autoComplete="given-name" required maxLength={90} pattern=".*\S.*" value={draftName} onChange={(event) => setName(event.target.value)} /></label>
             <label>Objetivo<input required maxLength={90} pattern=".*\S.*" value={draftObjective} onChange={(event) => setObjective(event.target.value)} /></label>
-            <label className="user-journey-mode">Modalidade<select value={plan.mode} onChange={(event) => patchPlan({ mode: event.target.value as Plan["mode"] })}>
+            <label className="user-journey-mode">Modalidade<select value={config.mode} disabled>
               <option value="prova">Preparação para prova</option>
               <option value="habilidade">Dominar nova habilidade</option>
             </select></label>
@@ -188,7 +193,7 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
           <legend><CalendarDays size={17} aria-hidden="true" /> Prazo</legend>
           <div className="user-journey-fields">
             <label>Data de início<input type="date" required={planChanged} value={plan.start} onChange={(event) => patchPlan({ start: event.target.value })} /></label>
-            <label>Data prevista para {plan.mode === "prova" ? "a prova" : "atingir a meta"}<input type="date" required={planChanged} min={plan.start || undefined}
+            <label>Data prevista para {plan.mode === "prova" ? "a prova" : "atingir a meta (opcional)"}<input type="date" required={planChanged && plan.mode === "prova"} min={plan.start || undefined}
               value={plan.end} onChange={(event) => patchPlan({ end: event.target.value })} /></label>
           </div>
         </fieldset>
@@ -218,8 +223,8 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
           {dirty && <button type="button" className="button-secondary" onClick={reset}>Descartar alterações</button>}
           <button type="submit" className="button-primary" disabled={!dirty}><Save size={17} aria-hidden="true" /> Salvar alterações</button>
         </div>
-      </form>
-      <form className="user-journey-form user-goals" noValidate onInputCapture={() => setGoalsNotice("")} onSubmit={(event) => {
+      </form>}
+      {section !== "plan" && config.templateId === "enem" && <form className="user-journey-form user-goals" noValidate onInputCapture={() => setGoalsNotice("")} onSubmit={(event) => {
         event.preventDefault();
         if (!event.currentTarget.checkValidity()) {
           setGoalsNotice("Revise os campos destacados: use valores dentro dos limites indicados.");
@@ -230,7 +235,7 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
         const optional = (key: string) => fields.get(key) === "" ? undefined : Number(fields.get(key));
         setGoalsNotice("Salvando metas…");
         setGoalsPending(true);
-        update((current) => ({
+        update((current) => enemConfigFromLegacy({
           ...current,
           targetScore: overallScore === "" ? undefined : Number(overallScore),
           targetUnit: "Pontos ENEM",
@@ -279,8 +284,8 @@ export function UserJourney({ name = "", objective, data, onSave, update, saving
           {competencies.map((item, index) => <div key={item.title}><span>C{index + 1} · {item.title}</span><output><AnimatedValue value={competenceTargets?.[index] ?? "—"} /></output></div>)}
         </div><p className="user-goals-help">A meta é distribuída em pontuações possíveis de 40 pontos por competência.</p></fieldset>
         <div className="user-journey-actions"><p className="user-goals-notice" role="status" aria-live="polite">{goalsNotice}</p><button className="button-primary" type="submit" disabled={saving}><Save size={17} /> {saving && goalsPending ? "Salvando…" : "Salvar metas"}</button></div>
-      </form>
-      <JourneyProjection plan={plan} data={data} today={today} />
+      </form>}
+      {section !== "plan" && <JourneyProjection plan={plan} data={data} today={today} />}
     </div>
   );
 }

@@ -1,12 +1,5 @@
-export type StudyArea =
-  | "Geral"
-  | "Ciências da Natureza"
-  | "Matemática"
-  | "Ciências Humanas"
-  | "Linguagens"
-  | "Inglês"
-  | "Redação"
-  | "Macetes & Estratégia";
+/** Areas belong to the selected learning goal and may be named by its owner. */
+export type StudyArea = string;
 
 export type SubjectStatus = "Pendente" | "Estudando" | "Revisado" | "Dominado";
 
@@ -218,4 +211,8 @@ export type ActiveTab =
   | "essays"
   | "mocks"
   | "reviews"
+  | "projects"
+  | "evaluations"
+  | "flashcards"
+  | "hours"
   | "user";

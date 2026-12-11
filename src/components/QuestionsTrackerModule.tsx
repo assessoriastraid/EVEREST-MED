@@ -5,14 +5,17 @@ import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
 import { Modal, Metric, EmptyState } from "./ui/WorkspaceUI";
 export function QuestionsTrackerModule({
+  label = "Questões",
   topics = [],
   entries,
   onChange,
 }: {
+  label?: string;
   topics?: import("../types").StudyTopic[];
   entries: QuestionEntry[];
   onChange: (entries: QuestionEntry[]) => void;
 }) {
+  const plural = label.toLocaleLowerCase("pt-BR");
   const [form, setForm] = useState<QuestionEntry | null>(null);
   const [showHistory, setHistory] = useState(false);
   const [error, setError] = useState("");
@@ -46,7 +49,7 @@ export function QuestionsTrackerModule({
       form.correct > form.count
     ) {
       setError(
-        "Informe o total de questões e um número de acertos entre zero e esse total.",
+        `Informe o total de ${plural} e um número de acertos entre zero e esse total.`,
       );
       return;
     }
@@ -65,9 +68,9 @@ export function QuestionsTrackerModule({
     <section className="questions-panel surface-panel">
       <div className="panel-heading with-action">
         <div>
-          <h2>Questões resolvidas</h2>
+          <h2>{label} resolvidas</h2>
           <p>
-            Registre as questões do dia para acompanhar seu ritmo e seus
+            Registre as {plural} do dia para acompanhar seu ritmo e seus
             acertos.
           </p>
         </div>
@@ -81,7 +84,7 @@ export function QuestionsTrackerModule({
           </button>
           <button className="button-primary" onClick={() => open()}>
             <Plus size={16} />
-            Registrar questões
+            Registrar {plural}
           </button>
         </div>
       </div>
@@ -91,8 +94,8 @@ export function QuestionsTrackerModule({
           value={entries
             .filter((e) => e.date === dateKey())
             .reduce((n, e) => n + e.count, 0)}
-          detail="questões registradas"
-          visual={<div className="question-week-bars" role="img" aria-label={`Questões nos últimos sete dias: ${dayCounts.join(", ")}`}>
+          detail={`${plural} registradas`}
+          visual={<div className="question-week-bars" role="img" aria-label={`${label} nos últimos sete dias: ${dayCounts.join(", ")}`}>
             {dayCounts.map((count, index) => <span key={recentDays[index]} title={`${displayDate(recentDays[index])}: ${count}`}><i style={{ height: `${Math.max(3, count / dayPeak * 100)}%` }} /><small>{recentDays[index].slice(-2)}</small></span>)}
           </div>}
         />
@@ -100,17 +103,17 @@ export function QuestionsTrackerModule({
           label="Total registrado"
           value={total}
           detail="em todo o histórico"
-          visual={<div className="question-composition"><div role="img" aria-label={`${correct} acertos e ${Math.max(0, total - correct)} outras questões`}><i style={{ width: `${accuracy}%` }} /></div><small>{correct} acertos · {Math.max(0, total - correct)} outras</small></div>}
+          visual={<div className="question-composition"><div role="img" aria-label={`${correct} acertos e ${Math.max(0, total - correct)} outras ${plural}`}><i style={{ width: `${accuracy}%` }} /></div><small>{correct} acertos · {Math.max(0, total - correct)} outras</small></div>}
         />
         <Metric
           label="Aproveitamento"
           value={total ? `${Math.round((correct / total) * 100)}%` : "—"}
           detail={
             total
-              ? `${correct} acertos em ${total} questões`
-              : "Adicione questões para acompanhar"
+              ? `${correct} acertos em ${total} ${plural}`
+              : `Adicione ${plural} para acompanhar`
           }
-          visual={<div className="question-accuracy-track"><div role="img" aria-label={`${accuracy}% de aproveitamento`}><i style={{ width: `${accuracy}%` }} /></div><small>{total ? "Acertos / questões registradas" : "Aguardando registros"}</small></div>}
+          visual={<div className="question-accuracy-track"><div role="img" aria-label={`${accuracy}% de aproveitamento`}><i style={{ width: `${accuracy}%` }} /></div><small>{total ? `Acertos / ${plural} registradas` : "Aguardando registros"}</small></div>}
         />
       </div>
       {showHistory && (
@@ -122,7 +125,7 @@ export function QuestionsTrackerModule({
                 <div className="history-row" key={entry.id}>
                   <div>
                     <strong>{displayDate(entry.date)}</strong>
-                    <p>{entry.notes || "Registro de questões"}</p>
+                    <p>{entry.notes || `Registro de ${plural}`}</p>
                   </div>
                   <span>
                     {entry.correct ?? 0}/{entry.count} acertos
@@ -130,7 +133,7 @@ export function QuestionsTrackerModule({
                   <div className="button-row">
                     <button
                       className="icon-button"
-                      aria-label={`Editar questões de ${displayDate(entry.date)}`}
+                      aria-label={`Editar ${plural} de ${displayDate(entry.date)}`}
                       disabled={entry.method}
                       onClick={() => open(entry)}
                     >
@@ -139,9 +142,9 @@ export function QuestionsTrackerModule({
                     <button
                       className="icon-button danger"
                       disabled={entry.method}
-                      aria-label={`Excluir questões de ${displayDate(entry.date)}`}
+                      aria-label={`Excluir ${plural} de ${displayDate(entry.date)}`}
                       onClick={() => {
-                        if (confirm("Excluir este registro de questões?"))
+                        if (confirm(`Excluir este registro de ${plural}?`))
                           onChange(entries.filter((e) => e.id !== entry.id));
                       }}
                     >
@@ -151,7 +154,7 @@ export function QuestionsTrackerModule({
                 </div>
               ))
           ) : (
-            <EmptyState title="Você ainda não registrou questões">
+            <EmptyState title={`Você ainda não registrou ${plural}`}>
               Adicione seu primeiro registro para acompanhar os resultados.
             </EmptyState>
           )}
@@ -161,8 +164,8 @@ export function QuestionsTrackerModule({
         <Modal
           title={
             entries.some((e) => e.id === form.id)
-              ? "Editar registro de questões"
-              : "Registrar questões"
+              ? `Editar registro de ${plural}`
+              : `Registrar ${plural}`
           }
           onClose={() => setForm(null)}
         >
@@ -179,7 +182,7 @@ export function QuestionsTrackerModule({
             </label>
             <div className="form-grid">
               <label>
-                Questões resolvidas
+                {label} resolvidas
                 <input
                   type="number"
                   min="1"

@@ -42,6 +42,8 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       if (!isEverestAccount(req.body))
         return reply(res, 400, { error: "Dados de estudo inválidos." });
       const match = req.headers["if-match"];
+      if (match == null)
+        return reply(res, 428, { error: "Leia a versão atual antes de salvar." });
       const version = typeof match === "string"
         ? /^(?:W\/)?"([^"]+)"$/.exec(match.trim())?.[1]
         : undefined;
@@ -56,7 +58,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         method: updating ? "PATCH" : "POST",
         headers: {
           ...headers,
-          Prefer: version == null ? "resolution=merge-duplicates,return=representation" : "return=representation",
+          Prefer: "return=representation",
         },
         body: JSON.stringify(updating ? { data: req.body, updated_at: updatedAt } : {
           user_id: user.id,

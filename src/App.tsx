@@ -6,6 +6,11 @@ import { ApplicationShell } from "./components/ApplicationShell";
 import { useStudyData } from "./hooks/useStudyData";
 import type { StudyData } from "./hooks/useStudyData";
 import { JourneyPortal } from "./components/JourneyPortal";
+import { LearningGoalWizard } from "./components/LearningGoalWizard";
+import { LearningManagement } from "./components/LearningManagement";
+import { ConfiguredMetrics, UniversalDashboard, UniversalRecords } from "./components/UniversalLearningViews";
+import { HoursLog } from "./components/HoursLog";
+import { legacyGoalConfig, moduleEnabled, moduleLabel, templateCatalog, type LearningGoalConfig, type ModuleId } from "./utils/learningGoals";
 import { JourneyWelcome } from "./components/JourneyWelcome";
 import { useJourneyAccess } from "./components/JourneyAccess";
 import { Protocol } from "./components/Protocol";
@@ -97,9 +102,11 @@ function AppContent({
     setDraft,
     selectEverest,
     createEverest,
+    createLearningGoal,
+    updateLearningGoal,
+    saveCustomTemplate,
     createTestEverest,
     completeEverestSetup,
-    editEverestSetup,
     saveJourneyProfile,
     deleteEverest,
     update,
@@ -115,6 +122,8 @@ function AppContent({
   const [choosing, setChoosing] = useState(true);
   const [showWelcome, setShowWelcome] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [portalWizard, setPortalWizard] = useState(false);
+  const [openUser, setOpenUser] = useState(false);
   const active = account?.everests.find(({ id }) => id === account.activeId);
   const ready = !!account || !!loadError;
   useEffect(() => {
@@ -164,7 +173,17 @@ function AppContent({
     return (
       <main className="everest-portal">
         {notice}
-        <JourneyPortal
+        {(portalWizard || !account.everests.length) ? <LearningGoalWizard
+          templates={[...templateCatalog, ...(account.customTemplates ?? [])]}
+          profileName={account.profileName}
+          onCancel={() => setPortalWizard(false)}
+          onCreate={(config, plan, pillars, topics) => {
+            createLearningGoal(config, plan, pillars, topics);
+            setPortalWizard(false);
+            setShowWelcome(true);
+            setChoosing(false);
+          }}
+        /> : <JourneyPortal
           name={account.profileName}
           draft={account.draft}
           setupExisting={!!account.draftEverestId}
@@ -173,6 +192,7 @@ function AppContent({
           onSelect={(id) => {
             selectEverest(id);
             setShowWelcome(true);
+            setOpenUser(false);
             setChoosing(false);
           }}
           onCreate={(...args) => {
@@ -187,7 +207,8 @@ function AppContent({
             setShowWelcome(true);
             setChoosing(false);
           }}
-          onEdit={(id) => editEverestSetup(id)}
+          onNewGoal={() => setPortalWizard(true)}
+          onEdit={(id) => { selectEverest(id); setShowWelcome(false); setOpenUser(true); setChoosing(false); }}
           onDelete={(id) => {
             const journey = account.everests.find((item) => item.id === id);
             if (!journey) return;
@@ -201,7 +222,7 @@ function AppContent({
           }}
           onBackup={() => setBackupOpen(true)}
           onSignOut={() => void supabase?.auth.signOut()}
-        />
+        />}
         {backupOpen && active && (
           <Modal
             title={`Backup · ${active.objective}`}
@@ -224,6 +245,7 @@ function AppContent({
   return (
     <StudyWorkspace
       key={active.id}
+      initialTab={openUser ? "user" : "dashboard"}
       userId={userId}
       journeyId={active.id}
       saving={isSaving}
@@ -231,7 +253,14 @@ function AppContent({
       name={account.profileName}
       objective={active.objective}
       data={active.data}
+      config={active.data.learningGoal ?? legacyGoalConfig(active.id, active.objective, active.data)}
+      objectives={account.everests}
+      customTemplates={account.customTemplates ?? []}
       update={(change) => update(active.id, change)}
+      onSaveConfig={(config, pillars, topics) => updateLearningGoal(active.id, config, pillars, topics)}
+      onCreateGoal={(config, plan, pillars, topics) => { createLearningGoal(config, plan, pillars, topics); setShowWelcome(true); }}
+      onSelectGoal={selectEverest}
+      onSaveTemplate={saveCustomTemplate}
       updatePac={(action) => updatePac(active.id, action)}
       onSaveProfile={(name, objective, plan) => saveJourneyProfile(active.id, name, objective, plan)}
       replace={(raw) => replace(active.id, raw)}
@@ -243,6 +272,7 @@ function AppContent({
 }
 
 function StudyWorkspace({
+  initialTab,
   userId,
   journeyId,
   saving,
@@ -250,7 +280,14 @@ function StudyWorkspace({
   name,
   objective,
   data,
+  config,
+  objectives,
+  customTemplates,
   update,
+  onSaveConfig,
+  onCreateGoal,
+  onSelectGoal,
+  onSaveTemplate,
   updatePac,
   onSaveProfile,
   replace,
@@ -258,6 +295,7 @@ function StudyWorkspace({
   onSignOut,
   notice,
 }: {
+  initialTab: ActiveTab;
   userId: string;
   journeyId: string;
   saving: boolean;
@@ -265,7 +303,14 @@ function StudyWorkspace({
   name?: string;
   objective: string;
   data: StudyData;
+  config: LearningGoalConfig;
+  objectives: { id: string; objective: string; data: StudyData }[];
+  customTemplates: import("./utils/learningGoals").LearningTemplate[];
   update: (change: (current: StudyData) => StudyData) => void;
+  onSaveConfig: (config: LearningGoalConfig, pillars: import("./data/subjectPillarsData").SubjectInfo[], topics: StudyTopic[]) => void;
+  onCreateGoal: (config: LearningGoalConfig, plan: Plan, pillars: import("./data/subjectPillarsData").SubjectInfo[], topics: StudyTopic[]) => void;
+  onSelectGoal: (id: string) => void;
+  onSaveTemplate: (template: import("./utils/learningGoals").LearningTemplate) => void;
   updatePac: (action: PacAction) => void;
   onSaveProfile: (name: string, objective: string, plan?: Plan) => void;
   replace: (raw: Record<string, unknown>) => void;
@@ -277,6 +322,7 @@ function StudyWorkspace({
     workspaceHistory,
     initialWorkspaceHistory,
   );
+  useEffect(() => { if (initialTab !== "dashboard") navigate({ type: "open", tab: initialTab }); }, [initialTab]);
   const [calendarPlanningOpen, setCalendarPlanningOpen] = useState(false);
   const { tab: activeTab, topicId, panel } = history[history.length - 1];
   const togglePillarsPanel = (next: PillarsPanel) => {
@@ -284,8 +330,13 @@ function StudyWorkspace({
     else navigate({ type: "open-pillar-panel", panel: next });
   };
   const setTab = (tab: ActiveTab) => {
+    if (tab !== "user" && !moduleEnabled(config, tab as ModuleId)) return;
     navigate({ type: "open", tab, topicId: tab === "method" ? null : undefined });
   };
+  useEffect(() => {
+    if (activeTab !== "user" && !moduleEnabled(config, activeTab as ModuleId))
+      navigate({ type: "open", tab: "user" });
+  }, [activeTab, config]);
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [activeTab, topicId]);
@@ -348,14 +399,15 @@ function StudyWorkspace({
     calendarDaysRequired: settings.calendarDaysRequired ?? false,
     reviewIntervals: settings.reviewIntervals ?? [7, 30],
     portraits: settings.portraits,
-    essayModuleEnabled: access.essays,
+    essayModuleEnabled: access.essays && moduleEnabled(config, "essays"),
   };
   const calendarDaysLeft = data.plan?.end
     ? Math.max(0, ordinal(data.plan.end) - ordinal(dateKey()))
     : null;
   return (
     <ApplicationShell
-      essaysEnabled={access.essays}
+      config={config}
+      essaysEnabled={access.essays && moduleEnabled(config, "essays")}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}
@@ -374,14 +426,14 @@ function StudyWorkspace({
           <header className="workspace-page-title">
             <span>EVERESTY · {objective}</span>
             <div className="workspace-page-title-row">
-              <h1>{moduleTitles[activeTab].title}</h1>
+              <h1>{moduleLabel(config, activeTab as ModuleId)}</h1>
               {activeTab === "calendar" && (
                 <div className="workspace-calendar-actions">
                   <div className="workspace-calendar-deadline">
                     {calendarDaysLeft === null ? (
-                      <span>Defina a data da prova</span>
+                      <span>Defina {config.mode === "prova" ? "a data da prova" : "o prazo da jornada"}</span>
                     ) : (
-                      <><span>CONTAGEM REGRESSIVA</span><strong>{calendarDaysLeft} <small>dias</small></strong><small>até a prova · {data.plan?.end ? new Date(`${data.plan.end}T12:00:00`).toLocaleDateString("pt-BR") : ""}</small></>
+                      <><span>CONTAGEM REGRESSIVA</span><strong>{calendarDaysLeft} <small>dias</small></strong><small>{config.mode === "prova" ? "até a prova" : "até a meta"} · {data.plan?.end ? new Date(`${data.plan.end}T12:00:00`).toLocaleDateString("pt-BR") : ""}</small></>
                     )}
                   </div>
                   <button
@@ -399,14 +451,16 @@ function StudyWorkspace({
         )}
         <Suspense fallback={null}>
           <div className="page-content" key={activeTab}>
-            {activeTab === "dashboard" && (
+            {activeTab === "dashboard" && (config.templateId === "enem" ? (<>
               <Overview
                 data={data}
                 update={update}
                 objective={objective}
                 name={name}
+                config={config}
               />
-            )}
+              <ConfiguredMetrics data={data} config={config} />
+            </>) : <UniversalDashboard data={data} config={config} objective={objective} />)}
             {activeTab === "calendar" && (
               <>
                 <CalendarPlanner
@@ -418,9 +472,9 @@ function StudyWorkspace({
               </>
             )}
             {activeTab === "essays" && (
-              access.essays ? (
+              access.essays ? (config.templateId === "enem" ? (
                 <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} objective={objective} saving={saving} saveFailed={saveFailed} />
-              ) : (
+              ) : <UniversalRecords data={data} config={config} update={update} kind="essays" />) : (
                 <section className="v1-panel">
                   {access.checking ? (
                     <p role="status">Carregando Redações…</p>
@@ -432,9 +486,10 @@ function StudyWorkspace({
                 </section>
               )
             )}
-            {activeTab === "mocks" && (
-              <Assessments data={data} update={update} />
-            )}
+            {activeTab === "mocks" && (config.templateId === "enem" ? <Assessments data={data} update={update} /> : <UniversalRecords data={data} config={config} update={update} kind="mocks" />)}
+            {activeTab === "evaluations" && <UniversalRecords data={data} config={config} update={update} kind="evaluations" />}
+            {activeTab === "projects" && <UniversalRecords data={data} config={config} update={update} kind="projects" />}
+            {activeTab === "hours" && <HoursLog data={data} update={update} />}
             {activeTab === "reviews" && <Reviews data={data} update={update} />}
             {activeTab === "questions" && (
               <>
@@ -443,6 +498,7 @@ function StudyWorkspace({
                 </span>
                 <h1>Prática e desempenho</h1>
                 <QuestionsTrackerModule
+                  label={moduleLabel(config, "questions")}
                   topics={data.topics}
                   entries={questionEntries(data)}
                   onChange={(rows) =>
@@ -456,7 +512,9 @@ function StudyWorkspace({
             )}
             {activeTab === "user" && (
               <>
-                <UserJourney name={name} objective={objective} data={data} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
+                <UserJourney section="plan" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
+                <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} />
+                <UserJourney section="metrics" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
               </>
             )}
             {activeTab === "pillars" && (
@@ -513,11 +571,14 @@ function StudyWorkspace({
             {activeTab === "method" && (
               <Protocol key={topicId} data={data} objective={objective} selected={topicId} dispatch={updatePac} />
             )}
-            {activeTab === "analytics" && (
-              <AnalyticsView data={data} objective={objective} />
+            {activeTab === "analytics" && (config.templateId === "enem" ?
+              <AnalyticsView data={data} objective={objective} config={config} /> :
+              <UniversalDashboard data={data} config={config} objective={objective} />
             )}
-            {activeTab === "errors" && (
+            {(activeTab === "errors" || activeTab === "flashcards") && (
               <ErrorBankView
+                initialFlashOnly={activeTab === "flashcards"}
+                areaOptions={config.areas.map((area) => area.label)}
                 errors={data.errorBank}
                 topics={data.topics}
                 onAddError={(entry) =>

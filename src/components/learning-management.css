@@ -1,0 +1,35 @@
+.learning-management{padding:clamp(20px,3vw,38px);margin-top:28px;border:1px solid #ffffff20;border-radius:24px;background:linear-gradient(140deg,#19191f,#100f14 65%,#2a0b13);color:#f7f3f4}
+.learning-management-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:20px}
+.learning-management-head h2{font-size:clamp(26px,3vw,38px);margin:10px 0}
+.learning-management p{color:#bfb7bd}
+.learning-management>details{border-top:1px solid #ffffff20;padding:14px 0}
+.learning-management>details>summary,.learning-management-list details>summary{font-size:17px;font-weight:750;cursor:pointer;padding:10px 4px}
+.learning-management-body{padding:20px 4px;display:grid;gap:20px}
+.learning-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.learning-management label{display:grid;gap:7px;color:#e0d9dd;font-size:14px}
+.learning-management input,.learning-management select,.learning-management textarea{box-sizing:border-box;min-width:0;width:100%;border:1px solid #ffffff26;border-radius:10px;background:#0d0d12;color:#fff;padding:11px 12px;font:inherit}
+.learning-management input[type=checkbox]{width:19px;height:19px;accent-color:#f01831}
+.learning-management input[type=color]{height:45px;padding:4px}
+.learning-management input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+.learning-management .button-secondary,.learning-management .button-primary{justify-content:center}
+.learning-management-list{display:grid;gap:10px}
+.learning-management-row,.learning-management-module,.learning-management-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,170px) auto;align-items:end;gap:12px;padding:12px;border:1px solid #ffffff1e;background:#ffffff06;border-radius:12px}
+.learning-management-module{grid-template-columns:minmax(130px,1fr) minmax(140px,1fr) auto}
+.learning-management-module-extra{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);align-items:end;gap:12px}
+.learning-management-module-extra small{color:#bfb7bd}
+.learning-management-metric{grid-template-columns:minmax(120px,1fr) minmax(100px,1fr) minmax(100px,1fr) auto}
+.learning-management-switch{display:flex!important;align-items:center;gap:12px}
+.learning-management-order{display:flex;gap:5px}
+.learning-management-order button{border:1px solid #ffffff32;background:#ffffff0b;color:white;border-radius:8px;padding:8px 12px;cursor:pointer}
+.learning-goal-list{display:flex;gap:10px;overflow-x:auto}
+.learning-goal-list button{background:#ffffff09;color:#fff;border:1px solid #ffffff26;border-radius:12px;padding:13px;text-align:left;min-width:150px;cursor:pointer}
+.learning-goal-list button.selected{border-color:#ef1730;background:#e51c3020}
+.learning-goal-list small{display:block;color:#bfb7bd;margin-top:5px}
+.learning-management-footer{display:flex;justify-content:flex-end;gap:12px;padding-top:20px;border-top:1px solid #ffffff22}
+.learning-management-message{color:#f5adba!important}
+.learning-management-note{font-size:13px}
+.learning-management-knowledge h3{margin:8px 0 0;font-size:17px}
+.learning-management-topic,.learning-metric-editor{display:grid;gap:15px;padding:17px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff06}
+.learning-management .learning-management-list details{border:1px solid #ffffff22;border-radius:12px;padding:10px}
+.learning-management .learning-management-list details>details{margin:8px 0}
+@media(max-width:760px){.learning-management-head{display:grid}.learning-management-grid,.learning-management-row,.learning-management-module,.learning-management-metric,.learning-management-module-extra{grid-template-columns:1fr}.learning-management .button-row{flex-wrap:wrap}.learning-management-footer{flex-wrap:wrap}}
