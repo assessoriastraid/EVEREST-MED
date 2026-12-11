@@ -31,6 +31,7 @@ import {
 } from "../utils/journey";
 import { dateKey, displayDate } from "../utils/dates";
 import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
+import { resolvedMetrics } from "../utils/learningMetricValues";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const moodOptions = [
@@ -42,11 +43,23 @@ const moodOptions = [
 ] as const;
 export function Metrics({ data, config }: { data: StudyData; config?: LearningGoalConfig }) {
   const m = indicators(data);
+  const scoreMetric = config?.templateId !== "enem" && config ? resolvedMetrics(config, data).find(({ metric, value, targetComparable }) =>
+    metric.kind === "quantitative" && metric.source.kind === "module" &&
+    metric.source.field.startsWith("score") && typeof value === "number" &&
+    targetComparable && metric.target !== undefined && metric.target > 0) : undefined;
+  const idv = config && config.templateId !== "enem"
+    ? scoreMetric && typeof scoreMetric.value === "number" && scoreMetric.metric.kind === "quantitative"
+      ? 100 * scoreMetric.value / scoreMetric.metric.target!
+      : null
+    : m.idv;
+  const idvTarget = config && config.templateId !== "enem"
+    ? scoreMetric?.metric.kind === "quantitative" ? scoreMetric.metric.target : undefined
+    : data.targetScore;
   const rows = [
     {
       sig: "IDV",
       name: "Índice de Desempenho Validado",
-      value: m.idv,
+      value: idv,
       unit: "%",
       text: "Último resultado de avaliação na unidade da meta ÷ meta × 100.",
       featured: true,
@@ -61,7 +74,7 @@ export function Metrics({ data, config }: { data: StudyData; config?: LearningGo
     {
       sig: "IVT",
       name: "Viabilidade temporal do plano",
-      value: m.ivt,
+      value: config && !data.plan?.end ? null : m.ivt,
       unit: "%",
       text: "100 × horas futuras disponíveis ÷ carga estimada.",
     },
@@ -74,7 +87,7 @@ export function Metrics({ data, config }: { data: StudyData; config?: LearningGo
     },
     {
       sig: "IPC",
-      name: "Índice de Preparação Competitiva",
+      name: config?.mode === "habilidade" ? "Índice de Prontidão para Domínio" : "Índice de Preparação Competitiva",
       value: m.ipc,
       unit: "/200",
       text: "200 × peso dos conteúdos com última validação aprovada ÷ peso do currículo.",
@@ -102,11 +115,11 @@ export function Metrics({ data, config }: { data: StudyData; config?: LearningGo
               <small>{value != null ? unit : ""}</small>
             </strong>
             <ChartReveal className="metric-chart-reveal" mountOnEnter={false}>{() =>
-              <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={m.time ? m.time.minutes / 60 : null} />
+              <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={data.plan?.end && m.time ? m.time.minutes / 60 : null} targetScore={idvTarget} targetUnit={scoreMetric?.metric.kind === "quantitative" ? scoreMetric.metric.unit : data.targetUnit} mode={config?.mode} />
             }</ChartReveal>
           </summary>
           <p>{text}</p>
-          {sig === "IDV" && m.idvSource && <p>Fonte · {m.idvSource}</p>}
+          {sig === "IDV" && (scoreMetric?.metric.label || config?.templateId === "enem" && m.idvSource) && <p>Fonte · {scoreMetric?.metric.label ?? m.idvSource}</p>}
           {sig === "MA" && data.essayModuleEnabled && m.essay.weeklyLeft != null && <p>Redações restantes na meta semanal · {m.essay.weeklyLeft}</p>}
           {value == null && <p>Aguardando registros.</p>}
         </details>
@@ -135,7 +148,7 @@ export function Overview({
   const [editingFrequency, setEditingFrequency] = useState(false);
   const [frequencyMonth, setFrequencyMonth] = useState(today.slice(0, 7));
   const moodConfirmed = data.moods?.[today] === mood;
-  const daysLeft = data.plan
+  const daysLeft = data.plan?.end
     ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
     : null;
   const levelProgress = a.level === 11
@@ -151,7 +164,7 @@ export function Overview({
         <div className="v1-hero-copy">
           <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
           <h1>Um passo<br /><em>mais alto.</em></h1>
-          <p>{name ? `Olá, ${name}. Continue sua preparação.` : "Sua jornada continua."}</p>
+          <p>{name ? `Olá, ${name}. ${config?.mode === "habilidade" ? "Continue desenvolvendo sua habilidade." : "Continue sua preparação."}` : "Sua jornada continua."}</p>
         </div>
         <div className="frequency-hero-visual">
           <FrequencyFlameIcon level={a.level} />
@@ -181,10 +194,10 @@ export function Overview({
         </div>
         <div className="journey-deadline">
           <CalendarDays aria-hidden="true" />
-          <span>Faltam</span>
+          <span>{daysLeft === null ? "Prazo" : "Faltam"}</span>
           <strong><AnimatedValue value={daysLeft ?? "—"} /></strong>
-          <p>dias para o final da sua jornada</p>
-          <small>{data.plan ? displayDate(data.plan.end) : "Defina o prazo no calendário"}</small>
+          <p>{daysLeft === null ? "para sua jornada" : config?.mode === "prova" ? "dias até a prova" : "dias para sua meta"}</p>
+          <small>{data.plan?.end ? displayDate(data.plan.end) : "Defina um prazo em Usuário"}</small>
         </div>
       </header>
       <section className="v1-panel frequency-command" style={visualStyle}>
@@ -254,7 +267,9 @@ export function Overview({
         </fieldset>
         <p className="frequency-rule">Perdeu um dia obrigatório? A sequência reinicia no nível 1. No nível 11, mantenha a constância para permanecer lendário.</p>
       </section>
-      {(!config || moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")) && <GoalRadar data={data} />}
+      {(!config || config.templateId === "enem"
+        ? !config || moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")
+        : moduleEnabled(config, "method")) && <GoalRadar data={data} config={config} />}
       <Metrics data={data} config={config} />
       {editingFrequency && <Modal title="Editar frequência" onClose={() => setEditingFrequency(false)} className="frequency-editor-modal">
         <p>Toque em um dia para alternar entre ativo e inativo. Os dias futuros ficam disponíveis quando chegarem.</p>

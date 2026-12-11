@@ -451,7 +451,7 @@ function StudyWorkspace({
         )}
         <Suspense fallback={null}>
           <div className="page-content" key={activeTab}>
-            {activeTab === "dashboard" && (config.templateId === "enem" ? (<>
+            {activeTab === "dashboard" && (<>
               <Overview
                 data={data}
                 update={update}
@@ -460,7 +460,8 @@ function StudyWorkspace({
                 config={config}
               />
               <ConfiguredMetrics data={data} config={config} />
-            </>) : <UniversalDashboard data={data} config={config} objective={objective} />)}
+              {config.templateId !== "enem" && <UniversalDashboard data={data} config={config} objective={objective} embedded />}
+            </>)}
             {activeTab === "calendar" && (
               <>
                 <CalendarPlanner
