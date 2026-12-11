@@ -25,7 +25,8 @@
 .learning-goal-list button{background:#ffffff09;color:#fff;border:1px solid #ffffff26;border-radius:12px;padding:13px;text-align:left;min-width:150px;cursor:pointer}
 .learning-goal-list button.selected{border-color:#ef1730;background:#e51c3020}
 .learning-goal-list small{display:block;color:#bfb7bd;margin-top:5px}
-.learning-management-footer{display:flex;justify-content:flex-end;gap:12px;padding-top:20px;border-top:1px solid #ffffff22}
+.learning-management-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:20px;border-top:1px solid #ffffff22}
+.learning-management-footer .learning-management-message{flex:1;margin:0}
 .learning-management-message{color:#f5adba!important}
 .learning-management-note{font-size:13px}
 .learning-management-knowledge h3{margin:8px 0 0;font-size:17px}

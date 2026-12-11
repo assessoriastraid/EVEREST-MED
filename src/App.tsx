@@ -250,6 +250,8 @@ function AppContent({
       journeyId={active.id}
       saving={isSaving}
       saveFailed={!!saveError}
+      saveError={saveError}
+      onRetrySave={() => void save()}
       name={account.profileName}
       objective={active.objective}
       data={active.data}
@@ -277,6 +279,8 @@ function StudyWorkspace({
   journeyId,
   saving,
   saveFailed,
+  saveError,
+  onRetrySave,
   name,
   objective,
   data,
@@ -300,6 +304,8 @@ function StudyWorkspace({
   journeyId: string;
   saving: boolean;
   saveFailed: boolean;
+  saveError: string;
+  onRetrySave: () => void;
   name?: string;
   objective: string;
   data: StudyData;
@@ -514,7 +520,7 @@ function StudyWorkspace({
             {activeTab === "user" && (
               <>
                 <UserJourney section="plan" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
-                <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} />
+                <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} saving={saving} saveError={saveError} onRetrySave={onRetrySave} />
                 <UserJourney section="metrics" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
               </>
             )}
