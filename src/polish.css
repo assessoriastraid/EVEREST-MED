@@ -320,3 +320,105 @@
   @keyframes review-column-reveal { from { transform: scaleY(0); opacity: .4; } to { transform: scaleY(1); opacity: 1; } }
   @keyframes chart-track-reveal { from { transform: scaleX(0); opacity: .4; } to { transform: scaleX(1); opacity: 1; } }
 }
+
+/* One compact control bar for navigation, journey selection and account access. */
+.study-shell .workspace-actions {
+  flex: 0 1 440px;
+  width: min(100%, 440px);
+  min-width: 0;
+  height: 52px;
+  padding: 4px;
+  gap: 0;
+  border: 1px solid rgba(255,255,255,.18);
+  border-radius: 17px;
+  background: linear-gradient(180deg, rgba(43,39,43,.92), rgba(19,18,21,.96));
+  box-shadow: inset 0 1px rgba(255,255,255,.09), 0 12px 32px rgba(0,0,0,.2);
+}
+.study-shell .workspace-actions :is(.workspace-back, .everest-switch, .workspace-signout) {
+  height: 42px;
+  min-height: 42px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  box-shadow: none;
+  transition: background .18s ease, color .18s ease;
+}
+.study-shell .workspace-actions .workspace-back {
+  width: 42px;
+  flex: 0 0 42px;
+  border-radius: 11px 0 0 11px;
+  color: #e6dfe3;
+}
+.study-shell .workspace-actions .workspace-back:disabled { color: #817b82; opacity: .55; }
+.study-shell .workspace-actions .workspace-back:hover:not(:disabled),
+.study-shell .workspace-actions .workspace-signout:hover,
+.study-shell .workspace-actions .everest-switch:hover {
+  background: rgba(255,255,255,.085);
+  color: #fff;
+}
+.study-shell .workspace-actions .everest-switch {
+  flex: 1 1 auto;
+  width: 0;
+  max-width: none;
+  min-width: 0;
+  margin: 0;
+  padding: 0 12px;
+  gap: 10px;
+  border-left: 1px solid rgba(255,255,255,.12);
+  border-right: 1px solid rgba(255,255,255,.12);
+  border-radius: 0;
+  text-align: left;
+}
+.study-shell .everest-switch-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 30px;
+  border: 1px solid rgba(237,28,46,.32);
+  border-radius: 9px;
+  background: rgba(237,28,46,.12);
+  color: #f15a67;
+}
+.study-shell .workspace-actions .everest-switch-copy { flex: 1; gap: 2px; }
+.study-shell .workspace-actions .everest-switch-copy > small {
+  color: #a9a2a9;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: .025em;
+}
+.study-shell .workspace-actions .everest-switch-copy > span {
+  color: #f8f5f6;
+  font-size: 13px;
+  font-weight: 760;
+  letter-spacing: -.015em;
+}
+.study-shell .workspace-actions .everest-switch > svg:last-child { color: #a9a0a8; }
+.study-shell .workspace-actions .workspace-signout {
+  flex: 0 0 auto;
+  min-width: 81px;
+  margin: 0;
+  padding: 0 12px;
+  justify-content: center;
+  color: #bdb5bc;
+  font-size: 12px;
+  font-weight: 620;
+}
+.study-shell .workspace-actions .workspace-signout:hover svg { color: #ed1c2e; }
+.study-shell .workspace-actions :is(.workspace-back, .everest-switch, .workspace-signout):focus-visible {
+  outline: 2px solid #ed1c2e;
+  outline-offset: -2px;
+}
+@media (max-width: 760px) {
+  .study-shell .workspace-actions { flex-basis: 310px; height: 50px; }
+  .study-shell .workspace-actions .everest-switch { min-height: 40px; height: 40px; padding: 0 9px; gap: 7px; }
+  .study-shell .workspace-actions .workspace-back,
+  .study-shell .workspace-actions .workspace-signout { min-height: 40px; height: 40px; }
+  .study-shell .workspace-actions .workspace-signout { min-width: 40px; width: 40px; padding: 0; }
+  .study-shell .workspace-actions .workspace-back { width: 40px; flex-basis: 40px; }
+}
+@media (max-width: 390px) {
+  .study-shell .workspace-header { gap: 8px; padding-inline: 12px; }
+  .study-shell .workspace-actions .everest-switch-icon { flex-basis: 27px; width: 27px; height: 27px; }
+  .study-shell .workspace-actions .everest-switch-copy > span { font-size: 12px; }
+}

@@ -133,7 +133,7 @@ export function ApplicationShell({
           >
             <Brand />
           </button>
-          <div className="workspace-actions">
+          <div className="workspace-actions" role="group" aria-label="Controles da jornada">
             <button
               type="button"
               className="workspace-back"
@@ -150,7 +150,7 @@ export function ApplicationShell({
               onClick={onChooseEverest}
               aria-label={`Minhas jornadas. Objetivo atual: ${objective}`}
             >
-              <Layers3 size={17} strokeWidth={1.7} aria-hidden="true" />
+              <span className="everest-switch-icon"><Layers3 size={17} strokeWidth={1.8} aria-hidden="true" /></span>
               <span className="everest-switch-copy">
                 <small>Minhas jornadas</small>
                 <span>{objective}</span>
@@ -162,6 +162,7 @@ export function ApplicationShell({
               className="workspace-signout"
               onClick={onSignOut}
               aria-label="Sair da conta"
+              title="Sair da conta"
             >
               <LogOut size={16} aria-hidden="true" />
               <span>Sair</span>
