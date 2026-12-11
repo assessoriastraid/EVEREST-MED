@@ -415,7 +415,9 @@ export function useStudyData() {
         etag.current = normalizeEtag(response.headers.get("ETag"));
         latest.current = loaded;
         setAccount(loaded);
-        if (restored) void persist(loaded);
+        // Viewing an older account must not write a migration to the live backend.
+        // Pending PAC actions and journey deletions were already requested by the user.
+        if (restored && (recoveredPac || pendingJourneyDeletions.size > 0)) void persist(loaded);
       })
       .catch((error) => {
         if (controller.signal.aborted || error.name === "AbortError") return;

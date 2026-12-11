@@ -20,7 +20,7 @@
 
 ## Migração e reversão
 
-O estado continua no JSON da tabela `study_states`; não há SQL nem exclusão de tabela ou registro. A leitura de uma jornada antiga acrescenta `learningGoal` e preserva seu `id` e histórico. A primeira gravação usa o ETag da leitura. Modelos pessoais são armazenados no nível da conta; evidências novas, dentro da jornada. Consulte [universal-learning-migration.md](universal-learning-migration.md) para detalhes, backup e reversão. Nenhuma migração foi executada em produção nesta implementação.
+O estado continua no JSON da tabela `study_states`; não há SQL nem exclusão de tabela ou registro. A leitura de uma jornada antiga acrescenta `learningGoal` em memória e preserva seu `id` e histórico; uma abertura isolada não salva a migração. A primeira gravação explícita usa o ETag da leitura. Modelos pessoais são armazenados no nível da conta; evidências novas, dentro da jornada. Consulte [universal-learning-migration.md](universal-learning-migration.md) para detalhes, backup e reversão. Nenhuma migração foi executada em produção nesta implementação.
 
 ## Validação
 
@@ -31,6 +31,7 @@ O estado continua no JSON da tabela `study_states`; não há SQL nem exclusão d
 ## Limites e verificações de implantação
 
 - Os testes locais usam API simulada. A política RLS, o fluxo de autenticação e a gravação com dados reais precisam de verificação em um ambiente de implantação antes da liberação.
+- O preview automático da Vercel usa o mesmo projeto Supabase do aplicativo principal; utilize somente uma conta descartável para verificar ações de gravação.
 - A permissão existente de Redações continua separada da configuração visual do módulo. Habilitá-lo em uma jornada não concede acesso ao recurso.
 - O aviso de chunk JavaScript acima de 500 kB permanece na compilação. O carregamento funciona, mas a divisão do pacote pode ser otimizada depois.
 - Os demais modelos são estruturas editáveis; nenhum conteúdo programático oficial foi presumido.
