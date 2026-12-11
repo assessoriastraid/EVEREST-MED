@@ -5,11 +5,14 @@ import { AnimatedValue } from "./ui/AnimatedValue";
 
 type Kind = "MA" | "IVT" | "RDA" | "IPC" | "IDV";
 
-export function MetricVisual({ kind, value, data, availableHours }: {
+export function MetricVisual({ kind, value, data, availableHours, targetScore, targetUnit, mode }: {
   kind: Kind;
   value: number | null;
   data: StudyData;
   availableHours: number | null;
+  targetScore?: number;
+  targetUnit?: string;
+  mode?: "prova" | "habilidade";
 }) {
   if (kind === "MA") {
     const max = Math.max(1, value ?? 0, availableHours ?? 0);
@@ -28,8 +31,8 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     return <div className="metric-chart metric-target" role="img"
       aria-label={value === null ? "Sem avaliação registrada para comparar à meta" : Math.round(value) + " por cento da meta de desempenho"}>
       <div className="metric-target-track"><i style={{ width: percent + "%" }} /><span /></div>
-      <div className="metric-scale"><small>0%</small><small>{data.targetScore ? "Meta · 100%" : "Defina uma meta"}</small></div>
-      {data.targetScore != null && <small className="metric-goal-note">Meta definida · {data.targetScore.toLocaleString("pt-BR")} pontos</small>}
+      <div className="metric-scale"><small>0%</small><small>{targetScore ? "Meta · 100%" : "Defina uma meta"}</small></div>
+      {targetScore != null && <small className="metric-goal-note">Meta definida · {targetScore.toLocaleString("pt-BR")} {targetUnit ?? "pontos"}</small>}
     </div>;
   }
   if (kind === "IVT") {
@@ -68,7 +71,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
     return topics.filter((topic) => evidence.get(topic.id)).length / topics.length;
   });
   return <div className="metric-chart metric-area-progress" aria-label="Validação por área">
-    <p>{value === null ? "Adicione conteúdos para acompanhar a preparação." : value === 0 ? "Primeira validação ainda não registrada" : "Progresso dos conteúdos validados"}</p>
+    <p>{value === null ? `Adicione conteúdos para acompanhar ${mode === "habilidade" ? "o domínio" : "a preparação"}.` : value === 0 ? "Primeira validação ainda não registrada" : "Progresso dos conteúdos validados"}</p>
     <div className="metric-ipc-total" role="img" aria-label={value === null ? "Índice indisponível" : value.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + " de 200 pontos"}>
       <i style={{ width: Math.min(100, Math.max(0, (value ?? 0) / 2)) + "%" }} />
       <em className="metric-goal-tick" /><span>0</span><span>Meta · 200</span>
@@ -80,7 +83,7 @@ export function MetricVisual({ kind, value, data, availableHours }: {
           <i style={{ width: Math.round(ratios[index] * 100) + "%" }} />
         </div>
       </div>)}
-      {!areas.length && <small>Sem áreas cadastradas.</small>}
+      {!areas.length && <small>Adicione conteúdos às áreas da jornada.</small>}
     </div>
   </div>;
 }

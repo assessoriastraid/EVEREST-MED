@@ -41,8 +41,8 @@ export function ConfiguredMetrics({ data, config }: { data: StudyData; config: L
   return <section className="universal-panel universal-learning" aria-label="Indicadores configurados"><h2>Metas e indicadores</h2><div className="universal-metrics">{metrics.map(({ metric, value, maximum, targetComparable }) => <Metric key={metric.id} label={metric.label} value={typeof value === "number" ? `${number.format(value)}${maximum ? ` / ${number.format(maximum)}` : ""} ${metric.kind === "quantitative" ? metric.unit : ""}` : value} detail={metric.kind === "quantitative" && metric.target !== undefined && targetComparable ? `Meta: ${number.format(metric.target)} ${metric.unit}` : metric.source.kind === "manual" ? "Registro manual" : "Resultado registrado"} />)}</div></section>;
 }
 
-export function UniversalDashboard({ data, config, objective }: {
-  data: StudyData; config: LearningGoalConfig; objective: string;
+export function UniversalDashboard({ data, config, objective, embedded = false }: {
+  data: StudyData; config: LearningGoalConfig; objective: string; embedded?: boolean;
 }) {
   const today = dateKey();
   const records = learningRecords(data).filter((row) => row.date <= today && (
@@ -66,17 +66,17 @@ export function UniversalDashboard({ data, config, objective }: {
   const totalMinutes = evidenceMinutes + pacMinutes + manualMinutes;
   const maxTrend = Math.max(1, ...trend.map((row) => row.count));
   return <div className="universal-learning screen-stack">
-    <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Visão da jornada" description="Evidências, tempo de estudo e conteúdos validados." />
-    <section className="universal-metrics" aria-label="Resumo da jornada">
-      {mastery?.ipc != null && <Metric label="Linha de prontidão · IPC" value={`${number.format(mastery.ipc)} / 200`} detail={`${mastery.validated} de ${mastery.total} conteúdos com validação PAC vigente`} />}
-      {progression?.estimate != null && <Metric label="Motor de Ascensão" value={`${number.format(progression.estimate)} h`} detail="Carga estimada para validar o conteúdo restante" />}
-      {progression?.ivt != null && <Metric label="Viabilidade do prazo" value={`${number.format(progression.ivt)}%`} detail="Meta: pelo menos 100% das horas estimadas" />}
-      {progression?.rda != null && <Metric label="Ritmo necessário" value={`${number.format(progression.rda)} / semana`} detail="Conteúdos a validar até o prazo" />}
+    {!embedded && <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Visão da jornada" description="Evidências, tempo de estudo e conteúdos validados." />}
+    {(!embedded || !!records.length || moduleEnabled(config, "hours") && totalMinutes > 0) && <section className="universal-metrics" aria-label="Resumo da jornada">
+      {!embedded && mastery?.ipc != null && <Metric label="Linha de prontidão · IPC" value={`${number.format(mastery.ipc)} / 200`} detail={`${mastery.validated} de ${mastery.total} conteúdos com validação PAC vigente`} />}
+      {!embedded && progression?.estimate != null && <Metric label="Motor de Ascensão" value={`${number.format(progression.estimate)} h`} detail="Carga estimada para validar o conteúdo restante" />}
+      {!embedded && progression?.ivt != null && <Metric label="Viabilidade do prazo" value={`${number.format(progression.ivt)}%`} detail="Meta: pelo menos 100% das horas estimadas" />}
+      {!embedded && progression?.rda != null && <Metric label="Ritmo necessário" value={`${number.format(progression.rda)} / semana`} detail="Conteúdos a validar até o prazo" />}
       {!!records.length && <Metric label="Registros" value={records.length} detail="Provas, teoria, práticas e projetos" />}
       {moduleEnabled(config, "hours") && totalMinutes > 0 && <Metric label="Horas registradas" value={`${number.format(totalMinutes / 60)} h`} detail={`Manuais ${number.format(manualMinutes / 60)} h · PAC ${number.format(pacMinutes / 60)} h · evidências ${number.format(evidenceMinutes / 60)} h`} />}
       {latest.latest && <Metric label={`Último resultado · ${view.name(latest.latest.type)}`} value={scoreText(latest.latest) ?? "—"} detail={latest.latest.title} />}
-    </section>
-    <ConfiguredMetrics data={data} config={config} />
+    </section>}
+    {!embedded && <ConfiguredMetrics data={data} config={config} />}
     {areas.length > 0 && <section className="universal-panel" aria-labelledby="universal-area-title">
       <h2 id="universal-area-title">Desempenho por área</h2>
       <p>Cada área mostra o último resultado pontuado. Variações usam apenas resultados do mesmo tipo e escala.</p>
