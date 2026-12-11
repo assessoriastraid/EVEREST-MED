@@ -6,7 +6,7 @@ Cada registro de `study_states.data.everests[]` continua com o mesmo `id`, `obje
 
 Ao carregar uma conta antiga, o cliente cria a configuração em memória e grava o resultado com o ETag lido. A jornada legada de id `medicina`, ou uma jornada com marcadores reais do ENEM, recebe o modelo `enem`. O nome textual do objetivo não determina o modelo. O catálogo ENEM é restaurado somente quando o id de modelo é `enem` e a marca de catálogo ainda não está presente. A operação conserva os registros já cadastrados.
 
-O modelo `enem` mantém `mockTests`, `assessments`, `essays`, `questionHistory`, `errorBank`, `fiveStepSessions`, `pillarsData`, metas e progressão existentes. Modelos genéricos não recebem conteúdo programático presumido. Modelos personalizados copiam somente estrutura e critérios; registros e valores atuais não passam para o novo objetivo.
+O modelo `enem` mantém `mockTests`, `assessments`, `essays`, `questionHistory`, `errorBank`, `fiveStepSessions`, `pillarsData`, metas e progressão existentes. Modelos genéricos não recebem conteúdo programático presumido. Modelos personalizados copiam somente estrutura e critérios; registros e valores atuais não passam para o novo objetivo. A edição de estrutura e configuração é enviada em uma única gravação versionada.
 
 ## Segurança e publicação
 

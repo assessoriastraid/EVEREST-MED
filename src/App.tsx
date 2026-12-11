@@ -257,7 +257,7 @@ function AppContent({
       objectives={account.everests}
       customTemplates={account.customTemplates ?? []}
       update={(change) => update(active.id, change)}
-      onSaveConfig={(config) => updateLearningGoal(active.id, config)}
+      onSaveConfig={(config, pillars, topics) => updateLearningGoal(active.id, config, pillars, topics)}
       onCreateGoal={(config, plan, pillars, topics) => { createLearningGoal(config, plan, pillars, topics); setShowWelcome(true); }}
       onSelectGoal={selectEverest}
       onSaveTemplate={saveCustomTemplate}
@@ -307,7 +307,7 @@ function StudyWorkspace({
   objectives: { id: string; objective: string; data: StudyData }[];
   customTemplates: import("./utils/learningGoals").LearningTemplate[];
   update: (change: (current: StudyData) => StudyData) => void;
-  onSaveConfig: (config: LearningGoalConfig) => void;
+  onSaveConfig: (config: LearningGoalConfig, pillars: import("./data/subjectPillarsData").SubjectInfo[], topics: StudyTopic[]) => void;
   onCreateGoal: (config: LearningGoalConfig, plan: Plan, pillars: import("./data/subjectPillarsData").SubjectInfo[], topics: StudyTopic[]) => void;
   onSelectGoal: (id: string) => void;
   onSaveTemplate: (template: import("./utils/learningGoals").LearningTemplate) => void;
@@ -513,7 +513,7 @@ function StudyWorkspace({
             {activeTab === "user" && (
               <>
                 <UserJourney section="plan" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
-                <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} update={update} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} />
+                <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} />
                 <UserJourney section="metrics" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
               </>
             )}

@@ -2,11 +2,11 @@
 
 ## Alterações realizadas
 
-- Cada jornada tem uma configuração versionada com modalidade, modelo, identificador estável, áreas, módulos, nomes, critérios, indicadores e estado próprios. Modelos iniciais cobrem ENEM, outros exames e habilidades; modelos pessoais podem ser salvos e reutilizados.
+- Cada jornada tem uma configuração versionada com modalidade, modelo, identificador estável, áreas, módulos, nomes, critérios, indicadores e estado próprios. Modelos iniciais cobrem ENEM, outros exames e habilidades; modelos pessoais podem ser salvos e reutilizados sem transferir valores de progresso.
 - A aba **Usuário** contém o Gerenciamento de Aprendizagem: objetivos, modelos, estrutura, módulos, nomenclaturas, metas, personalização e dados. A criação segue sete etapas. Áreas, dez pilares iniciais, subpilares, conteúdos e competências podem ser editados. Edições que mudariam a identidade de conteúdos com histórico vinculado são recusadas.
 - Provas e habilidades usam registros de evidência tipados. Pontuações só são comparadas dentro do mesmo tipo, área e escala. Indicadores manuais não são inventados; o domínio de conteúdo e o IPC continuam dependendo da validação PAC. Módulos inativos saem da navegação e seus dados permanecem salvos.
 - O ENEM mantém o catálogo, as telas e os cálculos anteriores. A configuração ENEM usa o identificador do modelo, e as metas editadas no formulário original ou no novo gerenciamento são sincronizadas. O painel de análises respeita os módulos ativos.
-- A API mantém a consulta limitada ao usuário autenticado e exige a versão lida (`If-Match`) antes de gravar, evitando uma substituição silenciosa entre abas.
+- Estrutura e configuração de uma jornada são salvas no mesmo registro de conta. A API mantém a consulta limitada ao usuário autenticado e exige a versão lida (`If-Match`) antes de gravar, evitando uma substituição silenciosa entre abas.
 
 ## Arquivos principais
 
@@ -25,7 +25,7 @@ O estado continua no JSON da tabela `study_states`; não há SQL nem exclusão d
 ## Validação
 
 - `npm run lint` e `npm run build`.
-- `node --import tsx --test tests/*.test.ts`: 65 testes, incluindo regras PAC preexistentes, isolamento, migração e conflito de versão.
+- `node --import tsx --test tests/*.test.ts`: 66 testes, incluindo regras PAC preexistentes, isolamento, migração e conflito de versão.
 - Navegador Chromium com sessão/API simuladas: criação de prova e habilidade, modelo pessoal, resultado pontuado e dashboard, indicador manual, módulos ocultos após recarga e jornada ENEM antiga em larguras de 390, 768 e 1280 px.
 
 ## Limites e verificações de implantação

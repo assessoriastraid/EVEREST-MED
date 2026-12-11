@@ -643,7 +643,7 @@ export function useStudyData() {
       everests: [...current.everests, { id: config.id, objective: config.identification.name, data }],
     });
   };
-  const updateLearningGoal = (id: string, config: LearningGoalConfig) => {
+  const updateLearningGoal = (id: string, config: LearningGoalConfig, pillarsData?: SubjectInfo[], topics?: StudyTopic[]) => {
     const current = latest.current;
     if (!current || config.id !== id || !validateGoalConfig(config, [...templateCatalog, ...(current.customTemplates ?? [])])) return;
     commit({ ...current, everests: current.everests.map((item) => {
@@ -655,7 +655,12 @@ export function useStudyData() {
         (item.data.plan.start !== config.start || item.data.plan.end !== config.deadline)
         ? applyStudyPlan(item.data, { ...item.data.plan, start: config.start, end: config.deadline, mode: config.mode })
         : item.data;
-      return { ...item, objective: config.identification.name, data: { ...enemLegacyFromConfig(data, nextConfig), learningGoal: nextConfig } };
+      return { ...item, objective: config.identification.name, data: {
+        ...enemLegacyFromConfig(data, nextConfig),
+        pillarsData: pillarsData ?? data.pillarsData,
+        topics: topics ?? data.topics,
+        learningGoal: nextConfig,
+      } };
     }) });
   };
   const saveCustomTemplate = (template: LearningTemplate) => {

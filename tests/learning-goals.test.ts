@@ -139,3 +139,25 @@ test("custom templates can be created and validated with an explicit catalog", (
   assert.equal(validTemplate({ ...custom, metrics: [{ id: "invalid", kind: "qualitative" }] }), false);
   assert.equal(validTemplate({ ...custom, pillars: [{ id: "broken" }] }), false);
 });
+
+test("reusable templates never copy progress into a new objective", () => {
+  const custom: LearningTemplate = {
+    id: "custom-progress", mode: "habilidade", label: "Idioma pessoal",
+    areas: [{ id: "fala", label: "Fala", weight: 1 }],
+    settings: { kind: "skill", skillType: "idiomas", proficiencyLevels: [] },
+    metrics: [
+      { id: "words", label: "Palavras", kind: "quantitative", unit: "palavras", direction: "at-least",
+        initial: 100, current: 250, target: 1000, completedAt: "2026-12-01", source: { kind: "manual" }, update: { kind: "manual" } },
+      { id: "fluency", label: "Fluência", kind: "qualitative", initial: "Básico", current: "Avançado",
+        evidence: "Teste anterior", completion: { kind: "evidence", criterion: "Conversar por 30 minutos" },
+        source: { kind: "manual" }, update: { kind: "manual" } },
+    ],
+  };
+  assert.ok(validTemplate(custom));
+  const created = createGoalConfig("habilidade", custom.id, "new-goal", "Espanhol", [...templateCatalog, custom]);
+  assert.equal(created.metrics[0].kind === "quantitative" && created.metrics[0].current, undefined);
+  assert.equal(created.metrics[0].kind === "quantitative" && created.metrics[0].target, 1000);
+  assert.equal(created.metrics[1].kind === "qualitative" && created.metrics[1].current, undefined);
+  assert.equal(created.metrics[1].completedAt, undefined);
+  assert.equal(custom.metrics?.[0].kind === "quantitative" && custom.metrics[0].current, 250);
+});

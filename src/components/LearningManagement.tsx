@@ -3,7 +3,6 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { SubjectInfo } from "../data/subjectPillarsData";
 import type { LearningGoalConfig, LearningTemplate, LearningMetric, ModuleId } from "../utils/learningGoals";
 import { createGoalConfig, templateCatalog, validTemplate, validateGoalConfig } from "../utils/learningGoals";
-import type { Update } from "./Protocol";
 import { LearningGoalWizard } from "./LearningGoalWizard";
 import { KnowledgeManagement } from "./KnowledgeManagement";
 import { MetricConfigurationEditor } from "./MetricConfigurationEditor";
@@ -17,8 +16,7 @@ type Props = {
   data: StudyData;
   objectives: { id: string; objective: string; data: StudyData }[];
   customTemplates: LearningTemplate[];
-  update: Update;
-  onSaveConfig: (config: LearningGoalConfig) => void;
+  onSaveConfig: (config: LearningGoalConfig, pillars: SubjectInfo[], topics: StudyTopic[]) => void;
   onCreate: (config: LearningGoalConfig, plan: Plan, pillars: SubjectInfo[], topics: StudyTopic[]) => void;
   onSelect: (id: string) => void;
   onSaveTemplate: (template: LearningTemplate) => void;
@@ -30,7 +28,7 @@ const moduleIds: ModuleId[] = ["dashboard", "calendar", "pillars", "subjects", "
 const clean = (value: string) => value.trim();
 const slug = (value: string) => value.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || crypto.randomUUID();
 
-export function LearningManagement({ config, data, objectives, customTemplates, update, onSaveConfig, onCreate, onSelect, onSaveTemplate, onImport, profileName }: Props) {
+export function LearningManagement({ config, data, objectives, customTemplates, onSaveConfig, onCreate, onSelect, onSaveTemplate, onImport, profileName }: Props) {
   const [draft, setDraft] = useState<LearningGoalConfig>(() => structuredClone(config));
   const [pillarDraft, setPillarDraft] = useState<SubjectInfo[]>(() => structuredClone(data.pillarsData));
   const [topicDraft, setTopicDraft] = useState<StudyTopic[]>(() => structuredClone(data.topics));
@@ -77,8 +75,7 @@ export function LearningManagement({ config, data, objectives, customTemplates, 
     ))) {
       setMessage("Este conteúdo tem histórico vinculado. Mantenha nome, matéria e área para preservar os registros; você ainda pode editar competências e complexidade."); return;
     }
-    update((current) => ({ ...current, pillarsData: pillarDraft, topics: topicDraft }));
-    onSaveConfig(next); setDraft(next); setMessage("Configuração enviada para salvar.");
+    onSaveConfig(next, pillarDraft, topicDraft); setDraft(next); setMessage("Configuração enviada para salvar.");
   };
   const modulePatch = (id: ModuleId, change: Partial<LearningGoalConfig["modules"][ModuleId]>) => patch({ modules: { ...draft.modules, [id]: { ...draft.modules[id], ...change } } });
   const moveModule = (id: ModuleId, direction: -1 | 1) => {

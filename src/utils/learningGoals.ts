@@ -189,7 +189,19 @@ export function createGoalConfig(mode: GoalMode, templateId: string, id: string,
     areas: template.areas.map((area) => ({ ...area })),
     modules,
     terms,
-    metrics: template.metrics ? template.metrics.map((metric) => structuredClone(metric)) : mode === "prova"
+    metrics: template.metrics ? template.metrics.map((metric) => {
+      const fresh = structuredClone(metric);
+      delete fresh.completedAt;
+      if (fresh.kind === "quantitative") {
+        delete fresh.initial;
+        delete fresh.current;
+      } else {
+        delete fresh.initial;
+        delete fresh.current;
+        delete fresh.evidence;
+      }
+      return fresh;
+    }) : mode === "prova"
       ? [{ id: "overall-score", label: "Resultado geral", kind: "quantitative", unit: template.settings.kind === "exam" ? template.settings.scoringUnit ?? "Pontos" : "Pontos", direction: "at-least", source: { kind: "module", moduleId: "evaluations", field: "score" }, update: { kind: "automatic", aggregation: "latest" } }]
       : [],
     knowledge: template.knowledge ? structuredClone(template.knowledge) : undefined,
