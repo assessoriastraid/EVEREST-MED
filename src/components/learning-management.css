@@ -1,36 +1,121 @@
-.learning-management{padding:clamp(20px,3vw,38px);margin-top:28px;border:1px solid #ffffff20;border-radius:24px;background:linear-gradient(140deg,#19191f,#100f14 65%,#2a0b13);color:#f7f3f4}
-.learning-management-head{display:flex;justify-content:space-between;gap:24px;align-items:flex-end;margin-bottom:20px}
-.learning-management-head h2{font-size:clamp(26px,3vw,38px);margin:10px 0}
-.learning-management p{color:#bfb7bd}
-.learning-management>details{border-top:1px solid #ffffff20;padding:14px 0}
-.learning-management>details>summary,.learning-management-list details>summary{font-size:17px;font-weight:750;cursor:pointer;padding:10px 4px}
-.learning-management-body{padding:20px 4px;display:grid;gap:20px}
-.learning-management-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
-.learning-management label{display:grid;gap:7px;color:#e0d9dd;font-size:14px}
-.learning-management input,.learning-management select,.learning-management textarea{box-sizing:border-box;min-width:0;width:100%;border:1px solid #ffffff26;border-radius:10px;background:#0d0d12;color:#fff;padding:11px 12px;font:inherit}
-.learning-management input[type=checkbox]{width:19px;height:19px;accent-color:#f01831}
-.learning-management input[type=color]{height:45px;padding:4px}
+.learning-management{--lm-line:#ffffff20;--lm-muted:#b9afb7;--lm-red:#ff2439;display:grid;gap:22px;min-width:0;padding:clamp(20px,3vw,36px);margin:24px 0;border:1px solid var(--lm-line);border-radius:24px;background:radial-gradient(ellipse at 95% 2%,#ca122329,transparent 42%),linear-gradient(145deg,#1b1a20,#101014 72%);color:#f7f3f4;box-shadow:0 22px 65px #0004}
+.learning-management *{box-sizing:border-box}
+.learning-management p{margin:0;color:var(--lm-muted);line-height:1.5}
+.learning-management-head{display:flex;justify-content:space-between;align-items:center;gap:24px}
+.learning-management-head>div{max-width:620px}
+.learning-management-head h2{margin:9px 0;font-size:clamp(26px,3.2vw,39px);line-height:1.05;letter-spacing:-.045em}
+.learning-management-head>button{display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.learning-management-hero{display:flex;justify-content:space-between;align-items:center;gap:18px;padding:24px;border:1px solid #f3233e60;border-radius:18px;background:radial-gradient(circle at 100% 0%,#d30d2c42,transparent 58%),linear-gradient(125deg,#221319,#17161b);overflow:hidden}
+.learning-management-identity{display:flex;align-items:center;gap:16px;min-width:0}
+.learning-management-identity>div{min-width:0}
+.learning-management-hero-icon{display:grid;place-items:center;flex:none;width:48px;height:48px;border:1px solid #ff37578b;border-radius:13px;background:#ff243922;color:#ff6475}
+.learning-management-hero h3{margin:7px 0 2px;font-size:clamp(20px,2.2vw,28px);letter-spacing:-.04em;overflow-wrap:anywhere}
+.learning-management-hero p{font-size:.85rem}
+.learning-management-hero>.button-secondary{white-space:nowrap}
+.learning-management-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.learning-management-stats>div{display:grid;align-content:start;gap:3px;min-width:0;padding:16px;border:1px solid var(--lm-line);border-radius:14px;background:#ffffff06}
+.learning-management-stats span{color:#c9bfc6;font-size:.78rem}
+.learning-management-stats strong{font-size:clamp(26px,3vw,37px);line-height:1.12;letter-spacing:-.045em;font-variant-numeric:tabular-nums;font-weight:850}
+.learning-management-stats strong small{font-size:.48em;color:#aaa2a8}
+.learning-management-stats>div>small{color:#999097;font-size:.69rem;line-height:1.35}
+.learning-management-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;padding:7px;border:1px solid var(--lm-line);border-radius:16px;background:#09090d9e}
+.learning-management-nav button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:0;padding:7px;border:1px solid transparent;border-radius:10px;background:transparent;color:#bdb3bb;font:inherit;font-size:.8rem;font-weight:650;cursor:pointer}
+.learning-management-nav button:hover,.learning-management-nav button:focus-visible{color:#fff;background:#ffffff0a}
+.learning-management-nav button[aria-current=page]{border-color:#ff243967;background:linear-gradient(120deg,#b9132f38,#ff243919);color:#fff;box-shadow:inset 0 0 20px #f3213210}
+.learning-management-nav svg{flex:none;color:#ff546a}
+.learning-management-panel{display:grid;gap:22px;min-width:0;padding:clamp(18px,2.7vw,29px);border:1px solid var(--lm-line);border-radius:18px;background:linear-gradient(145deg,#ffffff08,#08080b42)}
+.learning-panel-head{display:grid;gap:5px;padding-bottom:14px;border-bottom:1px solid var(--lm-line)}
+.learning-panel-head h3{margin:0;color:#fff;font-size:clamp(21px,2.5vw,29px);letter-spacing:-.04em}
+.learning-panel-head p{font-size:.85rem}
+.learning-management-body{display:grid;gap:16px;min-width:0}
+.learning-management-grid,.learning-management .goal-specific-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px;align-items:end}
+.learning-management label{display:grid;gap:6px;min-width:0;color:#d9d2d8;font-size:.82rem}
+.learning-management :is(input,select,textarea){min-width:0;width:100%;min-height:43px;padding:10px 12px;border:1px solid #ffffff27;border-radius:9px;background:#0c0b10;color:#fff;font:inherit;color-scheme:dark}
+.learning-management textarea{resize:vertical}
+.learning-management :is(input,select,textarea):focus-visible{border-color:#ff5164;outline:2px solid #ff243944;outline-offset:1px}
+.learning-management input[type=checkbox]{width:19px;min-height:19px;height:19px;accent-color:#f01831}
+.learning-management input[type=color]{padding:4px}
 .learning-management input[type=file]{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
-.learning-management .button-secondary,.learning-management .button-primary{justify-content:center}
-.learning-management-list{display:grid;gap:10px}
-.learning-management-row,.learning-management-module,.learning-management-metric{display:grid;grid-template-columns:minmax(0,1fr) minmax(100px,170px) auto;align-items:end;gap:12px;padding:12px;border:1px solid #ffffff1e;background:#ffffff06;border-radius:12px}
-.learning-management-module{grid-template-columns:minmax(130px,1fr) minmax(140px,1fr) auto}
-.learning-management-module-extra{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,2fr) minmax(150px,1fr);align-items:end;gap:12px}
-.learning-management-module-extra small{color:#bfb7bd}
-.learning-management-metric{grid-template-columns:minmax(120px,1fr) minmax(100px,1fr) minmax(100px,1fr) auto}
-.learning-management-switch{display:flex!important;align-items:center;gap:12px}
-.learning-management-order{display:flex;gap:5px}
-.learning-management-order button{border:1px solid #ffffff32;background:#ffffff0b;color:white;border-radius:8px;padding:8px 12px;cursor:pointer}
-.learning-goal-list{display:flex;gap:10px;overflow-x:auto}
-.learning-goal-list button{background:#ffffff09;color:#fff;border:1px solid #ffffff26;border-radius:12px;padding:13px;text-align:left;min-width:150px;cursor:pointer}
-.learning-goal-list button.selected{border-color:#ef1730;background:#e51c3020}
-.learning-goal-list small{display:block;color:#bfb7bd;margin-top:5px}
-.learning-management-footer{display:flex;align-items:center;justify-content:flex-end;gap:12px;padding-top:20px;border-top:1px solid #ffffff22}
+.learning-management :is(.button-secondary,.button-primary){justify-content:center}
+.learning-goal-list{display:flex;gap:9px;overflow-x:auto;padding:2px 0 6px}
+.learning-goal-list button{min-width:160px;padding:13px 16px;border:1px solid var(--lm-line);border-radius:12px;background:#ffffff08;color:#fff;text-align:left;font:inherit;font-weight:750;cursor:pointer}
+.learning-goal-list button.selected{border-color:#ff314d;background:#a7182b31}
+.learning-goal-list small{display:block;margin-top:4px;color:var(--lm-muted);font-weight:450}
+.learning-overview-grid{display:grid;grid-template-columns:1.2fr 1fr;gap:12px}
+.learning-overview-grid>div{display:grid;align-content:center;gap:12px;min-height:165px;padding:20px;border:1px solid var(--lm-line);border-radius:14px;background:linear-gradient(140deg,#24191f,#121217)}
+.learning-overview-progress>div:first-child{display:grid;gap:3px}
+.learning-overview-progress span,.learning-overview-next>span{color:#bfb2bb;font-size:.83rem}
+.learning-overview-progress strong{color:#fff;font-size:clamp(2.3rem,5vw,3.6rem);line-height:1;font-weight:850;font-variant-numeric:tabular-nums;letter-spacing:-.06em}
+.learning-overview-progress strong small{color:#a69aa4;font-size:.4em;letter-spacing:0}
+.learning-overview-progress>small{color:#bfb2bb;font-size:.75rem}
+.learning-progress-track{height:9px;overflow:hidden;border-radius:99px;background:#ffffff1c}
+.learning-progress-track>span{display:block;height:100%;border-radius:inherit;background:linear-gradient(90deg,#b90b2b,#ff324b);box-shadow:0 0 14px #ff24396b;transition:width .5s ease}
+.learning-overview-next strong{font-size:1.25rem}
+.learning-overview-next p{font-size:.8rem}
+.learning-overview-next button{justify-self:start}
+.learning-quick-actions{display:flex;flex-wrap:wrap;gap:8px}
+.learning-quick-actions button{display:flex;align-items:center;gap:8px;padding:10px 13px;border:1px solid var(--lm-line);border-radius:10px;background:#ffffff08;color:#f4eef2;font:inherit;font-size:.83rem;cursor:pointer}
+.learning-quick-actions svg{color:#ff546a}
+.learning-subnav{display:flex;flex-wrap:wrap;gap:8px}
+.learning-subnav button{display:flex;align-items:center;gap:8px;padding:9px 12px;border:1px solid var(--lm-line);border-radius:9px;background:#ffffff08;color:#ddd4da;font:inherit;font-size:.83rem;font-weight:650;cursor:pointer}
+.learning-subnav button[aria-selected=true]{border-color:#ff354f;background:#b212293b;color:#fff}
+.learning-subnav small{color:#fa7485;font-size:.74rem}
+.knowledge-workspace{display:grid;gap:17px;min-width:0}
+.knowledge-area-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.knowledge-area-card{display:grid;grid-template-columns:1fr 88px;gap:10px;align-items:end;min-width:0;padding:14px;border:1px solid var(--lm-line);border-radius:12px;background:#ffffff05}
+.knowledge-area-mark{grid-column:1/-1;width:28px;height:3px;border-radius:2px;background:#ff304a}
+.knowledge-area-card small{align-self:center;color:#aaa0a8;font-size:.71rem}
+.knowledge-area-card button{font-size:.7rem}
+.learning-inline-add{display:flex;flex-wrap:wrap;align-items:end;gap:8px}
+.learning-inline-add>input{flex:2 1 180px}.learning-inline-add>select{flex:1 1 150px}.learning-inline-add>button{flex:0 0 auto}
+.learning-editor-layout{display:grid;grid-template-columns:minmax(190px,.72fr) minmax(0,1.28fr);gap:12px;align-items:start;min-width:0}
+.learning-picker{display:grid;align-content:start;gap:5px;max-height:490px;overflow:auto;padding:6px;border:1px solid var(--lm-line);border-radius:12px;background:#0b0a0d}
+.learning-picker>button,.learning-module-option>button{display:grid;gap:3px;min-width:0;width:100%;padding:11px 12px;border:1px solid transparent;border-radius:8px;background:transparent;color:#eee7ec;text-align:left;font:inherit;cursor:pointer}
+.learning-picker button.selected,.learning-module-option.selected{border-color:#ff375476;background:#a0122a37}
+.learning-picker button strong{overflow:hidden;text-overflow:ellipsis;font-size:.84rem;font-weight:700}
+.learning-picker button small,.learning-picker>small{color:#a9a0a8;font-size:.72rem}
+.learning-detail{display:grid;gap:16px;min-width:0;padding:18px;border:1px solid var(--lm-line);border-radius:12px;background:#ffffff05}
+.learning-detail h3{margin:0;font-size:1.17rem;overflow-wrap:anywhere}
+.learning-empty{display:grid;place-items:center;min-height:140px;color:#ada3aa;text-align:center;font-size:.87rem}
+.knowledge-levels{display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:5px}
+.knowledge-levels button{min-width:0;padding:8px 2px;border:1px solid var(--lm-line);border-radius:7px;background:#ffffff09;color:#ddd;font:inherit;font-size:.75rem;cursor:pointer}
+.knowledge-levels button.selected{border-color:#ff344f;background:#bd112c4b;color:#fff}
+.knowledge-level-editor{display:grid;gap:12px;padding-top:12px;border-top:1px solid var(--lm-line)}
+.knowledge-level-editor h4,.learning-management-panel>h4{margin:0;font-size:.9rem}
+.learning-module-summary{display:flex;align-items:center;gap:12px;color:#eee;font-size:.83rem}
+.learning-module-summary .learning-progress-track{flex:1}
+.learning-module-summary small{color:#aaa}
+.learning-module-option{display:flex;align-items:center;border:1px solid transparent;border-radius:8px}
+.learning-module-option>button{flex:1}
+.learning-mini-switch{display:block!important;position:relative;flex:none;width:34px;height:22px;margin-right:9px;cursor:pointer}
+.learning-mini-switch input{position:absolute;inset:0;opacity:0;cursor:pointer}
+.learning-mini-switch span{display:block;height:22px;border-radius:20px;background:#625c64;transition:background .2s}
+.learning-mini-switch span:before{content:"";display:block;position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .2s}
+.learning-mini-switch input:checked+span{background:#ef203a}
+.learning-mini-switch input:checked+span:before{transform:translateX(12px)}
+.learning-mini-switch input:focus-visible+span{outline:2px solid #fff;outline-offset:2px}
+.learning-module-actions{display:flex;gap:8px}
+.learning-advanced{padding:12px 15px;border:1px solid var(--lm-line);border-radius:10px}
+.learning-advanced summary{cursor:pointer;font-size:.83rem;font-weight:650}
+.learning-advanced>.learning-management-body,.learning-advanced>.goal-specific-settings{margin-top:16px}
+.goal-specific-settings{display:grid;gap:13px;padding:16px;border:1px solid var(--lm-line);border-radius:12px}
+.goal-specific-settings h3{margin:0;font-size:1.1rem}
+.goal-specific-settings p{font-size:.8rem}
+.learning-metric-editor{display:grid;gap:13px;min-width:0}
+.learning-metric-editor>button{justify-self:start}
+.learning-management-footer{display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;gap:9px;padding-top:17px;border-top:1px solid var(--lm-line)}
 .learning-management-footer .learning-management-message{flex:1;margin:0}
-.learning-management-message{color:#f5adba!important}
-.learning-management-note{font-size:13px}
-.learning-management-knowledge h3{margin:8px 0 0;font-size:17px}
-.learning-management-topic,.learning-metric-editor{display:grid;gap:15px;padding:17px;border:1px solid #ffffff25;border-radius:14px;background:#ffffff06}
-.learning-management .learning-management-list details{border:1px solid #ffffff22;border-radius:12px;padding:10px}
-.learning-management .learning-management-list details>details{margin:8px 0}
-@media(max-width:760px){.learning-management-head{display:grid}.learning-management-grid,.learning-management-row,.learning-management-module,.learning-management-metric,.learning-management-module-extra{grid-template-columns:1fr}.learning-management .button-row{flex-wrap:wrap}.learning-management-footer{flex-wrap:wrap}}
+.learning-management-message{color:#ffacb8!important;font-size:.85rem}
+.learning-management-note{font-size:.75rem}
+.user-settings-fold{margin:24px 0;border:1px solid #ffffff24;border-radius:16px;background:linear-gradient(135deg,#1c1a20,#111115)}
+.user-settings-fold>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:17px 21px;color:#fff;font-size:1rem;font-weight:700;cursor:pointer;list-style:none}
+.user-settings-fold>summary::-webkit-details-marker{display:none}
+.user-settings-fold>summary small{color:#ad9fa9;font-size:.75rem;font-weight:450;text-align:right}
+.user-settings-fold>summary:after{content:"⌄";color:#ff4a62;font-size:1.3rem}
+.user-settings-fold[open]>summary:after{transform:rotate(180deg)}
+.user-settings-fold>.user-journey{padding:0 15px 15px}
+@media(max-width:900px){.learning-management-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.learning-management-nav button{justify-content:start;padding-inline:11px}}
+@media(max-width:700px){.learning-management{padding:17px;gap:16px}.learning-management-head{align-items:stretch;flex-direction:column}.learning-management-head>button{align-self:start}.learning-management-hero{align-items:start;flex-direction:column;padding:17px}.learning-management-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-management-nav{grid-template-columns:repeat(2,minmax(0,1fr))}.learning-management-nav button{justify-content:flex-start;flex-direction:row;gap:7px;min-height:48px;font-size:.75rem;text-align:left;line-height:1.15}.learning-management-panel{padding:16px;gap:16px}.learning-management-grid,.goal-specific-grid,.learning-overview-grid,.learning-editor-layout,.knowledge-area-grid{grid-template-columns:1fr}.learning-picker{max-height:225px}.learning-inline-add>button{flex:1 1 auto}.learning-overview-grid>div{min-height:0}.user-settings-fold>summary small{display:none}}
+@media(max-width:420px){.learning-management-stats>div{padding:12px}.learning-management-nav button{font-size:.72rem}.learning-management-identity{align-items:flex-start}.learning-management-hero-icon{width:40px;height:40px}.knowledge-levels{grid-template-columns:repeat(5,minmax(0,1fr))}}
+
+.study-shell .page-user .workspace-page-title{min-height:0;padding:24px clamp(20px,3vw,30px);border-radius:20px}.study-shell .page-user .workspace-page-title h1{font-size:clamp(36px,5vw,52px)}.study-shell .page-user .workspace-page-title p{margin-top:8px}

@@ -80,7 +80,7 @@ const moduleTitles: Partial<Record<ActiveTab, { title: string; description: stri
   questions: { title: "Questões", description: "Registre prática e acertos." },
   mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
   reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
-  user: { title: "Usuário", description: "Edite seu perfil e visualize o plano da sua jornada." },
+  user: { title: "Usuário", description: "Organize objetivos, conhecimento, módulos e metas em um só lugar." },
   subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
 };
 
@@ -519,9 +519,9 @@ function StudyWorkspace({
             )}
             {activeTab === "user" && (
               <>
-                <UserJourney section="plan" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
                 <LearningManagement key={journeyId} config={config} data={data} objectives={objectives} customTemplates={customTemplates} onSaveConfig={onSaveConfig} onCreate={onCreateGoal} onSelect={onSelectGoal} onSaveTemplate={onSaveTemplate} onImport={replace} profileName={name} saving={saving} saveError={saveError} onRetrySave={onRetrySave} />
-                <UserJourney section="metrics" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} />
+                <details className="user-settings-fold"><summary>Perfil e planejamento <small>Nome, prazo e disponibilidade semanal</small></summary><UserJourney section="plan" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} /></details>
+                <details className="user-settings-fold"><summary>Metas existentes e projeção <small>{config.templateId === "enem" ? "Simulados, redações e indicadores do ENEM" : "Projeção de aprendizagem"}</small></summary><UserJourney section="metrics" name={name} objective={objective} data={data} config={config} onSave={onSaveProfile} update={update} saving={saving} saveFailed={saveFailed} /></details>
               </>
             )}
             {activeTab === "pillars" && (
