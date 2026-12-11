@@ -209,15 +209,18 @@ export function Overview({
           <span className="frequency-cycle">Ciclo de 33 dias · 11 níveis</span>
         </div>
         <div className="frequency-stats">
+          <article className="frequency-record">
+            <div className="frequency-record-head">
+              <span className="frequency-record-icon"><Trophy aria-hidden="true" /></span>
+              <span className="frequency-record-kicker">MELHOR MARCA</span>
+            </div>
+            <span>Seu recorde</span>
+            <strong><AnimatedValue value={a.best} /><small>{a.best === 1 ? " dia" : " dias"}</small></strong>
+          </article>
           <article>
             <Flame aria-hidden="true" />
             <span>Sequência atual</span>
-            <strong><AnimatedValue value={a.current} /><small> dias</small></strong>
-          </article>
-          <article className="frequency-record">
-            <Trophy aria-hidden="true" />
-            <span>Seu recorde</span>
-            <strong><AnimatedValue value={a.best} /><small> dias</small></strong>
+            <strong><AnimatedValue value={a.current} /><small>{a.current === 1 ? " dia" : " dias"}</small></strong>
           </article>
           <article>
             <CheckCircle2 aria-hidden="true" />
@@ -227,7 +230,7 @@ export function Overview({
           <article>
             <Sparkles aria-hidden="true" />
             <span>{a.next === null ? "Manutenção" : "Próximo nível"}</span>
-            <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : " dias"}</small></strong>
+            <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : a.next === 1 ? " dia" : " dias"}</small></strong>
           </article>
         </div>
         <fieldset className="mood-selector">

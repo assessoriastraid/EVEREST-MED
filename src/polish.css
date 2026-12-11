@@ -6,7 +6,7 @@
 .study-shell .section-eyebrow { color: #ed1c2e; }
 .study-shell .frequency-register:disabled { opacity: 1; cursor: default; }
 .study-shell .calendar-rhythm svg, .study-shell .journey-deadline > svg,
-.study-shell .frequency-stats article > svg { color: #ed1c2e; }
+.study-shell .frequency-stats article:not(.frequency-record) > svg { color: #ed1c2e; }
 .study-shell .frequency-command .mood-options button.active { border-color: #ed1c2e; background: #ed1c2e38; }
 .study-shell .essay-center, .app-modal.essay-modal { --essay-red: #ed1c2e; }
 .study-shell .essay-center button.button-primary, .app-modal.essay-modal button.button-primary { background: #ed1c2e; }
