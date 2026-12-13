@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, Clock3, Plus, Trash2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, ChevronLeft, ChevronRight, Clock3, Plus, Trash2 } from "lucide-react";
 import { Brand } from "./Brand";
 import { capacity, newStudyPlan, plannedHoursSeries, weekdays, type Plan } from "../utils/journey";
 import { displayDate } from "../utils/dates";
@@ -33,6 +33,40 @@ const isEnem = (template: LearningTemplate) => template.id === "enem" && templat
 const copyEnem = () => SUBJECTS_PILLARS_DATA.map((subject) => ({ ...subject, levels: subject.levels.map((level) => ({ ...level, sublevels: [...level.sublevels] })) }));
 const copyEnemTopics = () => initialStudyTopics.map((topic) => ({ ...topic, status: "Pendente" as const, level: 1, lastStudyDate: undefined, nextReviewDate: undefined, questionsSolved: undefined, questionsCorrect: undefined, feynmanExplanation: undefined, sublevels: topic.sublevels ? [...topic.sublevels] : undefined }));
 
+const calendarMonths = Array.from({ length: 12 }, (_, month) => new Intl.DateTimeFormat("pt-BR", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2026, month, 1))));
+const calendarDays = ["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"];
+
+function GoalDateField({ label, value, min, open, onToggle, onChange, id }: {
+  label: string; value: string; min?: string; open: boolean; onToggle: () => void; onChange: (value: string) => void; id: string;
+}) {
+  const [visibleMonth, setVisibleMonth] = useState(value.slice(0, 7));
+  const trigger = useRef<HTMLButtonElement>(null);
+  const [year, month] = (visibleMonth || value.slice(0, 7)).split("-").map(Number);
+  const monthIndex = (month || 1) - 1;
+  const firstWeekday = (new Date(Date.UTC(year, monthIndex, 1)).getUTCDay() + 6) % 7;
+  const daysInMonth = new Date(Date.UTC(year, monthIndex + 1, 0)).getUTCDate();
+  const shownDate = new Intl.DateTimeFormat("pt-BR", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${value}T12:00:00Z`));
+  const changeMonth = (offset: number) => setVisibleMonth(new Date(Date.UTC(year, monthIndex + offset, 1)).toISOString().slice(0, 7));
+  return <div className="lgw-date-field" onKeyDown={(event) => { if (event.key === "Escape" && open) { onToggle(); trigger.current?.focus(); } }}>
+    <span>{label}</span>
+    <button ref={trigger} type="button" className="lgw-date-trigger" aria-expanded={open} aria-controls={`${id}-calendar`} onClick={() => { if (!open) setVisibleMonth(value.slice(0, 7)); onToggle(); }}>{shownDate}<CalendarDays size={18} aria-hidden="true" /></button>
+    {open && <div className="lgw-calendar" id={`${id}-calendar`} aria-label={`Escolher ${label.toLowerCase()}`}>
+      <div className="lgw-calendar-nav">
+        <button type="button" aria-label="Mês anterior" onClick={() => changeMonth(-1)}><ChevronLeft size={18} /></button>
+        <select aria-label="Mês" value={monthIndex} onChange={(event) => setVisibleMonth(`${year}-${String(Number(event.target.value) + 1).padStart(2, "0")}`)}>{calendarMonths.map((name, index) => <option key={name} value={index}>{name}</option>)}</select>
+        <select aria-label="Ano" value={year} onChange={(event) => setVisibleMonth(`${event.target.value}-${String(month).padStart(2, "0")}`)}>{Array.from({ length: 81 }, (_, index) => 2020 + index).map((item) => <option key={item} value={item}>{item}</option>)}</select>
+        <button type="button" aria-label="Próximo mês" onClick={() => changeMonth(1)}><ChevronRight size={18} /></button>
+      </div>
+      <div className="lgw-calendar-weekdays">{calendarDays.map((day) => <span key={day}>{day}</span>)}</div>
+      <div className="lgw-calendar-days">{Array.from({ length: firstWeekday }, (_, index) => <span key={`empty-${index}`} />)}{Array.from({ length: daysInMonth }, (_, index) => {
+        const day = index + 1;
+        const date = `${year}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
+        return <button type="button" key={day} aria-label={`${day} de ${calendarMonths[monthIndex]} de ${year}`} aria-pressed={date === value} disabled={!!min && date < min} onClick={() => { onChange(date); onToggle(); trigger.current?.focus(); }}>{day}</button>;
+      })}</div>
+    </div>}
+  </div>;
+}
+
 export function LearningGoalWizard({ templates, onCancel, onCreate, profileName }: Props) {
   const choices = templates.length ? templates : [...templateCatalog];
   const [step, setStep] = useState(0);
@@ -50,6 +84,7 @@ export function LearningGoalWizard({ templates, onCancel, onCreate, profileName 
   const [bulkText, setBulkText] = useState("");
   const [knowledgeChoice, setKnowledgeChoice] = useState<"now" | "later" | null>(null);
   const [dailyMinutes, setDailyMinutes] = useState(60);
+  const [openDate, setOpenDate] = useState<"start" | "end" | null>(null);
   const [error, setError] = useState("");
   const availableModes = [...new Set(choices.map((item) => item.mode))];
   const selectedSubject = pillars.find((item) => item.id === activeSubject) ?? pillars[0];
@@ -59,6 +94,11 @@ export function LearningGoalWizard({ templates, onCancel, onCreate, profileName 
   const patchConfig = (patch: Partial<LearningGoalConfig>) => setConfig((current) => current ? { ...current, ...patch } : current);
   const patchIdentity = (patch: Partial<LearningGoalConfig["identification"]>) => setConfig((current) => current ? { ...current, identification: { ...current.identification, ...patch } } : current);
   const patchPlan = (patch: Partial<Plan>) => setPlan((current) => ({ ...current, ...patch }));
+  const updateDailyMinutes = (value: number) => {
+    const minutes = Math.max(1, Math.min(1439, value));
+    setDailyMinutes(minutes);
+    setPlan((current) => ({ ...current, minutes: current.minutes.map((day) => day > 0 ? minutes : 0) }));
+  };
   const patchSubject = (id: string, change: (subject: SubjectInfo) => SubjectInfo) => setPillars((current) => current.map((subject) => subject.id === id ? change(subject) : subject));
   const patchLevel = (subjectId: string, levelNumber: number, patch: Partial<SubjectInfo["levels"][number]>) => patchSubject(subjectId, (subject) => ({ ...subject, levels: subject.levels.map((level) => level.level === levelNumber ? { ...level, ...patch } : level) }));
 
@@ -211,14 +251,14 @@ export function LearningGoalWizard({ templates, onCancel, onCreate, profileName 
           <section className="lgw-plan-card lgw-period" aria-labelledby="lgw-period-title">
             <div className="lgw-card-head"><span className="lgw-card-icon"><CalendarDays size={21} /></span><div><h3 id="lgw-period-title">Período da jornada</h3><p>Quando começa e quando você quer chegar ao topo.</p></div></div>
             <div className="lgw-date-fields">
-              <label>Início<input type="date" required value={plan.start} onChange={(event) => { patchPlan({ start: event.target.value }); patchConfig({ start: event.target.value }); }} /></label>
-              <label>Prazo da conquista<input type="date" required min={plan.start} value={plan.end} onChange={(event) => { patchPlan({ end: event.target.value }); patchConfig({ deadline: event.target.value, ...(config.settings.kind === "exam" ? { settings: { ...config.settings, date: event.target.value } } : {}) }); }} /></label>
+              <GoalDateField id="lgw-start" label="Início" value={plan.start} open={openDate === "start"} onToggle={() => setOpenDate((current) => current === "start" ? null : "start")} onChange={(value) => { patchPlan({ start: value }); patchConfig({ start: value }); }} />
+              <GoalDateField id="lgw-end" label="Prazo da conquista" min={plan.start} value={plan.end} open={openDate === "end"} onToggle={() => setOpenDate((current) => current === "end" ? null : "end")} onChange={(value) => { patchPlan({ end: value }); patchConfig({ deadline: value, ...(config.settings.kind === "exam" ? { settings: { ...config.settings, date: value } } : {}) }); }} />
             </div>
           </section>
           <section className="lgw-plan-card lgw-schedule" aria-labelledby="lgw-schedule-title">
             <div className="lgw-card-head"><span className="lgw-card-icon"><Clock3 size={21} /></span><div><h3 id="lgw-schedule-title">Seu ritmo</h3><p>Escolha os dias ativos e a média de horas em cada um.</p></div></div>
             <div className="lgw-days" role="group" aria-label="Dias de estudo">{shortDays.map((day) => <button key={day} type="button" aria-label={weekdays[day]} aria-pressed={plan.minutes[day] > 0} onClick={() => patchPlan({ minutes: plan.minutes.map((value, index) => index === day ? value > 0 ? 0 : dailyMinutes : value) })}>{weekdays[day].slice(0, 3)}</button>)}</div>
-            <div className="lgw-schedule-footer"><label>Média por dia ativo<input type="time" value={`${String(Math.floor(dailyMinutes / 60)).padStart(2, "0")}:${String(dailyMinutes % 60).padStart(2, "0")}`} onChange={(event) => { const [hours, minutes] = event.target.value.split(":").map(Number); const value = hours * 60 + minutes; if (value > 0 && value < 1440) { setDailyMinutes(value); patchPlan({ minutes: plan.minutes.map((day) => day > 0 ? value : 0) }); } }} /></label><div className="lgw-week-total"><strong>{(plan.minutes.reduce((sum, value) => sum + value, 0) / 60).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h</strong><small>por semana · {activeDays} {activeDays === 1 ? "dia ativo" : "dias ativos"}</small></div></div>
+            <div className="lgw-schedule-footer"><div className="lgw-time-field"><span id="lgw-time-label">Média por dia ativo</span><div className="lgw-time-control" role="group" aria-labelledby="lgw-time-label"><select aria-label="Horas por dia" value={Math.floor(dailyMinutes / 60)} onChange={(event) => updateDailyMinutes(Number(event.target.value) * 60 + dailyMinutes % 60)}>{Array.from({ length: 24 }, (_, hour) => <option key={hour} value={hour}>{String(hour).padStart(2, "0")}</option>)}</select><span>h</span><select aria-label="Minutos por dia" value={dailyMinutes % 60} onChange={(event) => updateDailyMinutes(Math.floor(dailyMinutes / 60) * 60 + Number(event.target.value))}>{Array.from({ length: 60 }, (_, minute) => <option key={minute} value={minute}>{String(minute).padStart(2, "0")}</option>)}</select><span>min</span></div></div><div className="lgw-week-total"><strong>{(plan.minutes.reduce((sum, value) => sum + value, 0) / 60).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h</strong><small>por semana · {activeDays} {activeDays === 1 ? "dia ativo" : "dias ativos"}</small></div></div>
           </section>
         </div>
       </div>}
