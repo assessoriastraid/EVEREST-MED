@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowDown, BookOpen, Check, CircleAlert, Focus, Maximize2, Pause, PauseOctagon, Play, RotateCcw,
   ScanLine, ShieldCheck, SkipForward, Swords, Workflow,
@@ -29,10 +29,34 @@ function FlipTime({ remaining, expanded = false }: { remaining: number; expanded
   const value = timerText(remaining);
   const [minutes, seconds] = value.split(":");
   return <strong className={`pac-flip-time${expanded ? " pac-flip-time-expanded" : ""}`} role="timer" aria-label={`${value} restantes`}>
-    <span className="pac-flip-unit" aria-hidden="true"><span className="pac-flip-value" key={minutes}>{minutes}</span></span>
-    <span className="pac-flip-colon" aria-hidden="true"><i /><i /></span>
-    <span className="pac-flip-unit" aria-hidden="true"><span className="pac-flip-value" key={seconds}>{seconds}</span></span>
+    <FlipPanel value={minutes} />
+    <FlipPanel value={seconds} />
   </strong>;
+}
+
+function FlipPanel({ value }: { value: string }) {
+  const previous = useRef(value);
+  const sequence = useRef(0);
+  const [flip, setFlip] = useState<{ from: string; to: string; id: number } | null>(null);
+
+  useLayoutEffect(() => {
+    if (previous.current === value) return;
+    const from = previous.current;
+    previous.current = value;
+    const id = ++sequence.current;
+    setFlip({ from, to: value, id });
+    const timeout = window.setTimeout(() => setFlip((current) => current?.id === id ? null : current), 640);
+    return () => window.clearTimeout(timeout);
+  }, [value]);
+
+  return <span className="pac-flip-unit" aria-hidden="true">
+    <span className="pac-flip-half pac-flip-top"><span>{value}</span></span>
+    <span className="pac-flip-half pac-flip-bottom"><span>{flip?.from ?? value}</span></span>
+    {flip && <>
+      <span key={`top-${flip.id}`} className="pac-flip-half pac-flip-top pac-flip-folding"><span>{flip.from}</span></span>
+      <span key={`bottom-${flip.id}`} className="pac-flip-half pac-flip-bottom pac-flip-unfolding"><span>{flip.to}</span></span>
+    </>}
+  </span>;
 }
 const percent = (correct: number, answered: number | undefined) =>
   answered ? `${(100 * correct / answered).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";

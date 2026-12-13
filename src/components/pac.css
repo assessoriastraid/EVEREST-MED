@@ -255,51 +255,77 @@
 }
 .app-modal.pac-timer-modal .icon-button:hover { color: #fff; background: #ffffff18; }
 .pac-timer-modal .modal-content { display: grid; place-items: center; padding: 0; overflow: hidden; }
-/* Stable two-panel display: the dividing line stays behind the numerals. */
+/* Split-flap panels inspired by the red-on-black clock reference. */
 .pac-flip-time {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: .08em;
+  gap: .1em;
   max-width: 100%;
   font-variant-numeric: tabular-nums;
+  font-family: "Barlow Condensed", "Geist Variable", sans-serif;
   font-weight: 800;
-  letter-spacing: -.045em;
+  letter-spacing: -.025em;
   line-height: 1;
 }
-.pac-clock-inner .pac-flip-time { font-size: clamp(55px, 20cqw, 88px); }
+.pac-clock-inner .pac-flip-time { font-size: clamp(66px, 23cqw, 104px); }
 .pac-flip-unit {
   position: relative;
-  display: grid;
-  place-items: center;
-  min-width: 1.32em;
-  height: 1.22em;
+  display: block;
+  flex: none;
+  width: 1.25em;
+  height: 1.12em;
   overflow: hidden;
-  border: 1px solid #f2677630;
-  border-radius: .16em;
-  background: linear-gradient(180deg, #262026 0%, #1c171d 48%, #171319 52%, #211a20 100%);
-  color: #ff364e;
-  box-shadow: 0 .09em .28em #0009, inset 0 1px #ffffff16, 0 0 .32em #ed1c2e17;
-  text-shadow: 0 0 .18em #ed274d68;
+  border-radius: .15em;
+  background: #111;
+  color: #d90009;
+  box-shadow: 0 .06em .16em #0008;
+  perspective: 3em;
 }
-.pac-flip-unit::before {
+.pac-flip-unit::after {
   position: absolute;
+  z-index: 5;
   top: 50%;
   left: 0;
   right: 0;
-  height: 1px;
-  background: #ffffff0e;
+  height: max(2px, .025em);
+  transform: translateY(-50%);
+  background: #030303;
+  box-shadow: 0 1px 1px #000;
   content: "";
 }
-.pac-flip-value { position: relative; z-index: 1; display: block; line-height: 1; white-space: nowrap; }
-.pac-flip-colon { display: flex; flex-direction: column; gap: .18em; align-self: center; padding: 0 .03em; }
-.pac-flip-colon i { width: .085em; height: .085em; border-radius: 50%; background: #ff4357; box-shadow: 0 0 .12em #f72645; }
+.pac-flip-half {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 50%;
+  overflow: hidden;
+  backface-visibility: hidden;
+  background: #111;
+}
+.pac-flip-top { top: 0; border-radius: .15em .15em 0 0; }
+.pac-flip-bottom { bottom: 0; border-radius: 0 0 .15em .15em; }
+.pac-flip-half > span {
+  position: absolute;
+  left: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 200%;
+  font-size: .9em;
+  white-space: nowrap;
+}
+.pac-flip-top > span { top: 0; }
+.pac-flip-bottom > span { bottom: 0; }
+.pac-flip-folding { z-index: 2; transform-origin: center bottom; }
+.pac-flip-unfolding { z-index: 3; transform-origin: center top; }
 .pac-timer-modal .modal-content {
   padding: clamp(18px, 4vw, 48px);
-  background: radial-gradient(ellipse at 50% 48%, #94102124, transparent 62%), #080809;
+  background: #050505;
 }
 .pac-timer-modal .pac-flip-time-expanded {
-  font-size: clamp(72px, min(17vw, 27dvh), 210px);
+  font-size: clamp(95px, min(34vw, 31dvh), 260px);
 }
 .pac-focus-layout { display: grid; justify-items: center; gap: clamp(16px, 3dvh, 28px); width: min(100%, 900px); text-align: center; }
 .pac-focus-heading span { color: #f26475; font-size: 11px; font-weight: 750; letter-spacing: .17em; }
@@ -308,11 +334,22 @@
 .pac-focus-actions { display: flex; justify-content: center; gap: 10px; }
 .pac-focus-actions .pac-primary { min-width: 135px; }
 @media (prefers-reduced-motion: no-preference) {
-  .pac-flip-value { animation: pac-digit-enter .24s ease-out; }
-  @keyframes pac-digit-enter {
-    from { opacity: .55; transform: translateY(-.08em); }
-    to { opacity: 1; transform: translateY(0); }
+  .pac-flip-folding { animation: pac-flip-fold .6s ease-in forwards; }
+  .pac-flip-unfolding { animation: pac-flip-unfold .6s ease-out forwards; }
+  @keyframes pac-flip-fold {
+    0%, 47% { opacity: 1; }
+    0% { transform: rotateX(0); }
+    48%, 100% { transform: rotateX(-90deg); opacity: 0; }
   }
+  @keyframes pac-flip-unfold {
+    0%, 48% { transform: rotateX(90deg); opacity: 0; }
+    49%, 100% { opacity: 1; }
+    100% { transform: rotateX(0); opacity: 1; }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pac-flip-folding { display: none; }
+  .pac-flip-unfolding { transform: none; }
 }
 
 .pac-timer-controls { display: grid; justify-items: center; gap: 9px; }
