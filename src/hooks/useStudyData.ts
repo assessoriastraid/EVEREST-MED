@@ -17,7 +17,7 @@ import type { Achievement } from "../utils/achievements";
 import { supabase } from "../lib/supabase";
 import { isEverestAccount, isRecord } from "../../shared/everests";
 import type { EverestAccount } from "../../shared/everests";
-import { createGoalConfig, legacyGoalConfig, templateCatalog, validTemplate, validateGoalConfig, type LearningGoalConfig, type LearningTemplate } from "../utils/learningGoals";
+import { createGoalConfig, legacyGoalConfig, templateCatalog, updateLegacyModuleOrder, validTemplate, validateGoalConfig, type LearningGoalConfig, type LearningTemplate } from "../utils/learningGoals";
 import { enemLegacyFromConfig } from "../utils/enemGoalSync";
 import type { LearningRecord } from "../utils/learningEvidence";
 export type { EssayRecord } from "../utils/essays";
@@ -300,7 +300,7 @@ export function normalizeAccount(raw: unknown): StudyAccount {
           return {
             ...data,
             learningGoal: validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
-              ? data.learningGoal
+              ? updateLegacyModuleOrder(data.learningGoal)
               : legacyGoalConfig(everest.id, everest.objective, data),
           };
         })(),

@@ -59,11 +59,25 @@ export type LearningTemplate = {
   settings: LearningGoalConfig["settings"];
 };
 
-const moduleIds: readonly ModuleId[] = [
+const legacyModuleIds: readonly ModuleId[] = [
   "dashboard", "analytics", "method", "pillars", "subjects", "errors",
   "achievements", "rewards", "calendar", "questions", "essays", "mocks",
   "reviews", "user", "projects", "evaluations", "flashcards", "hours",
 ];
+const moduleIds: readonly ModuleId[] = [
+  "dashboard", "analytics", "calendar", "pillars", "method", "essays", "mocks",
+  "errors", "reviews", "questions", "achievements", "rewards",
+  "subjects", "projects", "evaluations", "flashcards", "hours", "user",
+];
+
+export function updateLegacyModuleOrder(config: LearningGoalConfig): LearningGoalConfig {
+  if (!legacyModuleIds.every((id, order) => config.modules[id]?.order === order)) return config;
+  const modules = { ...config.modules };
+  moduleIds.forEach((id, order) => {
+    modules[id] = { ...modules[id], order };
+  });
+  return { ...config, modules };
+}
 
 const moduleLabels: Record<ModuleId, string> = {
   dashboard: "Visão geral", analytics: "Análises", method: "Método",
