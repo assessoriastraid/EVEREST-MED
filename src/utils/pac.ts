@@ -42,7 +42,7 @@ export type PacDraft = {
   topicId: string;
   attempt: number;
   records: PacStageRecord[];
-  clock: { startedAt: number; finishedAt?: number } | null;
+  clock: { startedAt: number; finishedAt?: number; pausedAt?: number; pausedMs?: number } | null;
   pendingInput?: PacStageInput;
 };
 
@@ -62,6 +62,8 @@ export type ProtocolDraft = PacDraft | LegacyProtocolDraft;
 type PacEvent = { id: string; step: number; at: number };
 export type PacAction = { type: "delete-session"; id: string; at: number } | (PacEvent & (
   | { type: "play"; topic?: StudyTopic }
+  | { type: "pause" }
+  | { type: "resume" }
   | { type: "finish" }
   | { type: "confirm"; input: PacStageInput; reviewIntervals: number[] }
   | { type: "interrupt"; reason: string; input?: PacStageInput }
@@ -136,11 +138,13 @@ export function pacClock(draft: PacDraft | undefined, now: number) {
   const seconds = pacStages[step].seconds;
   const clock = draft?.clock;
   if (!clock) return { phase: "ready" as const, remaining: seconds, elapsed: 0, finishedOnTime: false };
-  const deadline = clock.startedAt + seconds * 1000;
-  const finishedOnTime = clock.finishedAt != null && clock.finishedAt >= clock.startedAt && clock.finishedAt <= deadline;
-  const elapsedMs = Math.max(0, Math.min(seconds * 1000, (clock.finishedAt ?? now) - clock.startedAt));
+  const stoppedAt = clock.finishedAt ?? clock.pausedAt ?? now;
+  const rawElapsedMs = Math.max(0, stoppedAt - clock.startedAt - (clock.pausedMs ?? 0));
+  const elapsedMs = Math.min(seconds * 1000, rawElapsedMs);
+  const finishedOnTime = clock.finishedAt != null && clock.finishedAt >= clock.startedAt && rawElapsedMs <= seconds * 1000;
   return {
-    phase: finishedOnTime || now >= deadline ? "recording" as const : "running" as const,
+    phase: finishedOnTime || rawElapsedMs >= seconds * 1000 ? "recording" as const
+      : clock.pausedAt != null ? "paused" as const : "running" as const,
     remaining: Math.ceil((seconds * 1000 - elapsedMs) / 1000),
     elapsed: Math.floor(elapsedMs / 1000),
     finishedOnTime,
@@ -291,9 +295,19 @@ export function applyPacAction(data: StudyData, action: PacAction): StudyData {
     if (clock.phase !== "ready") return data;
     return { ...data, methodDraft: { ...draft, clock: { startedAt: at } } };
   }
+  if (action.type === "pause") {
+    if (!draft.clock || clock.phase !== "running" || at < draft.clock.startedAt) return data;
+    return { ...data, methodDraft: { ...draft, clock: { ...draft.clock, pausedAt: at } } };
+  }
+  if (action.type === "resume") {
+    if (!draft.clock || clock.phase !== "paused" || draft.clock.pausedAt == null || at < draft.clock.pausedAt) return data;
+    return { ...data, methodDraft: { ...draft, clock: {
+      ...draft.clock, pausedAt: undefined, pausedMs: (draft.clock.pausedMs ?? 0) + at - draft.clock.pausedAt,
+    } } };
+  }
   if (action.type === "finish") {
-    if (!draft.clock || draft.clock.finishedAt != null ||
-        at < draft.clock.startedAt || at > draft.clock.startedAt + stage.seconds * 1000) return data;
+    if (!draft.clock || draft.clock.finishedAt != null || draft.clock.pausedAt != null ||
+        at < draft.clock.startedAt || at - draft.clock.startedAt - (draft.clock.pausedMs ?? 0) > stage.seconds * 1000) return data;
     return { ...data, methodDraft: { ...draft, clock: { ...draft.clock, finishedAt: at } } };
   }
   const interrupted = action.type === "interrupt" ? action.reason.trim() : undefined;

@@ -268,7 +268,7 @@ function readPendingPac(userId: string | null): PendingPac[] {
       typeof entry?.id === "string" && typeof entry.journeyId === "string" &&
       typeof entry.action?.id === "string" && Number.isFinite(entry.action.at) &&
       (entry.action.type === "delete-session" ||
-        (Number.isInteger(entry.action.step) && ["play", "finish", "confirm", "interrupt"].includes(entry.action.type))),
+        (Number.isInteger(entry.action.step) && ["play", "pause", "resume", "finish", "confirm", "interrupt"].includes(entry.action.type))),
     );
   } catch {
     return [];

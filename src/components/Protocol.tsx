@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  ArrowDown, BookOpen, Check, CircleAlert, Focus, Maximize2, PauseOctagon, Play, RotateCcw,
+  ArrowDown, BookOpen, Check, CircleAlert, Focus, Maximize2, Pause, PauseOctagon, Play, RotateCcw,
   ScanLine, ShieldCheck, SkipForward, Swords, Workflow,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
@@ -27,12 +27,11 @@ const timerText = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 function FlipTime({ remaining, expanded = false }: { remaining: number; expanded?: boolean }) {
   const value = timerText(remaining);
+  const [minutes, seconds] = value.split(":");
   return <strong className={`pac-flip-time${expanded ? " pac-flip-time-expanded" : ""}`} role="timer" aria-label={`${value} restantes`}>
-    {[...value].map((digit, index) => digit === ":"
-      ? <span className="pac-flip-colon" aria-hidden="true" key={index}>:</span>
-      : <span className="pac-flip-digit" aria-hidden="true" key={index}>
-        <span className="pac-flip-value" key={digit}>{digit}</span>
-      </span>)}
+    <span className="pac-flip-unit" aria-hidden="true"><span className="pac-flip-value" key={minutes}>{minutes}</span></span>
+    <span className="pac-flip-colon" aria-hidden="true"><i /><i /></span>
+    <span className="pac-flip-unit" aria-hidden="true"><span className="pac-flip-value" key={seconds}>{seconds}</span></span>
   </strong>;
 }
 const percent = (correct: number, answered: number | undefined) =>
@@ -46,7 +45,7 @@ const contentSelection = (choice?: ContentChoice) => ({
 
 function Progression({ step, state, interrupted }: {
   step: number;
-  state: "ready" | "running" | "recording";
+  state: "ready" | "running" | "paused" | "recording";
   interrupted?: number;
 }) {
   return (
@@ -56,9 +55,9 @@ function Progression({ step, state, interrupted }: {
           : index < step ? "done" : index === step ? state : "future";
         const label = {
           interrupted: "Interrompida", done: "Concluída", ready: "Aguardando início",
-          running: "Em execução", recording: "Aguardando registro", future: "Aguardando vez",
+          running: "Em execução", paused: "Pausada", recording: "Aguardando registro", future: "Aguardando vez",
         }[status];
-        const Icon = status === "done" ? Check : status === "interrupted" ? PauseOctagon : icons[index];
+        const Icon = status === "done" ? Check : status === "interrupted" ? PauseOctagon : status === "paused" ? Pause : icons[index];
         return (
           <li key={stage.name} data-state={status} aria-current={index === step ? "step" : undefined}>
             <span className="pac-step-mark"><Icon size={17} aria-hidden="true" /></span>
@@ -76,14 +75,14 @@ function TimerFace({ phase, remaining, duration }: {
   duration: number;
 }) {
   return (
-    <div className="pac-clock" data-phase={phase} data-ending={phase === "running" && remaining <= 15}
-      style={{ "--pac-remaining": `${Math.min(100, 100 * remaining / duration)}%` } as CSSProperties}>
+    <div className="pac-clock" data-phase={phase} data-ending={phase === "running" && remaining <= 15}>
       <div className="pac-clock-inner">
         <span className="pac-clock-status" role="status">
-          {phase === "ready" ? "Aguardando PLAY" : phase === "running" ? "Em execução" : "Registro pendente"}
+          {phase === "ready" ? "Pronto para iniciar" : phase === "running" ? "Em execução" : phase === "paused" ? "Em pausa" : "Registro pendente"}
         </span>
         <FlipTime remaining={remaining} />
         <span>Tempo restante</span>
+        <div className="pac-clock-progress" aria-hidden="true"><span style={{ width: `${Math.min(100, 100 * remaining / duration)}%` }} /></div>
       </div>
     </div>
   );
@@ -209,10 +208,12 @@ export function Protocol({ data, objective, selected, dispatch }: {
   const recoveryReasons = recovery?.items ? pacReasonCounts(recovery.items, "wrong") : [];
   const startedAt = draft?.clock?.startedAt;
   const finishedAt = draft?.clock?.finishedAt;
+  const pausedAt = draft?.clock?.pausedAt;
+  const pausedMs = draft?.clock?.pausedMs;
 
   useEffect(() => {
-    if (startedAt == null || finishedAt != null) return;
-    const deadline = startedAt + stage.seconds * 1000;
+    if (startedAt == null || finishedAt != null || pausedAt != null) return;
+    const deadline = startedAt + stage.seconds * 1000 + (pausedMs ?? 0);
     let interval: ReturnType<typeof setInterval> | undefined;
     const refresh = () => {
       const timestamp = Date.now();
@@ -226,7 +227,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
       if (interval != null) clearInterval(interval);
       document.removeEventListener("visibilitychange", refresh);
     };
-  }, [startedAt, finishedAt, stage.seconds]);
+  }, [startedAt, finishedAt, pausedAt, pausedMs, stage.seconds]);
 
   useEffect(() => {
     if (result || focusAfterAdvance.current) {
@@ -253,6 +254,20 @@ export function Protocol({ data, objective, selected, dispatch }: {
       at,
       topic: active ? { ...active.topic, id: active.topic.id ?? crypto.randomUUID() } : undefined,
     });
+  }
+
+  function pauseTimer() {
+    if (!draft) return;
+    const at = Date.now();
+    setNow(at);
+    dispatch({ type: "pause", id: draft.id, step, at });
+  }
+
+  function resumeTimer() {
+    if (!draft) return;
+    const at = Date.now();
+    setNow(at);
+    dispatch({ type: "resume", id: draft.id, step, at });
   }
 
   function confirm(input: PacStageInput) {
@@ -329,6 +344,9 @@ export function Protocol({ data, objective, selected, dispatch }: {
             {step === 4 ? "Terminei o exercício" : step === 1 ? "Prosseguir" : "Avançar etapa"}
           </button>
         )}
+        {phase === "paused" && draft && (
+          <button type="button" className="pac-primary pac-play" onClick={resumeTimer}><Play size={18} fill="currentColor" aria-hidden="true" /> Retomar</button>
+        )}
         {phase === "recording" && (step === 1 ? (
           <button type="button" className="pac-primary" onClick={completeFeynman}>Prosseguir</button>
         ) : (
@@ -338,6 +356,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
         ))}
       </div>
       <div className="pac-timer-tools">
+        {phase === "running" && <button type="button" className="pac-tool" onClick={pauseTimer}><Pause size={16} aria-hidden="true" /> Pausar</button>}
         <button type="button" className="pac-tool" onClick={() => setTimerExpanded(true)}>
           <Maximize2 size={16} aria-hidden="true" /> Ampliar timer
         </button>
@@ -488,7 +507,16 @@ export function Protocol({ data, objective, selected, dispatch }: {
       <PacHistory data={data} activeId={resultId} hasDraft={!!draft} onView={setResultId} onDelete={setDeleteTarget} />
       {timerExpanded && !result && (
         <Modal title="Timer ampliado" className="pac-timer-modal" onClose={() => setTimerExpanded(false)}>
-          <FlipTime remaining={remaining} expanded />
+          <div className="pac-focus-layout">
+            <div className="pac-focus-heading"><span>ETAPA {stageNumber(step)} / 05</span><h2>{stage.name}</h2></div>
+            <FlipTime remaining={remaining} expanded />
+            <p className="pac-focus-status">{phase === "ready" ? "Pronto para começar" : phase === "running" ? "Tempo em andamento" : phase === "paused" ? "Tempo pausado" : "Tempo encerrado"}</p>
+            <div className="pac-focus-actions">
+              {phase === "ready" && <button type="button" className="pac-primary pac-play" disabled={!active && !draft} onClick={play}><Play size={18} fill="currentColor" aria-hidden="true" /> Iniciar</button>}
+              {phase === "running" && <button type="button" className="pac-primary" onClick={pauseTimer}><Pause size={18} fill="currentColor" aria-hidden="true" /> Pausar</button>}
+              {phase === "paused" && <button type="button" className="pac-primary pac-play" onClick={resumeTimer}><Play size={18} fill="currentColor" aria-hidden="true" /> Retomar</button>}
+            </div>
+          </div>
         </Modal>
       )}
       {deleteTarget && (

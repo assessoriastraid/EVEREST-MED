@@ -90,8 +90,16 @@ export function GoalRadar({ data, config }: { data: StudyData; config?: Learning
           })}
           {radarAvailable && hasGoal && <polygon points={polygon(goal)} className="goal-radar-goal" />}
           {radarAvailable && hasCurrent && <polygon points={polygon(current)} className="goal-radar-current" />}
-          {hasGoal && axes.map((axis, index) => axis.goal === null ? null : <circle key={axis.key} {...position(index, goal[index], axes.length)} r="3.5" className="goal-radar-goal-dot" />)}
-          {hasCurrent && axes.map((axis, index) => axis.current === null ? null : <circle key={axis.key} {...position(index, current[index], axes.length)} r="4" className="goal-radar-current-dot" />)}
+          {hasGoal && axes.map((axis, index) => {
+            if (axis.goal === null) return null;
+            const point = position(index, goal[index], axes.length);
+            return <circle key={axis.key} cx={point.x} cy={point.y} r="4.5" className="goal-radar-goal-dot" />;
+          })}
+          {hasCurrent && axes.map((axis, index) => {
+            if (axis.current === null) return null;
+            const point = position(index, current[index], axes.length);
+            return <circle key={axis.key} cx={point.x} cy={point.y} r="5" className="goal-radar-current-dot" />;
+          })}
           {generic ? axes.map((axis, index) => {
             const point = position(index, 1.29, axes.length);
             return <text key={axis.key} x={point.x} y={point.y + 4} textAnchor="middle"><title>{axis.label}</title>{axis.label.length > 15 ? `${axis.label.slice(0, 14)}…` : axis.label}</text>;
