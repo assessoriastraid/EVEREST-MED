@@ -396,11 +396,11 @@ export function Protocol({ data, objective, selected, dispatch }: {
     <div className="pac-board">
       <header className="pac-hero">
         <div>
-          <span className="pac-kicker">EVERWESTY · {objective}</span>
+          <span className="pac-kicker">EVERESTY · {objective}</span>
           <h1>Ascensão <em>Cognitiva</em></h1>
-          <p>Protocolo de Ascensão Cognitiva</p>
+          <p>Escolha um conteúdo e avance pelas cinco etapas: aquisição, compreensão, diagnóstico, recuperação e validação.</p>
         </div>
-        <div className="pac-identity"><Swords size={25} strokeWidth={1.35} aria-hidden="true" /><strong>PAC</strong><span>70 min · 40 questões</span></div>
+        <div className="pac-identity"><Swords size={25} strokeWidth={1.35} aria-hidden="true" /><strong>PAC</strong><span>5 etapas · seu ritmo</span></div>
       </header>
 
       <Progression step={shownStep} state={phase} interrupted={result?.interrupted ? shownStep : undefined} />

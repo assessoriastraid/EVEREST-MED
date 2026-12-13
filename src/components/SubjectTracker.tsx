@@ -26,6 +26,7 @@ import { PageHeader } from "./ui/WorkspaceUI";
 import { AnimatedValue } from "./ui/AnimatedValue";
 
 type SubjectTrackerProps = {
+  objective: string;
   topics: StudyTopic[];
   onUpdateTopic: (topic: StudyTopic) => void;
   onAddTopic: (topic: Omit<StudyTopic, "id">) => void;
@@ -63,6 +64,7 @@ const statusConfig: Record<
 };
 
 export function SubjectTracker({
+  objective,
   topics,
   onUpdateTopic,
   onAddTopic,
@@ -216,6 +218,7 @@ export function SubjectTracker({
   return (
     <div className="space-y-6 text-neutral-100">
       <PageHeader
+        eyebrow={`EVERESTY · ${objective}`}
         title="Matérias e"
         accent="conteúdos"
         description="Organize os assuntos e veja o que falta estudar."

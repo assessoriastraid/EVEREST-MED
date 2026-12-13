@@ -18,7 +18,7 @@ export function PageHeader({
   return (
     <header className="section-header">
       <div className="section-headline">
-        <span className="section-eyebrow">{eyebrow ?? "EVERESTY · MEDICINA"}</span>
+        <span className="section-eyebrow">{eyebrow ?? "EVERESTY · SUA JORNADA"}</span>
         <h1>{title}{accent && <> <em>{accent}</em></>}</h1>
         <p>{description}</p>
       </div>

@@ -285,7 +285,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
 
   return <div className="essay-center">
     <header className="essay-hero">
-      <h1>Redações</h1>
+      <div className="essay-hero-copy"><span className="section-eyebrow">EVERESTY · {objective}</span><h1>Redações</h1><p>Escreva, envie para correção e acompanhe suas notas ao longo da jornada.</p></div>
       <div className="essay-actions">
         <button className="button-primary" type="button" onClick={() => start()}><Plus size={18} /> Nova redação</button>
         {folder ? <a className="button-secondary essay-drive" href={folder} target="_blank" rel="noopener noreferrer"><FolderOpen size={17} /> Acessar Drive</a>

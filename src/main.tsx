@@ -7,6 +7,7 @@ import './index.css';
 import './performance.css';
 import './ascent.css';
 import './polish.css';
+import './journey-headings.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
