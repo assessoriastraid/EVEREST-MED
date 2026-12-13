@@ -10,9 +10,12 @@
 .study-shell .dashboard-board .section-header {
   min-height: 0;
   margin: 0;
-  padding: clamp(24px, 3vw, 38px);
-  align-items: center;
+  padding: clamp(20px, 2.5vw, 30px);
+  align-items: flex-start;
+  justify-content: flex-start;
+  text-align: left;
 }
+.study-shell .dashboard-board .section-headline { width: min(100%, 600px); }
 .study-shell .dashboard-board .section-header h1 { font-size: clamp(38px, 5vw, 58px); }
 .study-shell .dashboard-board .section-header p { margin-top: 9px; }
 .study-shell .dashboard-board .chart-panel {
@@ -27,7 +30,7 @@
     linear-gradient(155deg, #1c1b1ff5, #101012f0);
 }
 @media (max-width: 760px) {
-  .study-shell .dashboard-board .section-header { min-height: 0; padding: 25px 22px; }
+  .study-shell .dashboard-board .section-header { min-height: 0; padding: 22px 20px; }
 }
 
 .dashboard-panel-header,
