@@ -398,8 +398,7 @@
 .study-shell .frequency-editor-grid button strong,
 .study-shell .calendar-week-strip button strong,
 .study-shell .pac-question-grid button > span,
-.study-shell .pac-clock-inner strong,
-.pac-timer-modal .pac-focus-time { font-weight: 850; }
+.study-shell .pac-clock-inner strong { font-weight: 850; }
 .study-shell .recharts-cartesian-axis-tick-value { font-weight: 750; }
 .study-shell .calendar-daily-tile span { font-size: 12px; font-weight: 700; line-height: 1; }
 .study-shell .calendar-daily-tile[data-status=present] { border-color: #40c77b91; background: #173528; color: #84e1ac; }

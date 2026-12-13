@@ -97,6 +97,22 @@ test("PAC inicia apenas com PLAY e congela cada etapa sem contar preparação ou
   assert.equal(pacClock(currentPacDraft(reloaded), time + 1400_000).phase, "recording");
 });
 
+test("pausa preserva o tempo após recarregar e retomar não conta o intervalo", () => {
+  const running = applyPacAction(base, { type: "play", id: "paused", step: 0, at: started, topic });
+  const paused = applyPacAction(running, { type: "pause", id: "paused", step: 0, at: started + 12_000 });
+  assert.equal(pacClock(currentPacDraft(paused), started + 600_000).phase, "paused");
+  assert.equal(pacClock(currentPacDraft(paused), started + 600_000).remaining, 1188);
+  assert.equal(applyPacAction(paused, { type: "finish", id: "paused", step: 0, at: started + 600_000 }), paused);
+  const reloaded = JSON.parse(JSON.stringify(paused)) as StudyData;
+  const resumed = applyPacAction(reloaded, { type: "resume", id: "paused", step: 0, at: started + 600_000 });
+  assert.equal(pacClock(currentPacDraft(resumed), started + 608_000).elapsed, 20);
+  assert.equal(pacClock(currentPacDraft(resumed), started + 608_000).remaining, 1180);
+  assert.equal(applyPacAction(resumed, { type: "resume", id: "paused", step: 0, at: started + 609_000 }), resumed);
+  const finished = applyPacAction(resumed, { type: "finish", id: "paused", step: 0, at: started + 620_000 });
+  assert.equal(pacClock(currentPacDraft(finished), started + 999_000).elapsed, 32);
+  assert.equal(pacClock(currentPacDraft(finished), started + 999_000).phase, "recording");
+});
+
 test("aprovação respeita o fim registrado e integra registros sem duplicação", () => {
   const { state, time, actions } = train();
   assert.equal(state.seenSublevels[pillarContentKey(subject, 1, topic.name)], true);
