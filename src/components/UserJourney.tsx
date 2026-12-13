@@ -124,8 +124,26 @@ export function UserJourney({ name = "", objective, data, config, onSave, update
   const [goalsNotice, setGoalsNotice] = useState("");
   const [goalsPending, setGoalsPending] = useState(false);
   const goalsWasSaving = useRef(false);
+  const previousPlan = useRef(savedPlan);
+  const previousProfile = useRef({ name, objective });
   const planChanged = !sameStudyPlan(savedPlan, plan);
-  useEffect(() => { if (section === "metrics") setPlan(savedPlan); }, [savedPlan, section]);
+  useEffect(() => {
+    const before = previousPlan.current;
+    if (!sameStudyPlan(before, savedPlan)) {
+      if (section === "metrics") setPlan(savedPlan);
+      else if (sameStudyPlan(plan, before)) {
+        setPlan(savedPlan);
+        setDaily(timeValue(Number(minimum(savedPlan))));
+      }
+    }
+    previousPlan.current = savedPlan;
+  }, [savedPlan, plan, section]);
+  useEffect(() => {
+    const before = previousProfile.current;
+    if (before.name !== name) setName((current) => current === before.name ? name : current);
+    if (before.objective !== objective) setObjective((current) => current === before.objective ? objective : current);
+    previousProfile.current = { name, objective };
+  }, [name, objective]);
   const dirty = planChanged || draftName.trim() !== name || draftObjective.trim() !== objective;
   const activeDays = plan.minutes.filter(Boolean).length;
   const essayTotal = plannedEssayCount(plan, { weekly: essayWeekly === "" ? undefined : Number(essayWeekly), monthly: essayMonthly === "" ? undefined : Number(essayMonthly) });
