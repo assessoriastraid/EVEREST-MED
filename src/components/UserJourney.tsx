@@ -68,8 +68,9 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
               <AreaChart data={points} margin={{ top: 9, right: 12, bottom: 2, left: 0 }}>
                 <defs>
                   <linearGradient id="user-journey-hours" x1="0" y1="0" x2="0" y2="1">
-                    <stop offset="0%" stopColor="#ff2439" stopOpacity={0.37} />
-                    <stop offset="100%" stopColor="#ff2439" stopOpacity={0.02} />
+                    <stop offset="0%" stopColor="#ff2945" stopOpacity={0.86} />
+                    <stop offset="58%" stopColor="#b30928" stopOpacity={0.38} />
+                    <stop offset="100%" stopColor="#570615" stopOpacity={0.04} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="#ffffff18" vertical={false} />
@@ -77,7 +78,7 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
                 <YAxis width={53} domain={[0, Math.max(1, remaining)]} tickFormatter={hours} tick={{ fill: "#c7c1c8", fontSize: 11 }} axisLine={false} tickLine={false} />
                 <Tooltip {...chartTooltip} labelFormatter={(date) => displayDate(String(date))}
                   formatter={(value) => [typeof value === "number" ? hours(value) : "—", "Horas acumuladas"]} />
-                <Area type="linear" dataKey="hours" stroke="#ff2439" strokeWidth={2.5} fill="url(#user-journey-hours)"
+                <Area type="linear" dataKey="hours" stroke="#ff2845" strokeWidth={3} fill="url(#user-journey-hours)"
                   isAnimationActive={animate} animationDuration={1200} animationEasing="ease-out" dot={points.length === 1 ? { r: 4 } : false} />
               </AreaChart>
             </ResponsiveContainer>

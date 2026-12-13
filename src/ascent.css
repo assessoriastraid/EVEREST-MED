@@ -2347,10 +2347,11 @@ body { background: var(--k-bg); }
 
 .opening-scene {
   z-index: 0;
+  top: 24%;
   opacity: 0;
-  background: #020203 var(--opening-art) center / cover no-repeat;
-  transform: scale(1.035);
-  animation: openingBackdrop 1.25s 1.1s ease-out forwards;
+  background: #020203 var(--opening-art) center bottom / auto 100% no-repeat;
+  transform: scale(1.04);
+  animation: openingBackdrop 1.25s 1.55s ease-out forwards;
   will-change: opacity, transform;
 }
 
@@ -2358,8 +2359,8 @@ body { background: var(--k-bg); }
   z-index: 1;
   pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(2,2,3,.08), transparent 48%, rgba(2,2,3,.3)),
-    radial-gradient(ellipse at center, transparent 58%, rgba(0,0,0,.28) 100%);
+    linear-gradient(180deg, #020203 0%, #020203d9 25%, #02020324 51%, #0202039c 100%),
+    radial-gradient(ellipse at 50% 65%, transparent 26%, #000b 100%);
 }
 
 .opening-content {
@@ -2371,6 +2372,7 @@ body { background: var(--k-bg); }
   justify-items: center;
   margin: 0;
   padding: max(20px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+  padding-bottom: 9svh;
 }
 
 .opening-content .v1-brand {
@@ -2380,7 +2382,7 @@ body { background: var(--k-bg); }
   opacity: 0;
   transform: scale(.88);
   text-shadow: 0 4px 22px rgba(0,0,0,.78);
-  animation: openingBrandRise 2.65s 1.1s cubic-bezier(.2,.76,.2,1) forwards;
+  animation: openingBrandRise 1s .35s cubic-bezier(.2,.76,.2,1) forwards;
   will-change: opacity, transform;
 }
 
@@ -2393,12 +2395,12 @@ body { background: var(--k-bg); }
 .opening-content .opening-loader {
   width: min(300px, 66vw);
   height: 3px;
-  margin-top: 26px;
+  margin-top: clamp(140px, 23svh, 250px);
   overflow: hidden;
   border-radius: 999px;
   background: rgba(255,255,255,.18);
   opacity: 0;
-  animation: openingLoaderIn .35s 1.6s ease forwards;
+  animation: openingLoaderIn .35s 2.3s ease forwards;
 }
 .opening-content .opening-loader span {
   display: block;
@@ -2409,7 +2411,7 @@ body { background: var(--k-bg); }
   border-radius: inherit;
   background: #ed1c2e;
   box-shadow: 0 0 16px rgba(237,28,46,.7);
-  animation: openingLoaderFill 2.3s 1.75s cubic-bezier(.2,.78,.2,1) forwards;
+  animation: openingLoaderFill 1.55s 2.5s cubic-bezier(.2,.78,.2,1) forwards;
   transition: width .18s ease-out;
 }
 .opening-content .opening-loader[data-finishing="true"] span { width: 100%; }
@@ -2422,22 +2424,25 @@ body { background: var(--k-bg); }
 }
 
 @keyframes openingBrandRise {
-  0% { opacity: 0; transform: translate3d(0, 0, 0) scale(.88); }
-  22% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  55% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
-  100% { opacity: 1; transform: translate3d(0, -8svh, 0) scale(.96); }
+  from { opacity: 0; transform: translateY(8px) scale(.88); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
 }
 
 @media (min-aspect-ratio: 4/3) {
   .opening-sequence {
     --opening-art: url('/images/everwesty-opening-landscape.webp');
   }
+  .opening-scene { top: 18%; background-size: cover; background-position: center 58%; }
+}
+
+@media (min-width: 600px) and (max-aspect-ratio: 4/3) {
+  .opening-scene { background-size: cover; background-position: center 62%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .opening-sequence { animation: none; }
   .opening-scene { opacity: 1; animation: none; }
-  .opening-content .v1-brand { opacity: 1; transform: translateY(-6svh); animation: none; }
+  .opening-content .v1-brand { opacity: 1; transform: none; animation: none; }
   .opening-content .opening-loader { opacity: 1; animation: none; }
   .opening-content .opening-loader span { transform: none; animation: none; transition: none; }
 }

@@ -204,6 +204,25 @@
 .study-shell .journey-indicators .journey-numbers > .metric-featured .metric-sig,
 .study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { color: #f4cf82; }
 .study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { border-color: #d6aa55a8; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured summary > strong { color: #ffe2a6; text-shadow: 0 0 18px #dcaa563c; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority {
+  padding: 5px 9px;
+  background: linear-gradient(135deg, #72501d, #2c2217);
+  box-shadow: inset 0 1px #ffe9af5e, 0 0 14px #d8a3444f;
+}
+.study-shell .journey-indicators .metric-target-empty {
+  justify-content: center;
+  gap: 7px;
+  min-height: 92px;
+  padding: 15px 18px;
+  border: 1px solid #d6aa5545;
+  border-radius: 13px;
+  background: linear-gradient(120deg, #61462224, #100f1020 75%);
+}
+.study-shell .journey-indicators .metric-target-empty strong { color: #ffe0a1; font-size: clamp(14px, 1.7vw, 18px); }
+.study-shell .journey-indicators .metric-target-empty small { margin: 0; color: #c8b794; font-size: 12px; }
+.study-shell .journey-indicators .metric-target-track { overflow: hidden; box-shadow: inset 0 1px #ffffff12; }
+.study-shell .journey-indicators .metric-target-track > i { background: linear-gradient(90deg, #9d091a 0%, #ed1832 55%, #ff5766 100%); box-shadow: 0 0 18px #f8203880; }
 
 /* The record and principal result share a restrained gold celebration. */
 .study-shell .frequency-stats .frequency-record,
@@ -247,31 +266,128 @@
   .study-shell .achievement-sheen { display: none; }
 }
 
-/* Keep the floating dock while lifting its selected destination. */
-.study-shell .mobile-navigation-scroll { padding-block: 10px 6px; }
-.study-shell .mobile-navigation button.active {
-  position: relative;
-  border-color: #fa536b;
-  border-radius: 24px 24px 16px 16px;
-  background: linear-gradient(160deg, #5a1b2a, #2b151e 72%);
-  box-shadow: inset 0 1px #ff869072, 0 0 18px #ed284a45, 0 4px 0 -2px #f04059;
-  transform: translateY(-3px);
+/* The selected destination rises from the dock as one outlined arch. */
+.study-shell .mobile-navigation {
+  overflow: visible;
+  border: 0;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
+.study-shell .mobile-navigation-rail {
+  position: absolute;
+  z-index: 0;
+  inset: 18px 0 0;
+  border: 1px solid #ffffff30;
+  border-radius: 999px;
+  background: #17171af2;
+  box-shadow: 0 16px 40px #000b, inset 0 1px #ffffff13;
+  backdrop-filter: blur(24px);
+  -webkit-backdrop-filter: blur(24px);
+  pointer-events: none;
+}
+.study-shell .mobile-navigation-scroll {
+  z-index: 1;
+  height: 79px;
+  align-items: flex-end;
+  padding: 3px 7px 5px;
+}
+.study-shell .mobile-navigation button {
+  position: relative;
+  flex-direction: column;
+  min-width: 88px;
+  min-height: 53px;
+  gap: 3px;
+  padding: 7px 10px;
+  border-radius: 20px;
+  font-size: 10px;
+  line-height: 1;
+}
+.study-shell .mobile-navigation button svg { width: 19px; height: 19px; }
+.study-shell .mobile-navigation button.active {
+  z-index: 2;
+  min-height: 70px;
+  padding-top: 9px;
+  border: 2px solid #dc3048;
+  border-radius: 29px 29px 18px 18px;
+  background: linear-gradient(180deg, #2c1a20 0%, #1b171b 76%);
+  color: #fff;
+  box-shadow: inset 0 1px #ff879451, 0 0 18px #e3233c37, 0 3px 0 -1px #ed304b;
+  transform: none;
+}
+.study-shell .mobile-navigation button.active svg { color: #f72a46; fill: #f72a4629; filter: drop-shadow(0 0 5px #f72a4670); }
 .study-shell .mobile-navigation button.active::after {
   content: "";
   position: absolute;
-  bottom: 3px;
+  bottom: 5px;
   left: 50%;
-  width: 12px;
-  height: 2px;
+  width: 5px;
+  height: 5px;
   border-radius: 999px;
   background: #ff526a;
   box-shadow: 0 0 8px #ff526a;
   transform: translateX(-50%);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .study-shell .mobile-navigation button.active { transition: transform .25s ease, background .25s ease, box-shadow .25s ease; }
+  .study-shell .mobile-navigation button { transition: background .25s ease, box-shadow .25s ease, border-color .25s ease; }
 }
+
+@container overview (min-width: 551px) and (max-width: 960px) {
+  .study-shell .home-ascension-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(170px, 24%);
+    align-items: center;
+    gap: 8px 20px;
+    padding: clamp(22px, 3vw, 32px);
+  }
+  .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
+  .study-shell .home-ascension-hero > .frequency-hero-visual {
+    grid-column: 1;
+    grid-row: 2;
+    min-height: 250px;
+    grid-template-columns: minmax(0, 1fr) minmax(155px, 190px);
+  }
+  .study-shell .home-ascension-hero .frequency-ninja-icon { max-height: 230px; }
+  .study-shell .home-ascension-hero > .journey-deadline {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+    align-content: center;
+    min-height: 240px;
+  }
+}
+
+/* One vivid data treatment across Recharts and the compact native meters. */
+.study-shell :is(.dashboard-chart-frame, .assessment-chart-frame, .essay-chart, .calendar-mood-chart-frame, .user-journey-area, .goal-radar-visual) {
+  background-image: radial-gradient(ellipse at 50% 88%, #df0c2922, transparent 68%);
+}
+.study-shell :is(.recharts-area-curve, .goal-radar-current) { filter: drop-shadow(0 0 6px #ef183c8a); }
+.study-shell :is(
+  .dashboard-meter span,
+  .metric-bars > span:first-child i,
+  .metric-viability-track i,
+  .metric-rhythm-track i,
+  .metric-ipc-total > i,
+  .metric-area-track i,
+  .essay-bar-track i,
+  .review-column i,
+  .user-journey-bar,
+  .universal-meter i,
+  .assessment-progress i,
+  .error-bar-row i,
+  .error-resolution-track i,
+  .metric-progress-mini i,
+  .question-composition i,
+  .question-accuracy-track i,
+  .question-week-bars i
+) {
+  background: linear-gradient(90deg, #98091f 0%, #ed1734 55%, #ff6575 100%);
+  box-shadow: 0 0 13px #ef183949;
+}
+.study-shell .review-column i,
+.study-shell .user-journey-bar,
+.study-shell .question-week-bars i { background: linear-gradient(0deg, #8d091e 0%, #e91230 58%, #ff6675 100%); }
+.study-shell .pac-stacked-bar > span[data-outcome="correct"] { background: linear-gradient(90deg, #98091f, #ff5265); }
 
 /* Daily tiles use the date shape from the planning calendar. */
 .study-shell .calendar-daily-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; margin-top: 17px; }

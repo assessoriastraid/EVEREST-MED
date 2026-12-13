@@ -27,10 +27,14 @@ export function MetricVisual({ kind, value, data, availableHours, targetScore, t
     </div>;
   }
   if (kind === "IDV") {
+    if (value === null) return <div className="metric-chart metric-target metric-target-empty" role="status">
+      <strong>Aguardando primeira avaliação</strong>
+      <small>{targetScore != null ? `Meta definida · ${targetScore.toLocaleString("pt-BR")} ${targetUnit ?? "pontos"}` : "Defina uma meta e registre uma avaliação para acompanhar o desempenho."}</small>
+    </div>;
     const percent = Math.min(100, Math.max(0, value ?? 0));
     return <div className="metric-chart metric-target" role="img"
-      aria-label={value === null ? "Sem avaliação registrada para comparar à meta" : Math.round(value) + " por cento da meta de desempenho"}>
-      <div className="metric-target-track"><i style={{ width: percent + "%" }} /><span /></div>
+      aria-label={Math.round(value) + " por cento da meta de desempenho"}>
+      <div className="metric-target-track"><i style={{ width: percent + "%" }} /></div>
       <div className="metric-scale"><small>0%</small><small>{targetScore ? "Meta · 100%" : "Defina uma meta"}</small></div>
       {targetScore != null && <small className="metric-goal-note">Meta definida · {targetScore.toLocaleString("pt-BR")} {targetUnit ?? "pontos"}</small>}
     </div>;
