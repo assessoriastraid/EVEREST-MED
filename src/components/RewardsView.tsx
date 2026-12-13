@@ -103,7 +103,7 @@ export function RewardsView({ mode, objective, data, update }: {
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
         title={achievements ? "Conquistas" : "Recompensas"}
-        accent={achievements ? "da subida" : "da jornada"}
+        accent="da jornada"
         description={achievements
           ? "Acompanhe os marcos da sua jornada e celebre cada avanço."
           : "Acompanhe as recompensas sugeridas e crie as suas ao avançar."}

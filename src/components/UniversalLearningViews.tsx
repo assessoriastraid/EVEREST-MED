@@ -67,7 +67,7 @@ export function UniversalDashboard({ data, config, objective, embedded = false }
   const totalMinutes = evidenceMinutes + pacMinutes + manualMinutes;
   const maxTrend = Math.max(1, ...trend.map((row) => row.count));
   return <div className="universal-learning screen-stack">
-    {!embedded && <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Análises" description="Compare seus resultados, as horas dedicadas e os conteúdos validados." />}
+    {!embedded && <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Análises" accent="da jornada" description="Compare seus resultados, as horas dedicadas e os conteúdos validados." />}
     {!embedded && <><GoalRadar data={data} config={config} /><GoalRadar data={data} config={config} scope="subjects" /></>}
     {(!embedded || !!records.length || moduleEnabled(config, "hours") && totalMinutes > 0) && <section className="universal-metrics" aria-label="Resumo da jornada">
       {!embedded && mastery?.ipc != null && <Metric label="Linha de prontidão · IPC" value={`${number.format(mastery.ipc)} / 200`} detail={`${mastery.validated} de ${mastery.total} conteúdos com validação PAC vigente`} />}
@@ -143,10 +143,10 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
     setDraft(null); setError(""); setMessage("Registro salvo.");
   };
   if (!moduleEnabled(config, kind)) return <div className="universal-learning screen-stack">
-    <PageHeader eyebrow={`EVERESTY · ${objective}`} title={view.kindName(kind)} description="Este módulo está desativado para esta jornada." />
+    <PageHeader eyebrow={`EVERESTY · ${objective}`} title={view.kindName(kind)} accent="da jornada" description="Este módulo está desativado para esta jornada." />
   </div>;
   return <div className="universal-learning screen-stack">
-    <PageHeader eyebrow={`EVERESTY · ${objective}`} title={view.kindName(kind)} description={kind === "mocks" ? "Registre um teste de conhecimento e acompanhe sua evolução a cada tentativa." : kind === "essays" ? "Registre suas redações e acompanhe os resultados das correções." : "Registre evidências do que aprendeu e acompanhe seus resultados."} action={<button type="button" className="button-primary" onClick={() => begin()}>Novo registro</button>} />
+    <PageHeader eyebrow={`EVERESTY · ${objective}`} title={view.kindName(kind)} accent="da jornada" description={kind === "mocks" ? "Registre um teste de conhecimento e acompanhe sua evolução a cada tentativa." : kind === "essays" ? "Registre suas redações e acompanhe os resultados das correções." : "Registre evidências do que aprendeu e acompanhe seus resultados."} action={<button type="button" className="button-primary" onClick={() => begin()}>Novo registro</button>} />
     {message && <p className="universal-message" role="status">{message}</p>}
     {draft && <form className="universal-panel universal-form" onSubmit={submit}>
       <h2>{records.some((row) => row.id === draft.id) ? "Editar registro" : "Novo registro"}</h2>
