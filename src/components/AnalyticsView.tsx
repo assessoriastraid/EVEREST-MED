@@ -80,7 +80,8 @@ export function AnalyticsView({ data, objective, config }: {
         description="Resultados dos módulos ativos nesta jornada."
       />
 
-      {(moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")) && <GoalRadar data={data} />}
+      {(moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays") || moduleEnabled(config, "method")) && <GoalRadar data={data} config={config} />}
+      {moduleEnabled(config, "method") && <GoalRadar data={data} config={config} scope="subjects" />}
       {moduleEnabled(config, "mocks") && <MockDashboard data={data} today={today} />}
       {moduleEnabled(config, "essays") && <EssayDashboard data={data} today={today} />}
 

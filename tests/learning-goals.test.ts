@@ -39,7 +39,7 @@ test("instances do not share nested template, module, or metric state", () => {
   assert.equal(moduleEnabled(second, "mocks"), true);
   assert.equal(moduleEnabled(second, "essays"), false);
   assert.equal(moduleLabel(second, "questions"), "Exercícios");
-  assert.equal(moduleLabel(second, "mocks"), "Testes de conhecimento");
+  assert.equal(moduleLabel(second, "mocks"), "Simulados");
   assert.equal(moduleLabel(second, "user"), "Usuário");
   first.areas[0].label = "Escuta";
   first.modules.projects.label = "Entregas";

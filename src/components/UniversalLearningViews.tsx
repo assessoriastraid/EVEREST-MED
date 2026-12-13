@@ -12,6 +12,7 @@ import { indicators } from "../utils/journey";
 import { resolvedMetrics } from "../utils/learningMetricValues";
 import type { Update } from "./Protocol";
 import { EmptyState, Metric, PageHeader } from "./ui/WorkspaceUI";
+import { GoalRadar } from "./GoalRadar";
 import "./universal-learning.css";
 
 type Kind = "mocks" | "evaluations" | "projects" | "essays";
@@ -67,6 +68,7 @@ export function UniversalDashboard({ data, config, objective, embedded = false }
   const maxTrend = Math.max(1, ...trend.map((row) => row.count));
   return <div className="universal-learning screen-stack">
     {!embedded && <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Visão da jornada" description="Evidências, tempo de estudo e conteúdos validados." />}
+    {!embedded && <><GoalRadar data={data} config={config} /><GoalRadar data={data} config={config} scope="subjects" /></>}
     {(!embedded || !!records.length || moduleEnabled(config, "hours") && totalMinutes > 0) && <section className="universal-metrics" aria-label="Resumo da jornada">
       {!embedded && mastery?.ipc != null && <Metric label="Linha de prontidão · IPC" value={`${number.format(mastery.ipc)} / 200`} detail={`${mastery.validated} de ${mastery.total} conteúdos com validação PAC vigente`} />}
       {!embedded && progression?.estimate != null && <Metric label="Motor de Ascensão" value={`${number.format(progression.estimate)} h`} detail="Carga estimada para validar o conteúdo restante" />}

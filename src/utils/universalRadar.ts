@@ -23,3 +23,25 @@ export function universalRadarAxes(data: StudyData, config: LearningGoalConfig) 
     };
   });
 }
+
+/** A second radar follows the subjects the learner actually added to the mountain. */
+export function subjectRadarAxes(data: StudyData) {
+  const evidence = masteryEvidence(data);
+  const items = curriculum(data);
+  const names = new Map<string, string>();
+  for (const subject of data.pillarsData) names.set(subject.name.trim().toLocaleLowerCase("pt-BR"), subject.name.trim());
+  for (const item of items) {
+    const name = item.subjectName.trim();
+    names.set(name.toLocaleLowerCase("pt-BR"), names.get(name.toLocaleLowerCase("pt-BR")) ?? name);
+  }
+  return [...names].map(([key, label]) => {
+    const matching = items.filter((item) => item.subjectName.trim().toLocaleLowerCase("pt-BR") === key);
+    const total = matching.reduce((sum, item) => sum + item.weight, 0);
+    const validated = matching.reduce((sum, item) => sum + (item.id && evidence.get(item.id) ? item.weight : 0), 0);
+    return {
+      key, label, unit: "%", ceiling: 100,
+      current: total > 0 ? Math.round(1000 * validated / total) / 10 : null,
+      goal: total > 0 ? 100 : null,
+    };
+  });
+}
