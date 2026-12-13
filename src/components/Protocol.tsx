@@ -25,6 +25,16 @@ const icons = [BookOpen, Workflow, ScanLine, Focus, ShieldCheck];
 const stageNumber = (index: number) => String(index + 1).padStart(2, "0");
 const timerText = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
+function FlipTime({ remaining, expanded = false }: { remaining: number; expanded?: boolean }) {
+  const value = timerText(remaining);
+  return <strong className={`pac-flip-time${expanded ? " pac-flip-time-expanded" : ""}`} role="timer" aria-label={`${value} restantes`}>
+    {[...value].map((digit, index) => digit === ":"
+      ? <span className="pac-flip-colon" aria-hidden="true" key={index}>:</span>
+      : <span className="pac-flip-digit" aria-hidden="true" key={index}>
+        <span className="pac-flip-value" key={digit}>{digit}</span>
+      </span>)}
+  </strong>;
+}
 const percent = (correct: number, answered: number | undefined) =>
   answered ? `${(100 * correct / answered).toLocaleString("pt-BR", { maximumFractionDigits: 1 })}%` : "—";
 type ContentChoice = ReturnType<typeof pacContent>[number];
@@ -72,7 +82,7 @@ function TimerFace({ phase, remaining, duration }: {
         <span className="pac-clock-status" role="status">
           {phase === "ready" ? "Aguardando PLAY" : phase === "running" ? "Em execução" : "Registro pendente"}
         </span>
-        <strong role="timer">{timerText(remaining)}</strong>
+        <FlipTime remaining={remaining} />
         <span>Tempo restante</span>
       </div>
     </div>
@@ -478,7 +488,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
       <PacHistory data={data} activeId={resultId} hasDraft={!!draft} onView={setResultId} onDelete={setDeleteTarget} />
       {timerExpanded && !result && (
         <Modal title="Timer ampliado" className="pac-timer-modal" onClose={() => setTimerExpanded(false)}>
-          <strong className="pac-focus-time" role="timer">{timerText(remaining)}</strong>
+          <FlipTime remaining={remaining} expanded />
         </Modal>
       )}
       {deleteTarget && (

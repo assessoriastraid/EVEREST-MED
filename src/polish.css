@@ -606,3 +606,85 @@
   .study-shell .workspace-actions .everest-switch-icon { flex-basis: 27px; width: 27px; height: 27px; }
   .study-shell .workspace-actions .everest-switch-copy > span { font-size: 12px; }
 }
+
+/* The principal result has one continuous gold treatment, including its measured bar. */
+.study-shell .journey-indicators .journey-numbers > .metric-featured summary { overflow: visible; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority {
+  top: 0;
+  right: 0;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 74px;
+  min-height: 25px;
+  padding: 5px 10px;
+  line-height: 1;
+  white-space: nowrap;
+}
+.study-shell .journey-indicators .journey-numbers > .metric-featured .metric-sig { padding-right: 90px; }
+.study-shell .journey-indicators .metric-target-track { overflow: visible; background: #514536; }
+.study-shell .journey-indicators .metric-target-track > i {
+  background: linear-gradient(90deg, #9d6728, #e3ac51 52%, #ffe4a0 100%);
+  box-shadow: 0 0 16px #e9b8578a, inset 0 1px #fff3c078;
+}
+
+/* Question volume and accuracy are independent scales so neither obscures the other. */
+.study-shell .dashboard-practice-plots {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.study-shell .dashboard-practice-plot {
+  min-width: 0;
+  padding: 17px 14px 8px;
+  border: 1px solid #ffffff1e;
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 50% 90%, #a6091b15, transparent 68%), #1010149c;
+}
+.study-shell .dashboard-practice-plot-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-inline: 6px;
+  color: #bdb4bc;
+  font-size: 12px;
+}
+.study-shell .dashboard-practice-plot-heading strong { color: #fff; font-size: 16px; }
+.study-shell .dashboard-practice .dashboard-legend i[data-legend="line"] { background: linear-gradient(90deg, #a50921, #ff5267); }
+.study-shell .dashboard-practice-plot .dashboard-chart-frame { height: 235px; min-height: 0; margin-top: 8px; }
+@media (max-width: 760px) {
+  .study-shell .dashboard-practice-plots { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .dashboard-practice-plot .dashboard-chart-frame { height: 220px; }
+}
+
+/* Active navigation rises out of the continuous rail, like the supplied reference. */
+.study-shell .mobile-navigation-rail { background: #17171af5; }
+.study-shell .mobile-navigation button.active {
+  isolation: isolate;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+.study-shell .mobile-navigation button.active::before {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 -5px;
+  border: 2px solid #cf3048;
+  border-bottom: 0;
+  border-radius: 34px 34px 0 0;
+  background: linear-gradient(180deg, #2b1c23 0%, #17171a 80%);
+  box-shadow: 0 -7px 20px #dc304831, inset 0 2px #ff899238;
+  content: "";
+}
+.study-shell .mobile-navigation button.active::after {
+  bottom: -5px;
+  width: 80%;
+  height: 2px;
+  border-radius: 0;
+  background: linear-gradient(90deg, transparent, #eb3951 22%, #eb3951 78%, transparent);
+  box-shadow: 0 0 10px #ed304b72;
+}
