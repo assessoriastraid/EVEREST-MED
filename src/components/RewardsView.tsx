@@ -116,7 +116,7 @@ export function RewardsView({ mode, objective, data, update }: {
         )}
       />
       <section className="metrics-grid four workbench-light awards-summary" aria-label="Resumo">
-        <div className="awards-summary-featured"><Metric label={achievements ? "Conquistadas" : "Concluídas"} value={readyCount} detail="Prontas para resgatar" /></div>
+        <div className="awards-summary-featured" data-active={readyCount > 0}><Metric label={achievements ? "Conquistadas" : "Concluídas"} value={readyCount} detail="Prontas para resgatar" /></div>
         <Metric label={achievements ? "Total de conquistas" : "Total de recompensas"} value={cards.length} />
         <Metric label="Em andamento" value={pendingCount} />
         <Metric label="Resgatadas" value={doneCount} />
@@ -135,7 +135,7 @@ export function RewardsView({ mode, objective, data, update }: {
               : (card.available ? achievements ? "Conquistada" : "Concluída" : "Em andamento");
             const Icon = card.icon;
             return (
-              <article className="surface-panel award-card" data-reached={card.done || card.available} data-locked={!card.done && !card.available} key={card.id}>
+              <article className="surface-panel award-card" data-reached={card.done || card.available} data-ready={card.available} data-claimed={card.done} data-locked={!card.done && !card.available} key={card.id}>
                 <header>
                   <span className="award-symbol"><Icon size={24} strokeWidth={1.7} aria-hidden="true" /></span>
                   {!card.done && !card.available && <span className="award-lock" title="Ainda não desbloqueada"><LockKeyhole size={16} aria-hidden="true" /><span>Bloqueada</span></span>}
@@ -163,7 +163,7 @@ export function RewardsView({ mode, objective, data, update }: {
                   </div>
                 </div>
                 {card.available && (
-                  <button type="button" className="button-primary awards-primary" onClick={() => claim(card.id)}>
+                  <button type="button" className="button-primary awards-primary award-claim" onClick={() => claim(card.id)}>
                     {achievements ? "Resgatar conquista" : "Resgatar recompensa"}
                   </button>
                 )}
