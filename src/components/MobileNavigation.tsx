@@ -10,8 +10,8 @@ function revealActive(element: HTMLDivElement, smooth: boolean) {
   const left = current.offsetLeft;
   const right = left + current.offsetWidth;
   if (
-    left < element.scrollLeft + 8 ||
-    right > element.scrollLeft + element.clientWidth - 8
+    left < element.scrollLeft + 24 ||
+    right > element.scrollLeft + element.clientWidth - 24
   ) {
     element.scrollTo({
       left: left - (element.clientWidth - current.offsetWidth) / 2,
@@ -119,6 +119,9 @@ export function MobileNavigation({
             className={activeTab === id ? "active" : ""}
             onClick={() => onNavigate(id)}
           >
+            {activeTab === id && <svg className="mobile-navigation-shape" viewBox="0 0 120 76" preserveAspectRatio="none" aria-hidden="true">
+              <path d="M1 75 C17 75 19 66 22 44 C25 16 36 3 60 3 C84 3 95 16 98 44 C101 66 103 75 119 75 L1 75 Z" />
+            </svg>}
             <Icon size={17} strokeWidth={1.7} aria-hidden="true" />
             <span>{id === "errors" ? "Erros" : label}</span>
           </button>
