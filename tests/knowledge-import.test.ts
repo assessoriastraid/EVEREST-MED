@@ -17,3 +17,17 @@ test("importação aceita CSV de planilha com vírgula no nome do subpilar", () 
   const result = parseKnowledgeImport('Área,Matéria,Nível,Pilar,Subpilar\nMúsica,Violino,1,Postura,"Arco, mão e ombro"');
   assert.deepEqual(result.subjects[0].levels[0].sublevels, ["Arco, mão e ombro"]);
 });
+
+test("importação inteligente reconhece uma lista de áreas, matérias e pilares", () => {
+  const result = parseKnowledgeImport("Área: Música\nMatéria: Violino\n1. Postura\n- Segurar o arco\n- Afinar as cordas\n2. Primeiros sons\nÁrea: Teoria\nMatéria: Solfejo\nNível 1: Notação\n• Ler partituras");
+  assert.deepEqual(result.areas, ["Música", "Teoria"]);
+  assert.deepEqual(result.subjects[0].levels, [
+    { level: 1, title: "Postura", sublevels: ["Segurar o arco", "Afinar as cordas"] },
+    { level: 2, title: "Primeiros sons", sublevels: [] },
+  ]);
+  assert.deepEqual(result.subjects[1].levels[0].sublevels, ["Ler partituras"]);
+});
+
+test("importação inteligente não associa subpilar sem matéria e pilar", () => {
+  assert.throws(() => parseKnowledgeImport("Área: Música\n- Segurar o arco"), /nessa ordem/);
+});
