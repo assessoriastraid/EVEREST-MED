@@ -275,6 +275,7 @@ export function Overview({
       {(!config || config.templateId === "enem"
         ? !config || moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays")
         : moduleEnabled(config, "method")) && <GoalRadar data={data} config={config} />}
+      {(!config || moduleEnabled(config, "method")) && <GoalRadar data={data} config={config} scope="subjects" />}
       <Metrics data={data} config={config} />
       {editingFrequency && <Modal title="Editar frequência" onClose={() => setEditingFrequency(false)} className="frequency-editor-modal">
         <p>Toque em um dia para alternar entre ativo e inativo. Os dias futuros ficam disponíveis quando chegarem.</p>

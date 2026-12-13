@@ -121,8 +121,7 @@ function makeModules(mode: GoalMode, templateId: string): LearningGoalConfig["mo
     modules[id] = {
       enabled: id === "essays" ? templateId === "enem" : id === "projects" ? mode === "habilidade" : true,
       label: mode === "habilidade" && id === "questions" ? "Exercícios"
-        : mode === "habilidade" && id === "mocks" ? "Testes de conhecimento"
-          : moduleLabels[id],
+        : moduleLabels[id],
       description: "",
       icon: id,
       order,

@@ -1,9 +1,10 @@
+import { useId } from "react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { LearningGoalConfig } from "../utils/learningGoals";
 import { dateKey } from "../utils/dates";
 import { activeEssays, essayTotal } from "../utils/essays";
 import { estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
-import { universalRadarAxes } from "../utils/universalRadar";
+import { subjectRadarAxes, universalRadarAxes } from "../utils/universalRadar";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
 import "./goal-radar.css";
@@ -61,35 +62,36 @@ const polygon = (values: number[]) => values.map((value, index) => {
   return `${point.x.toFixed(1)},${point.y.toFixed(1)}`;
 }).join(" ");
 
-export function GoalRadar({ data, config }: { data: StudyData; config?: LearningGoalConfig }) {
-  const generic = !!config && config.templateId !== "enem";
-  const axes = goalRadarAxes(data, config);
+export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; config?: LearningGoalConfig; scope?: "areas" | "subjects" }) {
+  const graphId = useId().replaceAll(":", "");
+  const generic = scope === "subjects" || !!config && config.templateId !== "enem";
+  const axes = scope === "subjects" ? subjectRadarAxes(data) : goalRadarAxes(data, config);
   const radarAvailable = axes.length >= 3;
   const hasCurrent = axes.some((axis) => axis.current !== null);
   const hasGoal = axes.some((axis) => axis.goal !== null);
   const current = axes.map((axis) => (axis.current ?? 0) / axis.ceiling);
   const goal = axes.map((axis) => (axis.goal ?? 0) / axis.ceiling);
-  return <section className="goal-radar" aria-labelledby="goal-radar-title">
+  return <section className="goal-radar" aria-labelledby={`goal-radar-title-${graphId}`}>
     <header className="goal-radar-header">
-      <div><span className="section-eyebrow">META E RESULTADO</span><h2 id="goal-radar-title">Mapa de desempenho</h2><p>{generic ? "Conteúdos validados pelo método em cada área, comparados ao domínio integral da trilha." : "Seus últimos resultados por área, comparados às metas da jornada."}</p></div>
+      <div><span className="section-eyebrow">{scope === "subjects" ? "DOMÍNIO DA MONTANHA" : "META E RESULTADO"}</span><h2 id={`goal-radar-title-${graphId}`}>{scope === "subjects" ? "Radar das matérias" : "Mapa de desempenho"}</h2><p>{scope === "subjects" ? "Cada eixo acompanha uma matéria cadastrada nos pilares. A validação pelo método aproxima você do topo." : generic ? "Conteúdos validados pelo método em cada área, comparados ao domínio integral da trilha." : "Seus últimos resultados por área, comparados às metas da jornada."}</p></div>
       <div className="goal-radar-legend" aria-label="Legenda do gráfico"><span><i data-series="current" /> Onde estou</span><span><i data-series="goal" /> Onde quero chegar</span></div>
     </header>
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
-        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a vermelha tracejada mostra a meta.`}>
+        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a vermelha tracejada mostra a meta.`}>
           <defs>
-            <radialGradient id="goal-radar-glow"><stop stopColor="#ee1734" stopOpacity=".38" /><stop offset="1" stopColor="#ee1734" stopOpacity="0" /></radialGradient>
-            <linearGradient id="goal-radar-goal-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff3049" stopOpacity=".42" /><stop offset="1" stopColor="#8b061d" stopOpacity=".08" /></linearGradient>
-            <linearGradient id="goal-radar-current-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff4257" stopOpacity=".7" /><stop offset="1" stopColor="#ad0922" stopOpacity=".19" /></linearGradient>
+            <radialGradient id={`goal-radar-glow-${graphId}`}><stop stopColor="#ee1734" stopOpacity=".38" /><stop offset="1" stopColor="#ee1734" stopOpacity="0" /></radialGradient>
+            <linearGradient id={`goal-radar-goal-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff3049" stopOpacity=".42" /><stop offset="1" stopColor="#8b061d" stopOpacity=".08" /></linearGradient>
+            <linearGradient id={`goal-radar-current-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff4257" stopOpacity=".7" /><stop offset="1" stopColor="#ad0922" stopOpacity=".19" /></linearGradient>
           </defs>
-          <circle cx={center.x} cy={center.y} r="150" fill="url(#goal-radar-glow)" />
+          <circle cx={center.x} cy={center.y} r="150" fill={`url(#goal-radar-glow-${graphId})`} />
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
           {axes.map((axis, index) => {
             const end = position(index, 1, axes.length);
             return <line key={axis.key} x1={center.x} y1={center.y} x2={end.x} y2={end.y} className="goal-radar-axis" />;
           })}
-          {radarAvailable && hasGoal && <polygon points={polygon(goal)} className="goal-radar-goal" />}
-          {radarAvailable && hasCurrent && <polygon points={polygon(current)} className="goal-radar-current" />}
+          {radarAvailable && hasGoal && <polygon points={polygon(goal)} fill={`url(#goal-radar-goal-fill-${graphId})`} className="goal-radar-goal" />}
+          {radarAvailable && hasCurrent && <polygon points={polygon(current)} fill={`url(#goal-radar-current-fill-${graphId})`} className="goal-radar-current" />}
           {hasGoal && axes.map((axis, index) => {
             if (axis.goal === null) return null;
             const point = position(index, goal[index], axes.length);
@@ -102,7 +104,7 @@ export function GoalRadar({ data, config }: { data: StudyData; config?: Learning
           })}
           {generic ? axes.map((axis, index) => {
             const point = position(index, 1.29, axes.length);
-            return <text key={axis.key} x={point.x} y={point.y + 4} textAnchor="middle"><title>{axis.label}</title>{axis.label.length > 15 ? `${axis.label.slice(0, 14)}…` : axis.label}</text>;
+            return <text key={axis.key} x={point.x} y={point.y + 4} textAnchor="middle"><title>{axis.label}</title>{scope === "subjects" && axes.length > 8 ? String(index + 1).padStart(2, "0") : axis.label.length > 15 ? `${axis.label.slice(0, 14)}…` : axis.label}</text>;
           }) : <>
             <text x="180" y="26" textAnchor="middle">Linguagens</text>
             <text x="319" y="130" textAnchor="middle">Humanas</text>
@@ -111,14 +113,14 @@ export function GoalRadar({ data, config }: { data: StudyData; config?: Learning
             <text x="40" y="130" textAnchor="middle">Redação</text>
           </>}
         </svg>
-        <p>{generic ? radarAvailable ? "Escala: 0 a 100% dos conteúdos cadastrados por área." : "Adicione pelo menos 3 áreas para formar o radar." : "Escala: 45 acertos por área · 1.000 pontos em Redação."}</p>
+        <p>{scope === "subjects" ? radarAvailable ? "Escala: 0 a 100% dos conteúdos validados em cada matéria." : "Com uma ou duas matérias, os eixos mostram o progresso; a forma aparece a partir da terceira." : generic ? radarAvailable ? "Escala: 0 a 100% dos conteúdos cadastrados por área." : "Adicione pelo menos 3 áreas para formar o radar." : "Escala: 45 acertos por área · 1.000 pontos em Redação."}</p>
       </>}</ChartReveal>
       <div className="goal-radar-breakdown">
-        <div className="goal-radar-columns"><span>Área</span><span>Atual</span><span>Meta</span></div>
-        {axes.map((axis) => <div className="goal-radar-row" key={axis.key}>
-          <strong>{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
+        <div className="goal-radar-columns"><span>{scope === "subjects" ? "Matéria" : "Área"}</span><span>Atual</span><span>Meta</span></div>
+        {axes.map((axis, index) => <div className="goal-radar-row" key={axis.key}>
+          <strong>{scope === "subjects" && axes.length > 8 && <small className="goal-radar-index">{String(index + 1).padStart(2, "0")}</small>}{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
         </div>)}
-        <p>{generic ? !hasGoal ? "Adicione conteúdos às áreas para acompanhar o domínio." : "O alvo é validar todos os conteúdos cadastrados pelo método EVEREST." : !hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Registre simulados ou redações corrigidas para desenhar a linha atual." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado registrado aparecem no centro do radar." : "Último resultado registrado em cada área."}</p>
+        <p>{scope === "subjects" ? !axes.length ? "Adicione matérias nos Pilares para começar este mapa." : !hasGoal ? "Adicione subpilares às matérias para acompanhar o domínio." : "O alvo é validar os conteúdos de cada matéria pelo método." : generic ? !hasGoal ? "Adicione conteúdos às áreas para acompanhar o domínio." : "O alvo é validar todos os conteúdos cadastrados pelo método EVEREST." : !hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Registre simulados ou redações corrigidas para desenhar a linha atual." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado registrado aparecem no centro do radar." : "Último resultado registrado em cada área."}</p>
       </div>
     </div>
   </section>;
