@@ -659,44 +659,41 @@
   .study-shell .dashboard-practice-plot .dashboard-chart-frame { height: 220px; }
 }
 
-/* Solid black rail with one vivid red active arch. */
-.study-shell .mobile-navigation { filter: drop-shadow(0 12px 22px #000c); }
-.study-shell .mobile-navigation-rail {
-  border-color: #ffffff2b;
-  background: #050506;
-  box-shadow: 0 12px 30px #000d, inset 0 1px #ffffff13;
-  backdrop-filter: none;
-  -webkit-backdrop-filter: none;
+/* Closed glass capsule: all active styling stays inside its perimeter. */
+.study-shell .mobile-navigation {
+  overflow: hidden;
+  border: 1px solid #ffffff38;
+  border-radius: 999px;
+  background: #09090bec;
+  box-shadow: 0 16px 36px #000c, inset 0 1px #ffffff18;
+  backdrop-filter: blur(28px) saturate(130%);
+  -webkit-backdrop-filter: blur(28px) saturate(130%);
+  filter: none;
 }
-.study-shell .mobile-navigation-scroll { padding-inline: 24px; scroll-padding-inline: 24px; }
-.study-shell .mobile-navigation button:not(.active) { color: #aaa8ad; }
+.study-shell .mobile-navigation-rail { display: none; }
+.study-shell .mobile-navigation-scroll {
+  height: 72px;
+  align-items: center;
+  padding: 6px 9px;
+  scroll-padding-inline: 12px;
+}
+.study-shell .mobile-navigation button {
+  min-height: 56px;
+  border-radius: 999px;
+  color: #aaa8ad;
+}
 .study-shell .mobile-navigation button:not(.active):hover { color: #fff; background: #ffffff0d; }
-.study-shell .mobile-navigation::before { background: linear-gradient(90deg, #050506, transparent); }
-.study-shell .mobile-navigation::after { background: linear-gradient(270deg, #050506, transparent); }
 .study-shell .mobile-navigation button.active {
-  isolation: isolate;
-  border: 0;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
+  min-height: 58px;
+  padding-top: 7px;
+  border: 1px solid #ff2a48;
+  border-radius: 999px;
+  background: linear-gradient(145deg, #6a192e9c, #2b0a16bd);
+  box-shadow: inset 0 1px #ff9eaa45, 0 0 18px #ff173d45;
   color: #fff;
-  overflow: visible;
 }
-.study-shell .mobile-navigation button.active svg:not(.mobile-navigation-shape) { color: #ff1635; fill: #ff16352b; filter: drop-shadow(0 0 7px #ff16359c); }
-.study-shell .mobile-navigation button .mobile-navigation-shape {
-  position: absolute;
-  z-index: -1;
-  bottom: -5px;
-  left: -12px;
-  width: calc(100% + 24px);
-  height: 76px;
-  overflow: visible;
-  filter: drop-shadow(0 -4px 8px #ff092f54);
-}
-.study-shell .mobile-navigation button .mobile-navigation-shape path {
-  fill: #050506;
-  stroke: #ff1534;
-  stroke-width: 2;
-}
+.study-shell .mobile-navigation button.active svg { color: #ff2444; fill: #ff24442b; filter: drop-shadow(0 0 6px #ff24448c); }
 .study-shell .mobile-navigation button.active::before,
 .study-shell .mobile-navigation button.active::after { content: none; }
+.study-shell .mobile-navigation::before { width: 12px; background: linear-gradient(90deg, #09090b, transparent); }
+.study-shell .mobile-navigation::after { width: 12px; background: linear-gradient(270deg, #09090b, transparent); }
