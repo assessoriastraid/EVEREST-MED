@@ -37,11 +37,13 @@ const isoLabel = (iso: string) =>
 export function CalendarPlanner({
   data,
   update,
+  isExam,
   planningOpen,
   onPlanningOpenChange,
 }: {
   data: StudyData;
   update: Update;
+  isExam: boolean;
   planningOpen: boolean;
   onPlanningOpenChange: (open: boolean) => void;
 }) {
@@ -133,8 +135,8 @@ export function CalendarPlanner({
       <section className="calendar-overview">
         <div>
           <span className="section-eyebrow"><CalendarClock size={14} /> PLANEJAMENTO DIÁRIO</span>
-          <h2>{new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(`${selectedDay}T12:00:00`))}</h2>
-          <p>{daysToExam === null ? "Defina sua prova para calcular o seu ritmo." : "Planejamento e registros do período."}</p>
+          <h2>{new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric" }).format(new Date(`${selectedDay}T12:00:00`)).replace(/^./, (letter) => letter.toLocaleUpperCase("pt-BR"))}</h2>
+          <p>{daysToExam === null ? isExam ? "Defina a data da prova para calcular seu ritmo." : "Defina o prazo da meta para calcular seu ritmo." : "Planejamento e registros do período."}</p>
         </div>
         <button className="calendar-edit-plan" type="button" onClick={() => onPlanningOpenChange(!planningOpen)}>
           <CalendarClock size={17} /> {planningOpen ? "Fechar edição" : "Editar planejamento"}
@@ -150,7 +152,7 @@ export function CalendarPlanner({
         }}>
           <div className="calendar-date-fields">
             <label>Começo<input type="date" required value={plan.start} onChange={(event) => setPlan({ ...plan, start: event.target.value })} /></label>
-            <label>Data da prova<input type="date" required min={plan.start} value={plan.end} onChange={(event) => setPlan({ ...plan, end: event.target.value })} /></label>
+            <label>{isExam ? "Data da prova" : "Prazo da conquista"}<input type="date" required min={plan.start} value={plan.end} onChange={(event) => setPlan({ ...plan, end: event.target.value })} /></label>
           </div>
           <div className="calendar-week-hours" role="group" aria-labelledby="calendar-week-hours-title">
             <p id="calendar-week-hours-title" className="calendar-week-hours-title">Horas e minutos disponíveis por dia</p>
@@ -164,7 +166,7 @@ export function CalendarPlanner({
 
       <section className="calendar-rhythm" aria-label="Ritmo da jornada">
         {[
-          [Clock3, "Horas até a prova", `${format(available.minutes / 60)}h`, "com sua disponibilidade atual"],
+          [Clock3, isExam ? "Horas até a prova" : "Horas até a meta", `${format(available.minutes / 60)}h`, "com sua disponibilidade atual"],
           [BookOpenCheck, "Tempo por conteúdo", `${format(available.minutes / 60 / unfinished)}h`, `${unfinished} conteúdos no percurso`],
           [BarChart3, "Ciclo do PAC", `${pacDuration / 60} min`, "tempo previsto para as 5 etapas"],
         ].map(([Icon, label, value, caption]) => {
@@ -174,7 +176,7 @@ export function CalendarPlanner({
       </section>
 
       <section className="calendar-day-planner">
-        <header><div><span className="section-eyebrow">RADAR DA SEMANA</span><h2>Planejamento diário</h2></div><button type="button" onClick={() => selectActivity()}><Plus size={17} /> Adicionar plano</button></header>
+        <header><div><span className="section-eyebrow">SUA SEMANA</span><h2>Planejamento diário</h2></div><button type="button" onClick={() => selectActivity()}><Plus size={17} /> Adicionar plano</button></header>
         <div className="calendar-week-strip" aria-label="Dias da semana">
           {weekDays.map((date) => <button key={date} type="button" data-selected={date === selectedDay} data-today={date === today} onClick={() => setSelectedDay(date)}><small>{isoLabel(date).split(" ")[0]}</small><strong>{date.slice(-2)}</strong>{markedDays.has(date) && <i aria-label="Há atividade" />}</button>)}
         </div>

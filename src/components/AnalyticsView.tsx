@@ -76,8 +76,8 @@ export function AnalyticsView({ data, objective, config }: {
     <div className="dashboard-board screen-stack">
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
-        title="Dashboards"
-        description="Resultados dos módulos ativos nesta jornada."
+        title="Análises"
+        description="Compare resultados, prática e domínio dos conteúdos ao longo da jornada."
       />
 
       {(moduleEnabled(config, "mocks") || moduleEnabled(config, "evaluations") || moduleEnabled(config, "essays") || moduleEnabled(config, "method")) && <GoalRadar data={data} config={config} />}

@@ -30,6 +30,7 @@ const areas: StudyArea[] = [
   "Macetes & Estratégia",
 ];
 export function ErrorBankView({
+  objective,
   areaOptions,
   initialFlashOnly = false,
   errors,
@@ -38,6 +39,7 @@ export function ErrorBankView({
   onToggleResolveError,
   onDeleteError,
 }: {
+  objective: string;
   areaOptions?: string[];
   initialFlashOnly?: boolean;
   errors: ErrorEntry[];
@@ -85,6 +87,7 @@ export function ErrorBankView({
   return (
     <div className="screen-stack">
       <PageHeader
+        eyebrow={`EVERESTY · ${objective}`}
         title="Banco"
         accent="de erros"
         description="Registre o que levou ao erro e escolha o que revisar."

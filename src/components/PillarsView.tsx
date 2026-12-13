@@ -44,6 +44,7 @@ const areas: StudyArea[] = [
   "Macetes & Estratégia",
 ];
 export function PillarsView({
+  objective,
   subjects,
   seen,
   deadline,
@@ -58,6 +59,7 @@ export function PillarsView({
   showChart,
   onToggleChart,
 }: {
+  objective: string;
   subjects: SubjectInfo[];
   seen: Record<string, boolean>;
   deadline?: string;
@@ -145,6 +147,7 @@ export function PillarsView({
   return (
     <div className="screen-stack">
       <PageHeader
+        eyebrow={`EVERESTY · ${objective}`}
         title="Pilares"
         accent="de aprendizado"
         description="Estruture matérias, organize subpilares e acompanhe o domínio do conteúdo."

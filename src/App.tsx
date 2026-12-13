@@ -76,12 +76,9 @@ const ControlPanel = lazy(() =>
   })),
 );
 const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
-  calendar: { title: "Calendário", description: "Organize o ritmo da sua jornada." },
-  questions: { title: "Questões", description: "Registre prática e acertos." },
-  mocks: { title: "Simulados", description: "Meça sua evolução em prova." },
-  reviews: { title: "Revisões", description: "Mantenha o conteúdo vivo." },
-  user: { title: "Usuário", description: "Organize objetivos, conhecimento, módulos e metas em um só lugar." },
-  subjects: { title: "Conteúdos", description: "Organize sua base de estudo." },
+  calendar: { title: "Calendário", description: "Veja seus estudos planejados, registre atividades e acompanhe o prazo da conquista." },
+  questions: { title: "Questões", description: "Registre exercícios resolvidos e acompanhe seu volume e sua taxa de acerto." },
+  reviews: { title: "Revisões", description: "Confira o que precisa ser retomado e registre cada revisão concluída." },
 };
 
 function masteredContent(data: StudyData) {
@@ -428,11 +425,14 @@ function StudyWorkspace({
         tabIndex={-1}
       >
         {notice}
-        {moduleTitles[activeTab] && (
+        {(moduleTitles[activeTab] || activeTab === "mocks" && config.templateId === "enem") && (
           <header className="workspace-page-title">
-            <span>EVERESTY · {objective}</span>
             <div className="workspace-page-title-row">
-              <h1>{moduleLabel(config, activeTab as ModuleId)}</h1>
+              <div className="workspace-page-title-copy">
+                <span>EVERESTY · {objective}</span>
+                <h1>{moduleLabel(config, activeTab as ModuleId)}</h1>
+                <p>{moduleTitles[activeTab]?.description ?? "Registre seus simulados e compare os resultados com a meta da jornada."}</p>
+              </div>
               {activeTab === "calendar" && (
                 <div className="workspace-calendar-actions">
                   <div className="workspace-calendar-deadline">
@@ -442,17 +442,9 @@ function StudyWorkspace({
                       <><span>CONTAGEM REGRESSIVA</span><strong>{calendarDaysLeft} <small>dias</small></strong><small>{config.mode === "prova" ? "até a prova" : "até a meta"} · {data.plan?.end ? new Date(`${data.plan.end}T12:00:00`).toLocaleDateString("pt-BR") : ""}</small></>
                     )}
                   </div>
-                  <button
-                    type="button"
-                    className="workspace-calendar-edit"
-                    onClick={() => setCalendarPlanningOpen((open) => !open)}
-                  >
-                    Editar planejamento
-                  </button>
                 </div>
               )}
             </div>
-            <p>{moduleTitles[activeTab].description}</p>
           </header>
         )}
         <Suspense fallback={null}>
@@ -473,6 +465,7 @@ function StudyWorkspace({
                 <CalendarPlanner
                   data={data}
                   update={update}
+                  isExam={config.mode === "prova"}
                   planningOpen={calendarPlanningOpen}
                   onPlanningOpenChange={setCalendarPlanningOpen}
                 />
@@ -481,7 +474,7 @@ function StudyWorkspace({
             {activeTab === "essays" && (
               access.essays ? (config.templateId === "enem" ? (
                 <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} objective={objective} saving={saving} saveFailed={saveFailed} />
-              ) : <UniversalRecords data={data} config={config} update={update} kind="essays" />) : (
+              ) : <UniversalRecords data={data} config={config} update={update} kind="essays" objective={objective} />) : (
                 <section className="v1-panel">
                   {access.checking ? (
                     <p role="status">Carregando Redações…</p>
@@ -493,17 +486,13 @@ function StudyWorkspace({
                 </section>
               )
             )}
-            {activeTab === "mocks" && (config.templateId === "enem" ? <Assessments data={data} update={update} /> : <UniversalRecords data={data} config={config} update={update} kind="mocks" />)}
-            {activeTab === "evaluations" && <UniversalRecords data={data} config={config} update={update} kind="evaluations" />}
-            {activeTab === "projects" && <UniversalRecords data={data} config={config} update={update} kind="projects" />}
+            {activeTab === "mocks" && (config.templateId === "enem" ? <Assessments data={data} update={update} /> : <UniversalRecords data={data} config={config} update={update} kind="mocks" objective={objective} />)}
+            {activeTab === "evaluations" && <UniversalRecords data={data} config={config} update={update} kind="evaluations" objective={objective} />}
+            {activeTab === "projects" && <UniversalRecords data={data} config={config} update={update} kind="projects" objective={objective} />}
             {activeTab === "hours" && <HoursLog data={data} update={update} />}
             {activeTab === "reviews" && <Reviews data={data} update={update} />}
             {activeTab === "questions" && (
               <>
-                <span className="section-eyebrow workspace-module-eyebrow">
-                  EVERWESTY · {objective}
-                </span>
-                <h1>Prática e desempenho</h1>
                 <QuestionsTrackerModule
                   label={moduleLabel(config, "questions")}
                   topics={data.topics}
@@ -526,6 +515,7 @@ function StudyWorkspace({
             )}
             {activeTab === "pillars" && (
               <PillarsView
+                objective={objective}
                 subjects={data.pillarsData}
                 seen={data.seenSublevels}
                 deadline={data.plan?.end}
@@ -549,6 +539,7 @@ function StudyWorkspace({
             )}
             {activeTab === "subjects" && (
               <SubjectTracker
+                objective={objective}
                 topics={data.topics}
                 onUpdateTopic={(topic) =>
                   update((c) => ({
@@ -584,6 +575,7 @@ function StudyWorkspace({
             )}
             {(activeTab === "errors" || activeTab === "flashcards") && (
               <ErrorBankView
+                objective={objective}
                 initialFlashOnly={activeTab === "flashcards"}
                 areaOptions={config.areas.map((area) => area.label)}
                 errors={data.errorBank}

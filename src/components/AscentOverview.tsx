@@ -163,9 +163,9 @@ export function Overview({
     <div className="screen-stack">
       <header className="v1-hero home-ascension-hero" style={visualStyle}>
         <div className="v1-hero-copy">
-          <span className="v1-hero-kicker">PRÓXIMA ASCENSÃO · {objective}</span>
-          <h1>Um passo<br /><em>mais alto.</em></h1>
-          <p>{name ? `Olá, ${name}. ${config?.mode === "habilidade" ? "Continue desenvolvendo sua habilidade." : "Continue sua preparação."}` : "Sua jornada continua."}</p>
+          <span className="v1-hero-kicker">VISÃO GERAL · {objective}</span>
+          <h1>Próxima<br /><em>sessão.</em></h1>
+          <p>{name ? `Olá, ${name}. Continue sua jornada para ${objective}.` : `Continue sua jornada para ${objective}.`}</p>
         </div>
         <div className="frequency-hero-visual">
           <FrequencyFlameIcon level={a.level} />
@@ -332,7 +332,7 @@ export function Calendar({
     yd = ordinal(year + "-12-31") - ys + 1;
   return (
     <section className="v1-panel">
-      <span className="section-eyebrow">EVERESTY · MEDICINA</span>
+      <span className="section-eyebrow">PLANEJAMENTO DA JORNADA</span>
       <h1>Planejamento diário</h1>
       <label>
         Mês
