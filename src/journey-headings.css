@@ -42,12 +42,13 @@
 .study-shell .app-main .workspace-page-title-copy > span {
   display: block;
   margin: 0 0 12px;
-  color: #d9485a;
+  color: #ed1c2e;
   font-size: 11px;
-  font-weight: 750;
+  font-weight: 850;
   letter-spacing: .14em;
   line-height: 1.4;
   text-transform: uppercase;
+  text-shadow: 0 0 16px rgba(237,28,46,.34);
 }
 
 .study-shell .app-main :is(.workspace-page-title, .section-header, .pac-hero, .essay-hero, .learning-management-head) :is(h1, h2) {
@@ -63,7 +64,11 @@
 }
 
 .study-shell .app-main :is(.workspace-page-title, .section-header, .pac-hero, .essay-hero, .learning-management-head) :is(h1, h2) em,
-.study-shell .app-main .home-ascension-hero h1 em { color: #ce1931; }
+.study-shell .app-main .home-ascension-hero h1 em {
+  color: #ed1c2e;
+  font-style: normal;
+  font-weight: inherit;
+}
 
 .study-shell .app-main :is(.workspace-page-title, .section-header, .pac-hero, .essay-hero, .learning-management-head) p {
   max-width: 56ch;
@@ -80,6 +85,15 @@
 .study-shell .app-main .section-headline { min-width: 0; }
 .study-shell .app-main .section-header h1 em { display: inline; }
 .study-shell .app-main .section-actions { align-self: center; }
+.study-shell .app-main .awards-page .section-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: start;
+}
+.study-shell .app-main .awards-page .section-headline { width: 100%; max-width: none; }
+.study-shell .app-main .awards-page .section-header h1 { max-width: none; font-size: clamp(2.35rem, 4.7vw, 4.25rem); }
+.study-shell .app-main .awards-page .section-actions { justify-self: end; }
 .study-shell .app-main .pac-hero { align-items: center; }
 .study-shell .app-main .pac-hero > div:first-child { min-width: 0; }
 .study-shell .app-main .essay-hero { align-items: center; }
@@ -115,7 +129,7 @@
   mix-blend-mode: normal;
 }
 .study-shell .app-main .home-ascension-hero > .v1-hero-copy { grid-column: 1 / -1; grid-row: 1; }
-.study-shell .app-main .home-ascension-hero .v1-hero-kicker { color: #d9485a; font-weight: 750; }
+.study-shell .app-main .home-ascension-hero .v1-hero-kicker { color: #ed1c2e; font-weight: 850; text-shadow: 0 0 16px rgba(237,28,46,.34); }
 .study-shell .app-main .home-ascension-hero h1 { margin: 12px 0; font-size: clamp(2.8rem, 6vw, 4.9rem); line-height: .98; }
 .study-shell .app-main .home-ascension-hero .v1-hero-copy p { max-width: 55ch; color: #e2d9dd; }
 .study-shell .app-main .frequency-hero-visual {
@@ -147,13 +161,20 @@
 .study-shell .app-main .journey-deadline > p { margin: 5px 0 12px; }
 
 /* Keep the smaller section headings readable beneath the main hero. */
-.study-shell .app-main .section-eyebrow { color: #d9485a; font-weight: 750; }
+.study-shell .app-main .section-eyebrow { color: #ed1c2e; font-weight: 750; }
 .study-shell .app-main :is(.panel-heading, .frequency-section-heading, .calendar-overview, .assessment-overview, .dashboard-panel-header) :is(h2, h3) {
   color: #fff;
   line-height: 1.15;
   text-wrap: balance;
 }
 .study-shell .app-main .calendar-overview h2 { text-transform: none; }
+
+@media (max-width: 850px) {
+  .study-shell .app-main .section-header { align-items: flex-start; }
+  .study-shell .app-main .section-actions { align-self: flex-start; }
+  .study-shell .app-main .awards-page .section-header { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .app-main .awards-page .section-actions { justify-self: start; }
+}
 
 @media (max-width: 700px) {
   .study-shell .app-main :is(.workspace-page-title, .section-header, .pac-hero, .essay-hero, .learning-management-head) {

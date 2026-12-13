@@ -75,10 +75,10 @@ const ControlPanel = lazy(() =>
     default: m.ControlPanel,
   })),
 );
-const moduleTitles: Partial<Record<ActiveTab, { title: string; description: string }>> = {
-  calendar: { title: "Calendário", description: "Veja seus estudos planejados, registre atividades e acompanhe o prazo da conquista." },
-  questions: { title: "Questões", description: "Registre exercícios resolvidos e acompanhe seu volume e sua taxa de acerto." },
-  reviews: { title: "Revisões", description: "Confira o que precisa ser retomado e registre cada revisão concluída." },
+const moduleTitles: Partial<Record<ActiveTab, { accent: string; description: string }>> = {
+  calendar: { accent: "da jornada", description: "Veja seus estudos planejados, registre atividades e acompanhe o prazo da conquista." },
+  questions: { accent: "e acertos", description: "Registre exercícios resolvidos e acompanhe seu volume e sua taxa de acerto." },
+  reviews: { accent: "do conteúdo", description: "Confira o que precisa ser retomado e registre cada revisão concluída." },
 };
 
 function masteredContent(data: StudyData) {
@@ -430,7 +430,7 @@ function StudyWorkspace({
             <div className="workspace-page-title-row">
               <div className="workspace-page-title-copy">
                 <span>EVERESTY · {objective}</span>
-                <h1>{moduleLabel(config, activeTab as ModuleId)}</h1>
+                <h1>{moduleLabel(config, activeTab as ModuleId)} <em>{moduleTitles[activeTab]?.accent ?? "da jornada"}</em></h1>
                 <p>{moduleTitles[activeTab]?.description ?? "Registre seus simulados e compare os resultados com a meta da jornada."}</p>
               </div>
               {activeTab === "calendar" && (

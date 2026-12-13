@@ -28,7 +28,7 @@ export function HoursLog({ data, update }: { data: StudyData; update: Update }) 
     reset();
   };
   return <div className="screen-stack">
-    <PageHeader eyebrow="EVERESTY · TEMPO" title="Registro de horas" description="Registre tempo dedicado a este objetivo." />
+    <PageHeader eyebrow="EVERESTY · TEMPO" title="Registro" accent="de horas" description="Registre tempo dedicado a este objetivo." />
     <section className="surface-panel" style={{ padding: 24 }}>
       <h2>{(total / 60).toLocaleString("pt-BR", { maximumFractionDigits: 1 })} h registradas</h2>
       <form onSubmit={submit} className="user-journey-fields">

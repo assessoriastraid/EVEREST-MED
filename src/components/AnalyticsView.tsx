@@ -77,6 +77,7 @@ export function AnalyticsView({ data, objective, config }: {
       <PageHeader
         eyebrow={`EVERESTY · ${objective}`}
         title="Análises"
+        accent="da jornada"
         description="Compare resultados, prática e domínio dos conteúdos ao longo da jornada."
       />
 
