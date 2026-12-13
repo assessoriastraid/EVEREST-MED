@@ -1,7 +1,7 @@
 type ImportedLevel = { level: number; title: string; sublevels: string[] };
 export type ImportedSubject = { name: string; area: string; levels: ImportedLevel[] };
 
-function csvCells(line: string): string[] {
+function separatedCells(line: string, delimiter: string): string[] {
   const cells: string[] = [];
   let value = "", quoted = false;
   for (let index = 0; index < line.length; index++) {
@@ -9,23 +9,45 @@ function csvCells(line: string): string[] {
     if (char === '"') {
       if (quoted && line[index + 1] === '"') { value += '"'; index++; }
       else quoted = !quoted;
-    } else if (char === "," && !quoted) { cells.push(value.trim()); value = ""; }
+    } else if (char === delimiter && !quoted) { cells.push(value.trim()); value = ""; }
     else value += char;
   }
   cells.push(value.trim());
   return cells;
 }
 
-/** Import pasted TSV, CSV, or `Área | Matéria | Nível | Pilar | Subpilar`. */
+function rowsFromOutline(lines: string[]): string[][] {
+  const rows: string[][] = [];
+  let area = "", subject = "", level = "", title = "";
+  for (const [index, line] of lines.entries()) {
+    const areaLine = line.match(/^(?:área|area)\s*:\s*(.+)$/i);
+    const subjectLine = line.match(/^(?:matéria|materia|disciplina)\s*:\s*(.+)$/i);
+    const levelLine = line.match(/^(?:(?:nível|nivel|pilar)\s*)?(\d{1,2})\s*[.):\-–]\s*(.+)$/i);
+    const sublevelLine = line.match(/^(?:[-•*]\s+|(?:subpilar|conteúdo|conteudo)\s*:\s*)(.+)$/i);
+    if (areaLine) { area = areaLine[1].trim(); subject = ""; level = ""; title = ""; }
+    else if (subjectLine && area) { subject = subjectLine[1].trim(); level = ""; title = ""; }
+    else if (levelLine && area && subject) {
+      level = levelLine[1]; title = levelLine[2].trim();
+      rows.push([area, subject, level, title, ""]);
+    } else if (sublevelLine && area && subject && level) rows.push([area, subject, level, title, sublevelLine[1].trim()]);
+    else throw new Error(`Linha ${index + 1}: use Área:, Matéria:, 1. Pilar e - Subpilar nessa ordem.`);
+  }
+  return rows;
+}
+
+/** Import a structured outline or a five-column TSV, CSV, semicolon or pipe table. */
 export function parseKnowledgeImport(text: string): { areas: string[]; subjects: ImportedSubject[] } {
   const areas = new Map<string, string>();
   const subjects = new Map<string, ImportedSubject>();
   const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
-  for (const [index, line] of lines.entries()) {
-    const delimiter = line.includes("\t") ? "\t" : line.includes("|") ? "|" : line.includes(";") ? ";" : ",";
-    const cells = delimiter === "," ? csvCells(line) : line.split(delimiter).map((cell) => cell.trim());
+  const outline = /^(?:área|area)\s*:/i.test(lines[0] ?? "");
+  const rows = outline ? rowsFromOutline(lines) : lines.map((line) => {
+    const delimiter = ["\t", "|", ";", ","].find((candidate) => separatedCells(line, candidate).length === 5) ?? ",";
+    return separatedCells(line, delimiter);
+  });
+  for (const [index, cells] of rows.entries()) {
     if (index === 0 && /^área$/i.test(cells[0]) && /^mat[eé]ria$/i.test(cells[1])) continue;
-    if (cells.length !== 5 || cells.some((cell) => !cell))
+    if (cells.length !== 5 || cells.slice(0, 4).some((cell) => !cell) || !outline && !cells[4])
       throw new Error(`Linha ${index + 1}: preencha Área, Matéria, Nível, Pilar e Subpilar.`);
     const [area, name, levelText, title, sublevel] = cells;
     const level = Number(levelText);
@@ -41,8 +63,8 @@ export function parseKnowledgeImport(text: string): { areas: string[]; subjects:
     if (existing && existing.title.toLocaleLowerCase("pt-BR") !== title.toLocaleLowerCase("pt-BR"))
       throw new Error(`Linha ${index + 1}: o nível ${level} de ${name} tem dois títulos diferentes.`);
     if (existing) {
-      if (!existing.sublevels.some((item) => item.toLocaleLowerCase("pt-BR") === sublevel.toLocaleLowerCase("pt-BR"))) existing.sublevels.push(sublevel);
-    } else subject.levels.push({ level, title, sublevels: [sublevel] });
+      if (sublevel && !existing.sublevels.some((item) => item.toLocaleLowerCase("pt-BR") === sublevel.toLocaleLowerCase("pt-BR"))) existing.sublevels.push(sublevel);
+    } else subject.levels.push({ level, title, sublevels: sublevel ? [sublevel] : [] });
     subjects.set(subjectKey, subject);
   }
   if (!subjects.size) throw new Error("Cole pelo menos uma linha com área, matéria, nível, pilar e subpilar.");
