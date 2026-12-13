@@ -40,3 +40,29 @@ test("configuração e registros de uma jornada não vazam para outra", () => {
   assert.equal(account.everests[1].data.questionHistory.length, 0);
   assert.notEqual(account.everests[0].data.learningGoal?.modules, account.everests[1].data.learningGoal?.modules);
 });
+
+test("jornada existente recebe a nova sequência de abas sem perder a configuração", () => {
+  const oldOrder = ["dashboard", "analytics", "method", "pillars", "subjects", "errors",
+    "achievements", "rewards", "calendar", "questions", "essays", "mocks", "reviews",
+    "user", "projects", "evaluations", "flashcards", "hours"] as const;
+  const config = createGoalConfig("prova", "enem", "medicina", "Medicina");
+  oldOrder.forEach((id, order) => { config.modules[id].order = order; });
+  const account = normalizeAccount({ everestyVersion: 1, activeId: "medicina", everests: [{
+    id: "medicina", objective: "Medicina", data: { topics: [], learningGoal: config },
+  }] });
+  const modules = account.everests[0].data.learningGoal!.modules;
+  const visible = ["dashboard", "analytics", "calendar", "pillars", "method", "essays", "mocks",
+    "errors", "reviews", "questions", "achievements", "rewards", "user"] as const;
+  assert.deepEqual([...visible].sort((a, b) => modules[a].order - modules[b].order), visible);
+  assert.equal(modules.essays.enabled, true);
+  assert.equal(modules.projects.enabled, false);
+});
+
+test("ordem escolhida manualmente na jornada continua preservada", () => {
+  const config = createGoalConfig("prova", "enem", "medicina", "Medicina");
+  config.modules.calendar.order = 90;
+  const account = normalizeAccount({ everestyVersion: 1, activeId: "medicina", everests: [{
+    id: "medicina", objective: "Medicina", data: { topics: [], learningGoal: config },
+  }] });
+  assert.equal(account.everests[0].data.learningGoal?.modules.calendar.order, 90);
+});

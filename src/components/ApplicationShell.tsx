@@ -32,17 +32,16 @@ import { MobileNavigation } from "./MobileNavigation";
 import { moduleEnabled, moduleLabel, type LearningGoalConfig, type ModuleId } from "../utils/learningGoals";
 
 const allTabs: { id: ActiveTab; label: string; icon: LucideIcon }[] = [
-  { id: "dashboard", label: "Início", icon: House },
+  { id: "dashboard", label: "Visão geral", icon: House },
+  { id: "analytics", label: "Análises", icon: ChartNoAxesCombined },
   { id: "calendar", label: "Calendário", icon: CalendarDays },
   { id: "pillars", label: "Pilares", icon: Route },
-  { id: "method", label: "Ascensão Cognitiva", icon: Timer },
-  { id: "questions", label: "Questões", icon: ListChecks },
+  { id: "method", label: "Método", icon: Timer },
   { id: "essays", label: "Redações", icon: PenLine },
   { id: "mocks", label: "Simulados", icon: ScrollText },
-  { id: "projects", label: "Projetos", icon: FolderKanban },
   { id: "errors", label: "Erros", icon: ClipboardCheck },
   { id: "reviews", label: "Revisões", icon: History },
-  { id: "analytics", label: "Dashboards", icon: ChartNoAxesCombined },
+  { id: "questions", label: "Questões", icon: ListChecks },
   { id: "achievements", label: "Conquistas", icon: Trophy },
   { id: "rewards", label: "Recompensas", icon: Gift },
   { id: "user", label: "Usuário", icon: UserRound },
