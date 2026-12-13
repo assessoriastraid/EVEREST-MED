@@ -76,8 +76,12 @@ export function GoalRadar({ data, config }: { data: StudyData; config?: Learning
     </header>
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
-        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha mostra o resultado atual; a dourada tracejada mostra a meta.`}>
-          <defs><radialGradient id="goal-radar-glow"><stop stopColor="#ed1c2e" stopOpacity=".2" /><stop offset="1" stopColor="#ed1c2e" stopOpacity="0" /></radialGradient></defs>
+        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a vermelha tracejada mostra a meta.`}>
+          <defs>
+            <radialGradient id="goal-radar-glow"><stop stopColor="#ee1734" stopOpacity=".38" /><stop offset="1" stopColor="#ee1734" stopOpacity="0" /></radialGradient>
+            <linearGradient id="goal-radar-goal-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff3049" stopOpacity=".42" /><stop offset="1" stopColor="#8b061d" stopOpacity=".08" /></linearGradient>
+            <linearGradient id="goal-radar-current-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff4257" stopOpacity=".7" /><stop offset="1" stopColor="#ad0922" stopOpacity=".19" /></linearGradient>
+          </defs>
           <circle cx={center.x} cy={center.y} r="150" fill="url(#goal-radar-glow)" />
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
           {axes.map((axis, index) => {

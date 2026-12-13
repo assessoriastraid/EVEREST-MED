@@ -158,12 +158,13 @@ export function MethodDashboard({ data }: { data: StudyData }) {
             <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={timeSeries} margin={{ top: 12, right: 18 }}>
+                  <defs><linearGradient id="method-hours-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff5267" /><stop offset="1" stopColor="#a60723" /></linearGradient></defs>
                   <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="day" tickFormatter={shortDate} minTickGap={12} tickLine={false} axisLine={false} tick={axisTick} />
                   <YAxis width={45} unit=" h" tick={axisTick} domain={[0, (max: number) => Math.max(weeklyGoal, max, 1)]} />
                   <Tooltip {...chartTooltip} labelFormatter={fullDate} formatter={(value) => [`${decimal.format(Number(value))} h`, "Tempo de estudo"]} />
                   {weeklyGoal > 0 && <ReferenceLine y={weeklyGoal} stroke="#f3e7e8" strokeDasharray="5 5" />}
-                  <Bar dataKey="hours" name="Horas" fill="#ed1c2e" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={animate} animationDuration={850} animationEasing="ease-out" />
+                  <Bar dataKey="hours" name="Horas" fill="url(#method-hours-bars)" radius={[5, 5, 0, 0]} maxBarSize={50} isAnimationActive={animate} animationDuration={850} animationEasing="ease-out" />
                 </BarChart>
               </ResponsiveContainer>
             }</ChartReveal>

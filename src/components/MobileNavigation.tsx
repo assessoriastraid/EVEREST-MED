@@ -71,6 +71,7 @@ export function MobileNavigation({
       aria-label="Navegação por abas"
       aria-describedby="mobile-navigation-hint"
     >
+      <span className="mobile-navigation-rail" aria-hidden="true" />
       <span id="mobile-navigation-hint" className="sr-only">
         Deslize para os lados para ver todas as abas.
       </span>

@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Activity } from "lucide-react";
 import {
-  Bar, ComposedChart, CartesianGrid, Line, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, Bar, ComposedChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { moduleEnabled, type LearningGoalConfig } from "../utils/learningGoals";
@@ -109,7 +109,10 @@ export function AnalyticsView({ data, objective, config }: {
         <ChartReveal className="dashboard-chart-frame">{(animate) =>
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={series} margin={{ top: 10, left: 0, right: 0, bottom: 0 }}>
-              <defs><linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff5061" /><stop offset="100%" stopColor="#bd071a" /></linearGradient></defs>
+              <defs>
+                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff5267" /><stop offset="100%" stopColor="#a60723" /></linearGradient>
+                <linearGradient id="dashboard-accuracy-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff2945" stopOpacity={.74} /><stop offset="58%" stopColor="#b30928" stopOpacity={.3} /><stop offset="100%" stopColor="#570615" stopOpacity={.03} /></linearGradient>
+              </defs>
               <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
               <YAxis yAxisId="count" width={36} allowDecimals={false} domain={[0, (max: number) => Math.max(4, max)]} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
@@ -123,7 +126,7 @@ export function AnalyticsView({ data, objective, config }: {
                 formatter={(value, name) => [name === "Acerto" ? `${format(Number(value))}%` : format(Number(value)), name]}
               />
               <Bar yAxisId="count" dataKey="count" name="Respondidas" fill="url(#dashboard-question-bars)" radius={[5, 5, 0, 0]} maxBarSize={32} isAnimationActive={animate} animationDuration={950} animationEasing="ease-out" />
-              <Line yAxisId="percent" dataKey="accuracy" name="Acerto" stroke="#f4c876" strokeWidth={3} dot={{ r: 3, fill: "#f4c876", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#f4c876", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
+              <Area yAxisId="percent" type="monotone" dataKey="accuracy" name="Acerto" stroke="#ff304b" strokeWidth={3} fill="url(#dashboard-accuracy-fill)" dot={{ r: 3, fill: "#ff304b", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ff304b", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
             </ComposedChart>
           </ResponsiveContainer>
         }</ChartReveal>

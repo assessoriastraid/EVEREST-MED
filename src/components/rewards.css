@@ -13,8 +13,8 @@
 .study-shell .awards-page .awards-summary { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; overflow: visible; border: 0; background: transparent; }
 .study-shell .awards-summary > .awards-summary-featured { grid-column: 1 / -1; }
 .study-shell .awards-summary .metric-card { height: 100%; border: 1px solid #ffffff24; border-radius: 16px; }
-.study-shell .awards-summary-featured .metric-card { min-height: 155px; border-color: #ed1c2e92; background: radial-gradient(circle at 94% 20%, #ed1c2e47, transparent 40%), #241419; }
-.study-shell .awards-summary-featured .metric-card > span { color: #ff7480; font-size: 13px; }
+.study-shell .awards-summary-featured .metric-card { min-height: 155px; border-color: #ad874d86; background: radial-gradient(circle at 94% 20%, #c6933b2b, transparent 40%), #211c18; }
+.study-shell .awards-summary-featured .metric-card > span { color: #d3b27a; font-size: 13px; }
 .study-shell .awards-summary-featured .metric-card > strong { color: #fff; font-size: clamp(42px, 6vw, 68px); line-height: 1; }
 .study-shell .awards-summary-featured[data-active="true"] .metric-card {
   border-color: #e5bc68;
@@ -122,8 +122,8 @@
   background: #39343a;
 }
 .award-progress progress::-webkit-progress-bar { border-radius: 999px; background: #39343a; }
-.award-progress progress::-webkit-progress-value { border-radius: 999px; background: var(--awards-red); }
-.award-progress progress::-moz-progress-bar { border-radius: 999px; background: var(--awards-red); }
+.award-progress progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #a60723, #f21b39, #ff6474); }
+.award-progress progress::-moz-progress-bar { border-radius: 999px; background: #ed1c2e; }
 .award-card[data-reached="true"] .award-progress progress::-webkit-progress-value { background: linear-gradient(90deg, #b77b26, #ffe3a4, #d49a3c); }
 .award-card[data-reached="true"] .award-progress progress::-moz-progress-bar { background: #e6b863; }
 .award-card[data-locked="true"] .award-progress progress { height: 8px; }

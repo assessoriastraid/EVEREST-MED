@@ -32,7 +32,7 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
       <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={grades} margin={{ top: 18, right: 16 }}>
-            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ed1c2e" stopOpacity={0.34} /><stop offset="100%" stopColor="#ed1c2e" stopOpacity={0.01} /></linearGradient></defs>
+            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff2945" stopOpacity={0.86} /><stop offset="58%" stopColor="#ba0a29" stopOpacity={0.38} /><stop offset="100%" stopColor="#560716" stopOpacity={0.04} /></linearGradient></defs>
             <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
             <XAxis
               dataKey="day" type="number" domain={dateDomain} tick={tick} minTickGap={18} allowDecimals={false}
@@ -48,7 +48,7 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
               }}
               formatter={(score) => [number.format(Number(score)), unit || "Nota"]}
             />
-            <Area dataKey="score" type="monotone" stroke="#ed1c2e" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
+            <Area dataKey="score" type="monotone" stroke="#ff2845" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#ff2845", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ff2845", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
             {target != null && (
               <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#f0edf0" strokeDasharray="4 4"
                 label={{ value: "Meta", fill: "#f0edf0", position: "insideTopRight" }} />
