@@ -668,6 +668,7 @@
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
 }
+.study-shell .mobile-navigation-scroll { padding-inline: 24px; scroll-padding-inline: 24px; }
 .study-shell .mobile-navigation button:not(.active) { color: #aaa8ad; }
 .study-shell .mobile-navigation button:not(.active):hover { color: #fff; background: #ffffff0d; }
 .study-shell .mobile-navigation::before { background: linear-gradient(90deg, #050506, transparent); }
@@ -679,24 +680,23 @@
   background: transparent;
   box-shadow: none;
   color: #fff;
+  overflow: visible;
 }
-.study-shell .mobile-navigation button.active svg { color: #ff1635; fill: #ff16352b; filter: drop-shadow(0 0 7px #ff16359c); }
-.study-shell .mobile-navigation button.active::before {
+.study-shell .mobile-navigation button.active svg:not(.mobile-navigation-shape) { color: #ff1635; fill: #ff16352b; filter: drop-shadow(0 0 7px #ff16359c); }
+.study-shell .mobile-navigation button .mobile-navigation-shape {
   position: absolute;
   z-index: -1;
-  inset: 0 0 -5px;
-  border: 2px solid #ff1534;
-  border-bottom: 0;
-  border-radius: 34px 34px 0 0;
-  background: linear-gradient(180deg, #17090d 0%, #050506 78%);
-  box-shadow: 0 -7px 24px #ff092f58, inset 0 2px #ff526155;
-  content: "";
-}
-.study-shell .mobile-navigation button.active::after {
   bottom: -5px;
-  width: 80%;
-  height: 2px;
-  border-radius: 0;
-  background: linear-gradient(90deg, transparent, #ff1534 22%, #ff1534 78%, transparent);
-  box-shadow: 0 0 12px #ff1534b0;
+  left: -12px;
+  width: calc(100% + 24px);
+  height: 76px;
+  overflow: visible;
+  filter: drop-shadow(0 -4px 8px #ff092f54);
 }
+.study-shell .mobile-navigation button .mobile-navigation-shape path {
+  fill: #050506;
+  stroke: #ff1534;
+  stroke-width: 2;
+}
+.study-shell .mobile-navigation button.active::before,
+.study-shell .mobile-navigation button.active::after { content: none; }
