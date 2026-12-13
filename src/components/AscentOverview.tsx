@@ -117,6 +117,7 @@ export function Metrics({ data, config }: { data: StudyData; config?: LearningGo
             <ChartReveal className="metric-chart-reveal" mountOnEnter={false}>{() =>
               <MetricVisual kind={sig as "MA" | "IVT" | "RDA" | "IPC" | "IDV"} value={value} data={data} availableHours={data.plan?.end && m.time ? m.time.minutes / 60 : null} targetScore={idvTarget} targetUnit={scoreMetric?.metric.kind === "quantitative" ? scoreMetric.metric.unit : data.targetUnit} mode={config?.mode} />
             }</ChartReveal>
+            {featured && <span className="achievement-sheen" aria-hidden="true" />}
           </summary>
           <p>{text}</p>
           {sig === "IDV" && (scoreMetric?.metric.label || config?.templateId === "enem" && m.idvSource) && <p>Fonte · {scoreMetric?.metric.label ?? m.idvSource}</p>}
@@ -210,6 +211,7 @@ export function Overview({
         </div>
         <div className="frequency-stats">
           <article className="frequency-record">
+            <span className="achievement-sheen" aria-hidden="true" />
             <div className="frequency-record-head">
               <span className="frequency-record-icon"><Trophy aria-hidden="true" /></span>
               <span className="frequency-record-kicker">MELHOR MARCA</span>

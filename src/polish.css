@@ -205,6 +205,48 @@
 .study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { color: #f4cf82; }
 .study-shell .journey-indicators .journey-numbers > .metric-featured .metric-priority { border-color: #d6aa55a8; }
 
+/* The record and principal result share a restrained gold celebration. */
+.study-shell .frequency-stats .frequency-record,
+.study-shell .journey-indicators .journey-numbers > .metric-featured { position: relative; isolation: isolate; overflow: hidden; }
+.study-shell .journey-indicators .journey-numbers > .metric-featured summary { overflow: hidden; }
+.study-shell .achievement-sheen {
+  position: absolute !important;
+  z-index: 3 !important;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 32%, #ffe9ab08 42%, #fff2c12c 50%, #ffe9ab08 58%, transparent 68%);
+  opacity: 0;
+  transform: translateX(-115%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .study-shell .frequency-stats .frequency-record,
+  .study-shell .journey-indicators .journey-numbers > .metric-featured { animation: achievement-halo 5s ease-in-out infinite; }
+  .study-shell .achievement-sheen { animation: achievement-sweep 6.4s ease-in-out infinite; }
+  .study-shell .frequency-record-icon,
+  .study-shell .metric-featured .metric-priority { animation: achievement-emblem 3.6s ease-in-out infinite; }
+  @keyframes achievement-halo {
+    0%, 100% { border-color: #d6aa5580; box-shadow: inset 0 1px #f4d38e35, 0 14px 32px #a56b251d, 0 0 0 1px #e5bc4930; }
+    50% { border-color: #f5d787d1; box-shadow: inset 0 1px #fff1bd75, 0 18px 42px #bb822b48, 0 0 0 1px #e5bc4970, 0 0 28px #efc96624; }
+  }
+  @keyframes achievement-sweep {
+    0%, 12% { opacity: 0; transform: translateX(-115%); }
+    18% { opacity: .8; }
+    35% { opacity: .7; transform: translateX(115%); }
+    41%, 100% { opacity: 0; transform: translateX(115%); }
+  }
+  @keyframes achievement-emblem {
+    0%, 100% { filter: drop-shadow(0 0 2px #f7c76a44); }
+    50% { filter: drop-shadow(0 0 9px #f7d48aa3); }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .study-shell .achievement-sheen { display: none; }
+}
+
 /* Daily tiles use the date shape from the planning calendar. */
 .study-shell .calendar-daily-grid { display: grid; grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; margin-top: 17px; }
 .study-shell .calendar-daily-tile { position: relative; display: grid; place-items: center; gap: 3px; min-width: 0; min-height: 67px; padding: 7px 2px; border: 1px solid #ffffff24; border-radius: 12px; background: #111115; color: #aaa4aa; text-align: center; }
