@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Activity } from "lucide-react";
 import {
-  Area, Bar, ComposedChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
+  Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { moduleEnabled, type LearningGoalConfig } from "../utils/learningGoals";
@@ -106,30 +106,47 @@ export function AnalyticsView({ data, objective, config }: {
             {omitted > 0 && <span><AnimatedValue value={format(omitted)} /> em branco</span>}
           </div>
         </div>
-        <ChartReveal className="dashboard-chart-frame">{(animate) =>
+        <div className="dashboard-practice-plots">
+          <div className="dashboard-practice-plot">
+            <div className="dashboard-practice-plot-heading"><span>Volume respondido</span><strong>{format(answered)} questões</strong></div>
+            <ChartReveal className="dashboard-chart-frame">{(animate) =>
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-            <ComposedChart data={series} margin={{ top: 10, left: 0, right: 0, bottom: 0 }}>
+            <BarChart data={series} margin={{ top: 12, left: 0, right: 8, bottom: 0 }}>
               <defs>
-                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff5267" /><stop offset="100%" stopColor="#a60723" /></linearGradient>
-                <linearGradient id="dashboard-accuracy-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff2945" stopOpacity={.74} /><stop offset="58%" stopColor="#b30928" stopOpacity={.3} /><stop offset="100%" stopColor="#570615" stopOpacity={.03} /></linearGradient>
+                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff6978" /><stop offset="48%" stopColor="#ec1734" /><stop offset="100%" stopColor="#770719" /></linearGradient>
               </defs>
               <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
-              <YAxis yAxisId="count" width={36} allowDecimals={false} domain={[0, (max: number) => Math.max(4, max)]} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
-              <YAxis yAxisId="percent" orientation="right" width={44} domain={[0, 100]} ticks={[0, 25, 50, 75, 100]} unit="%" tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+              <YAxis width={36} allowDecimals={false} domain={[0, (max: number) => Math.max(4, max)]} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
               <Tooltip
                 {...chartTooltip}
                 labelFormatter={(day, payload) => {
                   const end = payload[0]?.payload?.end;
                   return end && end !== day ? `${dateLabel(String(day))} a ${dateLabel(end)}` : displayDate(String(day));
                 }}
-                formatter={(value, name) => [name === "Acerto" ? `${format(Number(value))}%` : format(Number(value)), name]}
+                formatter={(value, name) => [format(Number(value)), name]}
               />
-              <Bar yAxisId="count" dataKey="count" name="Respondidas" fill="url(#dashboard-question-bars)" radius={[5, 5, 0, 0]} maxBarSize={32} isAnimationActive={animate} animationDuration={950} animationEasing="ease-out" />
-              <Area yAxisId="percent" type="monotone" dataKey="accuracy" name="Acerto" stroke="#ff304b" strokeWidth={3} fill="url(#dashboard-accuracy-fill)" dot={{ r: 3, fill: "#ff304b", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ff304b", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
-            </ComposedChart>
+              <Bar dataKey="count" name="Respondidas" fill="url(#dashboard-question-bars)" radius={[7, 7, 2, 2]} maxBarSize={38} isAnimationActive={animate} animationDuration={950} animationEasing="ease-out" />
+            </BarChart>
           </ResponsiveContainer>
         }</ChartReveal>
+          </div>
+          <div className="dashboard-practice-plot">
+            <div className="dashboard-practice-plot-heading"><span>Taxa de acerto</span><strong>{answered ? `${format(100 * correct / answered)}%` : "—"}</strong></div>
+            <ChartReveal className="dashboard-chart-frame">{(animate) =>
+              <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+                <AreaChart data={series} margin={{ top: 12, left: 0, right: 8, bottom: 0 }}>
+                  <defs><linearGradient id="dashboard-accuracy-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff4159" stopOpacity={.68} /><stop offset="55%" stopColor="#d50d2b" stopOpacity={.22} /><stop offset="100%" stopColor="#770719" stopOpacity={.01} /></linearGradient></defs>
+                  <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+                  <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+                  <YAxis width={36} domain={[0, 100]} ticks={[0, 50, 100]} unit="%" tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
+                  <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [`${format(Number(value))}%`, "Acerto"]} />
+                  <Area type="monotone" connectNulls dataKey="accuracy" name="Acerto" stroke="#ff465e" strokeWidth={3} fill="url(#dashboard-accuracy-fill)" dot={{ r: 3, fill: "#ff465e", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ff465e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
+                </AreaChart>
+              </ResponsiveContainer>
+            }</ChartReveal>
+          </div>
+        </div>
         <p className="dashboard-note">
           {answered ? `${format(100 * correct / answered)}% de acerto entre as questões respondidas no período.` : "Nenhuma questão respondida neste período."}
         </p>
