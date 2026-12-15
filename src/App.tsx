@@ -579,6 +579,7 @@ function StudyWorkspace({
                 areaOptions={config.areas.map((area) => area.label)}
                 errors={data.errorBank}
                 topics={data.topics}
+                pillarsData={data.pillarsData}
                 onAddError={(entry) =>
                   update((c) => ({
                     ...c,
