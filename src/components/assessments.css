@@ -8,6 +8,16 @@
 .assessment-summary { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; margin: 0; }
 .assessment-summary > div { display: grid; gap: 8px; padding: 18px; border: 1px solid rgba(255,255,255,.14); border-radius: 14px; background: linear-gradient(145deg, #17161b, #111115 72%, #6e102226); }
 .assessment-summary > div::before { content: ""; width: 16px; height: 3px; border-radius: 5px; background: #ff314a; }
+.assessment-summary > div::before { display: none; }
+.assessment-summary > div { gap: 13px; background: radial-gradient(circle at 95% 0%, #a97a2b1d, transparent 52%), #151318; }
+.assessment-summary > div > span { color: #fff; font-size: .9rem; font-weight: 750; }
+.assessment-metric-numbers { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.75fr); gap: 10px; align-items: end; }
+.assessment-metric-numbers > div { display: grid; gap: 3px; min-width: 0; }
+.assessment-metric-numbers > div + div { padding-left: 11px; border-left: 1px solid #ffffff25; }
+.assessment-metric-numbers small { color: #aaa4aa; font-size: .65rem; font-weight: 700; letter-spacing: .08em; }
+.assessment-metric-numbers strong { color: #e4ba70; font-size: clamp(2rem,4vw,2.9rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.assessment-metric-numbers b { color: #ed1c2e; font-size: clamp(1.5rem,3vw,2rem); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.assessment-summary .assessment-metric-detail { min-height: 1.2em; color: #b8b2ba; font-size: .75rem; }
 .assessment-summary > div > span { color: #b8b2ba; font-size: .82rem; }.assessment-summary strong { color: white; font-size: 1.4rem; }
 .assessment-summary strong small { font-size: .72rem; font-weight: 500; color: #b8b2ba; }
 .assessment-charts { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 14px; min-width: 0; }
