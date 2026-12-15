@@ -110,7 +110,7 @@
 .essay-error-bars li > div:first-child { display: flex; justify-content: space-between; gap: 8px; font-size: .82rem; }
 .essay-error-bars li strong { flex: none; }
 .essay-bar-track { height: 7px; border-radius: 9px; background: #ffffff19; }
-.essay-bar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#b10a20,#f01930); }
+.essay-bar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
 .essay-table-scroll { max-width: 100%; overflow-x: auto; }
 .essay-heat { width: 100%; min-width: 420px; border-spacing: 3px; font-size: .79rem; }
 .essay-heat :is(td,th) { padding: 8px; }

@@ -288,8 +288,8 @@ export function PillarsView({
                   >
                     <defs>
                       <linearGradient id="pillarProgress" x1="0" x2="0" y1="0" y2="1">
-                        <stop offset="0%" stopColor="#ff172c" stopOpacity={.9} />
-                        <stop offset="100%" stopColor="#ff172c" stopOpacity={.04} />
+                        <stop offset="0%" stopColor="#d71631" stopOpacity={.72} />
+                        <stop offset="100%" stopColor="#08080b" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />
@@ -311,7 +311,7 @@ export function PillarsView({
                       name="Conteúdos vistos"
                       dataKey="percentage"
                       type="monotone"
-                      stroke="#ff172c"
+                      stroke="#e51b32"
                       strokeWidth={3}
                       fill="url(#pillarProgress)"
                       isAnimationActive={animate}

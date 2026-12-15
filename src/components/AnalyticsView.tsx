@@ -115,7 +115,7 @@ export function AnalyticsView({ data, objective, config }: {
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={series} margin={{ top: 12, left: 0, right: 8, bottom: 0 }}>
               <defs>
-                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff6978" /><stop offset="48%" stopColor="#ec1734" /><stop offset="100%" stopColor="#770719" /></linearGradient>
+                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" /><stop offset="48%" stopColor="#910b21" /><stop offset="100%" stopColor="#10070a" /></linearGradient>
               </defs>
               <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
@@ -138,12 +138,12 @@ export function AnalyticsView({ data, objective, config }: {
             <ChartReveal className="dashboard-chart-frame">{(animate) =>
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <AreaChart data={series} margin={{ top: 12, left: 0, right: 8, bottom: 0 }}>
-                  <defs><linearGradient id="dashboard-accuracy-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#ff4159" stopOpacity={.68} /><stop offset="55%" stopColor="#d50d2b" stopOpacity={.22} /><stop offset="100%" stopColor="#770719" stopOpacity={.01} /></linearGradient></defs>
+                  <defs><linearGradient id="dashboard-accuracy-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="55%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
                   <YAxis width={36} domain={[0, 100]} ticks={[0, 50, 100]} unit="%" tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />
                   <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [`${format(Number(value))}%`, "Acerto"]} />
-                  <Area type="monotone" connectNulls dataKey="accuracy" name="Acerto" stroke="#ff465e" strokeWidth={3} fill="url(#dashboard-accuracy-fill)" dot={{ r: 3, fill: "#ff465e", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#ff465e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
+                  <Area type="monotone" connectNulls dataKey="accuracy" name="Acerto" stroke="#e51b32" strokeWidth={3} fill="url(#dashboard-accuracy-fill)" dot={{ r: 3, fill: "#e51b32", stroke: "#171217", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250} animationEasing="ease-out" />
                 </AreaChart>
               </ResponsiveContainer>
             }</ChartReveal>
