@@ -58,16 +58,17 @@
 .study-shell .goal-radar-row span:nth-child(3) { color: #e4ba70; font-weight: 800; }
 .study-shell .goal-radar-row small { display: block; color: #aaa1a6; font-size: 10px; font-weight: 500; }
 .study-shell .goal-radar-breakdown p { margin: 12px 0 2px; color: #bcb4ba; font-size: 12px; line-height: 1.45; }
-.study-shell .goal-radar-visual .goal-radar-scale { box-sizing: border-box; width: 100%; max-width: none; margin: 14px 0 20px; padding: 10px 12px; border: 1px solid #ffffff18; border-radius: 9px; background: #101014; }
+.study-shell .goal-radar-visual .goal-radar-scale { box-sizing: border-box; width: 100%; max-width: none; margin: 14px 0 16px; padding: 10px 12px; border: 1px solid #ffffff18; border-radius: 9px; background: #101014; }
 @media (min-width: 761px) {
   .study-shell .goal-radar-body { align-items: start; }
   .study-shell .goal-radar-visual { position: sticky; top: 110px; align-self: start; padding-top: 18px; }
 }
 @media (min-width: 761px) and (max-width: 1050px) {
   .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) { grid-template-columns: minmax(0, 1fr); }
-  .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) .goal-radar-visual { position: static; }
+  .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) .goal-radar-visual { position: static; border-bottom: 1px solid #ffffff2c; }
 }
 @media (max-width: 760px) {
-  .study-shell .goal-radar-body { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  .study-shell .goal-radar-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+  .study-shell .goal-radar-visual { border-bottom: 1px solid #ffffff2c; }
   .study-shell .goal-radar-visual svg { max-width: 390px; }
 }

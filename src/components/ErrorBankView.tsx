@@ -1,5 +1,7 @@
 import { useState } from "react";
-import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, Layers3 } from "lucide-react";
+import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, ListFilter } from "lucide-react";
+import type { SubjectInfo } from "../data/subjectPillarsData";
+import "./error-bank-filters.css";
 import type {
   StudyTopic,
   ErrorEntry,
@@ -35,6 +37,7 @@ export function ErrorBankView({
   initialFlashOnly = false,
   errors,
   topics,
+  pillarsData,
   onAddError,
   onToggleResolveError,
   onDeleteError,
@@ -44,6 +47,7 @@ export function ErrorBankView({
   initialFlashOnly?: boolean;
   errors: ErrorEntry[];
   topics: StudyTopic[];
+  pillarsData: SubjectInfo[];
   onAddError: (entry: ErrorEntry) => void;
   onToggleResolveError: (id: string) => void;
   onDeleteError: (id: string) => void;
@@ -52,18 +56,23 @@ export function ErrorBankView({
   const [category, setCategory] = useState("Todas");
   const [status, setStatus] = useState("all");
   const [origin, setOrigin] = useState("all");
+  const [subject, setSubject] = useState("");
+  const [pillar, setPillar] = useState("");
+  const [visibleCount, setVisibleCount] = useState(12);
   const [form, setForm] = useState<ErrorEntry | null>(null);
-  const [flashOnly, setFlashOnly] = useState(initialFlashOnly),
-    [selected, setSelected] = useState<string[]>([]),
+  const [selected, setSelected] = useState<string[]>([]),
     [copied, setCopied] = useState("");
+  const topicFor = (entry: ErrorEntry) => topics.find((topic) => topic.id === entry.topicId || topic.name === entry.topicName);
   const filtered = errors.filter(
     (e) =>
-      (!flashOnly || e.flashcard) &&
+      (!initialFlashOnly || e.flashcard) &&
+      (!subject || (e.subjectName || topicFor(e)?.subjectName) === subject) &&
+      (!pillar || (e.level ?? topicFor(e)?.level) === Number(pillar)) &&
       (origin === "all" || (origin === "mock" ? !!e.assessmentId : !e.assessmentId)) &&
       (category === "Todas" || e.category === category) &&
       (status === "all" ||
         (status === "resolved" ? e.resolved : !e.resolved)) &&
-      `${e.topicName} ${e.questionContext} ${e.source ?? ""} ${e.pacQuestion?.reason ?? ""} ${e.causeAnalysis}`
+      `${e.topicName} ${e.subjectName ?? topicFor(e)?.subjectName ?? ""} ${e.questionContext} ${e.source ?? ""} ${e.pacQuestion?.reason ?? ""} ${e.causeAnalysis}`
         .toLowerCase()
         .includes(query.toLowerCase()),
   );
@@ -83,7 +92,9 @@ export function ErrorBankView({
   }, new Map<string, number>())].sort((a, b) => b[1] - a[1]).slice(0, 4);
   const resolvedCount = errors.filter((entry) => entry.resolved).length;
   const resolvedPercent = errors.length ? Math.round((resolvedCount / errors.length) * 100) : 0;
-  const flashcardCount = errors.filter((entry) => entry.flashcard).length;
+  const subjects = [...new Set([...pillarsData.map((item) => item.name), ...topics.map((topic) => topic.subjectName), ...errors.map((entry) => entry.subjectName ?? "")].filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const pillars = [...new Set([...pillarsData.filter((item) => !subject || item.name === subject).flatMap((item) => item.levels.map((level) => level.level)), ...topics.filter((topic) => !subject || topic.subjectName === subject).map((topic) => topic.level), ...errors.filter((entry) => !!entry.level && (!subject || (entry.subjectName || topicFor(entry)?.subjectName) === subject)).map((entry) => entry.level!)])].sort((a, b) => a - b);
+  const formPillars = pillarsData.find((item) => item.name === form?.subjectName)?.levels ?? [];
   return (
     <div className="screen-stack">
       <PageHeader
@@ -153,27 +164,28 @@ export function ErrorBankView({
             <div className="error-dashboard-legend">
               <span><i className="pending" /><AnimatedValue value={errors.length - resolvedCount} /> para revisar</span>
               <span><i className="resolved" /><AnimatedValue value={resolvedCount} /> resolvidos</span>
-              <span><i className="flashcards" /><AnimatedValue value={flashcardCount} /> flashcards</span>
             </div>
           </div>
         </>}</ChartReveal>
       </section>
-      <section className="filter-grid surface-panel workbench-light">
-        <label>Origem<select value={origin} onChange={(event) => setOrigin(event.target.value)}><option value="all">Todos os erros</option><option value="pillars">Erros dos pilares</option><option value="mock">Erros dos simulados</option></select></label>
+      <section className="filter-grid surface-panel workbench-light error-filters" aria-label="Filtrar erros">
+        <label>Origem<select value={origin} onChange={(event) => { setOrigin(event.target.value); setVisibleCount(12); }}><option value="all">Todos os erros</option><option value="pillars">Erros dos pilares</option><option value="mock">Erros dos simulados</option></select></label>
+        <label>Matéria<select value={subject} onChange={(event) => { setSubject(event.target.value); setPillar(""); setVisibleCount(12); }}><option value="">Todas as matérias</option>{subjects.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+        <label>Pilar<select value={pillar} onChange={(event) => { setPillar(event.target.value); setVisibleCount(12); }}><option value="">Todos os pilares</option>{pillars.map((level) => <option key={level} value={level}>{String(level).padStart(2, "0")} · {subject ? (pillarsData.find((item) => item.name === subject)?.levels.find((item) => item.level === level)?.title ?? `Pilar ${level}`) : `Pilar ${level}`}</option>)}</select></label>
         <label>
           Buscar
           <input
             type="search"
             placeholder="Conteúdo ou motivo do erro"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setQuery(e.target.value); setVisibleCount(12); }}
           />
         </label>
         <label>
           Categoria
           <select
             value={category}
-            onChange={(e) => setCategory(e.target.value)}
+            onChange={(e) => { setCategory(e.target.value); setVisibleCount(12); }}
           >
             <option>Todas</option>
             {categories.map((c) => (
@@ -183,7 +195,7 @@ export function ErrorBankView({
         </label>
         <label>
           Situação
-          <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          <select value={status} onChange={(e) => { setStatus(e.target.value); setVisibleCount(12); }}>
             <option value="all">Todos os erros</option>
             <option value="pending">Para revisar</option>
             <option value="resolved">Resolvidos</option>
@@ -191,15 +203,6 @@ export function ErrorBankView({
         </label>
       </section>
       <div className="error-actions-bar">
-        <button
-          type="button"
-          className={flashOnly ? "error-chip active" : "error-chip"}
-          aria-pressed={flashOnly}
-          onClick={() => setFlashOnly((value) => !value)}
-        >
-          <Layers3 size={14} />
-          Só flashcards
-        </button>
         <button
           className="error-copy-button"
           disabled={!selected.length}
@@ -231,8 +234,9 @@ export function ErrorBankView({
         </button>
         {copied && <span role="status">{copied}</span>}
       </div>
+      <div className="error-results-heading"><h2><ListFilter size={21} aria-hidden="true" /> Registros de erros <strong>{filtered.length}</strong></h2><small>{filtered.length} de {errors.length} registros</small></div>
       <div className="error-list">
-        {filtered.map((entry) => (
+        {filtered.slice(0, visibleCount).map((entry) => (
           <article className="error-row" key={entry.id}>
             <label className="error-row-select">
               <input
@@ -260,7 +264,7 @@ export function ErrorBankView({
                 <h2>{entry.topicName}</h2>
               </div>
               <p className="error-meta">
-                {entry.area} · {entry.pacQuestion ? entry.source || "PAC" : entry.category}
+                {[entry.subjectName || topicFor(entry)?.subjectName || entry.area, entry.level ? `Pilar ${String(entry.level).padStart(2, "0")}` : null, entry.pacQuestion ? entry.source || "PAC" : entry.category].filter(Boolean).join(" · ")}
               </p>
               <p className="error-row-summary">
                 {entry.pacQuestion?.reason || entry.causeAnalysis || entry.questionContext || "Motivo ainda não informado"}
@@ -298,6 +302,7 @@ export function ErrorBankView({
           </article>
         ))}
       </div>
+      {filtered.length > visibleCount && <button className="button-secondary error-show-more" type="button" onClick={() => setVisibleCount((count) => count + 12)}>Ver mais erros</button>}
       {!filtered.length && (
         <EmptyState
           title={
@@ -349,9 +354,10 @@ export function ErrorBankView({
                     list="error-topic-suggestions"
                     placeholder="Ex.: Estequiometria"
                     value={form.topicName}
-                    onChange={(e) =>
-                      setForm({ ...form, topicName: e.target.value })
-                    }
+                    onChange={(e) => {
+                      const topic = topics.find((item) => item.name === e.target.value);
+                      setForm({ ...form, topicName: e.target.value, topicId: topic?.id, subjectName: topic?.subjectName, level: topic?.level });
+                    }}
                   />
                   <datalist id="error-topic-suggestions">
                     {topics.map((t) => (
@@ -359,6 +365,10 @@ export function ErrorBankView({
                     ))}
                   </datalist>
                 </label>
+                <div className="form-grid">
+                  <label>Matéria<select value={form.subjectName ?? ""} onChange={(e) => setForm({ ...form, topicId: undefined, subjectName: e.target.value || undefined, level: undefined })}><option value="">Selecione a matéria</option>{subjects.map((name) => <option key={name} value={name}>{name}</option>)}</select></label>
+                  <label>Pilar<select value={form.level ?? ""} onChange={(e) => setForm({ ...form, level: e.target.value ? Number(e.target.value) : undefined })} disabled={!form.subjectName}><option value="">Selecione o pilar</option>{formPillars.map((item) => <option key={item.level} value={item.level}>{String(item.level).padStart(2, "0")} · {item.title}</option>)}</select></label>
+                </div>
                 <div className="form-grid">
                   <label>
                     Área
