@@ -175,3 +175,11 @@
 @media (max-width: 520px) {
   .awards-grid { grid-template-columns: minmax(0, 1fr); }
 }
+.study-shell .awards-page .awards-summary { display: grid; grid-template-columns: 1.15fr repeat(3, minmax(0, 1fr)); gap: 10px; }
+.study-shell .awards-page .awards-summary > .awards-summary-featured { grid-column: auto; }
+.study-shell .awards-page .awards-summary .metric-card { box-sizing: border-box; min-height: 112px; height: 100%; padding: 17px 19px; }
+.study-shell .awards-page .awards-summary-featured .metric-card { min-height: 112px; }
+.study-shell .awards-page .awards-summary .metric-card > strong { margin-top: 5px; font-size: clamp(2rem, 3.7vw, 3rem); line-height: 1.08; font-weight: 800; font-variant-numeric: tabular-nums; }
+.study-shell .awards-page .awards-summary .metric-card > span { font-size: 12px; font-weight: 700; }
+.study-shell .awards-page .awards-summary .metric-card > small { margin-top: 4px; }
+@media (max-width: 700px) { .study-shell .awards-page .awards-summary { grid-template-columns: repeat(2,minmax(0,1fr)); } }

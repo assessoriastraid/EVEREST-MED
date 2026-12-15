@@ -78,10 +78,10 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
     </header>
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
-        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a vermelha tracejada mostra a meta.`}>
+        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
           <defs>
             <radialGradient id={`goal-radar-glow-${graphId}`}><stop stopColor="#ee1734" stopOpacity=".38" /><stop offset="1" stopColor="#ee1734" stopOpacity="0" /></radialGradient>
-            <linearGradient id={`goal-radar-goal-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff3049" stopOpacity=".42" /><stop offset="1" stopColor="#8b061d" stopOpacity=".08" /></linearGradient>
+            <linearGradient id={`goal-radar-goal-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e2b766" stopOpacity=".18" /><stop offset="1" stopColor="#9a6d28" stopOpacity=".03" /></linearGradient>
             <linearGradient id={`goal-radar-current-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff4257" stopOpacity=".7" /><stop offset="1" stopColor="#ad0922" stopOpacity=".19" /></linearGradient>
           </defs>
           <circle cx={center.x} cy={center.y} r="150" fill={`url(#goal-radar-glow-${graphId})`} />
@@ -113,7 +113,7 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
             <text x="40" y="130" textAnchor="middle">Redação</text>
           </>}
         </svg>
-        <p>{scope === "subjects" ? radarAvailable ? "Escala: 0 a 100% dos conteúdos validados em cada matéria." : "Com uma ou duas matérias, os eixos mostram o progresso; a forma aparece a partir da terceira." : generic ? radarAvailable ? "Escala: 0 a 100% dos conteúdos cadastrados por área." : "Adicione pelo menos 3 áreas para formar o radar." : "Escala: 45 acertos por área · 1.000 pontos em Redação."}</p>
+        <p className="goal-radar-scale">{scope === "subjects" ? radarAvailable ? "Escala: 0 a 100% dos conteúdos validados em cada matéria." : "Com uma ou duas matérias, os eixos mostram o progresso; a forma aparece a partir da terceira." : generic ? radarAvailable ? "Escala: 0 a 100% dos conteúdos cadastrados por área." : "Adicione pelo menos 3 áreas para formar o radar." : "Escala: 45 acertos por área · 1.000 pontos em Redação."}</p>
       </>}</ChartReveal>
       <div className="goal-radar-breakdown">
         <div className="goal-radar-columns"><span>{scope === "subjects" ? "Matéria" : "Área"}</span><span>Atual</span><span>Meta</span></div>

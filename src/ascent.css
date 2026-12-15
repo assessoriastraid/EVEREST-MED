@@ -1851,6 +1851,14 @@ body { background: var(--k-bg); }
   font-weight: 700;
 }
 .study-shell .trail-topic .button-secondary.compact:hover { background: #e50920; box-shadow: 0 0 18px rgba(255,23,44,.35); }
+.study-shell .trail-topic { gap: 12px; }
+.study-shell .trail-topic > label { display: flex; align-items: center; min-width: 0; flex: 1; gap: 10px; font-family: "Geist Variable", Geist, system-ui, sans-serif; font-size: 13px; line-height: 1.35; }
+.study-shell .trail-topic .trail-topic-name { min-width: 0; overflow-wrap: anywhere; }
+.study-shell .trail-topic-number { flex: none; color: #e4ba70; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.study-shell .trail-topic-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 9px; }
+.study-shell .trail-topic-actions .pillar-pac-mastered { white-space: nowrap; color: #e4ba70; border-color: #e4ba7066; }
+.study-shell .trail-topic .button-secondary.compact { border-radius: 999px; min-height: 38px; background: linear-gradient(135deg,#be0a22,#ed1c2e); border-color: #ef4050; box-shadow: 0 5px 18px #c20d2633; }
+@media (max-width: 560px) { .study-shell .trail-topic { align-items: flex-start; } .study-shell .trail-topic-actions { flex-direction: column; align-items: flex-end; } }
 
 @media (max-width: 850px) {
   .study-shell .trail-controls { grid-template-columns: 1fr 1fr; }

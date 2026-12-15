@@ -91,3 +91,10 @@
 .reviews-deadline-track i { display: block; height: 100%; border-radius: inherit; }
 .reviews-queue-note { padding-top: 14px; border-top: 1px solid #ffffff18; }
 @media (max-width: 760px) { .reviews-charts { grid-template-columns: 1fr; } }
+.study-shell .reviews-top-action { display: flex; justify-content: flex-end; margin: -8px 0 0; }
+.study-shell .reviews-section { border-color: #ed1c2e55; background: radial-gradient(circle at 100% 0%, #ed1c2e22, transparent 50%), #151317; }
+.study-shell .reviews-heading h2 { color: #fff; }
+.study-shell .reviews-heading h2 small { display: inline-grid; min-width: 34px; height: 28px; padding: 0 8px; place-items: center; border: 1px solid #ed1c2e88; border-radius: 999px; background: #ed1c2e29; color: #ff5867; font-size: .8rem; }
+.study-shell .reviews-search { display: grid; gap: 8px; margin: 16px 0; color: #cec7cc; font-size: 12px; }
+.study-shell .reviews-search input { box-sizing: border-box; width: 100%; min-height: 42px; padding: 10px 13px; border: 1px solid #ffffff2b; border-radius: 10px; background: #0b0a0d; color: #fff; font: inherit; font-size: 14px; }
+.study-shell .reviews-search input:focus-visible { outline: 2px solid #ed1c2e; outline-offset: 2px; }

@@ -78,7 +78,6 @@ const ControlPanel = lazy(() =>
 const moduleTitles: Partial<Record<ActiveTab, { accent: string; description: string }>> = {
   calendar: { accent: "da jornada", description: "Veja seus estudos planejados, registre atividades e acompanhe o prazo da conquista." },
   questions: { accent: "e acertos", description: "Registre exercícios resolvidos e acompanhe seu volume e sua taxa de acerto." },
-  reviews: { accent: "do conteúdo", description: "Confira o que precisa ser retomado e registre cada revisão concluída." },
 };
 
 function masteredContent(data: StudyData) {
@@ -490,7 +489,7 @@ function StudyWorkspace({
             {activeTab === "evaluations" && <UniversalRecords data={data} config={config} update={update} kind="evaluations" objective={objective} />}
             {activeTab === "projects" && <UniversalRecords data={data} config={config} update={update} kind="projects" objective={objective} />}
             {activeTab === "hours" && <HoursLog data={data} update={update} />}
-            {activeTab === "reviews" && <Reviews data={data} update={update} />}
+            {activeTab === "reviews" && <Reviews data={data} update={update} objective={objective} />}
             {activeTab === "questions" && (
               <>
                 <QuestionsTrackerModule

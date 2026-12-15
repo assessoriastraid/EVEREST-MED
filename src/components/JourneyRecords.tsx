@@ -3,7 +3,7 @@ import { AssessmentForm } from "./AssessmentForm";
 import { MockAnalytics } from "./MockAnalytics";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { useState, type CSSProperties } from "react";
-import { Modal } from "./ui/WorkspaceUI";
+import { Modal, PageHeader } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
 import "./reviews.css";
 import type { StudyData } from "../hooks/useStudyData";
@@ -82,19 +82,24 @@ export function Assessments({
   const mockCount = (data.assessments?.length ?? 0) + data.mockTests.filter((entry) => !registeredIds.has(entry.id)).length;
   const bestScore = data.assessments?.length ? Math.max(...data.assessments.map((entry) => entry.score || 0)) : 0;
   const progressStyle = (value: number, target?: number) => ({ "--metric-progress": `${target ? Math.min(100, value / target * 100) : 0}%` }) as CSSProperties;
+  const metric = (label: string, current: number | null, target: number | null | undefined, unit: string, detail?: string) => <div key={label} style={progressStyle(current ?? 0, target ?? undefined)}>
+    <span>{label}</span>
+    <div className="assessment-metric-numbers"><div><small>META</small><strong>{target == null ? "—" : <AnimatedValue value={target} />}</strong><small>{unit}</small></div><div><small>ALCANÇADO</small><b>{current == null ? "—" : <AnimatedValue value={current} />}</b><small>{unit}</small></div></div>
+    {detail && <small className="assessment-metric-detail">{detail}</small>}
+  </div>;
   return (
     <div className="assessment-page">
       <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
-        <div style={progressStyle(mockCount, mockTarget ?? undefined)}><span>Simulados</span><strong><AnimatedValue value={`${mockCount}${mockTarget != null ? ` / ${mockTarget}` : ""}`} /></strong><small>{mockTarget ? "Meta da jornada" : "Defina a meta no perfil"}</small></div>
-        <div style={progressStyle(bestScore, data.targetScore ?? undefined)}><span>Melhor nota geral</span><strong><AnimatedValue value={`${bestScore ? bestScore.toLocaleString("pt-BR") : "—"}${data.targetScore != null ? ` / ${data.targetScore}` : ""}`} /></strong><small>{data.targetScore ? "Meta de nota geral" : "Defina a meta no perfil"}</small></div>
+        {metric("Simulados", mockCount, mockTarget, "provas")}
+        {metric("Melhor nota geral", bestScore || null, data.targetScore, "pontos")}
         {["Linguagens", "Ciências Humanas", "Ciências da Natureza", "Matemática"].map((area) => {
           const results = (data.assessments ?? []).flatMap((entry) => entry.areas?.filter((item) => item.name === area) ?? []);
           const best = results.length ? Math.max(...results.map((item) => item.correct)) : null;
           const target = data.examGoals?.areaCorrect?.[area];
           const scores = results.map((item) => item.score).filter((value): value is number => value != null);
           const scoreTarget = data.examGoals?.areaScores?.[area];
-          return <div key={area} style={progressStyle(best ?? 0, target)}><span>{area}</span><strong><AnimatedValue value={`${best ?? "—"}${target != null ? ` / ${target}` : ""}`} /> <small>acertos</small></strong><small>Nota {scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}{scoreTarget != null ? ` / ${scoreTarget}` : ""}</small></div>;
+          return metric(area, best, target, "acertos", `Nota ${scores.length ? Math.max(...scores).toLocaleString("pt-BR") : "—"}${scoreTarget != null ? ` · meta ${scoreTarget}` : ""}`);
         })}
       </div>
       <MockAnalytics data={data} />
@@ -109,18 +114,23 @@ export function Assessments({
     </div>
   );
 }
-export function Reviews({ data, update }: { data: StudyData; update: Update }) {
+export function Reviews({ data, update, objective }: { data: StudyData; update: Update; objective: string }) {
   const [topic, selectTopic] = useState(data.topics[0]?.id ?? ""),
     [checkpoint, selectCheckpoint] = useState(""),
     [error, setError] = useState(""),
     [editing, setEditing] = useState(false),
     [notice, setNotice] = useState("");
+  const [reviewSearch, setReviewSearch] = useState("");
   const today = dateKey(),
     queue = reviewQueue(data),
     history = [...(data.reviewLog ?? [])].sort((a, b) =>
       b.date.localeCompare(a.date) || (b.recordedAt ?? 0) - (a.recordedAt ?? 0)),
     nameOf = (id: string) =>
       data.topics.find((t) => t.id === id)?.name ?? "Conteúdo arquivado";
+  const filteredQueue = queue.filter((item) => {
+    const subject = data.topics.find((entry) => entry.id === item.topicId)?.subjectName ?? "";
+    return `${item.name || nameOf(item.topicId)} ${subject}`.toLocaleLowerCase("pt-BR").includes(reviewSearch.trim().toLocaleLowerCase("pt-BR"));
+  });
   function startReview(topicId = data.topics[0]?.id ?? "", checkpointId = "") {
     selectTopic(topicId);
     selectCheckpoint(checkpointId);
@@ -130,17 +140,18 @@ export function Reviews({ data, update }: { data: StudyData; update: Update }) {
   }
   return (
     <div className="screen-stack reviews-tab">
+      <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Revisões" accent="do conteúdo" description="Confira o que precisa ser retomado e registre cada revisão concluída." action={<button className="button-primary" disabled={!data.topics.length} onClick={() => startReview()}>Registrar revisão</button>} />
       <ReviewDashboard today={today} queue={queue} history={history} />
       <section className="surface-panel reviews-section">
         <header className="reviews-heading">
-          <h2>Fila de revisões <small>({queue.length})</small></h2>
-          <button className="button-primary" disabled={!data.topics.length} onClick={() => startReview()}>Registrar revisão</button>
+          <h2>Fila de revisões <small>{queue.length}</small></h2>
         </header>
+      <label className="reviews-search">Buscar matéria ou conteúdo<input type="search" value={reviewSearch} onChange={(event) => setReviewSearch(event.target.value)} placeholder="Ex.: Biologia, Método Científico" /></label>
       {notice && <p role="status">{notice}</p>}
       {!queue.length && <p>Nenhuma revisão agendada.</p>}
       {!data.topics.length && <p>Adicione um conteúdo à jornada para registrar a primeira revisão.</p>}
       <ul className="reviews-list">
-      {queue.map((r) => (
+      {filteredQueue.map((r) => (
         <li key={r.id}>
           <div><strong>{r.name || nameOf(r.topicId)}</strong>
           <time dateTime={r.due}>{displayDate(r.due)}</time></div>

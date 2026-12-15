@@ -377,10 +377,11 @@ export function PillarsView({
                                 })
                               }
                             />
-                            <span>{name} {mastered.has(studyContentKey(subject.name, name)) && (
-                              <small className="pillar-pac-mastered">Dominado</small>
-                            )}</span>
+                            <small className="trail-topic-number">{String(level.sublevels.indexOf(name) + 1).padStart(2, "0")}</small>
+                            <span className="trail-topic-name">{name}</span>
                           </label>
+                          <div className="trail-topic-actions">
+                          {mastered.has(studyContentKey(subject.name, name)) && <small className="pillar-pac-mastered">Dominado</small>}
                           <button
                             className="button-secondary compact"
                             onClick={() =>
@@ -395,6 +396,7 @@ export function PillarsView({
                             <Play size={14} />
                             Estudar
                           </button>
+                          </div>
                         </div>
                       ))}
                     {!level.sublevels.length && (
