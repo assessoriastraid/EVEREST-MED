@@ -70,7 +70,7 @@
 .metric-viability-head b { color: #fff; }
 .metric-viability-track { position: relative; height: 18px; border-radius: 99px; background: #ffffff1b; }
 .metric-viability-track > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
-.study-shell .metric-viability-track .metric-goal-tick { top: -5px; height: 28px; background: #fff; box-shadow: 0 0 0 3px #171319; }
+.study-shell .metric-viability-track .metric-goal-tick { top: -5px; height: 28px; background: #ffe4a0; box-shadow: 0 0 0 3px #171319, 0 0 12px #e3ac5180; }
 .metric-rhythm-summary { display: flex; justify-content: space-between; gap: 8px; color: #bdb5bc; font-size: 11px; }
 .metric-rhythm-summary > span { display: grid; gap: 3px; }
 .metric-rhythm-summary > span:last-child { text-align: right; }
@@ -81,7 +81,7 @@
 .metric-rhythm-week b { color: #fff; font-size: 12px; text-align: right; }
 .metric-rhythm-track { position: relative; height: 10px; border-radius: 99px; background: #ffffff1e; }
 .metric-rhythm-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
-.metric-rhythm-goal { position: absolute; z-index: 1; top: -4px; width: 3px; height: 18px; border-radius: 2px; background: #c69444; box-shadow: 0 0 0 2px #171319; transform: translateX(-50%); }
+.metric-rhythm-goal { position: absolute; z-index: 1; top: -4px; width: 3px; height: 18px; border-radius: 2px; background: #e3ac51; box-shadow: 0 0 0 2px #171319; transform: translateX(-50%); }
 
 /* Frequency editing uses the same dated tiles as the calendar. */
 .frequency-motto { margin: 6px 0 0; color: #f3d8dc; font-size: 12px; }
@@ -460,7 +460,7 @@
 .study-shell .calendar-mood-key { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; color: #c7c0c7; font-size: 11px; }
 .study-shell .calendar-mood-key span { display: inline-flex; align-items: center; gap: 6px; }
 .study-shell .calendar-mood-key i { width: 17px; height: 3px; border-radius: 3px; background: #ed1c2e; }
-.study-shell .calendar-mood-key span:last-child i { background: repeating-linear-gradient(90deg, #f4c876 0 4px, transparent 4px 7px); }
+.study-shell .calendar-mood-key span:last-child i { background: repeating-linear-gradient(90deg, #e3ac51 0 4px, transparent 4px 7px); }
 .study-shell .calendar-mood-empty { display: grid; place-items: center; min-height: 160px; color: #aaa2aa; text-align: center; }
 .study-shell .calendar-mood-feedback { display: grid; gap: 5px; margin-top: 18px; padding: 16px 18px; border: 1px solid #ffffff26; border-left: 3px solid #ed1c2e; border-radius: 12px; background: #0e0e12; }
 .study-shell .calendar-mood-feedback[data-tone="positive"] { border-left-color: #39bd78; }
@@ -470,7 +470,7 @@
 .study-shell .calendar-mood-feedback p { margin: 2px 0 0; color: #c9c0c7; font-size: 12px; line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   .study-shell .metric-chart-reveal[data-chart-visible="true"] :is(.metric-bar-track, .metric-target-track, .metric-viability-track, .metric-rhythm-track, .metric-ipc-total, .metric-area-track) > i {
-    animation: chart-track-reveal 1000ms cubic-bezier(.2,.8,.2,1) both;
+    animation: chart-track-reveal 1250ms cubic-bezier(.2,.8,.2,1) 120ms both;
     transform-origin: left;
   }
   .study-shell .pac-report-charts[data-chart-visible="true"] .pac-stacked-bar > span,
@@ -716,3 +716,17 @@
 .study-shell .mobile-navigation button.active::after { content: none; }
 .study-shell .mobile-navigation::before { width: 12px; background: linear-gradient(90deg, #09090b, transparent); }
 .study-shell .mobile-navigation::after { width: 12px; background: linear-gradient(270deg, #09090b, transparent); }
+
+/* Let the principal gold result fill and glint after it reaches the viewport. */
+.study-shell .journey-indicators .metric-target-track > i { position: relative; overflow: hidden; }
+.study-shell .journey-indicators .metric-target-track > i::after { content: ""; position: absolute; inset: 0 auto 0 -32%; width: 28%; background: linear-gradient(90deg, transparent, #fff2c18c, transparent); pointer-events: none; opacity: 0; }
+.study-shell .journey-indicators .metric-goal-tick,
+.study-shell .metric-rhythm-goal { background: #ffe4a0; box-shadow: 0 0 0 2px #171319, 0 0 12px #e3ac518c; }
+@media (prefers-reduced-motion: no-preference) {
+  .study-shell .journey-indicators .metric-featured .metric-chart-reveal[data-chart-visible="true"] .metric-target-track > i { animation-duration: 1600ms; animation-delay: 240ms; }
+  .study-shell .journey-indicators .metric-featured .metric-chart-reveal[data-chart-visible="true"] .metric-target-track > i::after { animation: idv-bar-glint 4s ease-in-out 1600ms infinite; }
+  .study-shell .journey-indicators .metric-chart-reveal[data-chart-visible="true"] .metric-goal-tick,
+  .study-shell .journey-indicators .metric-chart-reveal[data-chart-visible="true"] .metric-rhythm-goal { animation: gold-target-pulse 3.6s ease-in-out 1s infinite; }
+  @keyframes idv-bar-glint { 0%, 16% { opacity: 0; transform: translateX(0); } 28% { opacity: .9; } 57% { opacity: 0; transform: translateX(500%); } 100% { opacity: 0; transform: translateX(500%); } }
+  @keyframes gold-target-pulse { 0%, 100% { filter: drop-shadow(0 0 1px #e3ac515c); } 50% { filter: drop-shadow(0 0 8px #ffe4a0b0); } }
+}

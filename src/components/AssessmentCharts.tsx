@@ -51,8 +51,8 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
             />
             <Area dataKey="score" type="monotone" stroke="#e51b32" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#e51b32", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
             {target != null && (
-              <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#c69444" strokeDasharray="4 4"
-                label={{ value: "Meta", fill: "#d2a256", position: "insideTopRight" }} />
+              <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#e3ac51" strokeDasharray="4 4"
+                label={{ value: "Meta", fill: "#ffe4a0", position: "insideTopRight" }} />
             )}
           </AreaChart>
         </ResponsiveContainer>

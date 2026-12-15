@@ -248,7 +248,7 @@ export function CalendarPlanner({
                 <XAxis dataKey="date" tickFormatter={(value: string) => value.slice(8)} tickLine={false} axisLine={false} minTickGap={14} tick={{ fill: "#aaa2a9", fontSize: 11 }} />
                 <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tickLine={false} axisLine={false} tick={{ fill: "#aaa2a9", fontSize: 11 }} />
                 <Tooltip {...chartTooltip} labelFormatter={(value) => displayDate(String(value))} formatter={(value) => [`${value}/5`, "Estado mental"]} />
-                {averageMood !== null && <ReferenceLine y={averageMood} stroke="#c69444" strokeDasharray="5 5" strokeOpacity={0.7} />}
+                {averageMood !== null && <ReferenceLine y={averageMood} stroke="#e3ac51" strokeDasharray="5 5" strokeOpacity={0.7} />}
                 <Area type="monotone" dataKey="mood" name="Estado mental" stroke="#e51b32" strokeWidth={3} fill="url(#calendar-mood-fill)" connectNulls={false} dot={{ r: 3, fill: "#e51b32", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1050} animationEasing="ease-out" />
               </AreaChart>
             </ResponsiveContainer>}</ChartReveal> : <p className="calendar-mood-empty">Registre como você se sentiu para ver sua evolução.</p>}
