@@ -67,7 +67,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                     const row = payload[0]?.payload as typeof selected;
                     return row ? `${essayLabel(row)} · ${displayDate(row.date)} · ${row.theme}${row.scores ? " · " + row.scores.map((score, i) => `C${i + 1}: ${score}`).join(" / ") : ""}` : "";
                   }} />
-                  {settings.target != null && <ReferenceLine y={settings.target} stroke="#c69444" strokeDasharray="5 5" />}
+                  {settings.target != null && <ReferenceLine y={settings.target} stroke="#e3ac51" strokeDasharray="5 5" />}
                   <Line dataKey="trend" name="Média móvel" stroke="#f2edf3" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} />
                   <Area type="monotone" dataKey="score" name="Nota total" stroke="#e51b32" strokeWidth={3} fill="url(#essay-score-fill)" dot={{ r: 4, fill: red }} activeDot={{ r: 6 }} isAnimationActive={animate} />
                 </ComposedChart>
@@ -98,7 +98,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                   <Tooltip {...chartTooltip} labelFormatter={(value) => periodDate(String(value))} />
                   <Bar dataKey="corrected" stackId="production" name="Corrigidas" fill="url(#essay-production-bars)" maxBarSize={42} isAnimationActive={animate} />
                   <Bar dataKey="pending" stackId="production" name="Pendentes" fill="#b3aab6" maxBarSize={42} radius={[3, 3, 0, 0]} isAnimationActive={animate} />
-                  <Line dataKey="target" name="Meta" stroke="#c69444" strokeDasharray="4 4" isAnimationActive={animate} />
+                  <Line dataKey="target" name="Meta" stroke="#e3ac51" strokeDasharray="4 4" isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -148,7 +148,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
                     const point = payload[0]?.payload as NumberedEssay | undefined;
                     return point ? `${essayLabel(point)} · ${displayDate(point.date)}` : "";
                   }} />
-                  {goals[row.index] != null && <ReferenceLine y={goals[row.index]} stroke="#c69444" strokeDasharray="4 4" />}
+                  {goals[row.index] != null && <ReferenceLine y={goals[row.index]} stroke="#e3ac51" strokeDasharray="4 4" />}
                   <Area type="monotone" dataKey={`c${row.index}`} name={`C${row.index + 1}`} stroke="#e51b32" fill={`url(#essay-competence-fill-${row.index})`} dot={{ r: 3 }} strokeWidth={2.5} isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
@@ -166,7 +166,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
                 <PolarGrid stroke="#ffffff2b" /><PolarAngleAxis dataKey="name" tick={tick} />
                 <PolarRadiusAxis domain={[0, 200]} tick={false} axisLine={false} />
                 <Tooltip {...chartTooltip} formatter={(value) => fmt(Number(value))} />
-                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#c69444" fillOpacity={0} isAnimationActive={animate} />}
+                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#e3ac51" fillOpacity={0} isAnimationActive={animate} />}
                 <Radar dataKey="average" name="Média" stroke="#e51b32" strokeWidth={3} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
               </RadarChart>
             </ResponsiveContainer>

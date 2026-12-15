@@ -80,17 +80,19 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
       <div className="goal-radar-legend" aria-label="Legenda do gráfico"><span><i data-series="current" /> Onde estou</span><span><i data-series="goal" /> Onde quero chegar</span></div>
     </header>
     <div className="goal-radar-body">
-      <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
+      <ChartReveal className="goal-radar-visual" mountOnEnter={false} revealDelay={420}>{() => <>
         <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
           <defs>
-            <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e8c382" stopOpacity=".21" /><stop offset=".55" stopColor="#ad7427" stopOpacity=".11" /><stop offset="1" stopColor="#7b4a1d" stopOpacity=".015" /></linearGradient>
-            <linearGradient id={`radar-goal-stroke-${graphId}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#916021" /><stop offset=".48" stopColor="#e8c382" /><stop offset="1" stopColor="#b47c2c" /></linearGradient>
-            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity=".34" /><stop offset=".55" stopColor="#850a20" stopOpacity=".15" /><stop offset="1" stopColor="#211016" stopOpacity="0" /></linearGradient>
-            <radialGradient id={`radar-backdrop-${graphId}`}><stop stopColor="#921528" stopOpacity=".27" /><stop offset=".68" stopColor="#39131d" stopOpacity=".22" /><stop offset="1" stopColor="#211016" stopOpacity=".06" /></radialGradient>
+            <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffe4a0" stopOpacity=".20" /><stop offset=".55" stopColor="#e3ac51" stopOpacity=".13" /><stop offset="1" stopColor="#9d6728" stopOpacity=".05" /></linearGradient>
+            <linearGradient id={`radar-goal-stroke-${graphId}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#9d6728" /><stop offset=".48" stopColor="#ffe4a0" /><stop offset="1" stopColor="#e3ac51" /></linearGradient>
+            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#22131a" stopOpacity=".96" /><stop offset=".52" stopColor="#5c1020" stopOpacity=".87" /><stop offset="1" stopColor="#ca152e" stopOpacity=".82" /></linearGradient>
+            <linearGradient id={`radar-backdrop-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#21151b" stopOpacity=".84" /><stop offset=".55" stopColor="#45101d" stopOpacity=".66" /><stop offset="1" stopColor="#7c1426" stopOpacity=".45" /></linearGradient>
           </defs>
           <g className="goal-radar-frame">
-            {radarAvailable && <polygon points={polygon(Array(axes.length).fill(1))} fill={`url(#radar-backdrop-${graphId})`} />}
-            {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
+            {radarAvailable && <polygon className="goal-radar-backdrop" points={polygon(Array(axes.length).fill(1))} fill={`url(#radar-backdrop-${graphId})`} />}
+            {[.25, .5, .75, 1].map((step) => <g key={step} className="goal-radar-web-ring">
+              {radarAvailable ? <polygon points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" /> : <circle cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />}
+            </g>)}
             {axes.map((axis, index) => {
               const end = position(index, 1, axes.length);
               return <line key={axis.key} x1={center.x} y1={center.y} x2={end.x} y2={end.y} className="goal-radar-axis" />;

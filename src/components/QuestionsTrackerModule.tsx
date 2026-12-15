@@ -1,5 +1,5 @@
 import React, { useId, useRef, useState } from "react";
-import { Plus, Trash2, Pencil, History, ChartNoAxesCombined, CalendarDays, SlidersHorizontal } from "lucide-react";
+import { Plus, Trash2, Pencil, History, ChartNoAxesCombined, CalendarDays, SlidersHorizontal, ListChecks } from "lucide-react";
 import { Area, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
@@ -9,8 +9,9 @@ import { ChartReveal } from "./ui/ChartReveal";
 import { chartTooltip } from "./ui/chartStyle";
 import "./questions-tracker.css";
 
-function QuestionDateInput({ label, value, onChange, min, max, required = false }: {
+function QuestionDateInput({ label, hint, value, onChange, min, max, required = false }: {
   label: string;
+  hint?: string;
   value: string;
   onChange: (value: string) => void;
   min?: string;
@@ -31,7 +32,7 @@ function QuestionDateInput({ label, value, onChange, min, max, required = false 
     }
   };
   return <div className="question-date-field">
-    <label htmlFor={id}>{label}</label>
+    <div className="question-date-heading"><label htmlFor={id}>{label}</label>{hint && <small>Ex.: {hint}</small>}</div>
     <div className="question-date-control">
       <input ref={inputRef} id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} min={min} max={max} required={required} />
       <button type="button" aria-label={`Abrir calendário de ${label.toLocaleLowerCase("pt-BR")}`} onClick={openCalendar}><CalendarDays size={18} aria-hidden="true" /></button>
@@ -168,7 +169,7 @@ export function QuestionsTrackerModule({
     <section className="questions-panel surface-panel">
       <div className="panel-heading">
         <div>
-          <h2>{label} resolvidas</h2>
+          <h2 className="questions-resolved-title"><ListChecks size={25} aria-hidden="true" />{label} resolvidas</h2>
           <p>
             Registre as {plural} do dia para acompanhar seu ritmo e seus
             acertos.
@@ -226,17 +227,17 @@ export function QuestionsTrackerModule({
         <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <ComposedChart data={trend} margin={{ top: 16, right: 12, bottom: 0, left: -22 }}>
             <defs>
-              <linearGradient id="questions-hits-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#33c979" stopOpacity={.34}/><stop offset=".5" stopColor="#176b43" stopOpacity={.13}/><stop offset="1" stopColor="#102019" stopOpacity={0}/></linearGradient>
-              <linearGradient id="questions-wrong-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631" stopOpacity={.34}/><stop offset=".5" stopColor="#850a20" stopOpacity={.13}/><stop offset="1" stopColor="#211016" stopOpacity={0}/></linearGradient>
+              <linearGradient id="questions-hits-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#12221a" stopOpacity={.10}/><stop offset=".55" stopColor="#176b43" stopOpacity={.30}/><stop offset="1" stopColor="#36ce81" stopOpacity={.54}/></linearGradient>
+              <linearGradient id="questions-wrong-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" stopOpacity={.12}/><stop offset=".55" stopColor="#850a20" stopOpacity={.32}/><stop offset="1" stopColor="#ed1c2e" stopOpacity={.56}/></linearGradient>
             </defs>
             <CartesianGrid stroke="#ffffff16" vertical={false}/>
             <XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/>
             <YAxis allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/>
             <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [Number(value).toLocaleString("pt-BR"), name]}/>
-            <Area type="monotone" dataKey="wrong" name="Erros" stroke="#d71631" strokeWidth={2.5} fill="url(#questions-wrong-fill)" dot={false} activeDot={{ r: 5, fill: "#d71631", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
-            <Area type="monotone" dataKey="hits" name="Acertos" stroke="#32c879" strokeWidth={3} fill="url(#questions-hits-fill)" dot={false} activeDot={{ r: 5, fill: "#32c879", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
+            <Area type="monotone" dataKey="wrong" name="Erros" stroke="#ed1c2e" strokeWidth={2.5} fill="url(#questions-wrong-fill)" dot={false} activeDot={{ r: 5, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
+            <Area type="monotone" dataKey="hits" name="Acertos" stroke="#32c879" strokeWidth={3} fill="url(#questions-hits-fill)" dot={false} activeDot={{ r: 5, fill: "#32c879", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
             {peakHits && <ReferenceDot x={peakHits.day} y={peakHits.hits} r={6} fill="#32c879" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
-            {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#d71631" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
+            {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#ed1c2e" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
           </ComposedChart>
         </ResponsiveContainer>}</ChartReveal>
         {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar seus acertos e erros aqui.</p>}
@@ -247,22 +248,31 @@ export function QuestionsTrackerModule({
       {showHistory && <div className="question-history-content">
         <div className="question-history-filters" aria-label="Filtrar histórico de questões">
           <div className="question-history-filter-title"><SlidersHorizontal size={17} aria-hidden="true" /><strong>Filtros</strong></div>
-          <label>Buscar<input type="search" placeholder="Conteúdo, fonte ou anotação" value={historyQuery} onChange={(event) => { setHistoryQuery(event.target.value); setHistoryLimit(20); }} /></label>
           <label>Matéria<select value={historySubject} onChange={(event) => { setHistorySubject(event.target.value); setHistoryPillar(""); setHistoryLimit(20); }}><option value="">Todas as matérias</option>{historySubjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
           <label>Pilar<select value={historyPillar} onChange={(event) => { setHistoryPillar(event.target.value); setHistoryLimit(20); }}><option value="">Todos os pilares</option>{historyPillars.map((level) => <option key={level} value={level}>Pilar {String(level).padStart(2, "0")}</option>)}</select></label>
-          <QuestionDateInput label="Data inicial" max={historyTo || dateKey()} value={historyFrom} onChange={(value) => { setHistoryFrom(value); setHistoryLimit(20); }} />
-          <QuestionDateInput label="Data final" min={historyFrom} max={dateKey()} value={historyTo} onChange={(value) => { setHistoryTo(value); setHistoryLimit(20); }} />
-          <label>Desempenho<select value={historyOutcome} onChange={(event) => { setHistoryOutcome(event.target.value); setHistoryLimit(20); }}><option value="all">Todos os resultados</option><option value="hits">Mais acertos</option><option value="wrong">Mais erros ou empate</option></select></label>
+          <QuestionDateInput label="Data inicial" hint={displayDate(fromOrdinal(ordinal(dateKey()) - 29), { day: "2-digit", month: "2-digit", year: "numeric" })} max={historyTo || dateKey()} value={historyFrom} onChange={(value) => { setHistoryFrom(value); setHistoryLimit(20); }} />
+          <QuestionDateInput label="Data final" hint={displayDate(dateKey(), { day: "2-digit", month: "2-digit", year: "numeric" })} min={historyFrom} max={dateKey()} value={historyTo} onChange={(value) => { setHistoryTo(value); setHistoryLimit(20); }} />
+          <label>Resultado<select value={historyOutcome} onChange={(event) => { setHistoryOutcome(event.target.value); setHistoryLimit(20); }}><option value="all">Todos os resultados</option><option value="hits">Mais acertos</option><option value="wrong">Mais erros ou empate</option></select></label>
+          <label>Buscar<input type="search" placeholder="Conteúdo, fonte ou anotação" value={historyQuery} onChange={(event) => { setHistoryQuery(event.target.value); setHistoryLimit(20); }} /></label>
         </div>
         <p className="question-history-count">{filteredHistory.length} de {entries.length} registros</p>
         <div className="question-history">
           {filteredHistory.length ? filteredHistory.slice(0, historyLimit).map((entry) => {
             const topic = entry.topicId ? topicById.get(entry.topicId) : undefined;
-            return <div className="history-row" key={entry.id}>
-              <div><strong>{topic?.name || displayDate(entry.date)}</strong><p>{displayDate(entry.date)}{topic?.subjectName ? ` · ${topic.subjectName}` : ""}{topic?.level ? ` · Pilar ${String(topic.level).padStart(2, "0")}` : ""}{entry.source ? ` · ${entry.source}` : ""}</p>{entry.notes && <small>{entry.notes}</small>}</div>
-              <span>{entry.correct ?? 0}/{entry.count} acertos</span>
+            const hits = entry.correct ?? 0;
+            return <article className="history-row question-history-row" key={entry.id}>
+              <div className="question-history-main">
+                <strong className="question-history-topic">{topic?.name || "Questões sem conteúdo vinculado"}</strong>
+                <div className="question-history-meta">
+                  {topic?.subjectName && <span className="question-history-subject">{topic.subjectName}</span>}
+                  {topic?.level && <span>Pilar {String(topic.level).padStart(2, "0")}</span>}
+                  <time dateTime={entry.date}>{displayDate(entry.date)}</time>
+                </div>
+                {(entry.source || entry.notes) && <p className="question-history-context">{entry.source && <span>{entry.source}</span>}{entry.notes && <span>{entry.notes}</span>}</p>}
+              </div>
+              <div className="question-history-score"><span><strong>{hits}</strong> de {entry.count} acertos</span><div className="question-history-score-track" aria-hidden="true"><i style={{ width: `${entry.count ? Math.min(100, hits / entry.count * 100) : 0}%` }} /></div></div>
               <div className="button-row"><button className="icon-button" aria-label={`Editar ${plural} de ${displayDate(entry.date)}`} disabled={entry.method} onClick={() => open(entry)}><Pencil size={16} /></button><button className="icon-button danger" disabled={entry.method} aria-label={`Excluir ${plural} de ${displayDate(entry.date)}`} onClick={() => { if (confirm(`Excluir este registro de ${plural}?`)) onChange(entries.filter((e) => e.id !== entry.id)); }}><Trash2 size={16} /></button></div>
-            </div>;
+            </article>;
           }) : <EmptyState title={entries.length ? "Nenhum registro encontrado" : `Você ainda não registrou ${plural}`}>{entries.length ? "Ajuste os filtros para ver outros resultados." : "Adicione seu primeiro registro para acompanhar os resultados."}</EmptyState>}
         </div>
         {filteredHistory.length > historyLimit && <button type="button" className="button-secondary" onClick={() => setHistoryLimit(historyLimit + 20)}>Mostrar mais registros</button>}
