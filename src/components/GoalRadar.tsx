@@ -1,4 +1,5 @@
 import { useId } from "react";
+import { Mountain, Radar } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { LearningGoalConfig } from "../utils/learningGoals";
 import { dateKey } from "../utils/dates";
@@ -73,18 +74,16 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
   const goal = axes.map((axis) => (axis.goal ?? 0) / axis.ceiling);
   return <section className="goal-radar" aria-labelledby={`goal-radar-title-${graphId}`}>
     <header className="goal-radar-header">
-      <div><span className="section-eyebrow">{scope === "subjects" ? "DOMÍNIO DA MONTANHA" : "META E RESULTADO"}</span><h2 id={`goal-radar-title-${graphId}`}>{scope === "subjects" ? "Radar das matérias" : "Mapa de desempenho"}</h2><p>{scope === "subjects" ? "Cada eixo acompanha uma matéria cadastrada nos pilares. A validação pelo método aproxima você do topo." : generic ? "Conteúdos validados pelo método em cada área, comparados ao domínio integral da trilha." : "Seus últimos resultados por área, comparados às metas da jornada."}</p></div>
+      <div><span className="section-eyebrow">{scope === "subjects" ? "DOMÍNIO DA MONTANHA" : "META E RESULTADO"}</span><h2 id={`goal-radar-title-${graphId}`}>{scope === "subjects" ? <Mountain size={24} aria-hidden="true" /> : <Radar size={24} aria-hidden="true" />}{scope === "subjects" ? "Radar das matérias" : "Mapa de desempenho"}</h2><p>{scope === "subjects" ? "Cada eixo acompanha uma matéria cadastrada nos pilares. A validação pelo método aproxima você do topo." : generic ? "Conteúdos validados pelo método em cada área, comparados ao domínio integral da trilha." : "Seus últimos resultados por área, comparados às metas da jornada."}</p></div>
       <div className="goal-radar-legend" aria-label="Legenda do gráfico"><span><i data-series="current" /> Onde estou</span><span><i data-series="goal" /> Onde quero chegar</span></div>
     </header>
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
         <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
           <defs>
-            <radialGradient id={`goal-radar-glow-${graphId}`}><stop stopColor="#ee1734" stopOpacity=".38" /><stop offset="1" stopColor="#ee1734" stopOpacity="0" /></radialGradient>
             <linearGradient id={`goal-radar-goal-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e2b766" stopOpacity=".18" /><stop offset="1" stopColor="#9a6d28" stopOpacity=".03" /></linearGradient>
-            <linearGradient id={`goal-radar-current-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff4257" stopOpacity=".7" /><stop offset="1" stopColor="#ad0922" stopOpacity=".19" /></linearGradient>
+            <linearGradient id={`goal-radar-current-fill-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ed1c2e" stopOpacity=".24" /><stop offset="1" stopColor="#ad0922" stopOpacity=".04" /></linearGradient>
           </defs>
-          <circle cx={center.x} cy={center.y} r="150" fill={`url(#goal-radar-glow-${graphId})`} />
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
           {axes.map((axis, index) => {
             const end = position(index, 1, axes.length);

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Activity } from "lucide-react";
+import { Activity, Layers3, Target } from "lucide-react";
 import {
   Area, AreaChart, Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -156,7 +156,7 @@ export function AnalyticsView({ data, objective, config }: {
 
       {moduleEnabled(config, "method") && <MethodDashboard data={data} />}
 
-      {moduleEnabled(config, "pillars") && <ChartPanel title="Pilares" description="Domínio por matéria, conforme as validações vigentes.">
+      {moduleEnabled(config, "pillars") && <ChartPanel title={<><Layers3 size={22} aria-hidden="true" /> Pilares</>} description="Domínio por matéria, conforme as validações vigentes.">
         {subjects.length ? (
           <>
             <div className="dashboard-chart-caption">
@@ -178,13 +178,12 @@ export function AnalyticsView({ data, objective, config }: {
             )}
           </>
         ) : <p className="dashboard-note">Cadastre conteúdos em Pilares para acompanhar seu domínio.</p>}
-        {total > 0 && <div className="dashboard-subchart">
-          <h3>Meta semanal de domínio</h3>
-          <ComparisonBars max={Math.max(realized, weeklyTarget ?? 0)} rows={[
-            { label: "Primeiras validações nos últimos 7 dias", value: realized, detail: format(realized) },
-            { label: "Conteúdos a dominar por semana", value: weeklyTarget ?? 0, detail: weeklyTarget === null ? "Aguardando planejamento" : format(weeklyTarget) },
-          ]} />
-        </div>}
+      </ChartPanel>}
+      {moduleEnabled(config, "pillars") && total > 0 && <ChartPanel title={<><Target size={22} aria-hidden="true" /> Meta semanal de domínio</>} description="Compare as primeiras validações dos últimos 7 dias com o ritmo necessário para chegar à meta.">
+        <ComparisonBars max={Math.max(realized, weeklyTarget ?? 0)} rows={[
+          { label: "Validados nos últimos 7 dias", value: realized, detail: format(realized) },
+          { label: "Meta por semana", value: weeklyTarget ?? 0, detail: weeklyTarget === null ? "Aguardando planejamento" : format(weeklyTarget) },
+        ]} />
       </ChartPanel>}
     </div>
   );
