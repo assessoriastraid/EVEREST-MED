@@ -370,9 +370,9 @@
   }
 }
 
-/* One vivid data treatment across Recharts and the compact native meters. */
-.study-shell :is(.dashboard-chart-frame, .assessment-chart-frame, .essay-chart, .calendar-mood-chart-frame, .user-journey-area, .goal-radar-visual) {
-  background-image: radial-gradient(ellipse at 50% 88%, #df0c2922, transparent 68%);
+/* Keep the ambient color inside the plotted region, above the baseline and axis labels. */
+.study-shell :is(.dashboard-chart-frame, .assessment-chart-frame, .essay-chart, .calendar-mood-chart-frame, .user-journey-area) {
+  background-image: linear-gradient(180deg, #2110161c, #75122512 38%, transparent 76%);
 }
 .study-shell :is(.recharts-area-curve, .goal-radar-current) { filter: drop-shadow(0 0 6px #ef183c8a); }
 .study-shell :is(
@@ -658,7 +658,7 @@
   padding: 17px 14px 8px;
   border: 1px solid #ffffff1e;
   border-radius: 18px;
-  background: radial-gradient(ellipse at 50% 90%, #a6091b15, transparent 68%), #1010149c;
+  background: #1010149c;
 }
 .study-shell .dashboard-practice-plot-heading {
   display: flex;
