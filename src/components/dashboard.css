@@ -49,6 +49,11 @@
   gap: 9px;
 }
 .dashboard-practice h2 svg { color: var(--dashboard-red); flex: none; }
+.dashboard-board :is(.dashboard-panel-header h2, .panel-heading h2, .dashboard-method-chart h3) { display: flex; align-items: center; gap: 10px; font-size: clamp(1.4rem, 2.5vw, 1.85rem); line-height: 1.2; }
+.dashboard-board :is(.dashboard-panel-header h2, .panel-heading h2, .dashboard-method-chart h3) svg { flex: none; color: var(--dashboard-red); }
+.dashboard-board .dashboard-filter-grid :is(input,select) { box-sizing: border-box; width: 100%; min-width: 0; max-width: 100%; }
+.dashboard-board .dashboard-filter-grid input[type="date"] { appearance: none; -webkit-appearance: none; }
+.dashboard-board .dashboard-filter-grid input[type="date"]::-webkit-date-and-time-value { min-width: 0; text-align: start; }
 .dashboard-panel-header p, .dashboard-board .panel-heading p {
   margin: 6px 0 0;
   color: var(--dashboard-muted);

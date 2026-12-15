@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { FilePenLine, ScrollText } from "lucide-react";
 import {
   Area, AreaChart, CartesianGrid, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
 } from "recharts";
@@ -78,7 +79,7 @@ export function MockDashboard({ data, today }: { data: StudyData; today: string 
   const unit = units.find((item) => item === chosenUnit) ?? units.find((item) => item === data.targetUnit) ?? units[0] ?? "";
   const grades = records.filter((item) => item.unit === unit).sort((a, b) => a.day - b.day);
   return (
-    <ChartPanel title="Simulados" description={unit ? `Evolução das notas · ${unit}` : "Evolução das notas por avaliação."}>
+    <ChartPanel title={<><ScrollText size={22} aria-hidden="true" /> Simulados</>} description={unit ? `Evolução das notas · ${unit}` : "Evolução das notas por avaliação."}>
       {units.length > 1 && (
         <label className="dashboard-unit">
           Unidade da nota
@@ -101,7 +102,7 @@ export function EssayDashboard({ data, today }: { data: StudyData; today: string
     const score = essayTotal(row);
     return score != null && row.date ? [{ day: normalizeDay(row.date), score, name: `${essayLabel(row)} · ${row.theme}` }] : [];
   });
-  return <ChartPanel title="Redações" description={`${performance.corrected} corrigidas · ${performance.pending} pendentes`}>
+  return <ChartPanel title={<><FilePenLine size={22} aria-hidden="true" /> Redações</>} description={`${performance.corrected} corrigidas · ${performance.pending} pendentes`}>
     {grades.length ? <Grades grades={grades} ceiling={1000} target={performance.target} gradientId="essay-grade-fill" /> : <p className="dashboard-note">Aguardando correções.</p>}
   </ChartPanel>;
 }

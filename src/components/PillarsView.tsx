@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Trash2,
   Mountain,
+  Target,
   FileUp,
 } from "lucide-react";
 import {
@@ -268,12 +269,12 @@ export function PillarsView({
               {showChart ? "Fechar gráfico" : "Ver progresso por nível"}
               <ChevronDown size={16} />
             </button>
-            <div className="pillar-weekly-target">
-              <span>Ritmo para ficar no eixo</span>
-              <div className="pillar-weekly-result"><strong><AnimatedValue value={weeklyTarget} /></strong><b>conteúdos por semana</b></div>
-              <small>{deadline ? `Meta para concluir esta matéria até ${displayDate(deadline)} · ${weeksRemaining} semanas restantes.` : "Meta estimada para concluir esta matéria em 12 semanas."}</small>
-            </div>
           </div>
+          <section className="surface-panel pillar-weekly-target" aria-label="Meta semanal de domínio">
+            <h2><Target size={22} aria-hidden="true" /> Meta semanal de domínio</h2>
+            <div className="pillar-weekly-result"><strong><AnimatedValue value={weeklyTarget} /></strong><b>conteúdos por semana</b></div>
+            <small>{deadline ? `Ritmo para concluir ${subject.name} até ${displayDate(deadline)} · ${weeksRemaining} semanas restantes.` : `Ritmo estimado para concluir ${subject.name} em 12 semanas.`}</small>
+          </section>
           {showChart && (
             <ChartPanel
               title={`Progresso por nível · ${subject.name}`}

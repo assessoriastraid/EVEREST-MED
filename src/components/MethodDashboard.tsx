@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Clock3, Timer } from "lucide-react";
 import { Bar, BarChart, ReferenceLine, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
@@ -99,7 +100,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
     <section className="dashboard-report chart-panel" aria-labelledby="dashboard-method-title">
       <header className="dashboard-panel-header">
         <div>
-          <h2 id="dashboard-method-title">Ascensão Cognitiva</h2>
+          <h2 id="dashboard-method-title"><Timer size={22} aria-hidden="true" /> Ascensão Cognitiva</h2>
           <p>Resultados dos ciclos e tempo cronometrado.</p>
         </div>
         <button type="button" className="dashboard-action" onClick={copyReport}>Copiar resumo</button>
@@ -152,7 +153,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
           ]} />
         </div>
         <div className="dashboard-method-chart">
-          <h3>Horas de estudo por semana</h3>
+          <h3><Clock3 size={20} aria-hidden="true" /> Horas de estudo por semana</h3>
           {timeSeries.length > 0 && <p className="dashboard-note">{decimal.format(totalHours)} h cronometradas · {weeklyGoal ? `linha clara: ${decimal.format(weeklyGoal)} h disponíveis por semana` : "sem meta semanal definida"}.</p>}
           {timeSeries.length ? (
             <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>

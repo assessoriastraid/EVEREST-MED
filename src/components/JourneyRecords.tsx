@@ -3,6 +3,7 @@ import { AssessmentForm } from "./AssessmentForm";
 import { MockAnalytics } from "./MockAnalytics";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { useState, type CSSProperties } from "react";
+import { History, ListFilter, Plus } from "lucide-react";
 import { Modal, PageHeader } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
 import "./reviews.css";
@@ -10,65 +11,6 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import { plannedEssayCount } from "../utils/essays";
-function ExternalFolder({
-  value,
-  label,
-  save,
-}: {
-  value?: string;
-  label: string;
-  save: (s: string) => void;
-}) {
-  const [address, setAddress] = useState(value ?? ""),
-    [message, setMessage] = useState("");
-  return (
-    <details>
-      <summary>{label}</summary>
-      <form
-        onSubmit={(e) => {
-          e.preventDefault();
-          try {
-            const url = new URL(address);
-            if (url.protocol !== "https:") throw Error();
-            save(url.href);
-            setMessage("");
-          } catch {
-            setMessage("Informe um endereço HTTPS válido.");
-          }
-        }}
-      >
-        <label>
-          Endereço
-          <input
-            type="url"
-            required
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-          />
-        </label>
-        <button>Salvar endereço</button>
-      </form>
-      {value?.startsWith("https://") && (
-        <>
-          <a href={value} target="_blank" rel="noreferrer">
-            Acessar {label}
-          </a>{" "}
-          <button
-            onClick={() =>
-              navigator.clipboard.writeText(value).then(
-                () => setMessage("Link copiado."),
-                () => setMessage(value),
-              )
-            }
-          >
-            Copiar link
-          </button>
-        </>
-      )}
-      {message && <p role="status">{message}</p>}
-    </details>
-  );
-}
 export function Assessments({
   data,
   update,
@@ -114,23 +56,43 @@ export function Assessments({
     </div>
   );
 }
+type ReviewFilter = { query: string; subject: string; pillar: string };
+const emptyReviewFilter = (): ReviewFilter => ({ query: "", subject: "", pillar: "" });
+
+function ReviewFilterBar({ value, onChange, topics, pillarsData }: { value: ReviewFilter; onChange: (value: ReviewFilter) => void; topics: StudyData["topics"]; pillarsData: StudyData["pillarsData"] }) {
+  const subjects = [...new Set(topics.map((item) => item.subjectName).filter(Boolean))].sort((a, b) => a.localeCompare(b, "pt-BR"));
+  const pillars = [...new Set(topics.filter((item) => !value.subject || item.subjectName === value.subject).map((item) => item.level))].sort((a, b) => a - b);
+  return <div className="review-filter-bar" aria-label="Filtrar revisões">
+    <label>Matéria<select value={value.subject} onChange={(event) => onChange({ ...value, subject: event.target.value, pillar: "" })}><option value="">Todas as matérias</option>{subjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
+    <label>Pilar<select value={value.pillar} onChange={(event) => onChange({ ...value, pillar: event.target.value })}><option value="">Todos os pilares</option>{pillars.map((level) => <option key={level} value={level}>{String(level).padStart(2, "0")} · {value.subject ? (pillarsData.find((item) => item.name === value.subject)?.levels.find((item) => item.level === level)?.title ?? `Pilar ${level}`) : `Pilar ${level}`}</option>)}</select></label>
+    <label>Conteúdo<input type="search" value={value.query} onChange={(event) => onChange({ ...value, query: event.target.value })} placeholder="Buscar conteúdo" /></label>
+  </div>;
+}
+
 export function Reviews({ data, update, objective }: { data: StudyData; update: Update; objective: string }) {
   const [topic, selectTopic] = useState(data.topics[0]?.id ?? ""),
     [checkpoint, selectCheckpoint] = useState(""),
     [error, setError] = useState(""),
     [editing, setEditing] = useState(false),
     [notice, setNotice] = useState("");
-  const [reviewSearch, setReviewSearch] = useState("");
+  const [queueFilter, setQueueFilter] = useState(emptyReviewFilter);
+  const [historyFilter, setHistoryFilter] = useState(emptyReviewFilter);
+  const [queueLimit, setQueueLimit] = useState(12);
+  const [historyLimit, setHistoryLimit] = useState(12);
   const today = dateKey(),
     queue = reviewQueue(data),
     history = [...(data.reviewLog ?? [])].sort((a, b) =>
       b.date.localeCompare(a.date) || (b.recordedAt ?? 0) - (a.recordedAt ?? 0)),
     nameOf = (id: string) =>
       data.topics.find((t) => t.id === id)?.name ?? "Conteúdo arquivado";
-  const filteredQueue = queue.filter((item) => {
-    const subject = data.topics.find((entry) => entry.id === item.topicId)?.subjectName ?? "";
-    return `${item.name || nameOf(item.topicId)} ${subject}`.toLocaleLowerCase("pt-BR").includes(reviewSearch.trim().toLocaleLowerCase("pt-BR"));
-  });
+  const matchesFilter = (topicId: string, name: string, filter: ReviewFilter) => {
+    const item = data.topics.find((entry) => entry.id === topicId);
+    return (!filter.subject || item?.subjectName === filter.subject)
+      && (!filter.pillar || item?.level === Number(filter.pillar))
+      && (!filter.query || `${name} ${item?.subjectName ?? ""}`.toLocaleLowerCase("pt-BR").includes(filter.query.trim().toLocaleLowerCase("pt-BR")));
+  };
+  const filteredQueue = queue.filter((item) => matchesFilter(item.topicId, item.name || nameOf(item.topicId), queueFilter));
+  const filteredHistory = history.filter((entry) => matchesFilter(entry.topicId, entry.topicName || nameOf(entry.topicId), historyFilter));
   function startReview(topicId = data.topics[0]?.id ?? "", checkpointId = "") {
     selectTopic(topicId);
     selectCheckpoint(checkpointId);
@@ -140,20 +102,25 @@ export function Reviews({ data, update, objective }: { data: StudyData; update: 
   }
   return (
     <div className="screen-stack reviews-tab">
-      <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Revisões" accent="do conteúdo" description="Confira o que precisa ser retomado e registre cada revisão concluída." action={<button className="button-primary" disabled={!data.topics.length} onClick={() => startReview()}>Registrar revisão</button>} />
+      <PageHeader eyebrow={`EVERESTY · ${objective}`} title="Revisões" accent="do conteúdo" description="Confira o que precisa ser retomado e registre cada revisão concluída." action={<button className="button-primary" disabled={!data.topics.length} onClick={() => startReview()}><Plus size={17} aria-hidden="true" /> Registrar revisão</button>} />
       <ReviewDashboard today={today} queue={queue} history={history} />
       <section className="surface-panel reviews-section">
         <header className="reviews-heading">
-          <h2>Fila de revisões <small>{queue.length}</small></h2>
+          <h2><ListFilter size={22} aria-hidden="true" /> Fila de revisões <small>{queue.length}</small></h2>
         </header>
-      <label className="reviews-search">Buscar matéria ou conteúdo<input type="search" value={reviewSearch} onChange={(event) => setReviewSearch(event.target.value)} placeholder="Ex.: Biologia, Método Científico" /></label>
+      <ReviewFilterBar value={queueFilter} onChange={(value) => { setQueueFilter(value); setQueueLimit(12); }} topics={data.topics} pillarsData={data.pillarsData} />
+      <p className="review-filter-count">{filteredQueue.length} de {queue.length} revisões na fila</p>
       {notice && <p role="status">{notice}</p>}
       {!queue.length && <p>Nenhuma revisão agendada.</p>}
       {!data.topics.length && <p>Adicione um conteúdo à jornada para registrar a primeira revisão.</p>}
       <ul className="reviews-list">
-      {filteredQueue.map((r) => (
+      {filteredQueue.slice(0, queueLimit).map((r) => {
+        const source = data.topics.find((item) => item.id === r.topicId);
+        const pillarTitle = data.pillarsData.find((item) => item.name === source?.subjectName)?.levels.find((level) => level.level === source?.level)?.title;
+        return (
         <li key={r.id}>
           <div><strong>{r.name || nameOf(r.topicId)}</strong>
+          {source && <small className="review-item-context">{source.subjectName} · {pillarTitle ?? `Pilar ${source.level}`}</small>}
           <time dateTime={r.due}>{displayDate(r.due)}</time></div>
           <span className="review-status" data-priority={r.due <= today}>
             {r.due < today ? "Atrasada" : r.due === today ? "Hoje" : "Agendada"}
@@ -170,8 +137,10 @@ export function Reviews({ data, update, objective }: { data: StudyData; update: 
               </button>
             )}
         </li>
-      ))}
+      );})}
       </ul>
+      {filteredQueue.length > queueLimit && <button type="button" className="button-secondary review-show-more" onClick={() => setQueueLimit((count) => count + 12)}>Ver mais revisões</button>}
+      {queue.length > 0 && !filteredQueue.length && <p>Nenhuma revisão corresponde aos filtros.</p>}
       </section>
       {editing && <Modal title="Registrar revisão" onClose={() => setEditing(false)}>
       <form className="review-entry-form"
@@ -266,23 +235,28 @@ export function Reviews({ data, update, objective }: { data: StudyData; update: 
       </form>
       </Modal>}
       <section className="surface-panel reviews-section">
-        <h2>Histórico de revisões</h2>
+        <header className="reviews-heading"><h2><History size={22} aria-hidden="true" /> Histórico de revisões <small>{history.length}</small></h2></header>
+        <ReviewFilterBar value={historyFilter} onChange={(value) => { setHistoryFilter(value); setHistoryLimit(12); }} topics={data.topics} pillarsData={data.pillarsData} />
+        <p className="review-filter-count">{filteredHistory.length} de {history.length} registros</p>
         {!history.length && <p>Suas revisões aparecerão aqui depois do primeiro registro.</p>}
         <ul className="reviews-list">
-          {history.map((entry) => (
+          {filteredHistory.slice(0, historyLimit).map((entry) => {
+            const source = data.topics.find((item) => item.id === entry.topicId);
+            const pillarTitle = data.pillarsData.find((item) => item.name === source?.subjectName)?.levels.find((level) => level.level === source?.level)?.title;
+            return (
             <li key={entry.id}>
               <details>
                 <summary>{entry.topicName || nameOf(entry.topicId)} · {displayDate(entry.date)}</summary>
+                {source && <p className="review-item-context">{source.subjectName} · {pillarTitle ?? `Pilar ${source.level}`}</p>}
                 <p>{entry.count} flashcards revisados{entry.outcome === "retained" && " · Retenção confirmada"}{entry.outcome === "revalidate" && " · Revalidar domínio"}{entry.outcome === "practice" && " · Prática sem verificação"}</p>
                 <p>{entry.notes}</p>
                 {entry.due && <p>Próxima revisão em {displayDate(entry.due)}</p>}
               </details>
             </li>
-          ))}
+          );})}
         </ul>
-      </section>
-      <section className="v1-panel reviews-tool">
-        <ExternalFolder label="Ferramenta de revisão" value={data.reviewUrl} save={(reviewUrl) => update((c) => ({ ...c, reviewUrl }))} />
+        {filteredHistory.length > historyLimit && <button type="button" className="button-secondary review-show-more" onClick={() => setHistoryLimit((count) => count + 12)}>Ver mais registros</button>}
+        {history.length > 0 && !filteredHistory.length && <p>Nenhum registro corresponde aos filtros.</p>}
       </section>
     </div>
   );

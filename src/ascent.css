@@ -1786,6 +1786,10 @@ body { background: var(--k-bg); }
 .study-shell .pillar-weekly-target .pillar-weekly-result strong { color: #fff; font-size: clamp(42px, 6vw, 64px); font-weight: 850; line-height: .95; letter-spacing: -.07em; }
 .study-shell .pillar-weekly-target .pillar-weekly-result b { color: #f7e9ec; font-size: clamp(15px, 2vw, 19px); font-weight: 750; }
 .study-shell .pillar-weekly-target small { color: #c7c1c5; line-height: 1.35; }
+.study-shell .surface-panel.pillar-weekly-target { min-width: 0; padding: clamp(20px,3vw,30px); border-color: #ffffff26; background: #19181d; }
+.study-shell .pillar-weekly-target h2 { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; color: #fff; font-family: "Geist Variable", Geist, system-ui, sans-serif; font-size: clamp(1.4rem,2.5vw,1.85rem); line-height: 1.2; }
+.study-shell .pillar-weekly-target h2 svg { flex: none; color: #ed1c2e; }
+.study-shell .pillar-weekly-target .pillar-weekly-result strong { color: #ed1c2e; font-size: clamp(2.2rem,4vw,3rem); }
 
 .study-shell .trail-level summary { align-items: center; }
 .study-shell .pillar-level-progress { display: grid; gap: 6px; margin-top: 8px; }
