@@ -74,6 +74,8 @@ test("histórico combina período, matéria, pilar e resultado para tentativas a
   const filters = { from: "2026-11-30", to: "2026-12-01", subject: subject.name, pillar: entries[2].pillarKey, outcome: "" as const };
   assert.deepEqual(filterPacHistory(entries, filters).map(({ session }) => session.id), ["approved", "legacy"]);
   assert.deepEqual(filterPacHistory(entries, { ...filters, outcome: "failed" }).map(({ session }) => session.id), ["legacy"]);
+  assert.deepEqual(filterPacHistory(entries, { ...filters, query: "FUNDAMENTOS" }).map(({ session }) => session.id), ["approved", "legacy"]);
+  assert.deepEqual(filterPacHistory(entries, { ...filters, query: "sem correspondência" }), []);
   assert.deepEqual(filterPacHistory(entries, { ...filters, from: "2026-12-02" }), []);
   assert.equal(filterPacHistory(entries, { ...filters, from: "", subject: "", pillar: "" }).length, 3);
 });

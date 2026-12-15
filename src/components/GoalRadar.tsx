@@ -80,13 +80,17 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
         <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
+          <defs>
+            <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e4ba70" stopOpacity=".17" /><stop offset="1" stopColor="#e4ba70" stopOpacity=".025" /></linearGradient>
+            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ed1c2e" stopOpacity=".28" /><stop offset="1" stopColor="#ed1c2e" stopOpacity=".045" /></linearGradient>
+          </defs>
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
           {axes.map((axis, index) => {
             const end = position(index, 1, axes.length);
             return <line key={axis.key} x1={center.x} y1={center.y} x2={end.x} y2={end.y} className="goal-radar-axis" />;
           })}
-          {radarAvailable && hasGoal && <polygon points={polygon(goal)} fill="none" className="goal-radar-goal" />}
-          {radarAvailable && hasCurrent && <polygon points={polygon(current)} fill="none" className="goal-radar-current" />}
+          {radarAvailable && hasGoal && <polygon points={polygon(goal)} fill={`url(#radar-goal-${graphId})`} className="goal-radar-goal" />}
+          {radarAvailable && hasCurrent && <polygon points={polygon(current)} fill={`url(#radar-current-${graphId})`} className="goal-radar-current" />}
           {hasGoal && axes.map((axis, index) => {
             if (axis.goal === null) return null;
             const point = position(index, goal[index], axes.length);

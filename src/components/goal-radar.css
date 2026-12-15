@@ -23,7 +23,7 @@
 .study-shell .goal-radar-legend i { width: 25px; height: 0; border-top: 3px solid #ed1c2e; border-radius: 2px; box-shadow: 0 0 10px #ed1c2e55; }
 .study-shell .goal-radar-legend i[data-series="goal"] { border-color: #e4ba70; border-top-style: dashed; box-shadow: 0 0 8px #d9a54c55; }
 .study-shell .goal-radar-body { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(280px, .95fr); align-items: center; gap: clamp(10px, 3vw, 40px); }
-.study-shell .goal-radar-visual { min-width: 0; }
+.study-shell .goal-radar-visual { min-width: 0; border-bottom: 1px solid #ffffff2c; }
 .study-shell .goal-radar-visual svg { display: block; width: 100%; max-width: 440px; height: auto; margin: auto; overflow: visible; }
 .study-shell .goal-radar-visual svg text { fill: #dfd6da; font-size: 12px; font-weight: 650; }
 .study-shell .goal-radar-grid { fill: none; stroke: #ffffff24; stroke-width: 1; }
@@ -65,10 +65,9 @@
 }
 @media (min-width: 761px) and (max-width: 1050px) {
   .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) { grid-template-columns: minmax(0, 1fr); }
-  .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) .goal-radar-visual { position: static; border-bottom: 1px solid #ffffff2c; }
+  .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) .goal-radar-visual { position: static; }
 }
 @media (max-width: 760px) {
   .study-shell .goal-radar-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
-  .study-shell .goal-radar-visual { border-bottom: 1px solid #ffffff2c; }
   .study-shell .goal-radar-visual svg { max-width: 390px; }
 }

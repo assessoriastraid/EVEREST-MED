@@ -1,11 +1,11 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, SlidersHorizontal, Trash2 } from "lucide-react";
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, ListFilter, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { FiveStepSession } from "../types";
 import { displayDate } from "../utils/dates";
 import { filterPacHistory, pacHistoryEntries, pacHistoryOutcomes, type PacHistoryFilters } from "../utils/pacHistory";
 
-const emptyFilters: PacHistoryFilters = { from: "", to: "", subject: "", pillar: "", outcome: "" };
+const emptyFilters: PacHistoryFilters = { query: "", from: "", to: "", subject: "", pillar: "", outcome: "" };
 const pageSize = 8;
 
 export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
@@ -16,7 +16,6 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
   onDelete: (session: FiveStepSession) => void;
 }) {
   const [filters, setFilters] = useState(emptyFilters);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const [page, setPage] = useState(0);
   const listStart = useRef<HTMLParagraphElement>(null);
   const { fiveStepSessions, topics, pillarsData } = data;
@@ -57,19 +56,28 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
     <section className="pac-history" aria-labelledby="pac-history-title">
       <header className="pac-history-heading">
         <div>
-          <h2 id="pac-history-title">Histórico de tentativas</h2>
+          <h2 id="pac-history-title"><ListFilter size={22} aria-hidden="true" /> Histórico de tentativas <strong>{entries.length}</strong></h2>
           {entries.length > 0 && <p>{entries.length} {entries.length === 1 ? "tentativa" : "tentativas"}</p>}
         </div>
-        {entries.length > 0 && (
-          <button type="button" className="pac-secondary pac-history-toggle" aria-expanded={filtersOpen} aria-controls="pac-history-filters"
-            onClick={() => setFiltersOpen(!filtersOpen)}>
-            <SlidersHorizontal size={17} aria-hidden="true" /> Filtros{filterCount > 0 && <span>{filterCount}</span>}
-          </button>
-        )}
       </header>
       {entries.length === 0 ? <p>Seus ciclos registrados aparecem aqui.</p> : (
         <>
-          <div className="pac-history-filters" id="pac-history-filters" hidden={!filtersOpen} role="group" aria-label="Filtrar tentativas">
+          <div className="pac-history-filters" role="group" aria-label="Filtrar tentativas">
+            <label>Buscar conteúdo<input type="search" value={filters.query ?? ""} onChange={(event) => updateFilters({ query: event.target.value })} placeholder="Nome do conteúdo, matéria ou pilar" /></label>
+            <label>Matéria<select value={filters.subject} onChange={(event) => updateFilters({ subject: event.target.value, pillar: "" })}>
+              <option value="">Todas as matérias</option>
+              {subjects.map((subject) => <option key={subject}>{subject}</option>)}
+            </select></label>
+            <label>Pilar<select value={filters.pillar} onChange={(event) => updateFilters({ pillar: event.target.value })}>
+              <option value="">Todos os pilares</option>
+              {pillars.map(({ pillarKey, pillarTitle, subject }) => (
+                <option key={pillarKey} value={pillarKey}>{!filters.subject && subject ? `${subject} · ` : ""}{pillarTitle}</option>
+              ))}
+            </select></label>
+            <label>Resultado<select value={filters.outcome} onChange={(event) => updateFilters({ outcome: event.target.value as PacHistoryFilters["outcome"] })}>
+              <option value="">Todos os resultados</option>
+              {Object.entries(pacHistoryOutcomes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+            </select></label>
             <fieldset className="pac-history-period">
               <legend>Período</legend>
               <label>Data inicial<input type="date" value={filters.from} max={filters.to || undefined}
@@ -77,22 +85,6 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
               <label>Data final<input type="date" value={filters.to} min={filters.from || undefined}
                 aria-invalid={invalidRange} onChange={(event) => updateFilters({ to: event.target.value })} /></label>
             </fieldset>
-            <div className="pac-history-selects">
-              <label>Matéria<select value={filters.subject} onChange={(event) => updateFilters({ subject: event.target.value, pillar: "" })}>
-                <option value="">Todas</option>
-                {subjects.map((subject) => <option key={subject}>{subject}</option>)}
-              </select></label>
-              <label>Pilar<select value={filters.pillar} onChange={(event) => updateFilters({ pillar: event.target.value })}>
-                <option value="">Todos</option>
-                {pillars.map(({ pillarKey, pillarTitle, subject }) => (
-                  <option key={pillarKey} value={pillarKey}>{!filters.subject && subject ? `${subject} · ` : ""}{pillarTitle}</option>
-                ))}
-              </select></label>
-              <label>Resultado<select value={filters.outcome} onChange={(event) => updateFilters({ outcome: event.target.value as PacHistoryFilters["outcome"] })}>
-                <option value="">Todos</option>
-                {Object.entries(pacHistoryOutcomes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
-              </select></label>
-            </div>
           </div>
           <div className="pac-history-list-head">
             <p ref={listStart} role="status">{listStatus}</p>

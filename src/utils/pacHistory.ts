@@ -28,6 +28,7 @@ export function pacHistoryEntries(data: Pick<StudyData, "fiveStepSessions" | "to
 }
 
 export type PacHistoryFilters = {
+  query?: string;
   from: string;
   to: string;
   subject: string;
@@ -36,7 +37,9 @@ export type PacHistoryFilters = {
 };
 
 export function filterPacHistory(entries: ReturnType<typeof pacHistoryEntries>, filters: PacHistoryFilters) {
+  const query = filters.query?.trim().toLocaleLowerCase("pt-BR");
   return entries.filter((entry) =>
+    (!query || `${entry.session.topicName} ${entry.subject} ${entry.pillarTitle}`.toLocaleLowerCase("pt-BR").includes(query)) &&
     (!filters.from || entry.day >= filters.from) &&
     (!filters.to || (entry.day !== "" && entry.day <= filters.to)) &&
     (!filters.subject || entry.subject === filters.subject) &&

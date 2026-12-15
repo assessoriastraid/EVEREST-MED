@@ -611,12 +611,13 @@
   flex-wrap: wrap;
   gap: 8px 14px;
 }
-.pac-history-heading h2 { margin: 0; }
+.pac-history-heading h2 { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 0; }
+.pac-history-heading h2 svg { flex: none; color: var(--pac-red); }
+.pac-history-heading h2 strong { display: grid; min-width: 44px; min-height: 34px; padding: 0 8px; place-items: center; border: 1px solid #ed1c2e88; border-radius: 10px; background: #ed1c2e20; color: #ff4658; font-size: 1.15rem; font-variant-numeric: tabular-nums; }
 .pac-history-heading p, .pac-history-pages > span { margin: 4px 0 0; color: var(--pac-muted); font-size: .85rem; }
-.study-shell .pac-history-toggle[aria-expanded="true"] { border-color: var(--pac-red); }
-.pac-history-toggle > span { color: #fff; background: #b60e21; border-radius: 50%; min-width: 19px; line-height: 19px; font-size: .72rem; }
 .pac-history-filters {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-items: end;
   gap: 13px 18px;
   padding: clamp(12px, 2cqw, 18px);
@@ -625,8 +626,7 @@
   border-radius: 12px;
   background: #17171b;
 }
-.pac-history-filters[hidden] { display: none; }
-.pac-history-period, .pac-history-selects { display: grid; gap: 9px; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
+.pac-history-period { display: grid; gap: 9px; min-inline-size: 0; border: 0; margin: 0; padding: 0; }
 .pac-history-period legend { padding: 0 0 6px; color: #fff; font-size: .8rem; font-weight: 650; }
 .study-shell .pac-history-filters :is(input[type="date"], select) {
   display: block;
@@ -755,13 +755,11 @@
   .pac-workbench { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); }
   .pac-instructions { border-top: 0; border-inline-start: 1px solid var(--pac-line); }
   .pac-history-list li { grid-template-columns: minmax(0, 1fr) minmax(0, .75fr) auto; }
-  .pac-history-selects { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pac-history-filters { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pac-history-period { grid-column: span 2; }
 }
 @container pac (min-width: 430px) {
   .pac-history-period { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-@container pac (min-width: 940px) {
-  .pac-history-filters { grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
 }
 @container pac (min-width: 1090px) {
   .pac-workbench[data-reviewing] { grid-template-columns: minmax(0, 310px) minmax(0, 1fr); grid-template-rows: auto 1fr; }

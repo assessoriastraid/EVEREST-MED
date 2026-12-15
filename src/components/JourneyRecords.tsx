@@ -3,7 +3,7 @@ import { AssessmentForm } from "./AssessmentForm";
 import { MockAnalytics } from "./MockAnalytics";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { useState, type CSSProperties } from "react";
-import { History, ListFilter, Plus } from "lucide-react";
+import { History, ListFilter, Plus, X } from "lucide-react";
 import { Modal, PageHeader } from "./ui/WorkspaceUI";
 import { ReviewDashboard } from "./ReviewDashboard";
 import "./reviews.css";
@@ -31,7 +31,8 @@ export function Assessments({
   </div>;
   return (
     <div className="assessment-page">
-      <header className="assessment-overview"><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></header>
+      <header className="assessment-overview"><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Desempenho e evolução</h2><p>Registre as provas e acompanhe seus resultados em relação às metas.</p></div><button type="button" className="button-primary" aria-expanded={showRegistration} onClick={() => setShowRegistration(!showRegistration)}>{showRegistration ? <X size={17} aria-hidden="true" /> : <Plus size={17} aria-hidden="true" />}{showRegistration ? "Fechar registro" : "Registrar simulado"}</button></header>
+      {showRegistration && <div id="assessment-registration"><AssessmentForm data={data} update={update} onSaved={() => setShowRegistration(false)} /></div>}
       <div className="assessment-summary" aria-label="Desempenho em relação às metas">
         {metric("Simulados", mockCount, mockTarget, "provas")}
         {metric("Melhor nota geral", bestScore || null, data.targetScore, "pontos")}
@@ -45,11 +46,6 @@ export function Assessments({
         })}
       </div>
       <MockAnalytics data={data} />
-      <section className="assessment-register-entry surface-panel">
-        <div><span className="section-eyebrow">NOVA PROVA</span><h3>Registre seu próximo simulado</h3><p>Questões por área, notas e redação do primeiro dia no mesmo registro.</p></div>
-        <button type="button" className="button-primary" aria-expanded={showRegistration} onClick={() => setShowRegistration(!showRegistration)}>{showRegistration ? "Fechar registro" : "Registrar simulado"}</button>
-      </section>
-      {showRegistration && <AssessmentForm data={data} update={update} onSaved={() => setShowRegistration(false)} />}
       {data.mockTests.some((entry) => !registeredIds.has(entry.id)) && <section className="assessment-history assessment-legacy"><h2>Registros anteriores</h2>
         {data.mockTests.filter((entry) => !registeredIds.has(entry.id)).map((x) => <div className="assessment-record" key={x.id}><strong>{x.title}</strong><span>{displayDate(x.date)}</span></div>)}
       </section>}
