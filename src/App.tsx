@@ -424,7 +424,7 @@ function StudyWorkspace({
         tabIndex={-1}
       >
         {notice}
-        {(moduleTitles[activeTab] || activeTab === "mocks" && config.templateId === "enem") && (
+        {(activeTab !== "questions" && (moduleTitles[activeTab] || activeTab === "mocks" && config.templateId === "enem")) && (
           <header className="workspace-page-title">
             <div className="workspace-page-title-row">
               <div className="workspace-page-title-copy">
@@ -494,6 +494,9 @@ function StudyWorkspace({
               <>
                 <QuestionsTrackerModule
                   label={moduleLabel(config, "questions")}
+                  objective={objective}
+                  accent={moduleTitles.questions?.accent ?? "e acertos"}
+                  description={moduleTitles.questions?.description ?? "Acompanhe suas questões resolvidas."}
                   topics={data.topics}
                   entries={questionEntries(data)}
                   onChange={(rows) =>
