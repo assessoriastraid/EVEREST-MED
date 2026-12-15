@@ -42,10 +42,12 @@ export function QuestionsTrackerModule({
     const rows = entries.filter((entry) => entry.date === day);
     const count = rows.reduce((sum, entry) => sum + entry.count, 0);
     const hits = rows.reduce((sum, entry) => sum + (entry.correct || 0), 0);
-    return { day, count, accuracy: count ? Math.round(hits / count * 100) : null };
+    return { day, count, hits, accuracy: count ? Math.round(hits / count * 100) : null };
   });
   const trendTotal = trend.reduce((sum, day) => sum + day.count, 0);
-  const trendMax = Math.max(5, ...trend.map((day) => day.count));
+  const trendHits = trend.reduce((sum, day) => sum + day.hits, 0);
+  const trendAccuracy = trendTotal ? Math.round(trendHits / trendTotal * 100) : null;
+  const trendMax = Math.max(10, Math.ceil(Math.max(...trend.map((day) => day.count)) / 50) * 50);
   const open = (entry?: QuestionEntry) => {
     setError("");
     setForm(
@@ -129,9 +131,9 @@ export function QuestionsTrackerModule({
         />
       </div>
       <section className="questions-trend" aria-label="Evolução das questões">
-        <header className="questions-trend-heading"><div><span className="section-eyebrow">RITMO E RESULTADO</span><h3><ChartNoAxesCombined size={21} aria-hidden="true" /> Evolução das questões</h3><p><strong>{trendTotal.toLocaleString("pt-BR")}</strong> questões nos últimos {trendDays} dias</p></div><div className="questions-trend-periods" role="group" aria-label="Período do gráfico">{([7,14,30] as const).map((days) => <button key={days} type="button" aria-pressed={trendDays === days} onClick={() => setTrendDays(days)}>{days} dias</button>)}</div></header>
+        <header className="questions-trend-heading"><div><span className="section-eyebrow">RITMO E RESULTADO</span><h3><ChartNoAxesCombined size={21} aria-hidden="true" /> Evolução das questões</h3><p><strong>{trendTotal.toLocaleString("pt-BR")}</strong> questões · <strong>{trendAccuracy === null ? "—" : `${trendAccuracy}%`}</strong> de acerto no período</p></div><div className="questions-trend-periods" role="group" aria-label="Período do gráfico">{([7,14,30] as const).map((days) => <button key={days} type="button" aria-pressed={trendDays === days} onClick={() => setTrendDays(days)}>{days} dias</button>)}</div></header>
         <div className="questions-trend-legend"><span><i data-series="volume" /> Questões resolvidas</span><span><i data-series="accuracy" /> Taxa de acerto</span></div>
-        <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}><ComposedChart data={trend} margin={{ top: 12, right: 4, bottom: 0, left: -22 }}><defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff5268"/><stop offset="1" stopColor="#a20c28"/></linearGradient></defs><CartesianGrid stroke="#ffffff1c" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={24} tickLine={false} axisLine={false}/><YAxis yAxisId="volume" allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/><YAxis yAxisId="accuracy" orientation="right" domain={[0,100]} tickFormatter={(value) => `${value}%`} tick={{ fill: "#d7d2d7", fontSize: 11 }} tickLine={false} axisLine={false} width={40}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [name === "Taxa de acerto" ? `${value}%` : Number(value).toLocaleString("pt-BR"), name]}/><Bar yAxisId="volume" dataKey="count" name="Questões resolvidas" fill="url(#questions-trend-fill)" maxBarSize={34} radius={[5,5,0,0]} isAnimationActive={animate} animationDuration={800}/><Line yAxisId="accuracy" dataKey="accuracy" name="Taxa de acerto" stroke="#f1e6ea" strokeWidth={2.5} dot={{ r: 3, fill: "#f1e6ea", stroke: "#101014", strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls isAnimationActive={animate} animationDuration={1000}/></ComposedChart></ResponsiveContainer>}</ChartReveal>
+        <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}><ComposedChart data={trend} margin={{ top: 12, right: 4, bottom: 0, left: -22 }}><defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631"/><stop offset=".5" stopColor="#9b0e24"/><stop offset="1" stopColor="#1a070d"/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={24} tickLine={false} axisLine={false}/><YAxis yAxisId="volume" allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/><YAxis yAxisId="accuracy" orientation="right" domain={[0,100]} tickFormatter={(value) => `${value}%`} tick={{ fill: "#d7d2d7", fontSize: 11 }} tickLine={false} axisLine={false} width={40}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [name === "Taxa de acerto" ? `${value}%` : Number(value).toLocaleString("pt-BR"), name]}/><Bar yAxisId="volume" dataKey="count" name="Questões resolvidas" fill="url(#questions-trend-fill)" radius={[6, 6, 0, 0]} maxBarSize={30} isAnimationActive={animate} animationDuration={800}/><Line yAxisId="accuracy" type="monotone" dataKey="accuracy" name="Taxa de acerto" stroke="#f1e6ea" strokeWidth={2.5} dot={{ r: 2.5, fill: "#f1e6ea", stroke: "#101014", strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls isAnimationActive={animate} animationDuration={1000}/></ComposedChart></ResponsiveContainer>}</ChartReveal>
         {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar sua evolução aqui.</p>}
       </section>
       {showHistory && (
@@ -188,7 +190,7 @@ export function QuestionsTrackerModule({
           onClose={() => setForm(null)}
         >
           <form className="app-form" onSubmit={submit}>
-            <label>
+            <label className="question-date-field">
               Data
               <input
                 type="date"
