@@ -1,6 +1,6 @@
-import React, { useState } from "react";
+import React, { useId, useRef, useState } from "react";
 import { Plus, Trash2, Pencil, History, ChartNoAxesCombined, CalendarDays, SlidersHorizontal } from "lucide-react";
-import { Area, CartesianGrid, ComposedChart, Line, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
@@ -8,6 +8,36 @@ import { Modal, Metric, EmptyState, PageHeader } from "./ui/WorkspaceUI";
 import { ChartReveal } from "./ui/ChartReveal";
 import { chartTooltip } from "./ui/chartStyle";
 import "./questions-tracker.css";
+
+function QuestionDateInput({ label, value, onChange, min, max, required = false }: {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  min?: string;
+  max?: string;
+  required?: boolean;
+}) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openCalendar = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    try {
+      if (input.showPicker) input.showPicker();
+      else input.click();
+    } catch {
+      input.click();
+    }
+  };
+  return <div className="question-date-field">
+    <label htmlFor={id}>{label}</label>
+    <div className="question-date-control">
+      <input ref={inputRef} id={id} type="date" value={value} onChange={(event) => onChange(event.target.value)} min={min} max={max} required={required} />
+      <button type="button" aria-label={`Abrir calendário de ${label.toLocaleLowerCase("pt-BR")}`} onClick={openCalendar}><CalendarDays size={18} aria-hidden="true" /></button>
+    </div>
+  </div>;
+}
 export function QuestionsTrackerModule({
   label = "Questões",
   objective,
@@ -182,8 +212,8 @@ export function QuestionsTrackerModule({
           </div>
         </header>
         {showRange && <div className="questions-range-panel" aria-label="Período personalizado">
-          <label>Data inicial<input type="date" max={rangeTo || dateKey()} value={rangeFrom} onChange={(event) => { setRangeFrom(event.target.value); setRangeError(""); }} /></label>
-          <label>Data final<input type="date" min={rangeFrom} max={dateKey()} value={rangeTo} onChange={(event) => { setRangeTo(event.target.value); setRangeError(""); }} /></label>
+          <QuestionDateInput label="Data inicial" max={rangeTo || dateKey()} value={rangeFrom} onChange={(value) => { setRangeFrom(value); setRangeError(""); }} />
+          <QuestionDateInput label="Data final" min={rangeFrom} max={dateKey()} value={rangeTo} onChange={(value) => { setRangeTo(value); setRangeError(""); }} />
           <button type="button" className="button-primary" onClick={applyRange}>Aplicar período</button>
           {rangeError && <p role="alert">{rangeError}</p>}
         </div>}
@@ -195,15 +225,18 @@ export function QuestionsTrackerModule({
         </div>
         <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <ComposedChart data={trend} margin={{ top: 16, right: 12, bottom: 0, left: -22 }}>
-            <defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631" stopOpacity={.62}/><stop offset=".5" stopColor="#850a20" stopOpacity={.25}/><stop offset="1" stopColor="#120c10" stopOpacity={0}/></linearGradient></defs>
+            <defs>
+              <linearGradient id="questions-hits-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#33c979" stopOpacity={.34}/><stop offset=".5" stopColor="#176b43" stopOpacity={.13}/><stop offset="1" stopColor="#102019" stopOpacity={0}/></linearGradient>
+              <linearGradient id="questions-wrong-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631" stopOpacity={.34}/><stop offset=".5" stopColor="#850a20" stopOpacity={.13}/><stop offset="1" stopColor="#211016" stopOpacity={0}/></linearGradient>
+            </defs>
             <CartesianGrid stroke="#ffffff16" vertical={false}/>
             <XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/>
             <YAxis allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/>
             <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [Number(value).toLocaleString("pt-BR"), name]}/>
-            <Area type="monotone" dataKey="hits" name="Acertos" stroke="#e51b32" strokeWidth={3} fill="url(#questions-trend-fill)" dot={false} activeDot={{ r: 5, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
-            <Line type="monotone" dataKey="wrong" name="Erros" stroke="#d4bdc4" strokeWidth={2.4} strokeDasharray="5 4" dot={false} activeDot={{ r: 5, fill: "#d4bdc4" }} isAnimationActive={animate} animationDuration={900}/>
-            {peakHits && <ReferenceDot x={peakHits.day} y={peakHits.hits} r={6} fill="#e51b32" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
-            {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#d4bdc4" stroke="#171217" strokeWidth={2} ifOverflow="visible" />}
+            <Area type="monotone" dataKey="wrong" name="Erros" stroke="#d71631" strokeWidth={2.5} fill="url(#questions-wrong-fill)" dot={false} activeDot={{ r: 5, fill: "#d71631", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
+            <Area type="monotone" dataKey="hits" name="Acertos" stroke="#32c879" strokeWidth={3} fill="url(#questions-hits-fill)" dot={false} activeDot={{ r: 5, fill: "#32c879", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
+            {peakHits && <ReferenceDot x={peakHits.day} y={peakHits.hits} r={6} fill="#32c879" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
+            {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#d71631" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
           </ComposedChart>
         </ResponsiveContainer>}</ChartReveal>
         {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar seus acertos e erros aqui.</p>}
@@ -217,8 +250,8 @@ export function QuestionsTrackerModule({
           <label>Buscar<input type="search" placeholder="Conteúdo, fonte ou anotação" value={historyQuery} onChange={(event) => { setHistoryQuery(event.target.value); setHistoryLimit(20); }} /></label>
           <label>Matéria<select value={historySubject} onChange={(event) => { setHistorySubject(event.target.value); setHistoryPillar(""); setHistoryLimit(20); }}><option value="">Todas as matérias</option>{historySubjects.map((subject) => <option key={subject} value={subject}>{subject}</option>)}</select></label>
           <label>Pilar<select value={historyPillar} onChange={(event) => { setHistoryPillar(event.target.value); setHistoryLimit(20); }}><option value="">Todos os pilares</option>{historyPillars.map((level) => <option key={level} value={level}>Pilar {String(level).padStart(2, "0")}</option>)}</select></label>
-          <label>Data inicial<input type="date" max={historyTo || dateKey()} value={historyFrom} onChange={(event) => { setHistoryFrom(event.target.value); setHistoryLimit(20); }} /></label>
-          <label>Data final<input type="date" min={historyFrom} max={dateKey()} value={historyTo} onChange={(event) => { setHistoryTo(event.target.value); setHistoryLimit(20); }} /></label>
+          <QuestionDateInput label="Data inicial" max={historyTo || dateKey()} value={historyFrom} onChange={(value) => { setHistoryFrom(value); setHistoryLimit(20); }} />
+          <QuestionDateInput label="Data final" min={historyFrom} max={dateKey()} value={historyTo} onChange={(value) => { setHistoryTo(value); setHistoryLimit(20); }} />
           <label>Desempenho<select value={historyOutcome} onChange={(event) => { setHistoryOutcome(event.target.value); setHistoryLimit(20); }}><option value="all">Todos os resultados</option><option value="hits">Mais acertos</option><option value="wrong">Mais erros ou empate</option></select></label>
         </div>
         <p className="question-history-count">{filteredHistory.length} de {entries.length} registros</p>
@@ -245,16 +278,7 @@ export function QuestionsTrackerModule({
           onClose={() => setForm(null)}
         >
           <form className="app-form" onSubmit={submit}>
-            <label className="question-date-field">
-              Data
-              <input
-                type="date"
-                required
-                max={dateKey()}
-                value={form.date}
-                onChange={(e) => setForm({ ...form, date: e.target.value })}
-              />
-            </label>
+            <QuestionDateInput label="Data" required max={dateKey()} value={form.date} onChange={(value) => setForm({ ...form, date: value })} />
             <div className="form-grid">
               <label>
                 {label} resolvidas
