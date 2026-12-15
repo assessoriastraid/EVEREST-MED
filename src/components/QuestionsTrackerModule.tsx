@@ -1,6 +1,6 @@
 import React, { useId, useRef, useState } from "react";
 import { Plus, Trash2, Pencil, History, ChartNoAxesCombined, CalendarDays, SlidersHorizontal, ListChecks } from "lucide-react";
-import { Area, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, Bar, CartesianGrid, ComposedChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
@@ -59,7 +59,7 @@ export function QuestionsTrackerModule({
   const plural = label.toLocaleLowerCase("pt-BR");
   const [form, setForm] = useState<QuestionEntry | null>(null);
   const [showHistory, setHistory] = useState(false);
-  const [trendPeriod, setTrendPeriod] = useState<7 | 14 | 30 | "custom">(14);
+  const [trendPeriod, setTrendPeriod] = useState<1 | 7 | 14 | 30 | "custom">(14);
   const [showRange, setShowRange] = useState(false);
   const [rangeFrom, setRangeFrom] = useState(fromOrdinal(ordinal(dateKey()) - 29));
   const [rangeTo, setRangeTo] = useState(dateKey());
@@ -208,7 +208,7 @@ export function QuestionsTrackerModule({
         <header className="questions-trend-heading">
           <div><span className="section-eyebrow">RITMO E RESULTADO</span><h3><ChartNoAxesCombined size={21} aria-hidden="true" /> Evolução das questões</h3><p><strong>{trendTotal.toLocaleString("pt-BR")}</strong> questões · <strong>{trendAccuracy === null ? "—" : `${trendAccuracy}%`}</strong> de acerto no período</p></div>
           <div className="questions-trend-periods" role="group" aria-label="Período do gráfico">
-            {([7, 14, 30] as const).map((days) => <button key={days} type="button" aria-pressed={trendPeriod === days} onClick={() => { setTrendPeriod(days); setShowRange(false); }}>{days} dias</button>)}
+            {([1, 7, 14, 30] as const).map((days) => <button key={days} type="button" aria-pressed={trendPeriod === days} onClick={() => { setTrendPeriod(days); setShowRange(false); }}>{days === 1 ? "Hoje" : `${days} dias`}</button>)}
             <button type="button" aria-label="Selecionar período personalizado" aria-pressed={trendPeriod === "custom"} aria-expanded={showRange} onClick={() => setShowRange(!showRange)}><CalendarDays size={16} aria-hidden="true" /><span>Datas</span></button>
           </div>
         </header>
@@ -227,17 +227,22 @@ export function QuestionsTrackerModule({
         <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <ComposedChart data={trend} margin={{ top: 16, right: 12, bottom: 0, left: -22 }}>
             <defs>
-              <linearGradient id="questions-hits-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#12221a" stopOpacity={.10}/><stop offset=".55" stopColor="#176b43" stopOpacity={.30}/><stop offset="1" stopColor="#36ce81" stopOpacity={.54}/></linearGradient>
-              <linearGradient id="questions-wrong-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" stopOpacity={.12}/><stop offset=".55" stopColor="#850a20" stopOpacity={.32}/><stop offset="1" stopColor="#ed1c2e" stopOpacity={.56}/></linearGradient>
+              <linearGradient id="questions-hits-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#0b1711" stopOpacity={.92}/><stop offset=".38" stopColor="#103a27" stopOpacity={.8}/><stop offset=".72" stopColor="#16784b" stopOpacity={.78}/><stop offset="1" stopColor="#26c879" stopOpacity={.9}/></linearGradient>
+              <linearGradient id="questions-wrong-fill" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#1c0d13" stopOpacity={.94}/><stop offset=".38" stopColor="#4f0c1a" stopOpacity={.82}/><stop offset=".72" stopColor="#a80e28" stopOpacity={.8}/><stop offset="1" stopColor="#ed1c2e" stopOpacity={.92}/></linearGradient>
             </defs>
             <CartesianGrid stroke="#ffffff16" vertical={false}/>
-            <XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/>
+            <XAxis dataKey="day" tickFormatter={(day) => trendPeriod === 1 ? "Hoje" : displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/>
             <YAxis allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/>
             <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [Number(value).toLocaleString("pt-BR"), name]}/>
-            <Area type="monotone" dataKey="wrong" name="Erros" stroke="#ed1c2e" strokeWidth={2.5} fill="url(#questions-wrong-fill)" dot={false} activeDot={{ r: 5, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
-            <Area type="monotone" dataKey="hits" name="Acertos" stroke="#32c879" strokeWidth={3} fill="url(#questions-hits-fill)" dot={false} activeDot={{ r: 5, fill: "#32c879", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
-            {peakHits && <ReferenceDot x={peakHits.day} y={peakHits.hits} r={6} fill="#32c879" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
-            {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#ed1c2e" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
+            {trendPeriod === 1 ? <>
+              <Bar dataKey="hits" name="Acertos" fill="url(#questions-hits-fill)" radius={[7, 7, 1, 1]} maxBarSize={64} isAnimationActive={animate} animationDuration={1050}/>
+              <Bar dataKey="wrong" name="Erros" fill="url(#questions-wrong-fill)" radius={[7, 7, 1, 1]} maxBarSize={64} isAnimationActive={animate} animationDuration={1050}/>
+            </> : <>
+              <Area type="monotone" dataKey="wrong" name="Erros" stroke="#ed1c2e" strokeWidth={3} fill="url(#questions-wrong-fill)" dot={false} activeDot={{ r: 5, fill: "#ed1c2e", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
+              <Area type="monotone" dataKey="hits" name="Acertos" stroke="#32c879" strokeWidth={3.5} fill="url(#questions-hits-fill)" dot={false} activeDot={{ r: 5, fill: "#32c879", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1250}/>
+              {peakHits && <ReferenceDot x={peakHits.day} y={peakHits.hits} r={6} fill="#32c879" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
+              {peakWrong && <ReferenceDot x={peakWrong.day} y={peakWrong.wrong} r={6} fill="#ed1c2e" stroke="#fff" strokeWidth={2} ifOverflow="visible" />}
+            </>}
           </ComposedChart>
         </ResponsiveContainer>}</ChartReveal>
         {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar seus acertos e erros aqui.</p>}

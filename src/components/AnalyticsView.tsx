@@ -115,7 +115,7 @@ export function AnalyticsView({ data, objective, config }: {
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <BarChart data={series} margin={{ top: 12, left: 0, right: 8, bottom: 0 }}>
               <defs>
-                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" /><stop offset="48%" stopColor="#910b21" /><stop offset="100%" stopColor="#211016" /></linearGradient>
+                <linearGradient id="dashboard-question-bars" x1="0" x2="0" y1="1" y2="0"><stop offset="0%" stopColor="#211016" /><stop offset="30%" stopColor="#6b0d1d" /><stop offset="66%" stopColor="#bb132a" /><stop offset="100%" stopColor="#ed1c2e" /></linearGradient>
               </defs>
               <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
               <XAxis dataKey="date" tickFormatter={dateLabel} minTickGap={24} tickLine={false} axisLine={false} tick={{ fill: "#c5bfc4", fontSize: 12 }} />

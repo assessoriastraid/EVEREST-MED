@@ -159,7 +159,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
             <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={timeSeries} margin={{ top: 12, right: 18 }}>
-                  <defs><linearGradient id="method-hours-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" /><stop offset="1" stopColor="#211016" /></linearGradient></defs>
+                  <defs><linearGradient id="method-hours-bars" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" /><stop offset=".3" stopColor="#6b0d1d" /><stop offset=".66" stopColor="#bb132a" /><stop offset="1" stopColor="#ed1c2e" /></linearGradient></defs>
                   <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="day" tickFormatter={shortDate} minTickGap={12} tickLine={false} axisLine={false} tick={axisTick} />
                   <YAxis width={45} unit=" h" tick={axisTick} domain={[0, (max: number) => Math.max(weeklyGoal, max, 1)]} />
