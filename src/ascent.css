@@ -1770,7 +1770,7 @@ body { background: var(--k-bg); }
 
 .study-shell .ascent-trail h2 { color: #fff; font-size: clamp(28px, 3vw, 40px); }
 .study-shell .ascent-trail .progress-track { height: 8px; background: rgba(255,255,255,.12); }
-.study-shell .ascent-trail .progress-track span { background: linear-gradient(90deg, #10070a, #8f0c22 55%, #d71631); box-shadow: 0 0 18px rgba(255,23,44,.6); }
+.study-shell .ascent-trail .progress-track span { background: linear-gradient(90deg, #211016, #8f0c22 55%, #d71631); box-shadow: 0 0 18px rgba(255,23,44,.6); }
 
 .study-shell .pillar-weekly-target {
   display: grid;
@@ -1795,7 +1795,7 @@ body { background: var(--k-bg); }
 .study-shell .trail-level summary { align-items: center; }
 .study-shell .pillar-level-progress { display: grid; gap: 6px; margin-top: 8px; }
 .study-shell .pillar-level-progress i { display: block; width: min(320px, 42vw); height: 5px; overflow: hidden; border-radius: 99px; background: rgba(255,255,255,.12); }
-.study-shell .pillar-level-progress b { display: block; height: 100%; border-radius: inherit; background: #ff172c; box-shadow: 0 0 12px rgba(255,23,44,.58); }
+.study-shell .pillar-level-progress b { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); box-shadow: 0 0 12px rgba(255,23,44,.58); }
 .study-shell .pillar-level-progress small { color: #bcb4b9; font-size: 12px; }
 
 .study-shell .chart-panel .recharts-area-area { filter: drop-shadow(0 0 5px rgba(255,23,44,.26)); }
@@ -1842,7 +1842,7 @@ body { background: var(--k-bg); }
 }
 
 .study-shell .trail-level .pillar-level-progress i { background: #35353d; }
-.study-shell .trail-level .pillar-level-progress b { background: linear-gradient(90deg, #10070a, #8f0c22 55%, #d71631); }
+.study-shell .trail-level .pillar-level-progress b { background: linear-gradient(90deg, #211016, #8f0c22 55%, #d71631); }
 .study-shell .trail-level .pillar-level-progress small { color: #eee8eb; }
 
 .study-shell .trail-level .level-content { border-top-color: rgba(255,255,255,.1); }
@@ -3654,12 +3654,12 @@ body .study-brand .v1-brand svg {
 .metric-bars > span { display: grid; gap: 3px; }
 .metric-bars > span > span { display: flex; justify-content: space-between; align-items: baseline; gap: 5px; }
 .metric-bars b { color: #f1e6e9; font-size: 10px; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.metric-bars i { display: block; height: 6px; min-width: 0; border-radius: 99px; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
+.metric-bars i { display: block; height: 6px; min-width: 0; border-radius: 99px; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
 .metric-bars > span:last-child i { background: linear-gradient(90deg,#786b79,#c4a0b1); }
 .metric-arc svg { max-height: 57px; }
 .metric-target { justify-content: center; }
 .metric-target-track { position: relative; height: 12px; border-radius: 99px; background: rgba(255,255,255,.14); }
-.metric-target-track > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
+.metric-target-track > i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
 .metric-target-track > span { position: absolute; right: 0; top: -5px; width: 2px; height: 22px; background: #ffe1a8; }
 .metric-radar { color: #f4ad72; }
 .metric-line svg { max-height: 53px; }
@@ -3741,13 +3741,13 @@ body .study-brand .v1-brand svg {
 .study-shell .journey-indicators .metric-area-progress p { margin: 0; color: #e6bcc0; font-size: 13px; }
 .study-shell .journey-indicators .metric-ipc-total { display: flex; position: relative; justify-content: space-between; padding-top: 19px; color: #b9a9ad; font-size: 11px; }
 .study-shell .journey-indicators .metric-ipc-total::before { content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 12px; border-radius: 99px; background: #ffffff1c; }
-.study-shell .journey-indicators .metric-ipc-total > i { position: absolute; top: 0; left: 0; z-index: 1; height: 12px; border-radius: 99px; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
+.study-shell .journey-indicators .metric-ipc-total > i { position: absolute; top: 0; left: 0; z-index: 1; height: 12px; border-radius: 99px; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
 .study-shell .journey-indicators .metric-area-list { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 13px 22px; width: 100%; }
 .study-shell .journey-indicators .metric-area-row { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 8px; color: #ddd3d6; font-size: 12px; }
 .study-shell .journey-indicators .metric-area-row > span { overflow-wrap: anywhere; line-height: 1.25; }
 .study-shell .journey-indicators .metric-area-row b { color: #ffd09c; font-variant-numeric: tabular-nums; }
 .study-shell .journey-indicators .metric-area-track { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: #ffffff1b; }
-.study-shell .journey-indicators .metric-area-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
+.study-shell .journey-indicators .metric-area-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
 .study-shell .journey-indicators .metric-goal-note { margin-top: 9px; color: #ffd188; font-size: 11px; font-weight: 650; }
 .study-shell .journey-indicators .metric-bar-track { position: relative; display: block; width: 100%; height: 12px; border-radius: 99px; background: #ffffff16; }
 .study-shell .journey-indicators .metric-bar-track i { height: 100%; }

@@ -32,8 +32,8 @@
 .assessment-area-key { display: flex; flex-wrap: wrap; gap: 8px 18px; color: #c6c0c6; font-size: 12px; }
 .assessment-area-key span { display: inline-flex; align-items: center; gap: 7px; }
 .assessment-area-key i { width: 16px; height: 7px; border-radius: 3px; background: #ed1c2e; }
-.assessment-area-key i[data-series="goal"] { background: #57555f; }
-.assessment-progress { height: 8px; border-radius: 999px; overflow: hidden; background: #ffffff20; }.assessment-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#10070a,#920c23 55%,#d71631); }
+.assessment-area-key i[data-series="goal"] { background: linear-gradient(90deg, #79501f, #bd8837 55%, #e8c382); }
+.assessment-progress { height: 8px; border-radius: 999px; overflow: hidden; background: #ffffff20; }.assessment-progress i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
 .assessment-form, .assessment-history { display: grid; gap: 18px; min-width: 0; padding: clamp(20px, 3vw, 32px); }
 .assessment-form :is(h2,h3,h4,p), .assessment-history :is(h2,p) { margin: 0; }
 .assessment-form h2, .assessment-history h2 { color: #fff; }

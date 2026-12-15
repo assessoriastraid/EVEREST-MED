@@ -289,7 +289,7 @@ export function PillarsView({
                     <defs>
                       <linearGradient id="pillarProgress" x1="0" x2="0" y1="0" y2="1">
                         <stop offset="0%" stopColor="#d71631" stopOpacity={.72} />
-                        <stop offset="100%" stopColor="#08080b" stopOpacity={0} />
+                        <stop offset="100%" stopColor="#211016" stopOpacity={0} />
                       </linearGradient>
                     </defs>
                     <CartesianGrid stroke="rgba(255,255,255,.12)" vertical={false} />

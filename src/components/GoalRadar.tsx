@@ -83,7 +83,7 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
           <defs>
             <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e8c382" stopOpacity=".21" /><stop offset=".55" stopColor="#ad7427" stopOpacity=".11" /><stop offset="1" stopColor="#7b4a1d" stopOpacity=".015" /></linearGradient>
             <linearGradient id={`radar-goal-stroke-${graphId}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#916021" /><stop offset=".48" stopColor="#e8c382" /><stop offset="1" stopColor="#b47c2c" /></linearGradient>
-            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity=".34" /><stop offset=".55" stopColor="#850a20" stopOpacity=".15" /><stop offset="1" stopColor="#08080b" stopOpacity="0" /></linearGradient>
+            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity=".34" /><stop offset=".55" stopColor="#850a20" stopOpacity=".15" /><stop offset="1" stopColor="#211016" stopOpacity="0" /></linearGradient>
           </defs>
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}
           {axes.map((axis, index) => {

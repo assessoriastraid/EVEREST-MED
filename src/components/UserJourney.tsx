@@ -70,7 +70,7 @@ function JourneyProjection({ plan, data, today }: { plan: Plan; data: StudyData;
                   <linearGradient id="user-journey-hours" x1="0" y1="0" x2="0" y2="1">
                     <stop offset="0%" stopColor="#d71631" stopOpacity={.76} />
                     <stop offset="58%" stopColor="#850a20" stopOpacity={.32} />
-                    <stop offset="100%" stopColor="#08080b" stopOpacity={0} />
+                    <stop offset="100%" stopColor="#211016" stopOpacity={0} />
                   </linearGradient>
                 </defs>
                 <CartesianGrid stroke="#ffffff18" vertical={false} />

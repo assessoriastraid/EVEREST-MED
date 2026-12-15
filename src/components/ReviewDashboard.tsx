@@ -53,7 +53,7 @@ export function ReviewDashboard({ today, history, queue }: Props) {
             {deadlines.map(({ label, count, color }) => (
               <div key={label}>
                 <dt><i style={{ background: color }} />{label}</dt><dd><AnimatedValue value={count} /></dd>
-                <span className="reviews-deadline-track"><i style={{ width: `${queue.length ? count / queue.length * 100 : 0}%`, background: label === "Atrasadas" ? "linear-gradient(90deg, #10070a, #920c23 55%, #d71631)" : color }} /></span>
+                <span className="reviews-deadline-track"><i style={{ width: `${queue.length ? count / queue.length * 100 : 0}%`, background: label === "Atrasadas" ? "linear-gradient(90deg, #211016, #920c23 55%, #d71631)" : color }} /></span>
               </div>
             ))}
           </dl>

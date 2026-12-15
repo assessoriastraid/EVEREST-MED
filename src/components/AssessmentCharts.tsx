@@ -33,7 +33,7 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
       <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={grades} margin={{ top: 18, right: 16 }}>
-            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="58%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="58%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
             <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
             <XAxis
               dataKey="day" type="number" domain={dateDomain} tick={tick} minTickGap={18} allowDecimals={false}

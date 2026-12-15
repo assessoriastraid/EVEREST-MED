@@ -108,7 +108,7 @@
 .user-journey-bars li { display: grid; min-width: 0; justify-items: center; gap: 3px; color: var(--journey-muted); font-size: .74rem; font-variant-numeric: tabular-nums; }
 .user-journey-bars li > span:first-child { color: #eae5e9; }
 .user-journey-bar-track { display: flex; align-items: end; width: min(85%, 29px); height: 74px; overflow: hidden; border-radius: 4px; background: #ffffff0d; }
-.user-journey-bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(0deg, #10070a, #920c23 55%, #d71631); }
+.user-journey-bar { width: 100%; border-radius: 4px 4px 0 0; background: linear-gradient(0deg, #211016, #920c23 55%, #d71631); }
 .user-journey-area { min-width: 0; min-height: 184px; }
 .user-journey-pace { display: grid; gap: 6px; padding-top: 9px; border-top: 1px solid var(--journey-line); }
 .user-journey-pace div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 10px; }
