@@ -14,9 +14,10 @@
 .study-shell .questions-trend-periods button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .study-shell .questions-trend-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 22px 0 8px; color: #d4ced3; font-size: 12px; }
 .study-shell .questions-trend-legend span { display: inline-flex; align-items: center; gap: 7px; }
-.study-shell .questions-trend-legend i { width: 16px; height: 8px; border-radius: 3px; background: #c6142b; }
+.study-shell .questions-trend-legend i { width: 17px; height: 3px; border-radius: 3px; background: #e51b32; box-shadow: 0 0 9px #9b0e24; }
 .study-shell .questions-trend-legend i[data-series="accuracy"] { height: 0; border-top: 2px solid #f1e6ea; background: none; }
 .study-shell .questions-trend-chart { width: 100%; height: clamp(230px, 32vw, 300px); }
+.study-shell .questions-trend-note { margin: 2px 0 0; color: #aaa3aa; font-size: 12px; }
 .study-shell .questions-trend-empty { margin: -5px 0 0; color: #aaa3aa; font-size: 12px; text-align: center; }
 .study-shell .questions-page .question-history { scroll-margin-top: 110px; }
 .app-modal .question-date-field { min-inline-size: 0; max-inline-size: 100%; overflow: hidden; }

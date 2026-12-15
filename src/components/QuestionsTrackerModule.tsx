@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { Plus, Trash2, Pencil, History, ChartNoAxesCombined } from "lucide-react";
-import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import { Area, AreaChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
@@ -47,7 +47,15 @@ export function QuestionsTrackerModule({
   const trendTotal = trend.reduce((sum, day) => sum + day.count, 0);
   const trendHits = trend.reduce((sum, day) => sum + day.hits, 0);
   const trendAccuracy = trendTotal ? Math.round(trendHits / trendTotal * 100) : null;
-  const trendMax = Math.max(10, Math.ceil(Math.max(...trend.map((day) => day.count)) / 50) * 50);
+  // A weighted five-day average reveals the trend without narrow daily spikes.
+  const trendWithPace = trend.map((day, index) => {
+    const weights = [1, 2, 3, 2, 1];
+    const window = weights.map((weight, offset) => ({ weight, value: trend[index + offset - 2]?.count }))
+      .filter((item): item is { weight: number; value: number } => item.value !== undefined);
+    const totalWeight = window.reduce((sum, item) => sum + item.weight, 0);
+    return { ...day, pace: Math.round(window.reduce((sum, item) => sum + item.value * item.weight, 0) / totalWeight) };
+  });
+  const trendMax = Math.max(10, Math.ceil(Math.max(...trendWithPace.map((day) => day.pace)) / 25) * 25);
   const open = (entry?: QuestionEntry) => {
     setError("");
     setForm(
@@ -132,8 +140,18 @@ export function QuestionsTrackerModule({
       </div>
       <section className="questions-trend" aria-label="Evolução das questões">
         <header className="questions-trend-heading"><div><span className="section-eyebrow">RITMO E RESULTADO</span><h3><ChartNoAxesCombined size={21} aria-hidden="true" /> Evolução das questões</h3><p><strong>{trendTotal.toLocaleString("pt-BR")}</strong> questões · <strong>{trendAccuracy === null ? "—" : `${trendAccuracy}%`}</strong> de acerto no período</p></div><div className="questions-trend-periods" role="group" aria-label="Período do gráfico">{([7,14,30] as const).map((days) => <button key={days} type="button" aria-pressed={trendDays === days} onClick={() => setTrendDays(days)}>{days} dias</button>)}</div></header>
-        <div className="questions-trend-legend"><span><i data-series="volume" /> Questões resolvidas</span><span><i data-series="accuracy" /> Taxa de acerto</span></div>
-        <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}><ComposedChart data={trend} margin={{ top: 12, right: 4, bottom: 0, left: -22 }}><defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631"/><stop offset=".5" stopColor="#9b0e24"/><stop offset="1" stopColor="#1a070d"/></linearGradient></defs><CartesianGrid stroke="#ffffff18" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={24} tickLine={false} axisLine={false}/><YAxis yAxisId="volume" allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/><YAxis yAxisId="accuracy" orientation="right" domain={[0,100]} tickFormatter={(value) => `${value}%`} tick={{ fill: "#d7d2d7", fontSize: 11 }} tickLine={false} axisLine={false} width={40}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [name === "Taxa de acerto" ? `${value}%` : Number(value).toLocaleString("pt-BR"), name]}/><Bar yAxisId="volume" dataKey="count" name="Questões resolvidas" fill="url(#questions-trend-fill)" radius={[6, 6, 0, 0]} maxBarSize={30} isAnimationActive={animate} animationDuration={800}/><Line yAxisId="accuracy" type="monotone" dataKey="accuracy" name="Taxa de acerto" stroke="#f1e6ea" strokeWidth={2.5} dot={{ r: 2.5, fill: "#f1e6ea", stroke: "#101014", strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls isAnimationActive={animate} animationDuration={1000}/></ComposedChart></ResponsiveContainer>}</ChartReveal>
+        <div className="questions-trend-legend"><span><i data-series="volume" /> Ritmo diário · média de 5 dias</span></div>
+        <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
+          <AreaChart data={trendWithPace} margin={{ top: 16, right: 12, bottom: 0, left: -22 }}>
+            <defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#d71631" stopOpacity={.72}/><stop offset=".48" stopColor="#850a20" stopOpacity={.35}/><stop offset="1" stopColor="#08080b" stopOpacity={0}/></linearGradient></defs>
+            <CartesianGrid stroke="#ffffff16" vertical={false}/>
+            <XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={34} tickLine={false} axisLine={false}/>
+            <YAxis allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/>
+            <Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value) => [Number(value).toLocaleString("pt-BR"), "Média diária (5 dias)"]}/>
+            <Area type="monotone" dataKey="pace" name="Ritmo diário" stroke="#e51b32" strokeWidth={3} fill="url(#questions-trend-fill)" dot={false} activeDot={{ r: 5, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={900}/>
+          </AreaChart>
+        </ResponsiveContainer>}</ChartReveal>
+        <p className="questions-trend-note">A curva suaviza os registros de cada dia para mostrar a tendência do período.</p>
         {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar sua evolução aqui.</p>}
       </section>
       {showHistory && (

@@ -58,7 +58,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                   const row = points.find((item) => item.label === state.activeLabel);
                   if (row) setPoint(row.id);
                 }}>
-                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff2945" stopOpacity={.86} /><stop offset=".58" stopColor="#b30928" stopOpacity={.38} /><stop offset="1" stopColor="#570615" stopOpacity={.04} /></linearGradient></defs>
+                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.76} /><stop offset=".58" stopColor="#850a20" stopOpacity={.32} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
                   <XAxis dataKey="label" tick={tick} minTickGap={20} axisLine={false} tickLine={false}
                     tickFormatter={(value: string) => axis === "date" ? shortDate(points.find((row) => row.label === value)?.date ?? "") : value} />
@@ -67,9 +67,9 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                     const row = payload[0]?.payload as typeof selected;
                     return row ? `${essayLabel(row)} · ${displayDate(row.date)} · ${row.theme}${row.scores ? " · " + row.scores.map((score, i) => `C${i + 1}: ${score}`).join(" / ") : ""}` : "";
                   }} />
-                  {settings.target != null && <ReferenceLine y={settings.target} stroke="#a5a0ae" strokeDasharray="5 5" />}
+                  {settings.target != null && <ReferenceLine y={settings.target} stroke="#c69444" strokeDasharray="5 5" />}
                   <Line dataKey="trend" name="Média móvel" stroke="#f2edf3" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} />
-                  <Area type="monotone" dataKey="score" name="Nota total" stroke="#ff2845" strokeWidth={3} fill="url(#essay-score-fill)" dot={{ r: 4, fill: red }} activeDot={{ r: 6 }} isAnimationActive={animate} />
+                  <Area type="monotone" dataKey="score" name="Nota total" stroke="#e51b32" strokeWidth={3} fill="url(#essay-score-fill)" dot={{ r: 4, fill: red }} activeDot={{ r: 6 }} isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -91,14 +91,14 @@ export function EssayEvolution({ stats, rows, settings, range }: {
             <div className="essay-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={production} margin={{ top: 12, right: 12, bottom: 2 }}>
-                  <defs><linearGradient id="essay-production-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff5267" /><stop offset="1" stopColor="#a60723" /></linearGradient></defs>
+                  <defs><linearGradient id="essay-production-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" /><stop offset="1" stopColor="#10070a" /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
                   <XAxis dataKey="date" tick={tick} minTickGap={24} tickFormatter={periodDate} axisLine={false} tickLine={false} />
                   <YAxis width={34} allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />
                   <Tooltip {...chartTooltip} labelFormatter={(value) => periodDate(String(value))} />
                   <Bar dataKey="corrected" stackId="production" name="Corrigidas" fill="url(#essay-production-bars)" maxBarSize={42} isAnimationActive={animate} />
                   <Bar dataKey="pending" stackId="production" name="Pendentes" fill="#b3aab6" maxBarSize={42} radius={[3, 3, 0, 0]} isAnimationActive={animate} />
-                  <Line dataKey="target" name="Meta" stroke="#f4eef4" strokeDasharray="4 4" isAnimationActive={animate} />
+                  <Line dataKey="target" name="Meta" stroke="#c69444" strokeDasharray="4 4" isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -140,7 +140,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
             <div className="essay-chart essay-chart-small">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={points} margin={{ top: 9, right: 9, bottom: 0 }}>
-                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff2945" stopOpacity={.82} /><stop offset="1" stopColor="#570615" stopOpacity={.03} /></linearGradient></defs>
+                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff15" />
                   <XAxis dataKey="label" tick={tick} minTickGap={24} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 200]} ticks={[0, 40, 80, 120, 160, 200]} width={39} tick={tick} tickLine={false} axisLine={false} />
@@ -148,8 +148,8 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
                     const point = payload[0]?.payload as NumberedEssay | undefined;
                     return point ? `${essayLabel(point)} · ${displayDate(point.date)}` : "";
                   }} />
-                  {goals[row.index] != null && <ReferenceLine y={goals[row.index]} stroke="#b1aab5" strokeDasharray="4 4" />}
-                  <Area type="monotone" dataKey={`c${row.index}`} name={`C${row.index + 1}`} stroke="#ff2845" fill={`url(#essay-competence-fill-${row.index})`} dot={{ r: 3 }} strokeWidth={2.5} isAnimationActive={animate} />
+                  {goals[row.index] != null && <ReferenceLine y={goals[row.index]} stroke="#c69444" strokeDasharray="4 4" />}
+                  <Area type="monotone" dataKey={`c${row.index}`} name={`C${row.index + 1}`} stroke="#e51b32" fill={`url(#essay-competence-fill-${row.index})`} dot={{ r: 3 }} strokeWidth={2.5} isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -162,12 +162,12 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
           <div className="essay-chart essay-chart-small">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <RadarChart data={radar} outerRadius="67%">
-                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff3049" stopOpacity={.7} /><stop offset="1" stopColor="#8b061d" stopOpacity={.15} /></linearGradient></defs>
+                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
                 <PolarGrid stroke="#ffffff2b" /><PolarAngleAxis dataKey="name" tick={tick} />
                 <PolarRadiusAxis domain={[0, 200]} tick={false} axisLine={false} />
                 <Tooltip {...chartTooltip} formatter={(value) => fmt(Number(value))} />
-                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#fff" fillOpacity={0} isAnimationActive={animate} />}
-                <Radar dataKey="average" name="Média" stroke="#ff2845" strokeWidth={3} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
+                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#c69444" fillOpacity={0} isAnimationActive={animate} />}
+                <Radar dataKey="average" name="Média" stroke="#e51b32" strokeWidth={3} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
               </RadarChart>
             </ResponsiveContainer>
           </div>
@@ -237,14 +237,14 @@ export function EssayDiagnosis({ stats, earlier, category }: { stats: Stats; ear
         {trend.length ? <div className="essay-chart essay-chart-small">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={trend} margin={{ top: 12, right: 10 }}>
-              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ff2945" stopOpacity={.86} /><stop offset="1" stopColor="#570615" stopOpacity={.04} /></linearGradient></defs>
+              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid vertical={false} stroke="#ffffff15" />
               <XAxis dataKey="label" tick={tick} minTickGap={20} /><YAxis allowDecimals={false} width={34} tick={tick} />
               <Tooltip {...chartTooltip} labelFormatter={(_, payload) => {
                 const row = payload[0]?.payload;
                 return row ? `${row.label} · ${row.name} · ${displayDate(row.date)}` : "";
               }} />
-              <Area type="monotone" dataKey="errors" name="Ocorrências" stroke="#ff2845" strokeWidth={2.5} fill="url(#essay-errors-fill)" isAnimationActive={animate} />
+              <Area type="monotone" dataKey="errors" name="Ocorrências" stroke="#e51b32" strokeWidth={2.5} fill="url(#essay-errors-fill)" isAnimationActive={animate} />
             </ComposedChart>
           </ResponsiveContainer>
         </div> : <EssayEmpty>Aguardando redações corrigidas.</EssayEmpty>}

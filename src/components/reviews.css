@@ -84,7 +84,7 @@
 .reviews-bars li[data-today=true] { border-color: #ed1c2e80; background: #ed1c2e18; }
 .review-column { height: 125px; border: 0; }
 .review-column b { color: #fff; }
-.review-column i { width: min(70%, 38px); background: #ed1c2e; border-radius: 5px 5px 2px 2px; box-shadow: 0 0 18px #ed1c2e3d; }
+.review-column i { width: min(70%, 38px); background: linear-gradient(0deg, #10070a, #920c23 55%, #d71631); border-radius: 5px 5px 2px 2px; box-shadow: 0 0 18px #ed1c2e3d; }
 .reviews-deadlines { gap: 17px; margin-top: 25px; }
 .reviews-deadlines > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 5px 12px; }
 .reviews-deadline-track { grid-column: 1/-1; height: 9px; border-radius: 99px; background: #ffffff15; overflow: hidden; }

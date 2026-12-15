@@ -41,7 +41,7 @@
 .universal-area-score { text-align: right; }
 .universal-area-score strong { font-variant-numeric: tabular-nums; }
 .universal-meter { grid-column: 1 / -1; height: 8px; border-radius: 99px; background: #39343a; overflow: hidden; }
-.universal-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #ab1225, #ff5364); }
+.universal-meter i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
 @keyframes universal-grow-x { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes universal-grow-y { from { transform: scaleY(0); } to { transform: scaleY(1); } }
 .universal-meter i { transform-origin: left center; animation: universal-grow-x 850ms cubic-bezier(.2,.8,.2,1) both; }
