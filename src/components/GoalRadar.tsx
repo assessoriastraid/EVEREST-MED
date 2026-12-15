@@ -81,7 +81,7 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
       <ChartReveal className="goal-radar-visual" mountOnEnter={false}>{() => <>
         <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
           <defs>
-            <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#e4ba70" stopOpacity=".17" /><stop offset="1" stopColor="#e4ba70" stopOpacity=".025" /></linearGradient>
+            <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f7c948" stopOpacity=".19" /><stop offset="1" stopColor="#f7c948" stopOpacity=".025" /></linearGradient>
             <linearGradient id={`radar-current-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ed1c2e" stopOpacity=".28" /><stop offset="1" stopColor="#ed1c2e" stopOpacity=".045" /></linearGradient>
           </defs>
           {radarAvailable ? [.25, .5, .75, 1].map((step) => <polygon key={step} points={polygon(Array(axes.length).fill(step))} className="goal-radar-grid" />) : [.25, .5, .75, 1].map((step) => <circle key={step} cx={center.x} cy={center.y} r={radius * step} className="goal-radar-grid" />)}

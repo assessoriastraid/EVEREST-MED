@@ -449,6 +449,12 @@
 .study-shell .calendar-mood-key i { width: 17px; height: 3px; border-radius: 3px; background: #ed1c2e; }
 .study-shell .calendar-mood-key span:last-child i { background: repeating-linear-gradient(90deg, #f4c876 0 4px, transparent 4px 7px); }
 .study-shell .calendar-mood-empty { display: grid; place-items: center; min-height: 160px; color: #aaa2aa; text-align: center; }
+.study-shell .calendar-mood-feedback { display: grid; gap: 5px; margin-top: 18px; padding: 16px 18px; border: 1px solid #ffffff26; border-left: 3px solid #ed1c2e; border-radius: 12px; background: #0e0e12; }
+.study-shell .calendar-mood-feedback[data-tone="positive"] { border-left-color: #39bd78; }
+.study-shell .calendar-mood-feedback[data-tone="care"] { border-left-color: #f0a647; }
+.study-shell .calendar-mood-feedback > span { color: #ff6879; font-size: 10px; font-weight: 800; letter-spacing: .13em; }
+.study-shell .calendar-mood-feedback > strong { color: #fff; font-size: 17px; line-height: 1.2; }
+.study-shell .calendar-mood-feedback p { margin: 2px 0 0; color: #c9c0c7; font-size: 12px; line-height: 1.5; }
 @media (prefers-reduced-motion: no-preference) {
   .study-shell .metric-chart-reveal[data-chart-visible="true"] :is(.metric-bar-track, .metric-target-track, .metric-viability-track, .metric-rhythm-track, .metric-ipc-total, .metric-area-track) > i {
     animation: chart-track-reveal 1000ms cubic-bezier(.2,.8,.2,1) both;

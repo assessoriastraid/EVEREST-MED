@@ -17,6 +17,7 @@ import { dateKey, displayDate } from "../utils/dates";
 import { pacDuration } from "../utils/pac";
 import { reviewQueue } from "../utils/retention";
 import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
+import { moodFeedback } from "../utils/moodFeedback";
 
 const format = (value: number) =>
   value.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
@@ -112,6 +113,7 @@ export function CalendarPlanner({
     .map((date) => data.moods?.[date])
     .filter((value): value is number => !!value);
   const averageMood = moodValues.length ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length : null;
+  const moodReading = moodFeedback(moodValues);
   const moodSeries = recentDays.map((date) => ({
     date,
     mood: date >= (data.plan?.start ?? today) ? data.moods?.[date] ?? null : null,
@@ -251,7 +253,7 @@ export function CalendarPlanner({
               </AreaChart>
             </ResponsiveContainer>}</ChartReveal> : <p className="calendar-mood-empty">Registre como você se sentiu para ver sua evolução.</p>}
             <div className="calendar-mood-key"><span><i />Seu humor</span><span><i />Média · {averageMood === null ? "—" : averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5</span></div>
-            <p>Uma linha de 1 a 5 mostra como você se sentiu em cada dia registrado.</p>
+            <div className="calendar-mood-feedback" data-tone={moodReading.tone}><span>LEITURA DOS REGISTROS</span><strong>{moodReading.title}</strong><p>{moodReading.text}</p></div>
           </article>
         </div>
       </section>
