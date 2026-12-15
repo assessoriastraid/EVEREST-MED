@@ -1,0 +1,26 @@
+.study-shell .questions-header-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.study-shell .questions-header-actions button { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.study-shell .questions-page .questions-panel { display: grid; gap: 20px; }
+.study-shell .questions-trend { min-width: 0; padding: clamp(18px, 2.5vw, 28px); border: 1px solid #ffffff22; border-radius: 18px; background: linear-gradient(145deg, #19171c, #111015); }
+.study-shell .questions-trend-heading { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: 16px 24px; }
+.study-shell .questions-trend-heading .section-eyebrow { display: block; margin-bottom: 6px; color: #ff5669; font-size: 10px; font-weight: 800; letter-spacing: .14em; }
+.study-shell .questions-trend-heading h3 { display: flex; align-items: center; gap: 9px; margin: 0; color: #fff; font-size: clamp(1.2rem, 2.4vw, 1.7rem); letter-spacing: -.035em; }
+.study-shell .questions-trend-heading h3 svg { flex: none; color: #ed1c2e; }
+.study-shell .questions-trend-heading p { margin: 8px 0 0; color: #bfb7bd; font-size: 13px; }
+.study-shell .questions-trend-heading p strong { color: #fff; font-variant-numeric: tabular-nums; }
+.study-shell .questions-trend-periods { display: inline-flex; flex-wrap: wrap; gap: 4px; padding: 4px; border: 1px solid #ffffff25; border-radius: 999px; background: #0e0d11; }
+.study-shell .questions-trend-periods button { min-height: 35px; padding: 6px 13px; border: 0; border-radius: 999px; background: transparent; color: #bab4ba; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.study-shell .questions-trend-periods button[aria-pressed="true"] { background: #ed1c2e; color: #fff; box-shadow: 0 4px 16px #ed1c2e45; }
+.study-shell .questions-trend-periods button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.study-shell .questions-trend-legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 22px 0 8px; color: #d4ced3; font-size: 12px; }
+.study-shell .questions-trend-legend span { display: inline-flex; align-items: center; gap: 7px; }
+.study-shell .questions-trend-legend i { width: 16px; height: 8px; border-radius: 3px; background: #ed1c2e; }
+.study-shell .questions-trend-legend i[data-series="accuracy"] { height: 0; border-top: 2px solid #f1e6ea; background: none; }
+.study-shell .questions-trend-chart { width: 100%; height: clamp(230px, 32vw, 300px); }
+.study-shell .questions-trend-empty { margin: -5px 0 0; color: #aaa3aa; font-size: 12px; text-align: center; }
+.study-shell .questions-page .question-history { scroll-margin-top: 110px; }
+@media (max-width: 520px) {
+  .study-shell .questions-header-actions { width: 100%; }
+  .study-shell .questions-trend-chart { height: 240px; }
+  .study-shell .questions-trend-periods button { padding-inline: 11px; }
+}

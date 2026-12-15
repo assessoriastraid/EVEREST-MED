@@ -1,16 +1,26 @@
 import React, { useState } from "react";
-import { Plus, Trash2, Pencil } from "lucide-react";
+import { Plus, Trash2, Pencil, History, ChartNoAxesCombined } from "lucide-react";
+import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { QuestionEntry } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { fromOrdinal, ordinal } from "../utils/journey";
-import { Modal, Metric, EmptyState } from "./ui/WorkspaceUI";
+import { Modal, Metric, EmptyState, PageHeader } from "./ui/WorkspaceUI";
+import { ChartReveal } from "./ui/ChartReveal";
+import { chartTooltip } from "./ui/chartStyle";
+import "./questions-tracker.css";
 export function QuestionsTrackerModule({
   label = "Questões",
+  objective,
+  accent,
+  description,
   topics = [],
   entries,
   onChange,
 }: {
   label?: string;
+  objective: string;
+  accent: string;
+  description: string;
   topics?: import("../types").StudyTopic[];
   entries: QuestionEntry[];
   onChange: (entries: QuestionEntry[]) => void;
@@ -18,6 +28,7 @@ export function QuestionsTrackerModule({
   const plural = label.toLocaleLowerCase("pt-BR");
   const [form, setForm] = useState<QuestionEntry | null>(null);
   const [showHistory, setHistory] = useState(false);
+  const [trendDays, setTrendDays] = useState<7 | 14 | 30>(14);
   const [error, setError] = useState("");
   const today = entries.find((e) => e.date === dateKey());
   const total = entries.reduce((n, e) => n + e.count, 0);
@@ -26,6 +37,15 @@ export function QuestionsTrackerModule({
   const dayCounts = recentDays.map((day) => entries.filter((entry) => entry.date === day).reduce((sum, entry) => sum + entry.count, 0));
   const dayPeak = Math.max(1, ...dayCounts);
   const accuracy = total ? Math.round(correct / total * 100) : 0;
+  const trend = Array.from({ length: trendDays }, (_, index) => {
+    const day = fromOrdinal(ordinal(dateKey()) - trendDays + 1 + index);
+    const rows = entries.filter((entry) => entry.date === day);
+    const count = rows.reduce((sum, entry) => sum + entry.count, 0);
+    const hits = rows.reduce((sum, entry) => sum + (entry.correct || 0), 0);
+    return { day, count, accuracy: count ? Math.round(hits / count * 100) : null };
+  });
+  const trendTotal = trend.reduce((sum, day) => sum + day.count, 0);
+  const trendMax = Math.max(5, ...trend.map((day) => day.count));
   const open = (entry?: QuestionEntry) => {
     setError("");
     setForm(
@@ -65,27 +85,19 @@ export function QuestionsTrackerModule({
     setForm(null);
   };
   return (
+    <div className="screen-stack questions-page">
+      <PageHeader eyebrow={`EVERESTY · ${objective}`} title={label} accent={accent} description={description} action={<div className="questions-header-actions">
+        <button className="button-secondary" onClick={() => { setHistory(!showHistory); if (!showHistory) window.setTimeout(() => document.getElementById("question-history")?.scrollIntoView({ behavior: "smooth", block: "start" }), 0); }} aria-expanded={showHistory}><History size={16} aria-hidden="true" /> {showHistory ? "Fechar histórico" : "Ver histórico"}</button>
+        <button className="button-primary" onClick={() => open()}><Plus size={16} aria-hidden="true" /> Registrar {plural}</button>
+      </div>} />
     <section className="questions-panel surface-panel">
-      <div className="panel-heading with-action">
+      <div className="panel-heading">
         <div>
           <h2>{label} resolvidas</h2>
           <p>
             Registre as {plural} do dia para acompanhar seu ritmo e seus
             acertos.
           </p>
-        </div>
-        <div className="button-row">
-          <button
-            className="button-secondary"
-            onClick={() => setHistory(!showHistory)}
-            aria-expanded={showHistory}
-          >
-            {showHistory ? "Fechar histórico" : "Ver histórico"}
-          </button>
-          <button className="button-primary" onClick={() => open()}>
-            <Plus size={16} />
-            Registrar {plural}
-          </button>
         </div>
       </div>
       <div className="metrics-grid three">
@@ -116,8 +128,14 @@ export function QuestionsTrackerModule({
           visual={<div className="question-accuracy-track"><div role="img" aria-label={`${accuracy}% de aproveitamento`}><i style={{ width: `${accuracy}%` }} /></div><small>{total ? `Acertos / ${plural} registradas` : "Aguardando registros"}</small></div>}
         />
       </div>
+      <section className="questions-trend" aria-label="Evolução das questões">
+        <header className="questions-trend-heading"><div><span className="section-eyebrow">RITMO E RESULTADO</span><h3><ChartNoAxesCombined size={21} aria-hidden="true" /> Evolução das questões</h3><p><strong>{trendTotal.toLocaleString("pt-BR")}</strong> questões nos últimos {trendDays} dias</p></div><div className="questions-trend-periods" role="group" aria-label="Período do gráfico">{([7,14,30] as const).map((days) => <button key={days} type="button" aria-pressed={trendDays === days} onClick={() => setTrendDays(days)}>{days} dias</button>)}</div></header>
+        <div className="questions-trend-legend"><span><i data-series="volume" /> Questões resolvidas</span><span><i data-series="accuracy" /> Taxa de acerto</span></div>
+        <ChartReveal className="questions-trend-chart" mountOnEnter={false}>{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}><ComposedChart data={trend} margin={{ top: 12, right: 4, bottom: 0, left: -22 }}><defs><linearGradient id="questions-trend-fill" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#ff5268"/><stop offset="1" stopColor="#a20c28"/></linearGradient></defs><CartesianGrid stroke="#ffffff1c" vertical={false}/><XAxis dataKey="day" tickFormatter={(day) => displayDate(day, { day: "2-digit", month: "2-digit" })} tick={{ fill: "#bcb5bc", fontSize: 11 }} minTickGap={24} tickLine={false} axisLine={false}/><YAxis yAxisId="volume" allowDecimals={false} domain={[0, trendMax]} tick={{ fill: "#bcb5bc", fontSize: 11 }} tickLine={false} axisLine={false}/><YAxis yAxisId="accuracy" orientation="right" domain={[0,100]} tickFormatter={(value) => `${value}%`} tick={{ fill: "#d7d2d7", fontSize: 11 }} tickLine={false} axisLine={false} width={40}/><Tooltip {...chartTooltip} labelFormatter={(day) => displayDate(String(day))} formatter={(value, name) => [name === "Taxa de acerto" ? `${value}%` : Number(value).toLocaleString("pt-BR"), name]}/><Bar yAxisId="volume" dataKey="count" name="Questões resolvidas" fill="url(#questions-trend-fill)" maxBarSize={34} radius={[5,5,0,0]} isAnimationActive={animate} animationDuration={800}/><Line yAxisId="accuracy" dataKey="accuracy" name="Taxa de acerto" stroke="#f1e6ea" strokeWidth={2.5} dot={{ r: 3, fill: "#f1e6ea", stroke: "#101014", strokeWidth: 2 }} activeDot={{ r: 5 }} connectNulls isAnimationActive={animate} animationDuration={1000}/></ComposedChart></ResponsiveContainer>}</ChartReveal>
+        {!trendTotal && <p className="questions-trend-empty">Registre questões para acompanhar sua evolução aqui.</p>}
+      </section>
       {showHistory && (
-        <div className="question-history">
+        <div className="question-history" id="question-history">
           {entries.length ? (
             [...entries]
               .sort((a, b) => b.date.localeCompare(a.date))
@@ -278,5 +296,6 @@ export function QuestionsTrackerModule({
         </Modal>
       )}
     </section>
+    </div>
   );
 }
