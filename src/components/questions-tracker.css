@@ -78,7 +78,9 @@
 @media (max-width: 520px) {
   .study-shell .questions-header-actions { width: 100%; }
   .study-shell .questions-trend-chart { height: 240px; }
-  .study-shell .questions-trend-periods button { padding-inline: 9px; }
+  .study-shell .questions-trend-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; width: 100%; }
+  .study-shell .questions-trend-periods button { display: flex; align-items: center; justify-content: center; min-width: 0; padding-inline: 2px; white-space: nowrap; font-size: 11px; }
+  .study-shell .questions-trend-periods button:last-child span { display: none; }
   .study-shell .questions-range-panel { grid-template-columns: minmax(0, 1fr); }
   .study-shell .questions-peak-grid { grid-template-columns: minmax(0, 1fr); }
 }

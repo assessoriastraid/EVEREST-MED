@@ -91,7 +91,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
             <div className="essay-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={production} margin={{ top: 12, right: 12, bottom: 2 }}>
-                  <defs><linearGradient id="essay-production-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" /><stop offset="1" stopColor="#211016" /></linearGradient></defs>
+                  <defs><linearGradient id="essay-production-bars" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" /><stop offset=".3" stopColor="#6b0d1d" /><stop offset=".66" stopColor="#bb132a" /><stop offset="1" stopColor="#ed1c2e" /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
                   <XAxis dataKey="date" tick={tick} minTickGap={24} tickFormatter={periodDate} axisLine={false} tickLine={false} />
                   <YAxis width={34} allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />

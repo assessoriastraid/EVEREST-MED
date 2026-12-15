@@ -383,23 +383,21 @@
   .metric-ipc-total > i,
   .metric-area-track i,
   .essay-bar-track i,
-  .review-column i,
-  .user-journey-bar,
   .universal-meter i,
   .assessment-progress i,
   .error-bar-row i,
   .error-resolution-track i,
   .metric-progress-mini i,
   .question-composition i,
-  .question-accuracy-track i,
-  .question-week-bars i
+  .question-accuracy-track i
 ) {
   background: linear-gradient(90deg, #211016 0%, #920c23 55%, #d71631 100%);
   box-shadow: 0 0 13px #ef183949;
 }
 .study-shell .review-column i,
 .study-shell .user-journey-bar,
-.study-shell .question-week-bars i { background: linear-gradient(0deg, #211016 0%, #920c23 55%, #d71631 100%); }
+.study-shell .question-week-bars i,
+.study-shell .calendar-mood-chart i { background: linear-gradient(to top, #211016 0%, #6b0d1d 30%, #bb132a 66%, #ed1c2e 100%); box-shadow: 0 0 13px #ef183949; }
 .study-shell .pac-stacked-bar > span[data-outcome="correct"] { background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
 
 /* Daily tiles use the date shape from the planning calendar. */
