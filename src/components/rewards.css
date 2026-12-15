@@ -122,10 +122,10 @@
   background: #39343a;
 }
 .award-progress progress::-webkit-progress-bar { border-radius: 999px; background: #39343a; }
-.award-progress progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
-.award-progress progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
+.award-progress progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
+.award-progress progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
 .award-card[data-reached="true"] .award-progress progress::-webkit-progress-value { background: linear-gradient(90deg, #b77b26, #ffe3a4, #d49a3c); }
-.award-card[data-reached="true"] .award-progress progress::-moz-progress-bar { background: #e6b863; }
+.award-card[data-reached="true"] .award-progress progress::-moz-progress-bar { background: linear-gradient(90deg, #815322, #c9954a 55%, #edce91); }
 .award-card[data-locked="true"] .award-progress progress { height: 8px; }
 .award-progress-details { flex-wrap: wrap; }
 .award-progress-details small { color: #c6bfc4; font-size: .75rem; }

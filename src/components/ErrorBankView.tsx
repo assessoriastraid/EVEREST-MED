@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, ListFilter } from "lucide-react";
+import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, ListFilter, TriangleAlert, TrendingUp, Layers3 } from "lucide-react";
 import type { SubjectInfo } from "../data/subjectPillarsData";
 import "./error-bank-filters.css";
 import type {
@@ -146,26 +146,31 @@ export function ErrorBankView({
           <span><AnimatedValue value={errors.length} /> registros analisados</span>
         </header>
         <ChartReveal className="error-dashboard-grid" mountOnEnter={false}>{() => <>
-          <div className="error-bar-chart" role="img" aria-label="Frequência dos principais tipos de erro">
-            <h3>Principais causas</h3>
-            {chartRows.length ? chartRows.map((row) => (
+          <section className="error-bar-chart" aria-label="Frequência dos principais tipos de erro">
+            <h3><TriangleAlert size={22} aria-hidden="true" /> Principal causa</h3>
+            {chartRows[0] ? <div className="error-primary-cause">
+              <div><span>Maior recorrência</span><strong>{chartRows[0].label}</strong></div>
+              <strong><AnimatedValue value={chartRows[0].value} /><small> de {errors.length} erros</small></strong>
+              <div className="error-primary-track" role="img" aria-label={`${chartRows[0].value} de ${errors.length} erros: ${chartRows[0].label}`}><i style={{ width: `${chartRows[0].value / errors.length * 100}%` }} /></div>
+            </div> : <p>Aguardando registros para gerar o gráfico.</p>}
+            {chartRows.length > 1 && <div className="error-other-causes"><h4>Outras causas</h4>{chartRows.slice(1).map((row) => (
               <div className="error-bar-row" key={row.label}>
                 <span title={row.label}>{row.label}</span>
                 <div><i style={{ width: `${(row.value / chartMax) * 100}%` }} /></div>
                 <strong><AnimatedValue value={row.value} /> <small>(<AnimatedValue value={`${Math.round(row.value / errors.length * 100)}%`} />)</small></strong>
               </div>
-            )) : <p>Aguardando registros para gerar o gráfico.</p>}
-            {!!areaRows.length && <div className="error-area-summary"><h3>Áreas mais afetadas</h3>{areaRows.map(([label, count]) => <div className="error-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${count / errors.length * 100}%` }} /></div><strong><AnimatedValue value={count} /></strong></div>)}</div>}
-          </div>
-          <div className="error-resolution-chart">
-            <h3>Progresso das revisões</h3>
+            ))}</div>}
+            {!!areaRows.length && <div className="error-area-summary"><h3><Layers3 size={20} aria-hidden="true" /> Áreas mais afetadas</h3>{areaRows.map(([label, count]) => <div className="error-bar-row" key={label}><span>{label}</span><div><i style={{ width: `${count / errors.length * 100}%` }} /></div><strong><AnimatedValue value={count} /></strong></div>)}</div>}
+          </section>
+          <section className="error-resolution-chart">
+            <h3><TrendingUp size={22} aria-hidden="true" /> Progresso das revisões</h3>
             <div className="error-resolution-total"><strong><AnimatedValue value={`${resolvedPercent}%`} /></strong><span>dos registros resolvidos</span></div>
             <div className="error-resolution-track" role="img" aria-label={`${resolvedPercent}% dos erros resolvidos`}><i style={{ width: `${resolvedPercent}%` }} /></div>
             <div className="error-dashboard-legend">
               <span><i className="pending" /><AnimatedValue value={errors.length - resolvedCount} /> para revisar</span>
               <span><i className="resolved" /><AnimatedValue value={resolvedCount} /> resolvidos</span>
             </div>
-          </div>
+          </section>
         </>}</ChartReveal>
       </section>
       <section className="filter-grid surface-panel workbench-light error-filters" aria-label="Filtrar erros">

@@ -243,7 +243,7 @@ export function CalendarPlanner({
           <article className="calendar-mood-panel"><header><div><span>Estado mental · últimos 14 dias</span><strong><AnimatedValue value={averageMood == null ? "—" : `${averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 })}/5`} /></strong></div><small>{moodValues.length} registros</small></header>
             {moodValues.length ? <ChartReveal className="calendar-mood-chart-frame">{(animate) => <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <AreaChart data={moodSeries} margin={{ top: 15, right: 8, bottom: 0, left: -18 }}>
-                <defs><linearGradient id="calendar-mood-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="58%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="calendar-mood-fill" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="58%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
                 <CartesianGrid stroke="#ffffff20" strokeDasharray="4 6" vertical={false} />
                 <XAxis dataKey="date" tickFormatter={(value: string) => value.slice(8)} tickLine={false} axisLine={false} minTickGap={14} tick={{ fill: "#aaa2a9", fontSize: 11 }} />
                 <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tickLine={false} axisLine={false} tick={{ fill: "#aaa2a9", fontSize: 11 }} />

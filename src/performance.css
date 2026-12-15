@@ -1678,7 +1678,7 @@ button:disabled {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, #a70d22, #f12a42);
+  background: linear-gradient(90deg, #211016, #920c23 55%, #d71631);
   box-shadow: 0 0 12px rgba(237,28,46,.25);
 }
 

@@ -58,7 +58,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                   const row = points.find((item) => item.label === state.activeLabel);
                   if (row) setPoint(row.id);
                 }}>
-                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.76} /><stop offset=".58" stopColor="#850a20" stopOpacity={.32} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.76} /><stop offset=".58" stopColor="#850a20" stopOpacity={.32} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
                   <XAxis dataKey="label" tick={tick} minTickGap={20} axisLine={false} tickLine={false}
                     tickFormatter={(value: string) => axis === "date" ? shortDate(points.find((row) => row.label === value)?.date ?? "") : value} />
@@ -91,7 +91,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
             <div className="essay-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={production} margin={{ top: 12, right: 12, bottom: 2 }}>
-                  <defs><linearGradient id="essay-production-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" /><stop offset="1" stopColor="#10070a" /></linearGradient></defs>
+                  <defs><linearGradient id="essay-production-bars" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" /><stop offset="1" stopColor="#211016" /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
                   <XAxis dataKey="date" tick={tick} minTickGap={24} tickFormatter={periodDate} axisLine={false} tickLine={false} />
                   <YAxis width={34} allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />
@@ -140,7 +140,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
             <div className="essay-chart essay-chart-small">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={points} margin={{ top: 9, right: 9, bottom: 0 }}>
-                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
                   <CartesianGrid vertical={false} stroke="#ffffff15" />
                   <XAxis dataKey="label" tick={tick} minTickGap={24} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 200]} ticks={[0, 40, 80, 120, 160, 200]} width={39} tick={tick} tickLine={false} axisLine={false} />
@@ -162,7 +162,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
           <div className="essay-chart essay-chart-small">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
               <RadarChart data={radar} outerRadius="67%">
-                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
                 <PolarGrid stroke="#ffffff2b" /><PolarAngleAxis dataKey="name" tick={tick} />
                 <PolarRadiusAxis domain={[0, 200]} tick={false} axisLine={false} />
                 <Tooltip {...chartTooltip} formatter={(value) => fmt(Number(value))} />
@@ -237,7 +237,7 @@ export function EssayDiagnosis({ stats, earlier, category }: { stats: Stats; ear
         {trend.length ? <div className="essay-chart essay-chart-small">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={trend} margin={{ top: 12, right: 10 }}>
-              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#08080b" stopOpacity={0} /></linearGradient></defs>
+              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
               <CartesianGrid vertical={false} stroke="#ffffff15" />
               <XAxis dataKey="label" tick={tick} minTickGap={20} /><YAxis allowDecimals={false} width={34} tick={tick} />
               <Tooltip {...chartTooltip} labelFormatter={(_, payload) => {

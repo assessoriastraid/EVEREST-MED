@@ -131,8 +131,8 @@
   border-radius: 999px;
   background: var(--dashboard-track);
 }
-.dashboard-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); transition: width 650ms ease-out; }
-.dashboard-stacked-bar span { background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
+.dashboard-meter span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); transition: width 650ms ease-out; }
+.dashboard-stacked-bar span { background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
 .dashboard-breakdown span[data-tone="light"] { background: #eee9ed; }
 .dashboard-breakdown span[data-tone="muted"] { background: #77727c; }
 .dashboard-breakdown { height: 17px; margin-top: 18px; }

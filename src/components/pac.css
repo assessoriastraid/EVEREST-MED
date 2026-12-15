@@ -189,7 +189,7 @@
 .pac-clock-inner > span { color: #c9bdc2; font-size: 11px; }
 .pac-clock-inner .pac-clock-status { color: #fa7583; font-size: 10px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
 .pac-clock-progress { width: min(100%, 260px); height: 3px; margin-top: 4px; overflow: hidden; border-radius: 8px; background: #ffffff20; }
-.pac-clock-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); transition: width .25s linear; }
+.pac-clock-progress span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); transition: width .25s linear; }
 
 .pac-actions {
   display: flex;
@@ -449,8 +449,8 @@
   background: #39343a;
 }
 .pac-total progress::-webkit-progress-bar { border-radius: 999px; background: #39343a; }
-.pac-total progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
-.pac-total progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #10070a, #920c23 55%, #d71631); }
+.pac-total progress::-webkit-progress-value { border-radius: 999px; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
+.pac-total progress::-moz-progress-bar { border-radius: 999px; background: linear-gradient(90deg, #211016, #920c23 55%, #d71631); }
 .pac-log h3 { display: flex; align-items: center; gap: 8px; margin: 0; }
 .pac-log p { margin: 0; }
 .pac-log h3 svg { color: var(--pac-red); }
