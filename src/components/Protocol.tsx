@@ -497,6 +497,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
                 )}
               </div>}
               {phase !== "recording" && <div className="pac-objective">
+                <span className="pac-kicker">Seu foco nesta etapa</span>
                 <h3>{stage.objective}</h3>
                 <p>{stage.instructions}</p>
                 {step === 0 && lastFailed && !lastFailed.passedValidation && (
@@ -511,6 +512,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
                 )}
               </div>}
               <div className="pac-total">
+                <span className="pac-kicker">Progresso do método</span>
                 <span>Tempo líquido acumulado <strong>{timerText(priorSeconds + elapsed)}</strong></span>
                 <progress value={step} max={5} aria-label="Etapas concluídas" />
                 <small><AnimatedValue value={step} /> de 5 etapas concluídas</small>
