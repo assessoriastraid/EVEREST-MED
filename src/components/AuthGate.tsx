@@ -45,8 +45,12 @@ function OpeningSequence({ finishing }: { finishing: boolean }) {
     return () => window.clearTimeout(timer);
   }, [format]);
 
+  useEffect(() => {
+    if (finishing) videoRef.current?.pause();
+  }, [finishing]);
+
   return (
-    <main className="opening-sequence" data-opening-format={format} aria-label="Abrindo o EVERWESTY">
+    <main className="opening-sequence" data-opening-format={format} data-finishing={finishing} aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true">
         <div className="opening-art">
           <video
@@ -56,7 +60,6 @@ function OpeningSequence({ finishing }: { finishing: boolean }) {
             src={openingMedia[format].video}
             muted
             playsInline
-            loop
             preload="auto"
             poster={openingMedia[format].poster}
           />
@@ -124,14 +127,14 @@ export function AuthGate({
 
   useEffect(() => {
     if (!opening || !canFinishOpening) return;
-    const timer = window.setTimeout(() => setOpening(false), 200);
+    const timer = window.setTimeout(() => setOpening(false), 420);
     return () => window.clearTimeout(timer);
   }, [opening, canFinishOpening]);
 
   if (!client) return <p role="alert">Autenticação indisponível.</p>;
   const passwordScreen =
     session && newPassword ? (
-      <main className="auth-screen">
+      <main className="auth-screen auth-gate-enter">
         <form
           className="v1-panel"
           onSubmit={async (e) => {
@@ -210,7 +213,7 @@ export function AuthGate({
   };
 
   const loginScreen = (
-    <main className="auth-screen">
+    <main className="auth-screen auth-gate-enter">
       <section className="auth-layout" aria-labelledby="auth-title">
         <div className="auth-workspace">
           <div className="auth-brand">
@@ -302,7 +305,7 @@ export function AuthGate({
     <>
       {opening && <OpeningSequence finishing={canFinishOpening} />}
       {session && !newPassword && (
-        <div key={session.user.id} hidden={opening || !accountReady}>
+        <div key={session.user.id} hidden={opening || !accountReady} className={!opening && accountReady ? "auth-gate-enter" : undefined}>
           {children(session.user.id, setReadyUserId)}
         </div>
       )}
