@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, ListFilter, Trash2 } from "lucide-react";
+import { ArrowUpRight, ChevronLeft, ChevronRight, ListFilter, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { FiveStepSession } from "../types";
 import { displayDate } from "../utils/dates";
@@ -35,12 +35,7 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
     : matches.length === 0 ? "Nenhuma tentativa encontrada."
     : pageCount > 1 || filterCount > 0 ? `${offset + 1}–${Math.min(offset + pageSize, matches.length)} de ${matches.length}`
     : "";
-  const days = new Map<string, typeof matches>();
-  for (const entry of matches.slice(offset, offset + pageSize)) {
-    const group = days.get(entry.day);
-    if (group) group.push(entry);
-    else days.set(entry.day, [entry]);
-  }
+  const pageEntries = matches.slice(offset, offset + pageSize);
 
   function updateFilters(patch: Partial<PacHistoryFilters>) {
     setFilters((current) => ({ ...current, ...patch }));
@@ -92,31 +87,31 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
               <button type="button" className="pac-tool" onClick={() => updateFilters(emptyFilters)}>Limpar filtros</button>
             )}
           </div>
-          {[...days].map(([day, entriesForDay]) => (
-            <section className="pac-history-day" key={day}>
-              <h3><CalendarDays size={16} aria-hidden="true" /> {displayDate(entriesForDay[0].session.date, { day: "numeric", month: "long", year: "numeric" })}</h3>
-              <ul className="pac-history-list">
-                {entriesForDay.map(({ session, subject, pillarTitle, outcome }) => (
-                  <li key={session.id}>
-                    <div className="pac-history-topic">
-                      <strong>{session.topicName}</strong>
-                      {(subject || pillarTitle) && <span>{[subject, pillarTitle].filter(Boolean).join(" · ")}</span>}
-                    </div>
-                    <div className="pac-history-details">
-                      <span className="pac-history-outcome" data-result={outcome}>{pacHistoryOutcomes[outcome]}</span>
-                      {session.pac?.attempt != null && <span>Tentativa {session.pac.attempt}</span>}
-                    </div>
-                    <div className="pac-history-actions">
-                      <button type="button" className="pac-secondary" disabled={hasDraft || activeId === session.id}
-                        onClick={() => onView(session.id)}>Ver resultado <ArrowUpRight size={15} aria-hidden="true" /></button>
-                      <button type="button" className="pac-secondary" aria-label={`Excluir tentativa de ${session.topicName}`}
-                        onClick={() => onDelete(session)}><Trash2 size={16} aria-hidden="true" /></button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            </section>
-          ))}
+          <ul className="pac-history-list question-history">
+            {pageEntries.map(({ session, subject, pillarTitle, outcome }) => (
+              <li className="question-history-row" key={session.id}>
+                <div className="question-history-main">
+                  <strong className="question-history-topic">{session.topicName}</strong>
+                  <div className="question-history-meta">
+                    {subject && <span className="question-history-subject">{subject}</span>}
+                    {session.pac?.pillar && <span>Pilar {String(session.pac.pillar).padStart(2, "0")}</span>}
+                    <time dateTime={session.date}>{displayDate(session.date)}</time>
+                  </div>
+                  <p className="question-history-context"><span>{pillarTitle}</span><span className="pac-history-outcome" data-result={outcome}>{pacHistoryOutcomes[outcome]}</span>{session.pac?.attempt != null && <span>Tentativa {session.pac.attempt}</span>}</p>
+                </div>
+                <div className="pac-history-score question-history-score" data-result={outcome}>
+                  <span><strong>{session.step5Correct}</strong> de 20 acertos</span>
+                  <div className="question-history-score-track" aria-hidden="true"><i style={{ width: `${Math.min(100, session.step5Correct / 20 * 100)}%` }} /></div>
+                </div>
+                <div className="pac-history-actions button-row">
+                  <button type="button" className="pac-secondary" disabled={hasDraft || activeId === session.id}
+                    onClick={() => onView(session.id)}>Ver resultado <ArrowUpRight size={15} aria-hidden="true" /></button>
+                  <button type="button" className="pac-secondary" aria-label={`Excluir tentativa de ${session.topicName}`}
+                    onClick={() => onDelete(session)}><Trash2 size={16} aria-hidden="true" /></button>
+                </div>
+              </li>
+            ))}
+          </ul>
           {pageCount > 1 && (
             <nav className="pac-history-pages" aria-label="Páginas do histórico">
               <button type="button" className="pac-secondary" aria-label="Página anterior" disabled={currentPage === 0}
