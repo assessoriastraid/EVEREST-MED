@@ -2346,9 +2346,23 @@ body { background: var(--k-bg); }
 /* The mark appears on black before the supplied samurai animation fades in. */
 .opening-sequence {
   --opening-width: 56.25svh;
+  --opening-ratio: 9 / 16;
+  --opening-poster: url('/images/everwesty-samurai-intro-poster.webp');
   --brand-final-top: 14%;
   background: #000;
   animation: none;
+}
+.opening-sequence[data-opening-format="tablet"] {
+  --opening-width: 75svh;
+  --opening-ratio: 3 / 4;
+  --opening-poster: url('/images/everwesty-samurai-intro-tablet-poster.webp');
+  --brand-final-top: 12%;
+}
+.opening-sequence[data-opening-format="notebook"] {
+  --opening-width: 177.78svh;
+  --opening-ratio: 16 / 9;
+  --opening-poster: url('/images/everwesty-samurai-intro-notebook-poster.webp');
+  --brand-final-top: 10%;
 }
 
 .opening-sequence::before { content: none; }
@@ -2373,7 +2387,7 @@ body { background: var(--k-bg); }
   content: "";
   background:
     radial-gradient(ellipse at 50% 78%, #a80c2638, transparent 45%),
-    url('/images/everwesty-samurai-intro-poster.webp') center / cover no-repeat;
+    var(--opening-poster) center / cover no-repeat;
   filter: blur(48px) brightness(.3);
   transform: scale(1.08);
 }
@@ -2382,8 +2396,8 @@ body { background: var(--k-bg); }
   top: 50%;
   left: 50%;
   width: min(100vw, var(--opening-width));
-  aspect-ratio: 9 / 16;
-  background: #000 url('/images/everwesty-samurai-intro-poster.webp') center / contain no-repeat;
+  aspect-ratio: var(--opening-ratio);
+  background: #000 var(--opening-poster) center / contain no-repeat;
   transform: translate(-50%, -50%);
 }
 .opening-video {
@@ -2483,10 +2497,6 @@ body { background: var(--k-bg); }
   0% { top: 50%; opacity: 0; transform: translate(-50%, -45%) scale(.9); }
   21%, 58% { top: 50%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
   100% { top: var(--brand-final-top); opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-
-@media (min-aspect-ratio: 4/3) {
-  .opening-sequence { --brand-final-top: 10%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
