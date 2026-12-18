@@ -2343,14 +2343,10 @@ body { background: var(--k-bg); }
   }
 }
 
-/* Opening sequence: give the mark two seconds on black before revealing the art. */
+/* The mark appears on black before the supplied samurai animation fades in. */
 .opening-sequence {
-  --opening-art: url('/images/everwesty-opening-portrait-4k.webp');
-  --opening-ratio: 9 / 16;
   --opening-width: 56.25svh;
-  --moon-left: 46%;
-  --moon-top: 27%;
-  --moon-size: 42%;
+  --brand-final-top: 14%;
   background: #000;
   animation: none;
 }
@@ -2373,47 +2369,28 @@ body { background: var(--k-bg); }
 }
 .opening-scene::before {
   position: absolute;
-  inset: -5%;
+  inset: -8%;
   content: "";
-  background: var(--opening-art) center / cover no-repeat;
-  filter: blur(22px) brightness(.62);
-  animation: openingSkyDrift 8s 3.2s ease-in-out infinite alternate;
+  background:
+    radial-gradient(ellipse at 50% 78%, #a80c2638, transparent 45%),
+    url('/images/everwesty-samurai-intro-poster.webp') center / cover no-repeat;
+  filter: blur(48px) brightness(.3);
+  transform: scale(1.08);
 }
 .opening-art {
   position: absolute;
   top: 50%;
   left: 50%;
   width: min(100vw, var(--opening-width));
-  aspect-ratio: var(--opening-ratio);
-  background: var(--opening-art) center / 100% 100% no-repeat;
+  aspect-ratio: 9 / 16;
+  background: #000 url('/images/everwesty-samurai-intro-poster.webp') center / contain no-repeat;
   transform: translate(-50%, -50%);
-  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
-  mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.opening-art::before {
-  position: absolute;
-  top: var(--moon-top);
-  left: var(--moon-left);
-  width: var(--moon-size);
-  aspect-ratio: 1;
-  content: "";
-  border-radius: 50%;
-  background: radial-gradient(circle, #ff14330a 39%, #ff1b4040 64%, transparent 78%);
-  filter: blur(14px);
-  mix-blend-mode: screen;
-  animation: openingMoonGlow 5.8s 3.3s ease-in-out infinite alternate;
-}
-.opening-art::after {
-  position: absolute;
-  inset: 47% -12% 3%;
-  content: "";
-  background:
-    radial-gradient(ellipse 35% 13% at 28% 57%, #b9a1a32b, transparent 100%),
-    radial-gradient(ellipse 40% 11% at 76% 41%, #a9a0a02b, transparent 100%),
-    radial-gradient(ellipse 31% 10% at 63% 78%, #b8a0a027, transparent 100%);
-  filter: blur(15px);
-  opacity: .55;
-  animation: openingCloudDrift 6.5s 3.2s ease-in-out infinite alternate;
+.opening-video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 .opening-film {
@@ -2422,8 +2399,8 @@ body { background: var(--k-bg); }
   opacity: 0;
   animation: openingBackdrop 1.15s 3.15s ease-out forwards;
   background:
-    linear-gradient(180deg, #020203b8 0%, #0202037a 25%, #0202031a 51%, #0202039c 100%),
-    radial-gradient(ellipse at 50% 64%, transparent 22%, #000d 100%);
+    linear-gradient(180deg, #000b 0%, #0002 26%, transparent 48%, #0009 100%),
+    radial-gradient(ellipse at 50% 52%, transparent 38%, #0008 100%);
 }
 .opening-film::after {
   position: absolute;
@@ -2505,39 +2482,19 @@ body { background: var(--k-bg); }
 @keyframes openingBrandRise {
   0% { top: 50%; opacity: 0; transform: translate(-50%, -45%) scale(.9); }
   21%, 58% { top: 50%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-  100% { top: 26%; opacity: 1; transform: translate(-50%, -50%) scale(1); }
-}
-@keyframes openingMoonGlow {
-  from { opacity: .3; transform: scale(.98); }
-  to { opacity: .72; transform: scale(1.05); }
-}
-@keyframes openingCloudDrift {
-  from { transform: translate3d(-3%, 0, 0); opacity: .4; }
-  to { transform: translate3d(3%, -1%, 0); opacity: .66; }
-}
-@keyframes openingSkyDrift {
-  from { transform: translate3d(-1%, 0, 0) scale(1.04); }
-  to { transform: translate3d(1%, -1%, 0) scale(1.09); }
+  100% { top: var(--brand-final-top); opacity: 1; transform: translate(-50%, -50%) scale(1); }
 }
 
 @media (min-aspect-ratio: 4/3) {
-  .opening-sequence {
-    --opening-art: url('/images/everwesty-opening-landscape-4k.webp');
-    --opening-ratio: 16 / 9;
-    --opening-width: 177.78svh;
-    --moon-left: 64%;
-    --moon-top: 14%;
-    --moon-size: 25%;
-  }
+  .opening-sequence { --brand-final-top: 10%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .opening-sequence { animation: none; }
   .opening-scene { opacity: 1; animation: none; }
-  .opening-scene::before { animation: none; }
   .opening-film { opacity: 1; animation: none; }
-  .opening-art::before, .opening-art::after { animation: none; }
-  .opening-content .v1-brand { top: 26%; opacity: 1; transform: translate(-50%, -50%); animation: none; }
+  .opening-video { display: none; }
+  .opening-content .v1-brand { top: var(--brand-final-top); opacity: 1; transform: translate(-50%, -50%); animation: none; }
   .opening-content .opening-loader { opacity: 1; animation: none; }
   .opening-content .opening-loader span { transform: none; animation: none; transition: none; }
 }

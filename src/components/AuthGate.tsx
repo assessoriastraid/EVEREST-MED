@@ -1,15 +1,37 @@
 import { Brand } from "./Brand";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import type { FormEvent, ReactNode } from "react";
 import type { Session } from "@supabase/supabase-js";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
 function OpeningSequence({ finishing }: { finishing: boolean }) {
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const timer = window.setTimeout(() => {
+      void videoRef.current?.play().catch(() => undefined);
+    }, 3000);
+    return () => window.clearTimeout(timer);
+  }, []);
+
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true">
-        <div className="opening-art" />
+        <div className="opening-art">
+          <video
+            ref={videoRef}
+            className="opening-video"
+            muted
+            playsInline
+            loop
+            preload="auto"
+            poster="/images/everwesty-samurai-intro-poster.webp"
+          >
+            <source src="/videos/everwesty-samurai-intro.mp4" type="video/mp4" />
+          </video>
+        </div>
       </div>
       <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
