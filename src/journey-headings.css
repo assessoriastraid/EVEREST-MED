@@ -112,20 +112,20 @@
 .study-shell .app-main .home-ascension-hero {
   grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
   align-items: center;
-  gap: clamp(16px, 2vw, 24px);
+  gap: clamp(14px, 1.8vw, 20px);
   min-height: 0;
-  padding: clamp(25px, 4vw, 46px);
+  padding: clamp(22px, 3vw, 36px);
   border-color: rgba(255,255,255,.2);
   background: #0b0a0d;
 }
 .study-shell .app-main .home-ascension-hero::before {
   background:
-    linear-gradient(90deg, rgba(6,5,7,.96), rgba(10,6,9,.87) 50%, rgba(48,5,13,.42)),
-    var(--ascent-art) 74% 45% / cover no-repeat;
-  filter: blur(16px) saturate(1.28);
+    linear-gradient(90deg, rgba(5,5,7,.94), rgba(5,5,7,.61) 45%, rgba(5,5,7,.38)),
+    url('/images/everwesty-opening-landscape-4k.webp') center 46% / cover no-repeat;
+  filter: blur(2px) saturate(1.05);
 }
 .study-shell .app-main .home-ascension-hero::after {
-  background: radial-gradient(ellipse at 80% 25%, rgba(168,9,31,.22), transparent 50%);
+  background: linear-gradient(0deg, rgba(4,4,6,.32), transparent 40%), radial-gradient(ellipse at 82% 25%, rgba(168,9,31,.14), transparent 46%);
   mix-blend-mode: normal;
 }
 .study-shell .app-main .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
@@ -137,13 +137,13 @@
   grid-row: 2;
   grid-template-columns: minmax(115px, 160px) minmax(0, 1fr) auto;
   width: 100%;
-  min-height: 180px;
+  min-height: 160px;
   gap: clamp(12px, 2vw, 22px);
   padding: 12px clamp(16px, 2.4vw, 26px);
   overflow: hidden;
   border: 1px solid rgba(255,255,255,.15);
   border-radius: 19px;
-  background: linear-gradient(115deg, rgba(74,15,26,.26), rgba(8,8,10,.73) 62%);
+  background: linear-gradient(115deg, rgba(37,9,17,.84), rgba(8,8,10,.79) 62%);
 }
 .study-shell .app-main .frequency-flame-icon { width: 100%; max-width: 142px; }
 .study-shell .app-main .frequency-hero-copy { gap: 6px; padding-right: 0 !important; }
@@ -200,6 +200,11 @@
   .study-shell .app-main .workspace-calendar-actions { width: 100%; }
   .study-shell .app-main .workspace-calendar-deadline { width: 100%; }
   .study-shell .app-main .home-ascension-hero { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .app-main .home-ascension-hero::before {
+    background:
+      linear-gradient(180deg, rgba(5,5,7,.87), rgba(5,5,7,.48) 48%, rgba(5,5,7,.62)),
+      url('/images/everwesty-opening-portrait-4k.webp') center 51% / cover no-repeat;
+  }
   .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 2; grid-template-columns: minmax(75px, 110px) minmax(0, 1fr); min-height: 0; }
   .study-shell .app-main .frequency-flame-icon { max-width: 110px; }
   .study-shell .app-main .frequency-actions { grid-column: 1 / -1; grid-row: 2; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; min-width: 0; }
@@ -220,11 +225,14 @@
 }
 
 /* Mood scale keeps its labels and progresses from anger red to determination orange. */
+.study-shell .app-main .frequency-command .mood-options { margin-top: 13px; }
 .study-shell .app-main .frequency-command .mood-options button {
   padding-inline: 2px;
   color: var(--mood-color);
-  border-color: color-mix(in srgb, var(--mood-color) 35%, transparent);
-  background: color-mix(in srgb, var(--mood-color) 9%, #151316);
+  border-color: color-mix(in srgb, var(--mood-color) 24%, #303035);
+  background: linear-gradient(150deg, color-mix(in srgb, var(--mood-color) 10%, #121115), #0d0d10 78%);
+  box-shadow: inset 0 1px #ffffff09;
+  transition: transform .45s cubic-bezier(.2,1.4,.25,1), border-color .28s, box-shadow .35s, background .35s;
 }
 .study-shell .app-main .frequency-command .mood-options button span {
   display: block;
@@ -238,19 +246,23 @@
 .study-shell .app-main .frequency-command .mood-options button.active {
   color: var(--mood-color);
   border-color: var(--mood-color);
-  background: color-mix(in srgb, var(--mood-color) 25%, #151316);
-  box-shadow: inset 0 1px #ffffff18, 0 10px 26px color-mix(in srgb, var(--mood-color) 24%, transparent);
+  background: radial-gradient(circle at 50% 12%, color-mix(in srgb, var(--mood-color) 33%, #130e13), #160e13 85%);
+  box-shadow: inset 0 1px #ffffff26, 0 18px 34px color-mix(in srgb, var(--mood-color) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--mood-color) 24%, transparent);
+  transform: translateY(-7px) scale(1.08);
+  position: relative;
+  z-index: 2;
+  animation: none;
 }
 .study-shell .app-main .frequency-command .mood-options button.active span { color: #fff; font-weight: 700; }
 .study-shell .app-main .mood-selector input[type="range"] { appearance: none; -webkit-appearance: none; }
 .study-shell .app-main .mood-selector input[type="range"]::-webkit-slider-runnable-track {
   height: 7px;
-  background: linear-gradient(90deg, #f02038 0%, #e64b52 25%, #d77a70 50%, #e0ac62 75%, #f29a35 100%);
+  background: linear-gradient(90deg, #8c0a22 0%, #b92a43 25%, #a54559 50%, #d44345 75%, #f08032 100%);
 }
 .study-shell .app-main .mood-selector input[type="range"]::-moz-range-track {
   height: 7px;
   border-radius: 99px;
-  background: linear-gradient(90deg, #f02038 0%, #e64b52 25%, #d77a70 50%, #e0ac62 75%, #f29a35 100%);
+  background: linear-gradient(90deg, #8c0a22 0%, #b92a43 25%, #a54559 50%, #d44345 75%, #f08032 100%);
 }
 .study-shell .app-main .mood-selector input[type="range"]::-webkit-slider-thumb {
   background: var(--selected-mood);
@@ -286,6 +298,28 @@
   background: #ffffff0c;
   box-shadow: none;
 }
+
+.study-shell .app-main .frequency-stats .frequency-next {
+  gap: 5px;
+  border-color: #ee753b4d;
+  background: radial-gradient(circle at 100% 0%, #b333262a, transparent 58%), #171316;
+}
+.study-shell .app-main .frequency-stats .frequency-next > .frequency-next-icon {
+  display: grid;
+  place-items: center;
+  width: 31px;
+  height: 31px;
+  margin: 0;
+  border: 1px solid #f0803280;
+  border-radius: 9px;
+  background: #f080321b;
+  color: #ff9a4b;
+  box-shadow: 0 0 18px #f0803225;
+}
+.study-shell .app-main .frequency-next-icon svg { width: 18px; height: 18px; }
+.study-shell .app-main .frequency-stats .frequency-next > span:nth-child(2) { margin-top: 4px; }
+.study-shell .app-main .frequency-next-track { height: 5px; overflow: hidden; border-radius: 99px; background: #ffffff1a; }
+.study-shell .app-main .frequency-next-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a81930, #f08032); }
 
 @media (max-width: 420px) {
   .study-shell .app-main .frequency-command .mood-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
