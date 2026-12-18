@@ -113,7 +113,7 @@
 .study-shell .error-record-status { display: inline-block; padding: 5px 9px; border: 1px solid #ed1c2e40; border-radius: 999px; background: #ed1c2e20; color: #ff8997; font-size: 11px; font-weight: 700; white-space: nowrap; }
 .study-shell .error-record-status[data-resolved="true"] { border-color: #40d38740; background: #40d38718; color: #6be4a6; }
 .study-shell .error-record-side .error-row-actions { display: flex; align-items: center; gap: 5px; }
-.study-shell .error-row-select { display: grid; width: 34px; height: 34px; place-items: center; border: 1px solid #ffffff1e; border-radius: 50%; background: #ffffff06; cursor: pointer; }
+.study-shell .error-row-select { display: grid; width: 22px; height: 34px; place-items: center; cursor: pointer; }
 .study-shell .error-row-select input { width: 16px; height: 16px; margin: 0; accent-color: #ed1c2e; }
 .study-shell .error-record-side .icon-button { width: 34px; min-width: 34px; height: 34px; min-height: 34px; padding: 0; }
 .study-shell .error-record-side .icon-button.success { color: #75c7a8; border-color: #54a4854d; }

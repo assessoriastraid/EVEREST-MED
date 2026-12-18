@@ -1,12 +1,25 @@
-import { useMemo, useRef, useState } from "react";
-import { ArrowUpRight, ChevronLeft, ChevronRight, ListFilter, Trash2 } from "lucide-react";
+import { useId, useMemo, useRef, useState } from "react";
+import { ArrowUpRight, CalendarDays, ChevronLeft, ChevronRight, ListFilter, SlidersHorizontal, Trash2 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { FiveStepSession } from "../types";
-import { displayDate } from "../utils/dates";
+import { dateKey, displayDate } from "../utils/dates";
 import { filterPacHistory, pacHistoryEntries, pacHistoryOutcomes, type PacHistoryFilters } from "../utils/pacHistory";
 
 const emptyFilters: PacHistoryFilters = { query: "", from: "", to: "", subject: "", pillar: "", outcome: "" };
 const pageSize = 8;
+
+function PacHistoryDate({ label, value, max, min, onChange }: { label: string; value: string; max?: string; min?: string; onChange: (value: string) => void }) {
+  const id = useId();
+  const inputRef = useRef<HTMLInputElement>(null);
+  const openCalendar = () => {
+    const input = inputRef.current;
+    if (!input) return;
+    input.focus();
+    try { if (input.showPicker) input.showPicker(); else input.click(); }
+    catch { input.click(); }
+  };
+  return <div className="question-date-field"><label htmlFor={id}>{label}</label><div className="question-date-control"><input ref={inputRef} id={id} type="date" value={value} min={min} max={max} onChange={(event) => onChange(event.target.value)} /><button type="button" aria-label={`Abrir calendário de ${label.toLocaleLowerCase("pt-BR")}`} onClick={openCalendar}><CalendarDays size={18} aria-hidden="true" /></button></div></div>;
+}
 
 export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
   data: StudyData;
@@ -57,8 +70,8 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
       </header>
       {entries.length === 0 ? <p>Seus ciclos registrados aparecem aqui.</p> : (
         <>
-          <div className="pac-history-filters" role="group" aria-label="Filtrar tentativas">
-            <label>Buscar conteúdo<input type="search" value={filters.query ?? ""} onChange={(event) => updateFilters({ query: event.target.value })} placeholder="Nome do conteúdo, matéria ou pilar" /></label>
+          <div className="pac-history-filters question-history-filters" role="group" aria-label="Filtrar tentativas">
+            <div className="question-history-filter-title"><SlidersHorizontal size={17} aria-hidden="true" /><strong>Filtros</strong></div>
             <label>Matéria<select value={filters.subject} onChange={(event) => updateFilters({ subject: event.target.value, pillar: "" })}>
               <option value="">Todas as matérias</option>
               {subjects.map((subject) => <option key={subject}>{subject}</option>)}
@@ -69,17 +82,13 @@ export function PacHistory({ data, activeId, hasDraft, onView, onDelete }: {
                 <option key={pillarKey} value={pillarKey}>{!filters.subject && subject ? `${subject} · ` : ""}{pillarTitle}</option>
               ))}
             </select></label>
+            <PacHistoryDate label="Data inicial" value={filters.from} max={filters.to || dateKey()} onChange={(from) => updateFilters({ from })} />
+            <PacHistoryDate label="Data final" value={filters.to} min={filters.from || undefined} max={dateKey()} onChange={(to) => updateFilters({ to })} />
             <label>Resultado<select value={filters.outcome} onChange={(event) => updateFilters({ outcome: event.target.value as PacHistoryFilters["outcome"] })}>
               <option value="">Todos os resultados</option>
               {Object.entries(pacHistoryOutcomes).map(([key, label]) => <option key={key} value={key}>{label}</option>)}
             </select></label>
-            <fieldset className="pac-history-period">
-              <legend>Período</legend>
-              <label>Data inicial<input type="date" value={filters.from} max={filters.to || undefined}
-                aria-invalid={invalidRange} onChange={(event) => updateFilters({ from: event.target.value })} /></label>
-              <label>Data final<input type="date" value={filters.to} min={filters.from || undefined}
-                aria-invalid={invalidRange} onChange={(event) => updateFilters({ to: event.target.value })} /></label>
-            </fieldset>
+            <label>Buscar<input type="search" value={filters.query ?? ""} onChange={(event) => updateFilters({ query: event.target.value })} placeholder="Conteúdo, fonte ou anotação" /></label>
           </div>
           <div className="pac-history-list-head">
             <p ref={listStart} role="status">{listStatus}</p>
