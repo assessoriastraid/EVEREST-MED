@@ -5,32 +5,61 @@ import type { Session } from "@supabase/supabase-js";
 import { Eye, EyeOff } from "lucide-react";
 import { supabase } from "../lib/supabase";
 
+const openingMedia = {
+  phone: {
+    video: "/videos/everwesty-samurai-intro.mp4",
+    poster: "/images/everwesty-samurai-intro-poster.webp",
+  },
+  tablet: {
+    video: "/videos/everwesty-samurai-intro-tablet.mp4",
+    poster: "/images/everwesty-samurai-intro-tablet-poster.webp",
+  },
+  notebook: {
+    video: "/videos/everwesty-samurai-intro-notebook.mp4",
+    poster: "/images/everwesty-samurai-intro-notebook-poster.webp",
+  },
+} as const;
+
+function openingFormat(): keyof typeof openingMedia {
+  if (window.matchMedia("(min-width: 600px) and (min-aspect-ratio: 1/1)").matches) return "notebook";
+  if (window.matchMedia("(min-width: 600px)").matches) return "tablet";
+  return "phone";
+}
+
 function OpeningSequence({ finishing }: { finishing: boolean }) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const startedAt = useRef(performance.now());
+  const [format, setFormat] = useState(openingFormat);
+
+  useEffect(() => {
+    const updateFormat = () => setFormat(openingFormat());
+    window.addEventListener("resize", updateFormat);
+    return () => window.removeEventListener("resize", updateFormat);
+  }, []);
 
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const timer = window.setTimeout(() => {
       void videoRef.current?.play().catch(() => undefined);
-    }, 3000);
+    }, Math.max(0, 3000 - (performance.now() - startedAt.current)));
     return () => window.clearTimeout(timer);
-  }, []);
+  }, [format]);
 
   return (
-    <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
+    <main className="opening-sequence" data-opening-format={format} aria-label="Abrindo o EVERWESTY">
       <div className="opening-scene" aria-hidden="true">
         <div className="opening-art">
           <video
+            key={format}
             ref={videoRef}
             className="opening-video"
+            src={openingMedia[format].video}
             muted
             playsInline
             loop
             preload="auto"
-            poster="/images/everwesty-samurai-intro-poster.webp"
-          >
-            <source src="/videos/everwesty-samurai-intro.mp4" type="video/mp4" />
-          </video>
+            poster={openingMedia[format].poster}
+          />
         </div>
       </div>
       <div className="opening-film" aria-hidden="true" />
