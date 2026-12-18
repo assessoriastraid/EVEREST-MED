@@ -2360,12 +2360,10 @@ body { background: var(--k-bg); }
 
 .opening-scene {
   z-index: 0;
-  top: 24%;
   opacity: 0;
-  background: #020203 var(--opening-art) center bottom / auto 100% no-repeat;
-  transform: scale(1.04);
+  background: #020203 var(--opening-art) center / contain no-repeat;
   animation: openingBackdrop 1.25s 1.55s ease-out forwards;
-  will-change: opacity, transform;
+  will-change: opacity;
 }
 
 .opening-film {
@@ -2396,7 +2394,7 @@ body { background: var(--k-bg); }
 
 .opening-content .v1-brand {
   position: absolute;
-  top: 50%;
+  top: 26%;
   left: 50%;
   width: max-content;
   flex-direction: column;
@@ -2417,7 +2415,7 @@ body { background: var(--k-bg); }
 /* The linear loader belongs to the opening itself; there is no intermediate screen. */
 .opening-content .opening-loader {
   position: absolute;
-  top: 71%;
+  top: 88%;
   left: 50%;
   width: min(300px, 66vw);
   height: 7px;
@@ -2449,8 +2447,8 @@ body { background: var(--k-bg); }
 @keyframes openingLoaderFill { to { transform: scaleX(1); } }
 
 @keyframes openingBackdrop {
-  from { opacity: 0; transform: scale(1.035); }
-  to { opacity: 1; transform: scale(1); }
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 @keyframes openingBrandRise {
@@ -2462,11 +2460,11 @@ body { background: var(--k-bg); }
   .opening-sequence {
     --opening-art: url('/images/everwesty-opening-landscape.webp');
   }
-  .opening-scene { top: 18%; background-size: cover; background-position: center 58%; }
+  .opening-scene { background-size: contain; background-position: center; }
 }
 
 @media (min-width: 600px) and (max-aspect-ratio: 4/3) {
-  .opening-scene { background-size: cover; background-position: center 62%; }
+  .opening-scene { background-size: contain; background-position: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
