@@ -7,7 +7,7 @@ import {
   Focus,
   Frown,
   Smile,
-  Sparkles,
+  TrendingUp,
   Trophy,
 } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
@@ -35,11 +35,11 @@ import { resolvedMetrics } from "../utils/learningMetricValues";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const moodOptions = [
-  { value: 1, label: "Puto", icon: Angry, color: "#f02038" },
-  { value: 2, label: "Desanimado", icon: Frown, color: "#e64b52" },
-  { value: 3, label: "De boa", icon: Smile, color: "#d77a70" },
-  { value: 4, label: "Focado", icon: Focus, color: "#e0ac62" },
-  { value: 5, label: "Determinado", icon: Flame, color: "#f29a35" },
+  { value: 1, label: "Puto", icon: Angry, color: "#ff2440" },
+  { value: 2, label: "Desanimado", icon: Frown, color: "#b92a43" },
+  { value: 3, label: "De boa", icon: Smile, color: "#a54559" },
+  { value: 4, label: "Focado", icon: Focus, color: "#d44345" },
+  { value: 5, label: "Determinado", icon: Flame, color: "#f08032" },
 ] as const;
 export function Metrics({ data, config }: { data: StudyData; config?: LearningGoalConfig }) {
   const m = indicators(data);
@@ -243,10 +243,11 @@ export function Overview({
             <span>Presenças</span>
             <strong><AnimatedValue value={a.total} /></strong>
           </article>
-          <article>
-            <Sparkles aria-hidden="true" />
+          <article className="frequency-next">
+            <span className="frequency-next-icon"><TrendingUp aria-hidden="true" /></span>
             <span>{a.next === null ? "Manutenção" : "Próximo nível"}</span>
             <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : a.next === 1 ? " dia" : " dias"}</small></strong>
+            {a.next !== null && <div className="frequency-next-track" aria-label={`${Math.round(levelProgress)}% do nível atual`}><i style={{ width: `${levelProgress}%` }} /></div>}
           </article>
         </div>
         <fieldset className="mood-selector" style={{ "--selected-mood": moodOptions[mood - 1]?.color } as CSSProperties}>

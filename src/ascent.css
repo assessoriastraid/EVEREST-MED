@@ -2345,12 +2345,12 @@ body { background: var(--k-bg); }
 
 /* Opening sequence: give the mark two seconds on black before revealing the art. */
 .opening-sequence {
-  --opening-art: url('/images/everwesty-opening-portrait.webp');
-  --opening-ratio: 941 / 1672;
-  --opening-width: 56.28svh;
-  --moon-left: 25%;
-  --moon-top: 31%;
-  --moon-size: 50%;
+  --opening-art: url('/images/everwesty-opening-portrait-4k.webp');
+  --opening-ratio: 9 / 16;
+  --opening-width: 56.25svh;
+  --moon-left: 46%;
+  --moon-top: 27%;
+  --moon-size: 42%;
   background: #000;
   animation: none;
 }
@@ -2377,6 +2377,7 @@ body { background: var(--k-bg); }
   content: "";
   background: var(--opening-art) center / cover no-repeat;
   filter: blur(22px) brightness(.62);
+  animation: openingSkyDrift 8s 3.2s ease-in-out infinite alternate;
 }
 .opening-art {
   position: absolute;
@@ -2514,21 +2515,26 @@ body { background: var(--k-bg); }
   from { transform: translate3d(-3%, 0, 0); opacity: .4; }
   to { transform: translate3d(3%, -1%, 0); opacity: .66; }
 }
+@keyframes openingSkyDrift {
+  from { transform: translate3d(-1%, 0, 0) scale(1.04); }
+  to { transform: translate3d(1%, -1%, 0) scale(1.09); }
+}
 
 @media (min-aspect-ratio: 4/3) {
   .opening-sequence {
-    --opening-art: url('/images/everwesty-opening-landscape.webp');
-    --opening-ratio: 1586 / 992;
-    --opening-width: 159.88svh;
+    --opening-art: url('/images/everwesty-opening-landscape-4k.webp');
+    --opening-ratio: 16 / 9;
+    --opening-width: 177.78svh;
     --moon-left: 64%;
-    --moon-top: 31%;
-    --moon-size: 22%;
+    --moon-top: 14%;
+    --moon-size: 25%;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .opening-sequence { animation: none; }
   .opening-scene { opacity: 1; animation: none; }
+  .opening-scene::before { animation: none; }
   .opening-film { opacity: 1; animation: none; }
   .opening-art::before, .opening-art::after { animation: none; }
   .opening-content .v1-brand { top: 26%; opacity: 1; transform: translate(-50%, -50%); animation: none; }
