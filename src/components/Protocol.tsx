@@ -379,6 +379,7 @@ export function Protocol({ data, objective, selected, dispatch }: {
           </button>
         ))}
       </div>
+      {!active && !draft && phase === "ready" && <p className="pac-timer-hint">Escolha matéria, pilar e subpilar para liberar o timer.</p>}
       <div className="pac-timer-tools">
         {phase === "running" && <button type="button" className="pac-tool" onClick={pauseTimer}><Pause size={16} aria-hidden="true" /> Pausar</button>}
         <button type="button" className="pac-tool" onClick={() => setTimerExpanded(true)}>
