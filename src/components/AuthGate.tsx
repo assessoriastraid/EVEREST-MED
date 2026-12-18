@@ -8,7 +8,9 @@ import { supabase } from "../lib/supabase";
 function OpeningSequence({ finishing }: { finishing: boolean }) {
   return (
     <main className="opening-sequence" aria-label="Abrindo o EVERWESTY">
-      <div className="opening-scene" aria-hidden="true" />
+      <div className="opening-scene" aria-hidden="true">
+        <div className="opening-art" />
+      </div>
       <div className="opening-film" aria-hidden="true" />
       <div className="opening-content">
         <Brand />
@@ -61,7 +63,7 @@ export function AuthGate({
   }, [client]);
 
   useEffect(() => {
-    const timer = window.setTimeout(() => setOpeningElapsed(true), 4200);
+    const timer = window.setTimeout(() => setOpeningElapsed(true), 6100);
     return () => window.clearTimeout(timer);
   }, []);
 
