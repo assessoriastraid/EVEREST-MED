@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Angry,
   CalendarDays,
@@ -35,11 +35,11 @@ import { resolvedMetrics } from "../utils/learningMetricValues";
 const fmt = (n: number | null) =>
   n === null ? "—" : n.toLocaleString("pt-BR", { maximumFractionDigits: 1 });
 const moodOptions = [
-  { value: 1, label: "Puto", icon: Angry },
-  { value: 2, label: "Desanimado", icon: Frown },
-  { value: 3, label: "De boa", icon: Smile },
-  { value: 4, label: "Focado", icon: Focus },
-  { value: 5, label: "Determinado", icon: Flame },
+  { value: 1, label: "Puto", icon: Angry, color: "#f02038" },
+  { value: 2, label: "Desanimado", icon: Frown, color: "#e64b52" },
+  { value: 3, label: "De boa", icon: Smile, color: "#d77a70" },
+  { value: 4, label: "Focado", icon: Focus, color: "#e0ac62" },
+  { value: 5, label: "Determinado", icon: Flame, color: "#f29a35" },
 ] as const;
 export function Metrics({ data, config }: { data: StudyData; config?: LearningGoalConfig }) {
   const m = indicators(data);
@@ -148,6 +148,20 @@ export function Overview({
   const [mood, setMood] = useState(data.moods?.[today] ?? 3);
   const [editingFrequency, setEditingFrequency] = useState(false);
   const [frequencyMonth, setFrequencyMonth] = useState(today.slice(0, 7));
+  const heroRef = useRef<HTMLElement>(null);
+  const frequencyRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || !window.IntersectionObserver) return;
+    const observer = new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        entry.target.setAttribute("data-entered", "true");
+        observer.unobserve(entry.target);
+      }
+    }, { threshold: 0.08, rootMargin: "0px 0px -8% 0px" });
+    for (const node of [heroRef.current, frequencyRef.current]) if (node) observer.observe(node);
+    return () => observer.disconnect();
+  }, []);
   const moodConfirmed = data.moods?.[today] === mood;
   const daysLeft = data.plan?.end
     ? Math.max(0, ordinal(data.plan.end) - ordinal(today))
@@ -161,7 +175,7 @@ export function Overview({
   const frequencyStart = data.plan?.start ?? today;
   return (
     <div className="screen-stack">
-      <header className="v1-hero home-ascension-hero" style={visualStyle}>
+      <header ref={heroRef} className="v1-hero home-ascension-hero" style={visualStyle}>
         <div className="v1-hero-copy">
           <span className="v1-hero-kicker">VISÃO GERAL · {objective}</span>
           <h1>Próxima<br /><em>sessão.</em></h1>
@@ -177,21 +191,21 @@ export function Overview({
               <i style={{ width: `${levelProgress}%` }} />
             </div>
             <p className="frequency-motto">Mantenha a chama sempre acesa.</p>
-            <div className="frequency-actions"><button
-              className="frequency-register"
-              disabled={checked && mood === (data.moods?.[today] ?? 0)}
-              onClick={() =>
-                update((c) => ({
-                  ...c,
-                  attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
-                  moods: { ...c.moods, [today]: mood },
-                }))
-              }
-            >
-              <CheckCircle2 size={18} aria-hidden="true" />
-              {checked ? "Frequência registrada" : "Registrar frequência"}
-            </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}>Editar frequência</button></div>
           </div>
+          <div className="frequency-actions"><button
+            className="frequency-register"
+            disabled={checked && mood === (data.moods?.[today] ?? 0)}
+            onClick={() =>
+              update((c) => ({
+                ...c,
+                attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
+                moods: { ...c.moods, [today]: mood },
+              }))
+            }
+          >
+            <CheckCircle2 size={18} aria-hidden="true" />
+            {checked ? "Frequência registrada" : "Registrar frequência"}
+          </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}>Editar frequência</button></div>
         </div>
         <div className="journey-deadline">
           <CalendarDays aria-hidden="true" />
@@ -201,7 +215,7 @@ export function Overview({
           <small>{data.plan?.end ? displayDate(data.plan.end) : "Defina um prazo em Usuário"}</small>
         </div>
       </header>
-      <section className="v1-panel frequency-command" style={visualStyle}>
+      <section ref={frequencyRef} className="v1-panel frequency-command" style={visualStyle}>
         <div className="frequency-section-heading">
           <div>
             <span className="section-eyebrow">DISCIPLINA GERA EVOLUÇÃO REAL</span>
@@ -235,14 +249,15 @@ export function Overview({
             <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : a.next === 1 ? " dia" : " dias"}</small></strong>
           </article>
         </div>
-        <fieldset className="mood-selector">
+        <fieldset className="mood-selector" style={{ "--selected-mood": moodOptions[mood - 1]?.color } as CSSProperties}>
           <legend>Como você está hoje?</legend>
           <div className="mood-options">
-            {moodOptions.map(({ value, label, icon: Icon }) => (
+            {moodOptions.map(({ value, label, icon: Icon, color }) => (
               <button
                 type="button"
                 key={value}
                 className={mood === value ? "active" : ""}
+                style={{ "--mood-color": color } as CSSProperties}
                 onClick={() => setMood(value)}
                 aria-pressed={mood === value}
               >

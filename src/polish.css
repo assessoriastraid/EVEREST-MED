@@ -86,9 +86,9 @@
 /* Frequency editing uses the same dated tiles as the calendar. */
 .frequency-motto { margin: 6px 0 0; color: #f3d8dc; font-size: 12px; }
 .frequency-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }
-.study-shell .frequency-hero-copy .frequency-register { margin-top: 8px; }
-.study-shell .frequency-hero-copy .frequency-edit { min-height: 39px; padding: 8px 12px; border: 1px solid #ffffff45; border-radius: 999px; background: #151216c9; color: #fff; font-size: 12px; font-weight: 650; cursor: pointer; }
-.study-shell .frequency-hero-copy .frequency-edit:hover { border-color: #ed1c2e; }
+.study-shell .frequency-actions .frequency-register { margin-top: 0; }
+.study-shell .frequency-actions .frequency-edit { min-height: 39px; padding: 8px 12px; border: 1px solid #ffffff45; border-radius: 999px; background: #151216c9; color: #fff; font-size: 12px; font-weight: 650; cursor: pointer; }
+.study-shell .frequency-actions .frequency-edit:hover { border-color: #ed1c2e; }
 .frequency-editor-modal .modal-content > p { margin-top: 0; color: #c6bec3; font-size: 13px; }
 .frequency-month-label { display: grid; gap: 6px; max-width: 240px; margin: 0 0 15px; color: #e9e3e7; font-size: 13px; }
 .frequency-month-label input { min-height: 42px; padding: 7px 10px; border: 1px solid #ffffff31; border-radius: 9px; background: #121116; color: #fff; color-scheme: dark; }
