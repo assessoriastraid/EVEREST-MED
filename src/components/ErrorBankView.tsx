@@ -255,21 +255,7 @@ export function ErrorBankView({
           </div>
           <div className="error-list">
         {filtered.slice(0, visibleCount).map((entry) => (
-          <article className="error-record-card" key={entry.id}>
-            <label className="error-row-select">
-              <input
-                type="checkbox"
-                aria-label={`Selecionar erro ${entry.topicName}`}
-                checked={selected.includes(entry.id)}
-                onChange={(e) =>
-                  setSelected(
-                    e.target.checked
-                      ? [...selected, entry.id]
-                      : selected.filter((id) => id !== entry.id),
-                  )
-                }
-              />
-            </label>
+          <article className="error-record-card" data-resolved={entry.resolved} key={entry.id}>
             <div className="error-record-main">
               <strong className="error-record-title">{entry.topicName}</strong>
               <div className="error-record-meta">{subjectFor(entry) && <span className="error-record-subject">{subjectFor(entry)}</span>}{(entry.level ?? topicFor(entry)?.level) && <span>Pilar {String(entry.level ?? topicFor(entry)?.level).padStart(2, "0")}</span>}<time dateTime={entry.date}>{displayDate(entry.date)}</time></div>
@@ -283,7 +269,11 @@ export function ErrorBankView({
                 <p><strong>Próxima ação:</strong> {entry.correctionAction || "Defina uma ação para revisar esta questão."}</p>
               </details>
             </div>
-            <div className="error-record-side"><span className="error-record-status" data-resolved={entry.resolved}>{entry.resolved ? "Resolvido" : "Para revisar"}</span><div className="error-row-actions">
+            <div className="error-record-score" data-resolved={entry.resolved}><span><strong>1</strong> erro registrado</span><div className="error-record-score-track" aria-hidden="true"><i /></div><small>{entry.resolved ? "Erro resolvido" : "Aguardando revisão"}</small></div>
+            <div className="error-record-side"><div className="error-row-actions">
+              <label className="error-row-select" title="Selecionar registro">
+                <input type="checkbox" aria-label={`Selecionar erro ${entry.topicName}`} checked={selected.includes(entry.id)} onChange={(e) => setSelected(e.target.checked ? [...selected, entry.id] : selected.filter((id) => id !== entry.id))} />
+              </label>
               <button className="icon-button" aria-label={`Editar erro ${entry.topicName}`} onClick={() => setForm(entry)}>
                 <Pencil size={15} />
               </button>

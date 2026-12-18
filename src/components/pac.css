@@ -646,23 +646,33 @@
 .pac-history-list { gap: 8px; margin-top: 0; }
 .pac-history-list li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(120px, 150px) auto;
   align-items: center;
-  gap: 8px 16px;
+  gap: 14px;
   min-width: 0;
-  padding: 12px;
-  border: 1px solid var(--pac-line);
-  border-radius: 10px;
-  background: #17171b;
+  padding: 16px;
+  border: 1px solid #ffffff1e;
+  border-radius: 13px;
+  background: linear-gradient(130deg, #18171b, #101014);
 }
 .pac-history-topic, .pac-history-details { display: grid; min-width: 0; gap: 4px; overflow-wrap: anywhere; }
+.pac-history-topic > strong { color: #fff; font-size: 15px; font-weight: 750; line-height: 1.35; }
+.pac-history-topic > span { color: #b8afb6; font-size: 11px; }
 .pac-history-list li span, .pac-criteria li span { color: var(--pac-muted); font-size: .79rem; }
 .pac-history-details .pac-history-outcome { width: fit-content; padding: 3px 8px; border-radius: 5px; background: #ffffff0a; font-weight: 650; }
 .pac-history-details .pac-history-outcome[data-result="passed"] { color: var(--pac-green); background: #45dd8710; }
 .pac-history-details .pac-history-outcome[data-result="failed"] { color: #ff6371; background: #ed1c2e14; }
-.pac-history-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.pac-history-score[data-result="failed"] > span strong { color: #ed1c2e; }
+.pac-history-score[data-result="failed"] .question-history-score-track i { background: linear-gradient(90deg, #8e0b20, #ed1c2e); box-shadow: 0 0 10px #ed1c2e45; }
+.pac-history-actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 8px; }
 .pac-history-actions button[aria-label], .pac-history-pages button { padding-inline: 12px; }
 .pac-history-pages { justify-content: center; padding-top: 12px; margin-top: 14px; border-top: 1px solid var(--pac-line); }
+@media (max-width: 650px) {
+  .pac-history-list li { grid-template-columns: minmax(0, 1fr) auto; }
+  .pac-history-list li > .question-history-main { grid-column: 1 / -1; }
+  .pac-history-list li > .question-history-score { grid-column: 1; max-width: 170px; }
+  .pac-history-list li > .pac-history-actions { grid-column: 2; }
+}
 .pac-confirm-delete p { margin: 0 0 12px; line-height: 1.5; }
 .pac-result {
   position: relative;
