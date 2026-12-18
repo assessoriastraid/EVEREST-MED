@@ -2360,8 +2360,10 @@ body { background: var(--k-bg); }
 
 .opening-scene {
   z-index: 0;
+  isolation: isolate;
   opacity: 0;
-  background: #020203 var(--opening-art) center / contain no-repeat;
+  background-color: #020203;
+  background: #020203 var(--opening-art) center / cover no-repeat;
   animation: openingBackdrop 1.25s 1.55s ease-out forwards;
   will-change: opacity;
 }
@@ -2460,11 +2462,6 @@ body { background: var(--k-bg); }
   .opening-sequence {
     --opening-art: url('/images/everwesty-opening-landscape.webp');
   }
-  .opening-scene { background-size: contain; background-position: center; }
-}
-
-@media (min-width: 600px) and (max-aspect-ratio: 4/3) {
-  .opening-scene { background-size: contain; background-position: center; }
 }
 
 @media (prefers-reduced-motion: reduce) {
