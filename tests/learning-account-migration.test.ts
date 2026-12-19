@@ -25,6 +25,22 @@ test("novo objetivo chamado Medicina não recebe catálogo ENEM pelo nome", () =
   assert.equal(restoreMedicine(account.everests[0].data.learningGoal!.templateId, account.everests[0].data).topics.length, 0);
 });
 
+test("jornada antiga de teste ativa Redações sem alterar a configuração da origem", () => {
+  const original = createGoalConfig("prova", "enem", "medicina", "Medicina");
+  original.modules.essays.manuallyDisabled = true;
+  original.modules.essays.enabled = false;
+  const testConfig = structuredClone(original);
+  testConfig.id = "teste-40";
+  const account = normalizeAccount({ everestyVersion: 1, activeId: "teste-40", everests: [
+    { id: "medicina", objective: "Medicina", data: { topics: [], learningGoal: original } },
+    { id: "teste-40", objective: "Medicina · TESTE (40 DIAS)", data: { topics: [], testSourceId: "medicina", learningGoal: testConfig } },
+  ] });
+  assert.equal(account.everests[0].data.learningGoal?.modules.essays.manuallyDisabled, true);
+  assert.equal(account.everests[1].data.learningGoal?.modules.essays.enabled, true);
+  assert.equal(account.everests[1].data.learningGoal?.modules.essays.manuallyDisabled, false);
+  assert.equal(account.everests[1].data.testEssayModuleInitialized, true);
+});
+
 test("rótulo antigo de pontuação não transforma outra prova em ENEM", () => {
   const account = normalizeAccount({ everestyVersion: 1, activeId: "concurso-a", everests: [{
     id: "concurso-a", objective: "PMDF", data: { topics: [], targetUnit: "Pontos ENEM", examGoals: { mockWeekly: 1 }, plan: { mode: "prova", start: "2026-12-01", end: "2027-10-01", minutes: [0,60,60,60,60,60,0] } },
