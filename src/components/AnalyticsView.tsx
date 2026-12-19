@@ -16,6 +16,7 @@ import { ChartReveal } from "./ui/ChartReveal";
 import { ChartPanel, PageHeader } from "./ui/WorkspaceUI";
 import { chartTooltip } from "./ui/chartStyle";
 import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
+import { DateFilterField } from "./ui/DateFilterField";
 
 const number = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 1 });
 const format = (value: number) => number.format(value);
@@ -98,8 +99,8 @@ export function AnalyticsView({ data, objective, config }: {
           <ChartPeriodPicker value={period} onChange={setPeriod} label="Período das questões" />
         </header>
         {period === "dates" && <div className="dashboard-custom-dates">
-          <label>Data inicial<input type="date" max={customTo || undefined} value={customFrom} onChange={(event) => setCustomFrom(event.target.value)} /></label>
-          <label>Data final<input type="date" min={customFrom || undefined} value={customTo} onChange={(event) => setCustomTo(event.target.value)} /></label>
+          <DateFilterField label="Data inicial" max={customTo || undefined} value={customFrom} onChange={setCustomFrom} />
+          <DateFilterField label="Data final" min={customFrom || undefined} value={customTo} onChange={setCustomTo} />
         </div>}
         <div className="dashboard-chart-caption">
           <strong><AnimatedValue value={format(answered)} /> <small>respondidas</small></strong>
@@ -182,8 +183,8 @@ export function AnalyticsView({ data, objective, config }: {
       </ChartPanel>}
       {moduleEnabled(config, "pillars") && total > 0 && <ChartPanel title={<><Target size={22} aria-hidden="true" /> Meta semanal de domínio</>} description="Compare as primeiras validações dos últimos 7 dias com o ritmo necessário para chegar à meta.">
         <div className="dashboard-weekly-summary">
-          <div><span>Validados nos últimos 7 dias</span><strong><AnimatedValue value={format(realized)} /></strong><div className="dashboard-meter" role="meter" aria-label="Validados nos últimos 7 dias" aria-valuemin={0} aria-valuemax={Math.max(1, weeklyTarget ?? realized)} aria-valuenow={Math.min(realized, Math.max(1, weeklyTarget ?? realized))}><span style={{ width: `${Math.min(100, 100 * realized / Math.max(1, weeklyTarget ?? realized))}%` }} /></div></div>
-          <div><span>Meta por semana</span><strong><AnimatedValue value={weeklyTarget === null ? "—" : format(weeklyTarget)} /></strong><div className="dashboard-meter" role="meter" aria-label="Meta por semana" aria-valuemin={0} aria-valuemax={Math.max(1, weeklyTarget ?? 0)} aria-valuenow={weeklyTarget ?? 0}><span style={{ width: weeklyTarget === null ? "0%" : "100%" }} /></div></div>
+          <div><span>Validados nos últimos 7 dias</span><strong><AnimatedValue value={weeklyTarget === null ? format(realized) : `${format(realized)} / ${format(weeklyTarget)}`} /></strong><small>do ritmo semanal necessário</small><div className="dashboard-meter" role="meter" aria-label="Validados nos últimos 7 dias" aria-valuemin={0} aria-valuemax={Math.max(1, weeklyTarget ?? realized)} aria-valuenow={Math.min(realized, Math.max(1, weeklyTarget ?? realized))}><span style={{ width: `${Math.min(100, 100 * realized / Math.max(1, weeklyTarget ?? realized))}%` }} /></div></div>
+          <div><span>Meta por semana</span><strong><AnimatedValue value={weeklyTarget === null ? "—" : `${format(weeklyTarget)} / ${format(weeklyTarget)}`} /></strong><small>{format(Math.max(0, total - mastered))} conteúdos ainda pendentes</small><div className="dashboard-meter" role="meter" aria-label="Meta por semana" aria-valuemin={0} aria-valuemax={Math.max(1, weeklyTarget ?? 0)} aria-valuenow={weeklyTarget ?? 0}><span style={{ width: weeklyTarget === null ? "0%" : "100%" }} /></div></div>
         </div>
         {weeklyTarget !== null && <p className="dashboard-note">{realized >= weeklyTarget ? "Meta semanal alcançada." : `Faltam ${format(weeklyTarget - realized)} validações para alcançar o ritmo semanal.`}</p>}
       </ChartPanel>}

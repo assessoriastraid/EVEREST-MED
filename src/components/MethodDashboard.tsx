@@ -8,6 +8,7 @@ import { chartTooltip } from "./ui/chartStyle";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
 import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
+import { DateFilterField } from "./ui/DateFilterField";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const axisTick = { fill: "#c5bfc4", fontSize: 12 };
@@ -30,7 +31,10 @@ function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; emp
       }</ChartReveal>
       <ul className="dashboard-breakdown-labels">
         {rows.map(({ label, value, tone }) => (
-          <li key={label} data-tone={tone}><div><i data-tone={tone} aria-hidden="true" /><span>{label}</span></div><strong><AnimatedValue value={value} /></strong></li>
+          <li key={label} data-tone={tone}><div><i data-tone={tone} aria-hidden="true" /><span>{label}</span></div>
+            <strong><AnimatedValue value={value} /></strong><small>de {total} ciclos · {Math.round(value / total * 100)}%</small>
+            <div className="dashboard-breakdown-track" aria-hidden="true"><span style={{ width: `${value / total * 100}%` }} /></div>
+          </li>
         ))}
       </ul>
     </>
@@ -38,6 +42,7 @@ function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; emp
 }
 
 export function MethodDashboard({ data }: { data: StudyData }) {
+  const [expanded, setExpanded] = useState(true);
   const [period, setPeriod] = useState<ChartPeriod>(30);
   const [from, setFrom] = useState(fromOrdinal(ordinal(dateKey()) - 29));
   const [to, setTo] = useState(dateKey());
@@ -110,11 +115,13 @@ export function MethodDashboard({ data }: { data: StudyData }) {
     <section className="dashboard-report chart-panel" aria-labelledby="dashboard-method-title">
       <header className="dashboard-panel-header">
         <div>
+          <span className="section-eyebrow">RESULTADOS DA JORNADA</span>
           <h2 id="dashboard-method-title"><Timer size={22} aria-hidden="true" /> Ascensão Cognitiva</h2>
           <p>Resultados dos ciclos e tempo cronometrado.</p>
         </div>
-        <button type="button" className="dashboard-action" onClick={copyReport}>Copiar resumo</button>
+        <button type="button" className="dashboard-action" onClick={() => setExpanded(!expanded)} aria-expanded={expanded}>{expanded ? "Recolher" : "Abrir análise"}</button>
       </header>
+      {expanded && <div className="dashboard-method-content">
       {message && <pre className="dashboard-copy-result" role="status">{message}</pre>}
       <div className="dashboard-filters">
         <div className="dashboard-filter-heading"><h3><SlidersHorizontal size={18} aria-hidden="true" /> Filtros</h3><ChartPeriodPicker value={period} onChange={choosePeriod} label="Período dos ciclos" /></div>
@@ -135,8 +142,8 @@ export function MethodDashboard({ data }: { data: StudyData }) {
                 .map((level) => <option key={level}>{level}</option>)}
             </select>
           </label>
-          <label>Data inicial<input type="date" max={to || undefined} value={from} onChange={(event) => { setFrom(event.target.value); setPeriod("dates"); }} /></label>
-          <label>Data final<input type="date" min={from || undefined} value={to} onChange={(event) => { setTo(event.target.value); setPeriod("dates"); }} /></label>
+          <DateFilterField label="Data inicial" value={from} max={to || undefined} onChange={(value) => { setFrom(value); setPeriod("dates"); }} />
+          <DateFilterField label="Data final" value={to} min={from || undefined} onChange={(value) => { setTo(value); setPeriod("dates"); }} />
           <label>
             Complexidade
             <select value={complexity} onChange={(event) => { setComplexity(event.target.value); setTopic(""); }}>
@@ -182,6 +189,8 @@ export function MethodDashboard({ data }: { data: StudyData }) {
           ) : <p className="dashboard-note">O gráfico usa os tempos cronometrados no PAC.</p>}
         </div>
       </div>
+      <button type="button" className="dashboard-action dashboard-copy-action" onClick={copyReport}>Copiar resumo</button>
+      </div>}
     </section>
   );
 }
