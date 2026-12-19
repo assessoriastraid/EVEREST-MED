@@ -32,7 +32,7 @@ export type LearningGoalConfig = {
   priority: number; // 1 (lowest) through 5 (highest)
   status: GoalStatus;
   areas: { id: string; label: string; weight: number }[]; // Relative weights, not mandated percentages.
-  modules: Record<ModuleId, { enabled: boolean; label: string; description: string; icon: string; order: number; dependencies: ModuleId[] }>;
+  modules: Record<ModuleId, { enabled: boolean; manuallyDisabled?: boolean; label: string; description: string; icon: string; order: number; dependencies: ModuleId[] }>;
   terms: { goal: string; area: string; topic: string; session: string; assessment: string; completion: string };
   metrics: LearningMetric[];
   knowledge?: { pillars: { id: string; label: string; topics: { id: string; label: string }[] }[] };
@@ -119,7 +119,7 @@ function makeModules(mode: GoalMode, templateId: string): LearningGoalConfig["mo
   const modules = {} as LearningGoalConfig["modules"];
   for (const [order, id] of moduleIds.entries()) {
     modules[id] = {
-      enabled: id === "essays" ? templateId === "enem" : id === "projects" ? mode === "habilidade" : true,
+      enabled: id === "essays" ? mode === "prova" : id === "projects" ? mode === "habilidade" : true,
       label: mode === "habilidade" && id === "questions" ? "Exercícios"
         : moduleLabels[id],
       description: "",
@@ -285,7 +285,7 @@ export function moduleEnabled(config: LearningGoalConfig, id: ModuleId): boolean
   const enabled = (moduleId: ModuleId, seen: Set<ModuleId>): boolean => {
     if (seen.has(moduleId)) return false;
     const module = config.modules[moduleId];
-    if (!module?.enabled) return false;
+    if (!module || (moduleId === "essays" && config.mode === "prova" ? module.manuallyDisabled : !module.enabled)) return false;
     const next = new Set(seen);
     next.add(moduleId);
     return module.dependencies.every((dependency) => enabled(dependency, next));

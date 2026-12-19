@@ -37,7 +37,7 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         .json({ error: "Não foi possível consultar as jornadas." });
     const { data: modules, error: failure } = await service
       .from("journey_modules")
-      .select("journey_id,essays")
+      .select("journey_id,essays,settings")
       .eq("user_id", account);
     if (failure)
       return res
@@ -49,11 +49,13 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
         ? [{ id: "medicina", objective: "Medicina" }]
         : [];
     return res.json({
-      journeys: journeys.map((j: { id: string; objective: string }) => ({
+      journeys: journeys.map((j: { id: string; objective: string; data?: { learningGoal?: { mode?: string } } }) => ({
         id: j.id,
         name: j.objective,
-        essays:
-          modules?.some((m) => m.journey_id === j.id && m.essays) ?? false,
+        essays: (() => {
+          const module = modules?.find((m) => m.journey_id === j.id);
+          return !!module?.essays || (j.data?.learningGoal?.mode === "prova" && !module?.settings?.essaysManuallyDisabled);
+        })(),
       })),
     });
   }
@@ -75,10 +77,11 @@ export default async function handler(req: VercelRequest, res: VercelResponse) {
       global: { headers: { Authorization: "Bearer " + token } },
       auth: { persistSession: false, autoRefreshToken: false },
     });
+    const { data: moduleRow } = await service.from("journey_modules").select("settings").eq("user_id", id).eq("journey_id", journey).maybeSingle();
     const { error } = await restricted
       .from("journey_modules")
       .upsert(
-        { user_id: id, journey_id: journey, essays },
+        { user_id: id, journey_id: journey, essays, settings: { ...(moduleRow?.settings ?? {}), essaysManuallyDisabled: !essays } },
         { onConflict: "user_id,journey_id" },
       );
     return res

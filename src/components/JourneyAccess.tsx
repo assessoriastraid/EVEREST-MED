@@ -8,7 +8,7 @@ export type MethodSettings = {
   calendarDaysRequired?: boolean;
   portraits?: string[];
 };
-export function useJourneyAccess(journeyId: string) {
+export function useJourneyAccess(journeyId: string, defaultEssays = false) {
   const [access, set] = useState({ owner: false, essays: false, settings: {} as MethodSettings });
   const [version, setVersion] = useState(0);
   const [checking, setChecking] = useState(true);
@@ -27,10 +27,20 @@ export function useJourneyAccess(journeyId: string) {
         client.from("everwesty_owner").select("user_id").eq("user_id", session.user.id).maybeSingle(),
       ]);
       if (modules.error) throw new Error("Permissões indisponíveis");
+      let essays = !!modules.data?.essays;
+      if (defaultEssays && !essays && !modules.data?.settings?.essaysManuallyDisabled) {
+        const response = await fetch("/api/ensure-essays", {
+          method: "POST",
+          headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
+          body: JSON.stringify({ journeyId }),
+        });
+        if (!response.ok) throw new Error("Não foi possível ativar Redações.");
+        essays = !!(await response.json()).essays;
+      }
       if (current)
         set({
           owner: !!owner.data,
-          essays: !!modules.data?.essays,
+          essays,
           settings: (modules.data?.settings ?? {}) as MethodSettings,
         });
     })()
@@ -43,6 +53,6 @@ export function useJourneyAccess(journeyId: string) {
     return () => {
       current = false;
     };
-  }, [journeyId, version]);
+  }, [journeyId, version, defaultEssays]);
   return { ...access, checking, loadError, refresh: () => setVersion((value) => value + 1) };
 }

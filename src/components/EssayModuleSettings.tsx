@@ -53,7 +53,8 @@ export function EssayModuleSettings({ journeyId, objective, enabled, refresh }: 
     <summary>Disponibilidade de Redações</summary>
     <p>{objective} · {enabled ? "Redações ativas" : "Redações desativadas"}</p>
     <button type="button" className="button-secondary" disabled={busy} onClick={() => void run(async (_, userId) => {
-      const { error } = await supabase.from("journey_modules").upsert({ user_id: userId, journey_id: journeyId, essays: !enabled }, {
+      const { data: row } = await supabase.from("journey_modules").select("settings").eq("user_id", userId).eq("journey_id", journeyId).maybeSingle();
+      const { error } = await supabase.from("journey_modules").upsert({ user_id: userId, journey_id: journeyId, essays: !enabled, settings: { ...(row?.settings ?? {}), essaysManuallyDisabled: enabled } }, {
         onConflict: "user_id,journey_id",
       });
       if (error) throw new Error("Falha ao alterar a disponibilidade.");

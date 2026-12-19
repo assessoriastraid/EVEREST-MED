@@ -1,6 +1,6 @@
 import { ImportCurriculum } from "./components/ImportCurriculum";
 import { ordinal, questionEntries, type Plan } from "./utils/journey";
-import React, { lazy, Suspense, useEffect, useReducer, useState } from "react";
+import React, { lazy, Suspense, useEffect, useReducer, useRef, useState } from "react";
 import { ApplicationShell } from "./components/ApplicationShell";
 
 import { useStudyData } from "./hooks/useStudyData";
@@ -381,7 +381,15 @@ function StudyWorkspace({
     update((current) => ({ ...current, topics: [...current.topics, topic] }));
     startTopic(topic.id);
   };
-  const access = useJourneyAccess(journeyId);
+  const access = useJourneyAccess(journeyId, config.mode === "prova" && !config.modules.essays.manuallyDisabled);
+  const retriedEssaySave = useRef(false);
+  useEffect(() => {
+    if (!saveFailed) retriedEssaySave.current = false;
+    if (access.essays && saveFailed && saveError.includes("Redações não estão habilitadas") && !retriedEssaySave.current) {
+      retriedEssaySave.current = true;
+      onRetrySave();
+    }
+  }, [access.essays, saveFailed, saveError, onRetrySave]);
   useEffect(() => {
     if (!access.essays) return;
     const openRequestedModule = () => {
