@@ -8,7 +8,7 @@ export type MethodSettings = {
   calendarDaysRequired?: boolean;
   portraits?: string[];
 };
-export function useJourneyAccess(journeyId: string, defaultEssays = false) {
+export function useJourneyAccess(journeyId: string, defaultEssays = false, testSourceId?: string) {
   const [access, set] = useState({ owner: false, essays: false, settings: {} as MethodSettings });
   const [version, setVersion] = useState(0);
   const [checking, setChecking] = useState(true);
@@ -32,7 +32,7 @@ export function useJourneyAccess(journeyId: string, defaultEssays = false) {
         const response = await fetch("/api/ensure-essays", {
           method: "POST",
           headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ journeyId }),
+          body: JSON.stringify({ journeyId, testSourceId }),
         });
         if (!response.ok) throw new Error("Não foi possível ativar Redações.");
         essays = !!(await response.json()).essays;
@@ -44,8 +44,8 @@ export function useJourneyAccess(journeyId: string, defaultEssays = false) {
           settings: (modules.data?.settings ?? {}) as MethodSettings,
         });
     })()
-      .catch(() => {
-        if (current) setLoadError("Não foi possível consultar as permissões de Redações.");
+      .catch((error) => {
+        if (current) setLoadError(error instanceof Error ? error.message : "Não foi possível consultar as permissões de Redações.");
       })
       .finally(() => {
         if (current) setChecking(false);
@@ -53,6 +53,6 @@ export function useJourneyAccess(journeyId: string, defaultEssays = false) {
     return () => {
       current = false;
     };
-  }, [journeyId, version, defaultEssays]);
+  }, [journeyId, version, defaultEssays, testSourceId]);
   return { ...access, checking, loadError, refresh: () => setVersion((value) => value + 1) };
 }

@@ -162,6 +162,7 @@ export function createTestJourneyData(source: StudyData, sourceId: string, today
   const testData: StudyData = {
     ...structuredClone(source),
     testSourceId: sourceId, testGeneratedAt: today,
+    testEssayModuleInitialized: true,
     plan, planHistory: [], topics, attendanceHistory, moods, activities,
     questionHistory, fiveStepSessions, errorBank, reviewLog, assessments, essays,
     essaySettings: { ...source.essaySettings, nextNumber: essays.length + 1 },

@@ -381,7 +381,7 @@ function StudyWorkspace({
     update((current) => ({ ...current, topics: [...current.topics, topic] }));
     startTopic(topic.id);
   };
-  const access = useJourneyAccess(journeyId, config.mode === "prova" && !config.modules.essays.manuallyDisabled);
+  const access = useJourneyAccess(journeyId, config.mode === "prova" && !config.modules.essays.manuallyDisabled, data.testSourceId);
   const retriedEssaySave = useRef(false);
   useEffect(() => {
     if (!saveFailed) retriedEssaySave.current = false;
@@ -417,7 +417,7 @@ function StudyWorkspace({
   return (
     <ApplicationShell
       config={config}
-      essaysEnabled={access.essays && moduleEnabled(config, "essays")}
+      essaysEnabled={moduleEnabled(config, "essays") && (access.essays || access.checking || !!access.loadError)}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}

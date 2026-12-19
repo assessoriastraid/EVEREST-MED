@@ -48,6 +48,7 @@ export type StudyData = {
   learningRecords?: LearningRecord[];
   testSourceId?: string;
   testGeneratedAt?: string;
+  testEssayModuleInitialized?: boolean;
   plan?: import("../utils/journey").Plan;
   planHistory?: { until: string; plan: import("../utils/journey").Plan }[];
   moods?: Record<string, number>;
@@ -297,11 +298,17 @@ export function normalizeAccount(raw: unknown): StudyAccount {
         ...everest,
         data: (() => {
           const data = normalizeStudyData(everest.data);
+          const config = validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
+            ? updateLegacyModuleOrder(data.learningGoal)
+            : legacyGoalConfig(everest.id, everest.objective, data);
+          const initializeTestEssays = !!data.testSourceId && !data.testEssayModuleInitialized && config.mode === "prova";
           return {
             ...data,
-            learningGoal: validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
-              ? updateLegacyModuleOrder(data.learningGoal)
-              : legacyGoalConfig(everest.id, everest.objective, data),
+            testEssayModuleInitialized: data.testSourceId ? true : data.testEssayModuleInitialized,
+            learningGoal: initializeTestEssays ? {
+              ...config,
+              modules: { ...config.modules, essays: { ...config.modules.essays, enabled: true, manuallyDisabled: false } },
+            } : config,
           };
         })(),
       })),
@@ -690,6 +697,7 @@ export function useStudyData() {
           const data = createTestJourneyData(source.data, sourceId);
           return { ...data, learningGoal: data.learningGoal ? {
             ...data.learningGoal, id,
+            modules: { ...data.learningGoal.modules, essays: { ...data.learningGoal.modules.essays, enabled: true, manuallyDisabled: false } },
             identification: { ...data.learningGoal.identification, name: `${source.objective} · TESTE (40 DIAS)` },
           } : legacyGoalConfig(id, `${source.objective} · TESTE (40 DIAS)`, data) };
         })(),
