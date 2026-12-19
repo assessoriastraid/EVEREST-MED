@@ -381,7 +381,8 @@ function StudyWorkspace({
     update((current) => ({ ...current, topics: [...current.topics, topic] }));
     startTopic(topic.id);
   };
-  const access = useJourneyAccess(journeyId, config.mode === "prova" && !config.modules.essays.manuallyDisabled, data.testSourceId);
+  const access = useJourneyAccess(journeyId, config.mode === "prova" && !config.modules.essays.manuallyDisabled);
+  const essayReportAvailable = moduleEnabled(config, "essays") && (access.essays || (!!data.testSourceId && !access.settings.essaysManuallyDisabled));
   const retriedEssaySave = useRef(false);
   useEffect(() => {
     if (!saveFailed) retriedEssaySave.current = false;
@@ -409,7 +410,7 @@ function StudyWorkspace({
     calendarDaysRequired: settings.calendarDaysRequired ?? false,
     reviewIntervals: settings.reviewIntervals ?? [7, 30],
     portraits: settings.portraits,
-    essayModuleEnabled: access.essays && moduleEnabled(config, "essays"),
+    essayModuleEnabled: essayReportAvailable,
   };
   const calendarDaysLeft = data.plan?.end
     ? Math.max(0, ordinal(data.plan.end) - ordinal(dateKey()))
@@ -417,7 +418,7 @@ function StudyWorkspace({
   return (
     <ApplicationShell
       config={config}
-      essaysEnabled={moduleEnabled(config, "essays") && (access.essays || access.checking || !!access.loadError)}
+      essaysEnabled={essayReportAvailable || (moduleEnabled(config, "essays") && access.checking)}
       activeTab={activeTab}
       onNavigate={setTab}
       canGoBack={history.length > 1}
@@ -479,7 +480,7 @@ function StudyWorkspace({
               </>
             )}
             {activeTab === "essays" && (
-              access.essays ? (config.templateId === "enem" ? (
+              essayReportAvailable ? (config.templateId === "enem" || data.testSourceId ? (
                 <EssayCenter data={data} update={update} userId={userId} journeyId={journeyId} objective={objective} saving={saving} saveFailed={saveFailed} />
               ) : <UniversalRecords data={data} config={config} update={update} kind="essays" objective={objective} />) : (
                 <section className="v1-panel">

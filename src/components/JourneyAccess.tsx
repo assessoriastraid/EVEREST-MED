@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../lib/supabase";
 export type MethodSettings = {
+  essaysManuallyDisabled?: boolean;
   durations?: number[];
   threshold?: number;
   reviewIntervals?: number[];
@@ -8,7 +9,7 @@ export type MethodSettings = {
   calendarDaysRequired?: boolean;
   portraits?: string[];
 };
-export function useJourneyAccess(journeyId: string, defaultEssays = false, testSourceId?: string) {
+export function useJourneyAccess(journeyId: string, defaultEssays = false) {
   const [access, set] = useState({ owner: false, essays: false, settings: {} as MethodSettings });
   const [version, setVersion] = useState(0);
   const [checking, setChecking] = useState(true);
@@ -28,20 +29,32 @@ export function useJourneyAccess(journeyId: string, defaultEssays = false, testS
       ]);
       if (modules.error) throw new Error("Permissões indisponíveis");
       let essays = !!modules.data?.essays;
+      const settings = (modules.data?.settings ?? {}) as MethodSettings;
+      if (current) set({ owner: !!owner.data, essays, settings });
       if (defaultEssays && !essays && !modules.data?.settings?.essaysManuallyDisabled) {
         const response = await fetch("/api/ensure-essays", {
           method: "POST",
           headers: { Authorization: `Bearer ${session.access_token}`, "Content-Type": "application/json" },
-          body: JSON.stringify({ journeyId, testSourceId }),
+          body: JSON.stringify({ journeyId }),
         });
-        if (!response.ok) throw new Error("Não foi possível ativar Redações.");
-        essays = !!(await response.json()).essays;
+        if (response.ok) essays = !!(await response.json()).essays;
+        else {
+          // If this account can manage its own module row, repair it directly.
+          const { error } = await client.from("journey_modules").upsert({
+            user_id: session.user.id, journey_id: journeyId, essays: true, settings,
+          }, { onConflict: "user_id,journey_id" });
+          if (!error) essays = true;
+          if (!essays) {
+            const details = await response.json().catch(() => null);
+            throw new Error(typeof details?.error === "string" ? details.error : "Não foi possível ativar Redações.");
+          }
+        }
       }
       if (current)
         set({
           owner: !!owner.data,
           essays,
-          settings: (modules.data?.settings ?? {}) as MethodSettings,
+          settings,
         });
     })()
       .catch((error) => {
@@ -53,6 +66,6 @@ export function useJourneyAccess(journeyId: string, defaultEssays = false, testS
     return () => {
       current = false;
     };
-  }, [journeyId, version, defaultEssays, testSourceId]);
+  }, [journeyId, version, defaultEssays]);
   return { ...access, checking, loadError, refresh: () => setVersion((value) => value + 1) };
 }
