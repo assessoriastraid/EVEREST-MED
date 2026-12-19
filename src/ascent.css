@@ -3820,6 +3820,13 @@ body .study-brand .v1-brand svg {
   background-position: center 45%;
 }
 .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
+.study-shell .home-ascension-hero::before {
+  background:
+    linear-gradient(100deg, rgba(4,4,6,.95), rgba(5,5,7,.8) 49%, rgba(5,5,7,.57)),
+    var(--ascent-art) 70% 45% / cover no-repeat;
+  filter: blur(2px) brightness(.78) saturate(.82);
+  transform: scale(1.01);
+}
 .study-shell .home-ascension-hero > .journey-deadline { grid-column: 2; grid-row: 1; align-self: stretch; }
 .study-shell .home-ascension-hero > .frequency-hero-visual {
   grid-column: 1 / -1;
