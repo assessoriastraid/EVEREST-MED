@@ -26,12 +26,12 @@
 .study-shell .goal-radar-visual { min-width: 0; overflow: hidden; border-bottom: 1px solid #ffffff2c; }
 .study-shell .goal-radar-visual svg { display: block; width: 100%; max-width: 440px; height: auto; margin: auto; overflow: hidden; }
 .study-shell .goal-radar-visual svg text { fill: #dfd6da; font-size: 12px; font-weight: 650; }
-.study-shell .goal-radar-grid { fill: none; stroke: #ffffff24; stroke-width: 1; }
-.study-shell .goal-radar-axis { stroke: #ffffff20; stroke-width: 1; }
+.study-shell .goal-radar-grid { fill: none; stroke: #ffffff62; stroke-width: 1.15; }
+.study-shell .goal-radar-axis { stroke: #ffffff4d; stroke-width: 1; }
 .study-shell .goal-radar-goal { stroke-width: 2.7; stroke-dasharray: 7 5; stroke-linejoin: round; filter: drop-shadow(0 0 8px #e3ac5170); }
-.study-shell .goal-radar-current { stroke: #d71631; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 10px #a6091bc9); }
+.study-shell .goal-radar-current { stroke: #f42341; stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 8px #e61936a8); }
 .study-shell .goal-radar-goal-dot { fill: #e3ac51; stroke: #181519; stroke-width: 2; }
-.study-shell .goal-radar-current-dot { fill: #d71631; stroke: #fff; stroke-width: 1.5; }
+.study-shell .goal-radar-current-dot { fill: #f42341; stroke: #fff; stroke-width: 1.5; }
 .study-shell [data-chart-visible="false"] :is(.goal-radar-frame, .goal-radar-goal-layer, .goal-radar-current-layer) { opacity: 0; }
 .study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-frame { animation: radar-frame-fade 600ms ease-out both; }
 .study-shell [data-chart-visible="true"][data-chart-motion="on"] .goal-radar-backdrop { animation: radar-backdrop-glow 1250ms ease-out 350ms both; }

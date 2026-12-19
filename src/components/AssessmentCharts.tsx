@@ -33,8 +33,8 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
       <ChartReveal className="dashboard-chart-frame dashboard-chart-small">{(animate) =>
         <ResponsiveContainer width="100%" height="100%" minWidth={0}>
           <AreaChart data={grades} margin={{ top: 18, right: 16 }}>
-            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#d71631" stopOpacity={.76} /><stop offset="58%" stopColor="#850a20" stopOpacity={.32} /><stop offset="100%" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
-            <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+            <defs><linearGradient id={gradientId} x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stopColor="#f52b47" stopOpacity={.33} /><stop offset="58%" stopColor="#c91834" stopOpacity={.15} /><stop offset="100%" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
+            <CartesianGrid stroke="#ffffff46" strokeDasharray="3 5" vertical={false} />
             <XAxis
               dataKey="day" type="number" domain={dateDomain} tick={tick} minTickGap={18} allowDecimals={false}
               tickFormatter={(day: number) => displayDate(fromOrdinal(day), { day: "2-digit", month: "2-digit" })}
@@ -49,7 +49,7 @@ function Grades({ grades, unit, ceiling, target, gradientId }: {
               }}
               formatter={(score) => [number.format(Number(score)), unit || "Nota"]}
             />
-            <Area dataKey="score" type="monotone" stroke="#e51b32" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#e51b32", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#e51b32", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
+            <Area dataKey="score" type="monotone" stroke="#fa3550" strokeWidth={3} fill={`url(#${gradientId})`} dot={{ r: 4, fill: "#fa3550", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 6, fill: "#fa3550", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} animationDuration={1100} animationEasing="ease-out" />
             {target != null && (
               <ReferenceLine y={target} ifOverflow="extendDomain" stroke="#e3ac51" strokeDasharray="4 4"
                 label={{ value: "Meta", fill: "#ffe4a0", position: "insideTopRight" }} />
