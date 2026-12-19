@@ -23,6 +23,8 @@ test("catalog covers all exam and skill templates with editable, stable areas", 
   assert.ok(validateGoalConfig(enem));
 
   const generic = createGoalConfig("prova", "concurso", "goal-2", "Concurso local");
+  assert.equal(moduleEnabled(generic, "essays"), true);
+  generic.modules.essays.manuallyDisabled = true;
   assert.equal(moduleEnabled(generic, "essays"), false);
   assert.equal(moduleEnabled(generic, "questions"), true);
   assert.equal(moduleEnabled(generic, "mocks"), true);

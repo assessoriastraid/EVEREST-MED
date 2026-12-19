@@ -2713,9 +2713,8 @@ body .study-brand .v1-brand svg {
   padding: clamp(24px, 3.4vw, 48px);
   overflow: hidden;
   background:
-    radial-gradient(circle at 65% 48%, rgba(215,20,42,calc(.07 + var(--frequency-level) * .007)), transparent 28%),
-    linear-gradient(105deg, rgba(5,5,6,.98), rgba(10,8,10,.9) 43%, rgba(31,7,12,.68)),
-    url('/images/ascent.webp') center / cover no-repeat;
+    linear-gradient(100deg, rgba(3,3,5,.97) 0%, rgba(5,5,7,.91) 42%, rgba(8,5,7,.78) 100%),
+    url('/images/ascent.webp') center 45% / cover no-repeat;
 }
 
 .study-shell .home-ascension-hero::after {
@@ -3810,4 +3809,57 @@ body .study-brand .v1-brand svg {
 .study-shell .journey-indicators .metric-area-track::after { position: absolute; right: 0; top: -3px; width: 2px; height: 14px; border-radius: 2px; background: #ffd188; content: ""; }
 @media (max-width: 390px) {
   .study-shell .journey-indicators .metric-area-list { grid-template-columns: minmax(0,1fr); }
+}
+
+/* Overview: keep the deadline on the same axis as the heading and the
+   check-in controls on one calm, compact line. */
+.study-shell .home-ascension-hero {
+  grid-template-columns: minmax(0, 1fr) minmax(158px, 190px);
+  min-height: 0;
+  gap: 20px 28px;
+  background-position: center 45%;
+}
+.study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
+.study-shell .home-ascension-hero > .journey-deadline { grid-column: 2; grid-row: 1; align-self: stretch; }
+.study-shell .home-ascension-hero > .frequency-hero-visual {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  grid-template-columns: minmax(100px, 154px) minmax(0, 1fr) auto;
+  min-height: 168px;
+  gap: 14px 22px;
+  padding: 14px 22px;
+  border: 1px solid rgba(255,255,255,.13);
+  border-radius: 20px;
+  background: linear-gradient(110deg, rgba(35,8,14,.9), rgba(8,8,11,.94) 46%, rgba(8,8,11,.9));
+}
+.study-shell .frequency-hero-visual .frequency-flame-icon { width: min(100%, 130px); max-height: 135px; justify-self: center; }
+.study-shell .frequency-hero-visual .frequency-hero-copy { padding: 0 !important; }
+.study-shell .frequency-actions { display: flex; flex-direction: column; align-items: stretch; justify-self: end; gap: 9px; width: max-content; }
+.study-shell .frequency-actions .frequency-register { min-height: 42px; margin: 0; padding: 9px 16px; font-size: 12px; white-space: nowrap; }
+.study-shell .frequency-actions .frequency-edit {
+  align-self: center;
+  width: max-content;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid rgba(255,255,255,.2);
+  border-radius: 999px;
+  background: rgba(255,255,255,.045);
+  color: #d3cbd0;
+  font-size: 11px;
+}
+.study-shell .frequency-actions .frequency-edit:hover { border-color: #ee5061; color: #fff; }
+.study-shell .journey-deadline { align-content: center; justify-items: start; }
+.study-shell .journey-deadline > strong { font-variant-numeric: tabular-nums; letter-spacing: -.045em; }
+.study-shell .journey-deadline > p { margin: 7px 0 14px; }
+@container overview (max-width: 720px) {
+  .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
+  .study-shell .home-ascension-hero > .journey-deadline { grid-column: 2; grid-row: 1; }
+  .study-shell .home-ascension-hero > .frequency-hero-visual { grid-column: 1 / -1; grid-row: 2; }
+}
+@container overview (max-width: 600px) {
+  .study-shell .home-ascension-hero { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; }
+  .study-shell .home-ascension-hero > .journey-deadline { grid-column: 1; grid-row: 2; width: 100%; }
+  .study-shell .home-ascension-hero > .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: 88px minmax(0,1fr); padding: 14px; }
+  .study-shell .frequency-actions { grid-column: 1 / -1; justify-self: stretch; flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; }
 }
