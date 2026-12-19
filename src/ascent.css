@@ -3822,10 +3822,10 @@ body .study-brand .v1-brand svg {
 .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
 .study-shell .home-ascension-hero::before {
   background:
-    linear-gradient(100deg, rgba(4,4,6,.95), rgba(5,5,7,.8) 49%, rgba(5,5,7,.57)),
+    linear-gradient(100deg, rgba(4,4,6,.97), rgba(5,5,7,.91) 49%, rgba(5,5,7,.79)),
     var(--ascent-art) 70% 45% / cover no-repeat;
-  filter: blur(2px) brightness(.78) saturate(.82);
-  transform: scale(1.01);
+  filter: blur(9px) brightness(.56) saturate(.7);
+  transform: scale(1.05);
 }
 .study-shell .home-ascension-hero > .journey-deadline { grid-column: 2; grid-row: 1; align-self: stretch; }
 .study-shell .home-ascension-hero > .frequency-hero-visual {
@@ -3841,13 +3841,13 @@ body .study-brand .v1-brand svg {
 }
 .study-shell .frequency-hero-visual .frequency-flame-icon { width: min(100%, 130px); max-height: 135px; justify-self: center; }
 .study-shell .frequency-hero-visual .frequency-hero-copy { padding: 0 !important; }
-.study-shell .frequency-actions { display: flex; flex-direction: column; align-items: stretch; justify-self: end; gap: 9px; width: max-content; }
+.study-shell .frequency-actions { display: flex; flex-direction: row; align-items: center; justify-self: end; gap: 10px; max-width: 100%; }
 .study-shell .frequency-actions .frequency-register { min-height: 42px; margin: 0; padding: 9px 16px; font-size: 12px; white-space: nowrap; }
 .study-shell .frequency-actions .frequency-edit {
-  align-self: center;
+  align-self: auto;
   width: max-content;
-  min-height: 32px;
-  padding: 5px 12px;
+  min-height: 34px;
+  padding: 5px 10px;
   border: 1px solid rgba(255,255,255,.2);
   border-radius: 999px;
   background: rgba(255,255,255,.045);
@@ -3868,5 +3868,9 @@ body .study-brand .v1-brand svg {
   .study-shell .home-ascension-hero > .v1-hero-copy { grid-column: 1; }
   .study-shell .home-ascension-hero > .journey-deadline { grid-column: 1; grid-row: 2; width: 100%; }
   .study-shell .home-ascension-hero > .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: 88px minmax(0,1fr); padding: 14px; }
-  .study-shell .frequency-actions { grid-column: 1 / -1; justify-self: stretch; flex-direction: row; align-items: center; justify-content: center; flex-wrap: wrap; }
+  .study-shell .frequency-actions { grid-column: 1 / -1; justify-self: stretch; justify-content: flex-start; flex-wrap: wrap; }
+}
+@container overview (max-width: 950px) and (min-width: 601px) {
+  .study-shell .frequency-hero-visual { grid-template-columns: 100px minmax(0, 1fr); }
+  .study-shell .frequency-actions { grid-column: 2; justify-self: start; }
 }

@@ -85,8 +85,8 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
           <defs>
             <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffe4a0" stopOpacity=".20" /><stop offset=".55" stopColor="#e3ac51" stopOpacity=".13" /><stop offset="1" stopColor="#9d6728" stopOpacity=".05" /></linearGradient>
             <linearGradient id={`radar-goal-stroke-${graphId}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#9d6728" /><stop offset=".48" stopColor="#ffe4a0" /><stop offset="1" stopColor="#e3ac51" /></linearGradient>
-            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#22131a" stopOpacity=".96" /><stop offset=".52" stopColor="#5c1020" stopOpacity=".87" /><stop offset="1" stopColor="#ca152e" stopOpacity=".82" /></linearGradient>
-            <linearGradient id={`radar-backdrop-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#21151b" stopOpacity=".84" /><stop offset=".55" stopColor="#45101d" stopOpacity=".66" /><stop offset="1" stopColor="#7c1426" stopOpacity=".45" /></linearGradient>
+            <linearGradient id={`radar-current-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#2b0710" stopOpacity=".25" /><stop offset=".52" stopColor="#ae102a" stopOpacity=".35" /><stop offset="1" stopColor="#ed2440" stopOpacity=".5" /></linearGradient>
+            <linearGradient id={`radar-backdrop-${graphId}`} x1="0" y1="1" x2="0" y2="0"><stop stopColor="#21151b" stopOpacity=".36" /><stop offset=".55" stopColor="#45101d" stopOpacity=".36" /><stop offset="1" stopColor="#7c1426" stopOpacity=".3" /></linearGradient>
           </defs>
           <g className="goal-radar-frame">
             {radarAvailable && <polygon className="goal-radar-backdrop" points={polygon(Array(axes.length).fill(1))} fill={`url(#radar-backdrop-${graphId})`} />}

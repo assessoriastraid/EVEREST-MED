@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Clock3, Timer } from "lucide-react";
+import { Clock3, SlidersHorizontal, Timer } from "lucide-react";
 import { Bar, BarChart, ReferenceLine, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
@@ -7,6 +7,7 @@ import { fromOrdinal, ordinal, weekday } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
+import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
 const axisTick = { fill: "#c5bfc4", fontSize: 12 };
@@ -15,7 +16,7 @@ const fullDate = (day: unknown) =>
   Number.isFinite(Number(day)) ? displayDate(fromOrdinal(Math.round(Number(day)))) : "";
 const complexityOf = (topic: StudyData["topics"][number]) => topic.complexity ?? Math.min(10, topic.level);
 
-type Segment = { label: string; value: number; tone: "light" | "red" | "muted" };
+type Segment = { label: string; value: number; tone: "green" | "red" | "muted" };
 
 function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; empty: string }) {
   return total ? (
@@ -29,7 +30,7 @@ function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; emp
       }</ChartReveal>
       <ul className="dashboard-breakdown-labels">
         {rows.map(({ label, value, tone }) => (
-          <li key={label}><i data-tone={tone} aria-hidden="true" />{label}<strong><AnimatedValue value={value} /></strong></li>
+          <li key={label} data-tone={tone}><div><i data-tone={tone} aria-hidden="true" /><span>{label}</span></div><strong><AnimatedValue value={value} /></strong></li>
         ))}
       </ul>
     </>
@@ -37,13 +38,22 @@ function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; emp
 }
 
 export function MethodDashboard({ data }: { data: StudyData }) {
-  const [from, setFrom] = useState("");
+  const [period, setPeriod] = useState<ChartPeriod>(30);
+  const [from, setFrom] = useState(fromOrdinal(ordinal(dateKey()) - 29));
   const [to, setTo] = useState(dateKey());
   const [subject, setSubject] = useState("");
   const [pillar, setPillar] = useState("");
   const [complexity, setComplexity] = useState("");
   const [topic, setTopic] = useState("");
   const [message, setMessage] = useState("");
+  const choosePeriod = (next: ChartPeriod) => {
+    setPeriod(next);
+    if (next !== "dates") {
+      const today = dateKey();
+      setFrom(fromOrdinal(ordinal(today) - next + 1));
+      setTo(today);
+    }
+  };
   const inPeriod = (date: string) => {
     const day = ordinal(date);
     return Number.isFinite(day) && (!from || date >= from) && (!to || date <= to);
@@ -106,11 +116,9 @@ export function MethodDashboard({ data }: { data: StudyData }) {
         <button type="button" className="dashboard-action" onClick={copyReport}>Copiar resumo</button>
       </header>
       {message && <pre className="dashboard-copy-result" role="status">{message}</pre>}
-      <details className="dashboard-filters">
-        <summary>Filtrar ciclos</summary>
+      <div className="dashboard-filters">
+        <div className="dashboard-filter-heading"><h3><SlidersHorizontal size={18} aria-hidden="true" /> Filtros</h3><ChartPeriodPicker value={period} onChange={choosePeriod} label="Período dos ciclos" /></div>
         <div className="dashboard-filter-grid">
-          <label>De<input type="date" max={to || undefined} value={from} onChange={(event) => setFrom(event.target.value)} /></label>
-          <label>Até<input type="date" min={from || undefined} value={to} onChange={(event) => setTo(event.target.value)} /></label>
           <label>
             Matéria
             <select value={subject} onChange={(event) => { setSubject(event.target.value); setPillar(""); setTopic(""); }}>
@@ -127,6 +135,8 @@ export function MethodDashboard({ data }: { data: StudyData }) {
                 .map((level) => <option key={level}>{level}</option>)}
             </select>
           </label>
+          <label>Data inicial<input type="date" max={to || undefined} value={from} onChange={(event) => { setFrom(event.target.value); setPeriod("dates"); }} /></label>
+          <label>Data final<input type="date" min={from || undefined} value={to} onChange={(event) => { setTo(event.target.value); setPeriod("dates"); }} /></label>
           <label>
             Complexidade
             <select value={complexity} onChange={(event) => { setComplexity(event.target.value); setTopic(""); }}>
@@ -142,12 +152,12 @@ export function MethodDashboard({ data }: { data: StudyData }) {
             </select>
           </label>
         </div>
-      </details>
+      </div>
       <div className="dashboard-grid">
         <div className="dashboard-method-chart">
           <h3>Resultado dos ciclos</h3>
           <Breakdown total={sessions.length} empty="Conclua um ciclo do PAC para acompanhar os resultados." rows={[
-            { label: "Aprovados", value: approved, tone: "light" },
+            { label: "Aprovados", value: approved, tone: "green" },
             { label: "Reprovados", value: failed, tone: "red" },
             { label: "Interrompidos", value: interrupted, tone: "muted" },
           ]} />
@@ -160,7 +170,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <BarChart data={timeSeries} margin={{ top: 12, right: 18 }}>
                   <defs><linearGradient id="method-hours-bars" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" /><stop offset=".3" stopColor="#6b0d1d" /><stop offset=".66" stopColor="#bb132a" /><stop offset="1" stopColor="#ed1c2e" /></linearGradient></defs>
-                  <CartesianGrid stroke="#fff2" strokeDasharray="3 5" vertical={false} />
+                  <CartesianGrid stroke="#ffffff46" strokeDasharray="3 5" vertical={false} />
                   <XAxis dataKey="day" tickFormatter={shortDate} minTickGap={12} tickLine={false} axisLine={false} tick={axisTick} />
                   <YAxis width={45} unit=" h" tick={axisTick} domain={[0, (max: number) => Math.max(weeklyGoal, max, 1)]} />
                   <Tooltip {...chartTooltip} labelFormatter={fullDate} formatter={(value) => [`${decimal.format(Number(value))} h`, "Tempo de estudo"]} />

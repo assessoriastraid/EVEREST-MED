@@ -2,8 +2,12 @@
   display: grid;
   gap: clamp(18px, 3vw, 34px);
   min-width: 0;
+  max-width: 100%;
+  overflow-x: clip;
   container: essay-center / inline-size;
 }
+.study-shell .page-essays, .study-shell .page-essays > .page-content { min-width: 0; max-width: 100%; overflow-x: clip; }
+.essay-center > *, .essay-center :is(.essay-section,.essay-panel,.essay-history-month) { min-width: 0; max-width: 100%; }
 .essay-center, .app-modal.essay-modal {
   --essay-red: #f01930;
   --essay-muted: #bbb6bf;
@@ -111,7 +115,7 @@
 .essay-error-bars li strong { flex: none; }
 .essay-bar-track { height: 7px; border-radius: 9px; background: #ffffff19; }
 .essay-bar-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#211016,#920c23 55%,#d71631); }
-.essay-table-scroll { max-width: 100%; overflow-x: auto; }
+.essay-table-scroll { min-width: 0; max-width: 100%; overflow-x: auto; }
 .essay-heat { width: 100%; min-width: 420px; border-spacing: 3px; font-size: .79rem; }
 .essay-heat :is(td,th) { padding: 8px; }
 .essay-heat tbody th { text-align: left; font-weight: 500; }
