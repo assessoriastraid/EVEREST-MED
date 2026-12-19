@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowUpRight, Copy, FileText, FolderOpen, Pencil, Plus, Settings2, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Archive, ArrowUpRight, CheckCircle2, Clock3, Copy, FileText, FolderOpen, History, Pencil, Plus, Settings2, SlidersHorizontal, Target, Trash2, Trophy } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
@@ -13,6 +13,9 @@ import { AnimatedValue } from "./ui/AnimatedValue";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { EssayCompetencies, EssayDiagnosis, EssayEmpty, EssayEvolution } from "./EssayCharts";
 import { addEssayTestRecords, removeEssayTestRecords } from "../utils/essayTestRecords";
+import { enrichTestEssayDiagnostics } from "../utils/testJourney";
+import { DateFilterField } from "./ui/DateFilterField";
+import "./questions-tracker.css";
 import "./essays.css";
 
 type DraftCache = { draft: EssayEditorDraft; sent?: string };
@@ -87,11 +90,6 @@ function EssayConfiguration({ initial, drive, categories, onSave }: {
   </form>;
 }
 
-const rangeOptions = [
-  ["all", "Todo o histórico"], ["30", "Últimos 30 dias"], ["90", "Últimos 90 dias"],
-  ["day", "Data"], ["week", "Semana"], ["month", "Mês"], ["year", "Ano"], ["custom", "Personalizado"],
-] as const;
-
 export function EssayCenter({ data, update, userId, journeyId, objective, saving, saveFailed }: {
   data: StudyData; update: Update; userId: string; journeyId: string; objective: string; saving: boolean; saveFailed: boolean;
 }) {
@@ -114,11 +112,12 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const [deleteTarget, setDeleteTarget] = useState<NumberedEssay>();
   const [message, setMessage] = useState("");
   const [modalMessage, setModalMessage] = useState("");
-  const [period, setPeriod] = useState("all");
+  const [period, setPeriod] = useState("custom");
   const [origin, setOrigin] = useState("all");
-  const [from, setFrom] = useState(today);
-  const [to, setTo] = useState(today);
+  const [from, setFrom] = useState("");
+  const [to, setTo] = useState("");
   const [filter, setFilter] = useState<EssayFilter>(emptyEssayFilter);
+  const [showHistory, setShowHistory] = useState(false);
   const [onlyTests, setOnlyTests] = useState(() => setupSamples && !!data.essays?.some((row) => row.testSample));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(0);
@@ -142,6 +141,12 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const pages = Math.ceil(visible.length / 12);
   const currentPage = Math.min(page, Math.max(0, pages - 1));
   const months = new Map<string, NumberedEssay[]>();
+
+  useEffect(() => {
+    if (!data.testSourceId || !data.essays?.some((row) => row.scores?.some((score) => score < 200) && !row.errors?.length &&
+      ["Exercício da jornada de teste.", "Redação vinculada ao simulado de teste."].includes(row.notes))) return;
+    update((current) => ({ ...current, essays: enrichTestEssayDiagnostics(current.essays) }));
+  }, [data.testSourceId, data.essays, update]);
 
   for (const row of [...visible].reverse().slice(currentPage * 12, currentPage * 12 + 12)) {
     const key = row.date.slice(0, 7);
@@ -277,11 +282,10 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   }
 
   function changeFilter(patch: Partial<EssayFilter>) { setFilter({ ...filter, ...patch }); setPage(0); }
-  const countCards = [
-    ["Realizadas", visible.length], ["Meta de redações", plannedEssayCount(data.plan, settings) ?? settings.count], ["Corrigidas", stats.corrected.length], ["Aguardando correção", visible.length - stats.corrected.length],
-    ["Média geral", stats.average], ["Maior nota", stats.best], ["Última nota", stats.latest], ["Meta de pontuação", settings.target],
-    ["Distância até a meta", settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null],
-  ] as const;
+  const planned = plannedEssayCount(data.plan, settings) ?? settings.count;
+  const lowest = stats.corrected.length ? Math.min(...stats.corrected.map((row) => row.score)) : null;
+  const distance = settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null;
+  const pending = visible.length - stats.corrected.length;
 
   return <div className="essay-center">
     <header className="essay-hero">
@@ -290,8 +294,11 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
         <button className="button-primary" type="button" onClick={() => start()}><Plus size={18} /> Nova redação</button>
         {folder ? <a className="button-secondary essay-drive" href={folder} target="_blank" rel="noopener noreferrer"><FolderOpen size={17} /> Acessar Drive</a>
           : <button type="button" className="button-secondary" onClick={() => setSettingsOpen(true)}><FolderOpen size={17} /> Acessar Drive</button>}
-        <button className="button-secondary" type="button" disabled={!folder} onClick={() => void copy(folder, "link")}><Copy size={17} /> Copiar link do Drive</button>
         <button className="button-secondary" type="button" onClick={() => setSettingsOpen(true)}><Settings2 size={17} /> Drive e categorias</button>
+        <button className="button-secondary" type="button" disabled={!selection.length && !visible.length}
+          onClick={() => generate(selection.length ? selection : visible,
+            !selection.length || selection.length === visible.length && visible.every((row) => selectedIds.includes(row.id)) ? earlier : null)}><FileText size={17} /> Gerar relatório{selection.length ? ` (${selection.length})` : ""}</button>
+        <button className="button-secondary" type="button" disabled={!records.some((row) => !row.archived)} onClick={() => generate(records.filter((row) => !row.archived))}><FileText size={17} /> Gerar de todas</button>
       </div>
     </header>
     {!!testRecords.length && <div className="essay-panel-head essay-panel">
@@ -308,98 +315,67 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <button className="button-secondary" type="button" onClick={() => setEditorOpen(true)}>Retomar rascunho</button>
     </div>}
     <section className="essay-section" aria-labelledby="essay-indicators">
-      <div className="essay-panel-head"><h2 id="essay-indicators">Indicadores gerais</h2></div>
-      <dl className="essay-metrics">{countCards.map(([label, value]) => <div key={label}><dt>{label}</dt><dd><AnimatedValue value={fmt(value)} /></dd></div>)}</dl>
-      {(settings.weekly != null || settings.monthly != null) && <p className="essay-muted">
-        {settings.weekly != null && `Meta semanal · ${settings.weekly}`}{settings.weekly != null && settings.monthly != null && "  /  "}
-        {settings.monthly != null && `Meta mensal · ${settings.monthly}`}
-      </p>}
+      <div className="essay-panel-head"><div><span className="section-eyebrow">PANORAMA DA REDAÇÃO</span><h2 id="essay-indicators">Indicadores gerais</h2></div><span className="essay-muted">{visible.length} redações no período</span></div>
+      <dl className="essay-metrics">
+        <div className="essay-metric-feature essay-metric-best"><dt><Trophy size={18} aria-hidden="true" /> Maior nota</dt><dd><AnimatedValue value={fmt(stats.best)} /> <small>pts</small></dd><p>Menor nota <strong>{fmt(lowest)} pts</strong></p></div>
+        <div className="essay-metric-feature essay-metric-target"><dt><Target size={18} aria-hidden="true" /> Meta de pontuação</dt><dd><AnimatedValue value={fmt(settings.target)} /> <small>pts</small></dd><p>Última nota <strong>{fmt(stats.latest)} pts</strong></p>{distance != null && <span className="essay-metric-caption">{distance ? `Faltam ${fmt(distance)} pontos` : "Meta de pontuação alcançada"}</span>}</div>
+        <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> Meta de redações</dt><dd><AnimatedValue value={visible.length} /> <small>de {fmt(planned)} realizadas</small></dd><div className="essay-metric-track"><i style={{ width: `${planned ? Math.min(100, visible.length / planned * 100) : 0}%` }} /></div><p>{settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}{settings.monthly != null && ` · ${settings.monthly} por mês`}</p></div>
+        <div className="essay-metric-compact"><dt>Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>Das redações corrigidas</p></div>
+        <div className="essay-metric-compact"><dt><CheckCircle2 size={16} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {visible.length}</small></dd><p>Com nota registrada</p></div>
+        <div className="essay-metric-compact"><dt><Clock3 size={16} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd><p>Para acompanhar depois</p></div>
+      </dl>
     </section>
     {(message || storageIssue) && <p role="status" className="essay-message">{storageIssue ? "O navegador não permitiu salvar o rascunho localmente." : message}</p>}
 
-    <section className="essay-panel essay-filters" aria-label="Filtros da central">
-      <div className="essay-fields">
-        <label>Origem<select value={origin} onChange={(event) => { setOrigin(event.target.value); setPage(0); }}><option value="all">Todas as redações</option><option value="independent">Redações independentes</option><option value="mock">Redações dos simulados</option></select></label>
-        <label>Pesquisar<input type="search" placeholder="Tema ou número" value={filter.query} onChange={(event) => changeFilter({ query: event.target.value })} /></label>
-        <label>Período<select value={period} onChange={(event) => { setPeriod(event.target.value); setPage(0); }}>
-          {rangeOptions.map(([value, label]) => <option value={value} key={value}>{label}</option>)}
-        </select></label>
-        {["day", "week", "month", "year", "custom"].includes(period) && <label>{period === "custom" ? "De" : "Data de referência"}
-          <input type="date" min="1900-01-01" max={today} value={from} onChange={(event) => { setFrom(event.target.value); setPage(0); }} />
-        </label>}
-        {period === "custom" && <label>Até<input type="date" min={from || "1900-01-01"} max={today} value={to}
-          onChange={(event) => { setTo(event.target.value); setPage(0); }} /></label>}
-      </div>
-      <details><summary><SlidersHorizontal size={16} /> Mais filtros</summary>
-        <div className="essay-fields">
-          <label>{filter.competence ? "Nota mínima na competência" : "Nota mínima"}<input type="number" min={0} max={filter.competence ? 200 : 1000} value={filter.min} onChange={(event) => changeFilter({ min: event.target.value })} /></label>
-          <label>{filter.competence ? "Nota máxima na competência" : "Nota máxima"}<input type="number" min={0} max={filter.competence ? 200 : 1000} value={filter.max} onChange={(event) => changeFilter({ max: event.target.value })} /></label>
-          <label>Competência<select value={filter.competence} onChange={(event) => changeFilter({ competence: event.target.value, min: "", max: "" })}>
-            <option value="">Todas</option>{competencies.map((item, i) => <option value={i} key={item.title}>C{i + 1} · {item.title}</option>)}
-          </select></label>
-          <label>Categoria de erro<select value={filter.category} onChange={(event) => changeFilter({ category: event.target.value })}>
-            <option value="">Todas</option>{categories.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}
-          </select></label>
-          <label>Parte da redação<select value={filter.part} onChange={(event) => changeFilter({ part: event.target.value })}>
-            <option value="">Todas</option>{partKeys.map((key) => <option key={key} value={key}>{essayParts[key]}</option>)}
-          </select></label>
-          <label>Status<select value={filter.status} onChange={(event) => changeFilter({ status: event.target.value })}>
-            <option value="">Todos</option><option value="pending">Aguardando correção</option><option value="corrected">Corrigida</option>
-          </select></label>
-          <label className="essay-check"><input type="checkbox" checked={filter.archived} onChange={(event) => changeFilter({ archived: event.target.checked })} /> Apenas arquivadas</label>
-          <button className="button-secondary" type="button" onClick={() => { setFilter(emptyEssayFilter); setPeriod("all"); setPage(0); }}>Limpar filtros</button>
-        </div>
-      </details>
-      {range.from && range.to && range.from > range.to && <p role="alert" className="essay-message">A data inicial deve vir antes da final.</p>}
-    </section>
-
     <EssayEvolution stats={stats} rows={visible} settings={settings} range={range} />
     <EssayCompetencies stats={stats} settings={settings} filter={filter.competence} />
-    <EssayDiagnosis stats={diagnosis} earlier={earlier} category={filter.category} />
+    <EssayDiagnosis stats={diagnosis} earlier={earlier} category={filter.category} demo={!!data.testSourceId} />
 
-    <section className="essay-section" aria-labelledby="essay-history">
-      <div className="essay-panel-head"><h2 id="essay-history">Histórico das redações</h2>
-        {visible.length > 0 && <button className="button-secondary" type="button" onClick={() => {
+    <section className="essay-history-panel question-history-panel surface-panel" aria-labelledby="essay-history">
+      <header className="question-history-heading"><div><span className="section-eyebrow">REGISTROS DA JORNADA</span><h2 id="essay-history"><History size={23} aria-hidden="true" /> Histórico das redações</h2><p>Encontre redações por data, tema, origem, nota ou situação.</p></div>
+        <button className="button-secondary" type="button" aria-expanded={showHistory} onClick={() => setShowHistory(!showHistory)}>{showHistory ? "Recolher" : "Abrir histórico"}</button>
+      </header>
+      {showHistory && <div className="question-history-content">
+        <div className="question-history-filters essay-history-filters" aria-label="Filtrar histórico de redações">
+          <div className="question-history-filter-title"><SlidersHorizontal size={17} aria-hidden="true" /><strong>Filtros</strong></div>
+          <label>Origem<select value={origin} onChange={(event) => { setOrigin(event.target.value); setPage(0); }}><option value="all">Todas as redações</option><option value="independent">Independentes</option><option value="mock">De simulados</option></select></label>
+          <label>Situação<select value={filter.status} onChange={(event) => changeFilter({ status: event.target.value })}><option value="">Todas as situações</option><option value="pending">Aguardando correção</option><option value="corrected">Corrigidas</option></select></label>
+          <DateFilterField label="Data inicial" value={from} max={to || today} onChange={(value) => { setFrom(value); setPeriod("custom"); setPage(0); }} />
+          <DateFilterField label="Data final" value={to} min={from} max={today} onChange={(value) => { setTo(value); setPeriod("custom"); setPage(0); }} />
+          <label>Nota mínima<input type="number" min={0} max={filter.competence ? 200 : 1000} placeholder="0" value={filter.min} onChange={(event) => changeFilter({ min: event.target.value })} /></label>
+          <label>Buscar<input type="search" placeholder="Tema ou número da redação" value={filter.query} onChange={(event) => changeFilter({ query: event.target.value })} /></label>
+          <details className="essay-more-filters"><summary><SlidersHorizontal size={16} /> Mais filtros</summary><div className="essay-fields">
+            <label>Nota máxima<input type="number" min={0} max={filter.competence ? 200 : 1000} value={filter.max} onChange={(event) => changeFilter({ max: event.target.value })} /></label>
+            <label>Competência<select value={filter.competence} onChange={(event) => changeFilter({ competence: event.target.value, min: "", max: "" })}><option value="">Todas</option>{competencies.map((item, i) => <option value={i} key={item.title}>C{i + 1} · {item.title}</option>)}</select></label>
+            <label>Categoria de erro<select value={filter.category} onChange={(event) => changeFilter({ category: event.target.value })}><option value="">Todas</option>{categories.map((item) => <option value={item.id} key={item.id}>{item.label}</option>)}</select></label>
+            <label>Parte da redação<select value={filter.part} onChange={(event) => changeFilter({ part: event.target.value })}><option value="">Todas</option>{partKeys.map((key) => <option key={key} value={key}>{essayParts[key]}</option>)}</select></label>
+            <label className="essay-check"><input type="checkbox" checked={filter.archived} onChange={(event) => changeFilter({ archived: event.target.checked })} /> Apenas arquivadas</label>
+            <button className="button-secondary" type="button" onClick={() => { setFilter(emptyEssayFilter); setOrigin("all"); setPeriod("custom"); setFrom(""); setTo(""); setPage(0); }}>Limpar filtros</button>
+          </div></details>
+          {range.from && range.to && range.from > range.to && <p role="alert" className="essay-message">A data inicial deve vir antes da final.</p>}
+        </div>
+        <p className="question-history-count">{visible.length} de {scope.length} registros · os filtros também ajustam os gráficos acima</p>
+        {visible.length > 0 && <div className="essay-selection-bar"><button className="button-secondary" type="button" onClick={() => {
           const ids = visible.map((row) => row.id);
           setSelectedIds((current) => ids.every((id) => current.includes(id)) ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]);
-        }}>{visible.every((row) => selectedIds.includes(row.id)) ? "Desmarcar filtradas" : "Selecionar filtradas"}</button>}
-      </div>
-      {months.size === 0 && <EssayEmpty>Nenhuma redação nesta seleção.</EssayEmpty>}
-      {[...months].map(([month, rows]) => <section className="essay-history-month" key={month}>
-        <h3>{month ? displayDate(month + "-01", { month: "long", year: "numeric" }) : "Sem data"}</h3>
-        <ul>{rows.map((row) => {
+        }}>{visible.every((row) => selectedIds.includes(row.id)) ? "Desmarcar filtradas" : "Selecionar filtradas"}</button>{selection.length > 0 && <button className="button-secondary" type="button" onClick={() => setSelectedIds([])}>Limpar seleção ({selection.length})</button>}</div>}
+        {months.size === 0 && <EssayEmpty>Nenhuma redação encontrada. Ajuste os filtros para ver outros registros.</EssayEmpty>}
+        <div className="question-history essay-history-list">{[...months].flatMap(([, rows]) => rows).map((row) => {
           const score = essayTotal(row);
-          return <li key={row.id}>
-            <input type="checkbox" aria-label={`Selecionar ${essayLabel(row)}`} checked={selectedIds.includes(row.id)}
-              onChange={(event) => setSelectedIds(event.target.checked ? [...selectedIds, row.id] : selectedIds.filter((id) => id !== row.id))} />
-            <div><span>{essayLabel(row)} · {displayDate(row.date)} · {row.assessmentId ? `Simulado: ${data.assessments?.find((entry) => entry.id === row.assessmentId)?.name ?? "prova registrada"}` : "Independente"}</span><strong>{row.theme}</strong></div>
-            <div className="essay-row-status" data-corrected={score != null}><strong><AnimatedValue value={score == null ? "—" : `${fmt(score)} pts`} /></strong><span>{score == null ? "Aguardando correção" : "Corrigida"}</span></div>
-            <div className="essay-actions">
-              <button className="button-secondary" type="button" onClick={() => setView(row)}>Abrir <ArrowUpRight size={15} /></button>
-              <button className="button-secondary" type="button" aria-label={`Editar ${essayLabel(row)}`} onClick={() => start(row)}><Pencil size={16} /></button>
-              <button className="button-secondary" type="button" aria-label={`${row.archived ? "Restaurar" : "Arquivar"} ${essayLabel(row)}`} onClick={() => updateRow(row, false)}><Archive size={16} /></button>
-              <button className="button-secondary" type="button" aria-label={`Excluir ${essayLabel(row)}`} onClick={() => setDeleteTarget(row)}><Trash2 size={16} /></button>
+          const reached = score != null && (settings.target == null || score >= settings.target);
+          return <article className="history-row question-history-row essay-history-row" key={row.id}>
+            <div className="question-history-main"><strong className="question-history-topic">{row.theme}</strong><div className="question-history-meta"><span className="question-history-subject">{essayLabel(row)}</span><time dateTime={row.date}>{displayDate(row.date)}</time><span>{row.assessmentId ? `Simulado · ${data.assessments?.find((entry) => entry.id === row.assessmentId)?.name ?? "prova registrada"}` : "Independente"}</span></div><p className="question-history-context">{score == null ? "Aguardando correção" : row.archived ? "Arquivada" : "Correção registrada"}</p></div>
+            <div className="question-history-score" data-reached={reached}><span><strong><AnimatedValue value={score == null ? "—" : fmt(score)} /></strong> de 1.000 pts</span><div className="question-history-score-track" aria-hidden="true"><i style={{ width: `${score == null ? 0 : score / 10}%` }} /></div></div>
+            <div className="button-row essay-row-actions"><input type="checkbox" aria-label={`Selecionar ${essayLabel(row)}`} checked={selectedIds.includes(row.id)} onChange={(event) => setSelectedIds(event.target.checked ? [...selectedIds, row.id] : selectedIds.filter((id) => id !== row.id))} />
+              <button className="icon-button" type="button" aria-label={`Abrir ${essayLabel(row)}`} onClick={() => setView(row)}><ArrowUpRight size={16} /></button>
+              <button className="icon-button" type="button" aria-label={`Editar ${essayLabel(row)}`} onClick={() => start(row)}><Pencil size={16} /></button>
+              <button className="icon-button" type="button" aria-label={`${row.archived ? "Restaurar" : "Arquivar"} ${essayLabel(row)}`} onClick={() => updateRow(row, false)}><Archive size={16} /></button>
+              <button className="icon-button danger" type="button" aria-label={`Excluir ${essayLabel(row)}`} onClick={() => setDeleteTarget(row)}><Trash2 size={16} /></button>
             </div>
-          </li>;
-        })}</ul>
-      </section>)}
-      {pages > 1 && <nav className="essay-actions" aria-label="Páginas do histórico">
-        <button className="button-secondary" type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</button>
-        <span>{currentPage + 1} de {pages}</span>
-        <button className="button-secondary" type="button" disabled={currentPage + 1 === pages} onClick={() => setPage(currentPage + 1)}>Próxima</button>
-      </nav>}
-    </section>
-
-    <section className="essay-panel" aria-labelledby="essay-exports">
-      <div className="essay-panel-head"><h2 id="essay-exports">Relatórios e exportação</h2>
-        <span className="essay-muted">{selection.length} selecionadas</span></div>
-      <div className="essay-actions">
-        <button className="button-primary" type="button" disabled={!selection.length && !visible.length}
-          onClick={() => generate(selection.length ? selection : visible,
-            !selection.length || selection.length === visible.length && visible.every((row) => selectedIds.includes(row.id)) ? earlier : null)}><FileText size={17} /> Gerar relatório</button>
-        <button className="button-secondary" type="button" disabled={!scope.length} onClick={() => generate(scope)}>Gerar de todas</button>
-        {selection.length > 0 && <button className="button-secondary" type="button" onClick={() => setSelectedIds([])}>Limpar seleção</button>}
-      </div>
+          </article>;
+        })}</div>
+        {pages > 1 && <nav className="essay-actions" aria-label="Páginas do histórico"><button className="button-secondary" type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</button><span>{currentPage + 1} de {pages}</span><button className="button-secondary" type="button" disabled={currentPage + 1 === pages} onClick={() => setPage(currentPage + 1)}>Próxima</button></nav>}
+      </div>}
     </section>
 
     {testAction && <Modal title={testAction === "add" ? "Inserir cinco redações de teste" : "Remover redações de teste"} onClose={closeTestAction} className="essay-modal">

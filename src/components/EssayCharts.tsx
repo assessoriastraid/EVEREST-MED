@@ -19,8 +19,8 @@ const shortDate = (date: string) => displayDate(date, { day: "2-digit", month: "
 const labelNumber = (number: number) => "#" + String(number).padStart(3, "0");
 type Stats = ReturnType<typeof essayStats>;
 
-export function EssayChartPanel({ title, action, children }: { title: string; action?: ReactNode; children: ReactNode }) {
-  return <section className="essay-panel">
+export function EssayChartPanel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
+  return <section className={`essay-panel ${className}`}>
     <header className="essay-panel-head"><h3>{title}</h3>{action}</header>
     <ChartReveal className="essay-panel-content" mountOnEnter={false}>{(animate) => <div key={animate ? "visible" : "idle"} className="essay-panel-content-inner">{children}</div>}</ChartReveal>
   </section>;
@@ -58,8 +58,8 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                   const row = points.find((item) => item.label === state.activeLabel);
                   if (row) setPoint(row.id);
                 }}>
-                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.76} /><stop offset=".58" stopColor="#850a20" stopOpacity={.32} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
-                  <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
+                  <defs><linearGradient id="essay-score-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fa3550" stopOpacity={.34} /><stop offset=".58" stopColor="#bd1831" stopOpacity={.16} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
+                  <CartesianGrid vertical={false} stroke="#ffffff46" strokeDasharray="3 5" />
                   <XAxis dataKey="label" tick={tick} minTickGap={20} axisLine={false} tickLine={false}
                     tickFormatter={(value: string) => axis === "date" ? shortDate(points.find((row) => row.label === value)?.date ?? "") : value} />
                   <YAxis domain={[0, 1000]} ticks={[0, 250, 500, 750, 1000]} width={43} tick={tick} axisLine={false} tickLine={false} />
@@ -69,7 +69,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
                   }} />
                   {settings.target != null && <ReferenceLine y={settings.target} stroke="#e3ac51" strokeDasharray="5 5" />}
                   <Line dataKey="trend" name="Média móvel" stroke="#f2edf3" strokeWidth={1.5} strokeDasharray="5 4" dot={false} isAnimationActive={animate} />
-                  <Area type="monotone" dataKey="score" name="Nota total" stroke="#e51b32" strokeWidth={3} fill="url(#essay-score-fill)" dot={{ r: 4, fill: red }} activeDot={{ r: 6 }} isAnimationActive={animate} />
+                  <Area type="monotone" dataKey="score" name="Nota total" stroke="#fa3550" strokeWidth={3} fill="url(#essay-score-fill)" dot={{ r: 4, fill: red }} activeDot={{ r: 6 }} isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
@@ -92,7 +92,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={production} margin={{ top: 12, right: 12, bottom: 2 }}>
                   <defs><linearGradient id="essay-production-bars" x1="0" y1="1" x2="0" y2="0"><stop stopColor="#211016" /><stop offset=".3" stopColor="#6b0d1d" /><stop offset=".66" stopColor="#bb132a" /><stop offset="1" stopColor="#ed1c2e" /></linearGradient></defs>
-                  <CartesianGrid vertical={false} stroke="#ffffff1b" strokeDasharray="3 5" />
+                  <CartesianGrid vertical={false} stroke="#ffffff46" strokeDasharray="3 5" />
                   <XAxis dataKey="date" tick={tick} minTickGap={24} tickFormatter={periodDate} axisLine={false} tickLine={false} />
                   <YAxis width={34} allowDecimals={false} tick={tick} axisLine={false} tickLine={false} />
                   <Tooltip {...chartTooltip} labelFormatter={(value) => periodDate(String(value))} />
@@ -140,8 +140,8 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
             <div className="essay-chart essay-chart-small">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
                 <ComposedChart data={points} margin={{ top: 9, right: 9, bottom: 0 }}>
-                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
-                  <CartesianGrid vertical={false} stroke="#ffffff15" />
+                  <defs><linearGradient id={`essay-competence-fill-${row.index}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#fa3550" stopOpacity={.32} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
+                  <CartesianGrid vertical={false} stroke="#ffffff46" />
                   <XAxis dataKey="label" tick={tick} minTickGap={24} tickLine={false} axisLine={false} />
                   <YAxis domain={[0, 200]} ticks={[0, 40, 80, 120, 160, 200]} width={39} tick={tick} tickLine={false} axisLine={false} />
                   <Tooltip {...chartTooltip} labelFormatter={(_, payload) => {
@@ -149,28 +149,28 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
                     return point ? `${essayLabel(point)} · ${displayDate(point.date)}` : "";
                   }} />
                   {goals[row.index] != null && <ReferenceLine y={goals[row.index]} stroke="#e3ac51" strokeDasharray="4 4" />}
-                  <Area type="monotone" dataKey={`c${row.index}`} name={`C${row.index + 1}`} stroke="#e51b32" fill={`url(#essay-competence-fill-${row.index})`} dot={{ r: 3 }} strokeWidth={2.5} isAnimationActive={animate} />
+                  <Area type="monotone" dataKey={`c${row.index}`} name={`C${row.index + 1}`} stroke="#fa3550" fill={`url(#essay-competence-fill-${row.index})`} dot={{ r: 3 }} strokeWidth={2.5} isAnimationActive={animate} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>
           </> : <EssayEmpty>Aguardando pontuações por competência.</EssayEmpty>}
         </EssayChartPanel>
       ))}
-      <EssayChartPanel title="Radar das cinco competências">
+      <EssayChartPanel title="Radar das cinco competências" className="essay-radar-panel">
         {radar.length ? <>
-          <div className="essay-legend"><span><i /> Média</span>{hasGoal && <span><i data-tone="white" /> Meta por competência</span>}</div>
-          <div className="essay-chart essay-chart-small">
+          <div className="essay-legend"><span><i /> Média atual</span>{hasGoal && <span><i data-tone="gold" /> Meta por competência</span>}</div>
+          <div className="essay-radar-layout"><div className="essay-chart essay-radar-chart">
             <ResponsiveContainer width="100%" height="100%" minWidth={0}>
-              <RadarChart data={radar} outerRadius="67%">
-                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
-                <PolarGrid stroke="#ffffff2b" /><PolarAngleAxis dataKey="name" tick={tick} />
+              <RadarChart data={radar} outerRadius="72%">
+                <defs><linearGradient id="essay-radar-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f42341" stopOpacity={.43} /><stop offset="1" stopColor="#9e1027" stopOpacity={.18} /></linearGradient></defs>
+                <PolarGrid stroke="#ffffff62" /><PolarAngleAxis dataKey="name" tick={{ ...tick, fill: "#e8e0e5", fontSize: 13 }} />
                 <PolarRadiusAxis domain={[0, 200]} tick={false} axisLine={false} />
                 <Tooltip {...chartTooltip} formatter={(value) => fmt(Number(value))} />
-                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#e3ac51" fillOpacity={0} isAnimationActive={animate} />}
-                <Radar dataKey="average" name="Média" stroke="#e51b32" strokeWidth={3} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
+                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#e3ac51" strokeWidth={2.5} strokeDasharray="6 4" fillOpacity={0} isAnimationActive={animate} />}
+                <Radar dataKey="average" name="Média" stroke="#f42341" strokeWidth={3.5} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
               </RadarChart>
             </ResponsiveContainer>
-          </div>
+          </div><div className="essay-radar-values"><div className="essay-radar-values-head"><span>COMPETÊNCIA</span><span>MÉDIA</span><span>META</span></div>{radar.map((row) => <div key={row.name}><strong>{row.name}</strong><strong>{fmt(row.average)}</strong><span>{fmt(row.goal)}</span></div>)}<p>Escala de 0 a 200 pontos por competência.</p></div></div>
         </> : <EssayEmpty>Aguardando pontuações por competência.</EssayEmpty>}
       </EssayChartPanel>
     </div>
@@ -178,7 +178,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
 }
 
 function ErrorBars({ rows, denominator }: { rows: { label: string; value: number; detail?: string }[]; denominator?: number }) {
-  if (!rows.length) return <EssayEmpty>Nenhum erro registrado nesta seleção.</EssayEmpty>;
+  if (!rows.length) return <EssayEmpty>Sem erros classificados nesta seleção. Abra uma redação corrigida para registrar a categoria e a parte do erro.</EssayEmpty>;
   const max = Math.max(1, denominator ?? 0, ...rows.map((row) => row.value));
   return <ul className="essay-error-bars">
     {rows.map((row) => <li key={row.label}>
@@ -188,8 +188,8 @@ function ErrorBars({ rows, denominator }: { rows: { label: string; value: number
   </ul>;
 }
 
-export function EssayDiagnosis({ stats, earlier, category }: { stats: Stats; earlier: Stats | null; category: string }) {
-  const [part, setPart] = useState<(typeof partKeys)[number]>("intro");
+export function EssayDiagnosis({ stats, earlier, category, demo = false }: { stats: Stats; earlier: Stats | null; category: string; demo?: boolean }) {
+  const [part, setPart] = useState<(typeof partKeys)[number]>("d2");
   const animate = !useReducedMotion();
   const competences = stats.byCompetence.filter((row) => row.average != null).sort((a, b) => a.average! - b.average!);
   const improved = [...competences].filter((row) => row.change != null && row.change > 0).sort((a, b) => b.change! - a.change!)[0];
@@ -207,15 +207,16 @@ export function EssayDiagnosis({ stats, earlier, category }: { stats: Stats; ear
     ? `${competences.filter((item) => item.average === row.average).map((item) => `C${item.index + 1}`).join(", ")} · ${fmt(row.average)} pts`
     : "—";
   return <section className="essay-section" aria-labelledby="essay-diagnosis">
-    <h2 id="essay-diagnosis">Diagnóstico dos erros</h2>
+    <div className="essay-panel-head"><div><span className="section-eyebrow">ANÁLISE DAS CORREÇÕES</span><h2 id="essay-diagnosis">Diagnóstico dos erros</h2></div><span className="essay-muted">{stats.corrected.length} redações corrigidas · {stats.recurring.reduce((sum, item) => sum + item.count, 0)} ocorrências classificadas</span></div>
+    {demo && <p className="essay-muted">Na jornada de teste, as classificações demonstrativas foram geradas a partir das notas das competências.</p>}
     <dl className="essay-diagnosis-grid essay-panel">
+      <div className="essay-diagnosis-priority"><dt>Prioridade de revisão</dt><dd>{recurrent[0] ? recurrent[0].label : competences[0] ? `C${competences[0].index + 1} · ${competencies[competences[0].index].title}` : "Aguardando correções"}</dd><small>{recurrent[0] ? `${fmt(recurrent[0].percent)}% das redações corrigidas` : "Classifique os erros para detalhar a recorrência"}</small></div>
       <div><dt>Menor média</dt><dd>{competenceLabel(competences[0])}</dd></div>
       <div><dt>Maior média</dt><dd>{competenceLabel(competences.at(-1))}</dd></div>
       <div><dt>Maior evolução</dt><dd>{improved ? `C${improved.index + 1} · +${fmt(improved.change)} pts` : "—"}</dd></div>
-      <div><dt>Erro mais recorrente</dt><dd>{recurrent[0] ? `${recurrent[0].label} · ${fmt(recurrent[0].percent)}%` : "—"}</dd></div>
-      <div><dt>Maior concentração por parte</dt><dd>{most?.count ? `${essayParts[most.part]} · ${most.count}` : "—"}</dd></div>
-      <div><dt>Variação da média vs. período anterior</dt><dd>{comparison == null ? "—" : `${comparison > 0 ? "+" : ""}${fmt(comparison)} pts`}</dd></div>
-      <div className="essay-span-all"><dt>Dificuldades persistentes · em pelo menos duas das três últimas correções</dt><dd>{repeated.map((item) => item.label).join(" · ") || "—"}</dd></div>
+      <div><dt>Parte mais afetada</dt><dd>{most?.count ? `${essayParts[most.part]} · ${most.count}` : "Sem parte classificada"}</dd></div>
+      <div><dt>Variação da média vs. período anterior</dt><dd>{comparison == null ? "Selecione datas para comparar" : `${comparison > 0 ? "+" : ""}${fmt(comparison)} pts`}</dd></div>
+      <div className="essay-span-all"><dt>Dificuldades persistentes · duas das três últimas correções</dt><dd>{repeated.map((item) => item.label).join(" · ") || "Nenhuma dificuldade persistente classificada"}</dd></div>
     </dl>
     <div className="essay-charts-grid">
       <EssayChartPanel title="Erros mais frequentes">
@@ -237,8 +238,8 @@ export function EssayDiagnosis({ stats, earlier, category }: { stats: Stats; ear
         {trend.length ? <div className="essay-chart essay-chart-small">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={trend} margin={{ top: 12, right: 10 }}>
-              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#d71631" stopOpacity={.72} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
-              <CartesianGrid vertical={false} stroke="#ffffff15" />
+              <defs><linearGradient id="essay-errors-fill" x1="0" y1="0" x2="0" y2="1"><stop stopColor="#f42341" stopOpacity={.35} /><stop offset="1" stopColor="#211016" stopOpacity={0} /></linearGradient></defs>
+              <CartesianGrid vertical={false} stroke="#ffffff46" />
               <XAxis dataKey="label" tick={tick} minTickGap={20} /><YAxis allowDecimals={false} width={34} tick={tick} />
               <Tooltip {...chartTooltip} labelFormatter={(_, payload) => {
                 const row = payload[0]?.payload;
