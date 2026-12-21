@@ -49,3 +49,39 @@ test("importação compacta aceita colagem sem cabeçalho e com espaços entre c
   const result = parseKnowledgeImport("Vocabulário e expressões 05 - Vocabulário funcional  Problemas e soluções\nVocabulário e expressões 05 - Vocabulário funcional  Sociedade e mídia");
   assert.deepEqual(result.subjects[0].levels[0].sublevels, ["Problemas e soluções", "Sociedade e mídia"]);
 });
+
+test("CSV compacto com pipe no nome preserva área e nível", () => {
+  const result = parseKnowledgeImport("Pilar,Subpilar\nGramática | 01 - Estruturas essenciais,Pronomes pessoais\nGramática | 01 - Estruturas essenciais,Artigos");
+  assert.deepEqual(result.areas, ["Gramática"]);
+  assert.deepEqual(result.subjects[0].levels, [{ level: 1, title: "Estruturas essenciais", sublevels: ["Pronomes pessoais", "Artigos"] }]);
+});
+
+test("TSV de quatro colunas importa a hierarquia direta com dez níveis e deduplica", () => {
+  const lines = Array.from({ length: 8 }, (_, a) => Array.from({ length: 10 }, (_, p) =>
+    Array.from({ length: 5 }, (_, s) => `Área ${a + 1}\t${p + 1}\tPilar ${p + 1}\tSubpilar ${s + 1}`)).flat()).flat();
+  const result = parseKnowledgeImport("\uFEFFArea\tNivel\tPilar\tSubpilar\r\n" + [...lines, lines[0]].join("\r\n"));
+  assert.equal(result.areas.length, 8);
+  assert.equal(result.subjects.length, 8);
+  assert.ok(result.subjects.every(subject => subject.levels.length === 10 && subject.levels.every(level => level.sublevels.length === 5)));
+});
+
+test("TSV de três colunas importa área e pilar numerado", () => {
+  const result = parseKnowledgeImport("Área\tPilar\tSubpilar\nGramática\t01 - Estruturas essenciais\tPronomes");
+  assert.deepEqual(result.subjects[0].levels[0], { level: 1, title: "Estruturas essenciais", sublevels: ["Pronomes"] });
+});
+
+test("TXT aceita área diretamente seguida de pilar sem matéria", () => {
+  const result = parseKnowledgeImport("Área: Inglês\n  Pilar 01: Básico\n    - Saudações\n  Pilar 10: Avançado");
+  assert.equal(result.subjects[0].name, "Inglês");
+  assert.deepEqual(result.subjects[0].levels.map(level => level.level), [1, 10]);
+});
+
+test("CSV respeita campos multilineares e aspas escapadas", () => {
+  const result = parseKnowledgeImport('Área,Nível,Pilar,Subpilar\nInglês,1,Básico,"Uma linha,\noutra com ""aspas"""');
+  assert.deepEqual(result.subjects[0].levels[0].sublevels, ['Uma linha,\noutra com "aspas"']);
+});
+
+test("valida conflitos e quantidade de colunas antes de retornar", () => {
+  assert.throws(() => parseKnowledgeImport("Área;Nível;Pilar;Subpilar\nGramática;01;Um;A\nGramática;01;Outro;B"), /dois títulos diferentes/);
+  assert.throws(() => parseKnowledgeImport("Área,Nível,Pilar,Subpilar\nGramática,1,Um,A\nGramática,2,Dois"), /Linha 3/);
+});
