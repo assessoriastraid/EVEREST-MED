@@ -32,6 +32,8 @@ import {
 import { chartTooltip } from "./ui/chartStyle";
 import { ChartReveal } from "./ui/ChartReveal";
 import { pillarContentKey, studyContentKey } from "../utils/pac";
+import { activityContentKey } from "../utils/studyPlanActivities";
+import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { ordinal } from "../utils/journey";
 const areas: StudyArea[] = [
@@ -50,6 +52,8 @@ export function PillarsView({
   seen,
   deadline,
   mastered,
+  activities,
+  topics,
   onUpdateSeen,
   onUpdateSubjects,
   onStartTopic,
@@ -65,6 +69,8 @@ export function PillarsView({
   seen: Record<string, boolean>;
   deadline?: string;
   mastered: ReadonlySet<string>;
+  activities: StudyData["activities"];
+  topics: StudyData["topics"];
   onUpdateSeen: (seen: Record<string, boolean>) => void;
   onUpdateSubjects: (subjects: SubjectInfo[]) => void;
   onStartTopic: (
@@ -83,6 +89,12 @@ export function PillarsView({
   const [selected, setSelected] = useState(subjects[0]?.id ?? "");
   const [search, setSearch] = useState("");
   const [editing, setEditing] = useState<SubjectInfo | null>(null);
+  const plannedByContent = new Map<string, NonNullable<StudyData["activities"]>>();
+  for (const activity of activities ?? []) {
+    const contentKey = activityContentKey(activity, topics);
+    if (!contentKey) continue;
+    plannedByContent.set(contentKey, [...(plannedByContent.get(contentKey) ?? []), activity]);
+  }
   const subject = subjects.find((s) => s.id === selected) ?? subjects[0];
   const levels = [...(subject?.levels ?? [])].sort((a, b) => a.level - b.level);
   const key = pillarContentKey;
@@ -364,7 +376,11 @@ export function PillarsView({
                             .toLowerCase()
                             .includes(search.toLowerCase()),
                       )
-                      .map((name) => (
+                      .map((name) => {
+                        const plans = plannedByContent.get(studyContentKey(subject.name, name)) ?? [];
+                        const pending = plans.filter((activity) => !activity.done).sort((a, b) => a.date.localeCompare(b.date))[0];
+                        const done = plans.some((activity) => activity.done);
+                        return (
                         <div className="trail-topic" key={name}>
                           <label>
                             <input
@@ -382,6 +398,9 @@ export function PillarsView({
                             <span className="trail-topic-name">{name}</span>
                           </label>
                           <div className="trail-topic-actions">
+                          {done && <small className="pillar-plan-status" data-status="done">Feito no plano</small>}
+                          {pending && <small className="pillar-plan-status" data-status="pending">Planejado · {displayDate(pending.date, { day: "2-digit", month: "2-digit" })}</small>}
+                          {!done && !pending && <small className="pillar-plan-status" data-status="none">Sem plano</small>}
                           {mastered.has(studyContentKey(subject.name, name)) && <small className="pillar-pac-mastered">Dominado</small>}
                           <button
                             className="button-secondary compact"
@@ -399,7 +418,7 @@ export function PillarsView({
                           </button>
                           </div>
                         </div>
-                      ))}
+                      );})}
                     {!level.sublevels.length && (
                       <p>
                         Este nível ainda não tem conteúdos. Você pode

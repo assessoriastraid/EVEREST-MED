@@ -67,6 +67,7 @@ export type StudyData = {
     date: string;
     title: string;
     topicId: string;
+    contentKey?: string;
     kind?: string;
     minutes?: number;
     done: boolean;

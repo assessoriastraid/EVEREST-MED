@@ -24,8 +24,9 @@ import {
 } from "./components/JourneyRecords";
 import { QuestionsTrackerModule } from "./components/QuestionsTrackerModule";
 import { Modal } from "./components/ui/WorkspaceUI";
+import { AnimatedValue } from "./components/ui/AnimatedValue";
 
-import { dateKey } from "./utils/dates";
+import { dateKey, displayDate } from "./utils/dates";
 import { currentPacDraft, pacDurations, studyContentKey, type PacAction } from "./utils/pac";
 import { masteryEvidence } from "./utils/retention";
 import {
@@ -325,7 +326,6 @@ function StudyWorkspace({
     initialWorkspaceHistory,
   );
   useEffect(() => { if (initialTab !== "dashboard") navigate({ type: "open", tab: initialTab }); }, [initialTab]);
-  const [calendarPlanningOpen, setCalendarPlanningOpen] = useState(false);
   const { tab: activeTab, topicId, panel } = history[history.length - 1];
   const togglePillarsPanel = (next: PillarsPanel) => {
     if (panel === next) navigate({ type: "back" });
@@ -443,11 +443,12 @@ function StudyWorkspace({
               </div>
               {activeTab === "calendar" && (
                 <div className="workspace-calendar-actions">
+                  <div className="workspace-calendar-today"><span>HOJE</span><strong>{displayDate(dateKey(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong></div>
                   <div className="workspace-calendar-deadline">
                     {calendarDaysLeft === null ? (
                       <span>Defina {config.mode === "prova" ? "a data da prova" : "o prazo da jornada"}</span>
                     ) : (
-                      <><span>CONTAGEM REGRESSIVA</span><strong>{calendarDaysLeft} <small>dias</small></strong><small>{config.mode === "prova" ? "até a prova" : "até a meta"} · {data.plan?.end ? new Date(`${data.plan.end}T12:00:00`).toLocaleDateString("pt-BR") : ""}</small></>
+                      <><span>FALTAM</span><strong><AnimatedValue value={calendarDaysLeft} /></strong><b>dias {config.mode === "prova" ? "até a prova" : "até o objetivo"}</b><small>{data.plan?.end ? displayDate(data.plan.end) : ""}</small></>
                     )}
                   </div>
                 </div>
@@ -474,8 +475,6 @@ function StudyWorkspace({
                   data={data}
                   update={update}
                   isExam={config.mode === "prova"}
-                  planningOpen={calendarPlanningOpen}
-                  onPlanningOpenChange={setCalendarPlanningOpen}
                 />
               </>
             )}
@@ -531,6 +530,8 @@ function StudyWorkspace({
                 seen={data.seenSublevels}
                 deadline={data.plan?.end}
                 mastered={masteredContent(data)}
+                activities={data.activities}
+                topics={data.topics}
                 onUpdateSeen={(seen) =>
                   update((c) => ({ ...c, seenSublevels: seen }))
                 }

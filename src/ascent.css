@@ -1862,6 +1862,10 @@ body { background: var(--k-bg); }
 .study-shell .trail-topic-number { flex: none; color: #e4ba70; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .study-shell .trail-topic-actions { display: flex; flex: none; align-items: center; justify-content: flex-end; gap: 9px; }
 .study-shell .trail-topic-actions .pillar-pac-mastered { white-space: nowrap; color: #e4ba70; border-color: #e4ba7066; }
+.study-shell .trail-topic-actions .pillar-plan-status { color: #88828a; font-size: 11px; white-space: nowrap; }
+.study-shell .trail-topic-actions .pillar-plan-status[data-status="pending"] { color: #ff9aaa; }
+.study-shell .trail-topic-actions .pillar-plan-status[data-status="done"] { color: #68dba2; }
+.study-shell .trail-topic-actions { flex-wrap: wrap; max-width: 58%; }
 .study-shell .trail-topic .button-secondary.compact { border-radius: 999px; min-height: 38px; background: linear-gradient(135deg,#be0a22,#ed1c2e); border-color: #ef4050; box-shadow: 0 5px 18px #c20d2633; }
 @media (max-width: 560px) { .study-shell .trail-topic { align-items: flex-start; } .study-shell .trail-topic-actions { flex-direction: column; align-items: flex-end; } }
 
