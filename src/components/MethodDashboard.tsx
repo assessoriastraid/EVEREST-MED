@@ -7,7 +7,6 @@ import { fromOrdinal, ordinal, weekday } from "../utils/journey";
 import { chartTooltip } from "./ui/chartStyle";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
-import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
 import { DateFilterField } from "./ui/DateFilterField";
 
 const decimal = new Intl.NumberFormat("pt-BR", { maximumFractionDigits: 2 });
@@ -20,30 +19,24 @@ const complexityOf = (topic: StudyData["topics"][number]) => topic.complexity ??
 type Segment = { label: string; value: number; tone: "green" | "red" | "muted" };
 
 function Breakdown({ rows, total, empty }: { rows: Segment[]; total: number; empty: string }) {
-  return total ? (
-    <>
-      <ChartReveal className="dashboard-breakdown-reveal" mountOnEnter={false}>{() =>
-        <div className="dashboard-stacked-bar dashboard-breakdown" aria-hidden="true">
-          {rows.map(({ label, value, tone }) => (
-            <span key={label} data-tone={tone} style={{ width: `${100 * value / total}%` }} />
-          ))}
-        </div>
-      }</ChartReveal>
-      <ul className="dashboard-breakdown-labels">
-        {rows.map(({ label, value, tone }) => (
-          <li key={label} data-tone={tone}><div><i data-tone={tone} aria-hidden="true" /><span>{label}</span></div>
-            <strong><AnimatedValue value={value} /></strong><small>de {total} ciclos · {Math.round(value / total * 100)}%</small>
-            <div className="dashboard-breakdown-track" aria-hidden="true"><span style={{ width: `${value / total * 100}%` }} /></div>
-          </li>
-        ))}
-      </ul>
-    </>
-  ) : <p className="dashboard-note">{empty}</p>;
+  return <>
+    <ul className="dashboard-cycle-metrics">
+      {rows.map(({ label, value, tone }) => {
+        const percent = total ? Math.round(value / total * 100) : 0;
+        return <li className="metric-card" key={label} data-tone={tone}>
+          <span>{label}</span>
+          <strong><AnimatedValue value={value} /></strong>
+          <small>{percent}% de {total} {total === 1 ? "ciclo" : "ciclos"}</small>
+          <div className="metric-card-visual"><div className="dashboard-cycle-meter" aria-hidden="true"><span style={{ width: `${percent}%` }} /></div></div>
+        </li>;
+      })}
+    </ul>
+    {!total && <p className="dashboard-note">{empty}</p>}
+  </>;
 }
 
 export function MethodDashboard({ data }: { data: StudyData }) {
   const [expanded, setExpanded] = useState(true);
-  const [period, setPeriod] = useState<ChartPeriod>(30);
   const [from, setFrom] = useState(fromOrdinal(ordinal(dateKey()) - 29));
   const [to, setTo] = useState(dateKey());
   const [subject, setSubject] = useState("");
@@ -51,14 +44,6 @@ export function MethodDashboard({ data }: { data: StudyData }) {
   const [complexity, setComplexity] = useState("");
   const [topic, setTopic] = useState("");
   const [message, setMessage] = useState("");
-  const choosePeriod = (next: ChartPeriod) => {
-    setPeriod(next);
-    if (next !== "dates") {
-      const today = dateKey();
-      setFrom(fromOrdinal(ordinal(today) - next + 1));
-      setTo(today);
-    }
-  };
   const inPeriod = (date: string) => {
     const day = ordinal(date);
     return Number.isFinite(day) && (!from || date >= from) && (!to || date <= to);
@@ -124,7 +109,7 @@ export function MethodDashboard({ data }: { data: StudyData }) {
       {expanded && <div className="dashboard-method-content">
       {message && <pre className="dashboard-copy-result" role="status">{message}</pre>}
       <div className="dashboard-filters">
-        <div className="dashboard-filter-heading"><h3><SlidersHorizontal size={18} aria-hidden="true" /> Filtros</h3><ChartPeriodPicker value={period} onChange={choosePeriod} label="Período dos ciclos" /></div>
+        <div className="dashboard-filter-heading"><h3><SlidersHorizontal size={18} aria-hidden="true" /> Filtros</h3></div>
         <div className="dashboard-filter-grid">
           <label>
             Matéria
@@ -142,8 +127,8 @@ export function MethodDashboard({ data }: { data: StudyData }) {
                 .map((level) => <option key={level}>{level}</option>)}
             </select>
           </label>
-          <DateFilterField label="Data inicial" value={from} max={to || undefined} onChange={(value) => { setFrom(value); setPeriod("dates"); }} />
-          <DateFilterField label="Data final" value={to} min={from || undefined} onChange={(value) => { setTo(value); setPeriod("dates"); }} />
+          <DateFilterField label="Data inicial" value={from} max={to || undefined} onChange={setFrom} />
+          <DateFilterField label="Data final" value={to} min={from || undefined} onChange={setTo} />
           <label>
             Complexidade
             <select value={complexity} onChange={(event) => { setComplexity(event.target.value); setTopic(""); }}>
