@@ -7,14 +7,18 @@
   box-shadow: 0 20px 55px #0005, inset 0 1px #ffffff0a;
 }
 .study-shell .goal-radar-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: end;
   justify-content: space-between;
-  flex-wrap: wrap;
   gap: 16px 24px;
   padding-bottom: 18px;
   border-bottom: 1px solid #ffffff1c;
 }
+.study-shell .goal-radar-header > div:first-child { min-width: 0; }
+.study-shell .goal-radar-header .dashboard-period { justify-self: end; }
+.study-shell .goal-radar-legend { grid-column: 1 / -1; }
+.study-shell .goal-radar > .dashboard-custom-dates { margin-bottom: 16px; }
 .study-shell .goal-radar-header h2 { display: flex; align-items: center; gap: 10px; margin: 7px 0 4px; color: #fff; font-size: clamp(1.4rem, 2.5vw, 1.85rem); letter-spacing: -.045em; }
 .study-shell .goal-radar-header h2 svg { flex: none; color: #ed1c2e; }
 .study-shell .goal-radar-header p { margin: 0; color: #c5bfc4; font-size: 14px; line-height: 1.45; }
@@ -81,6 +85,8 @@
   .study-shell .goal-radar-body:has(.goal-radar-row:nth-child(11)) .goal-radar-visual { position: static; }
 }
 @media (max-width: 760px) {
+  .study-shell .goal-radar-header { grid-template-columns: minmax(0, 1fr); }
+  .study-shell .goal-radar-header .dashboard-period { justify-self: start; }
   .study-shell .goal-radar-body { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .study-shell .goal-radar-visual svg { max-width: 390px; }
 }

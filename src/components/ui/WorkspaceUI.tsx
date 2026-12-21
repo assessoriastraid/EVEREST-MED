@@ -66,17 +66,20 @@ export function EmptyState({
 export function ChartPanel({
   title,
   description,
+  action,
   children,
 }: {
   title: React.ReactNode;
   description?: string;
+  action?: React.ReactNode;
   children: React.ReactNode;
 }) {
   return (
     <section className="chart-panel">
-      <div className="panel-heading">
-        <h2>{title}</h2>
-        {description && <p>{description}</p>}
+      <div className={action ? "panel-heading dashboard-panel-header" : "panel-heading"}>
+        {action ? <div><h2>{title}</h2>{description && <p>{description}</p>}</div>
+          : <><h2>{title}</h2>{description && <p>{description}</p>}</>}
+        {action}
       </div>
       {children}
     </section>
