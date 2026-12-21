@@ -76,6 +76,7 @@ export const pillarContentKey = (subject: SubjectInfo, level: number, name: stri
 type ContentChoice = {
   key: string;
   pillar: string;
+  pillarLevel: number;
   topic: Omit<StudyTopic, "id"> & { id?: string };
 };
 
@@ -88,6 +89,7 @@ export function pacContent(data: Pick<StudyData, "topics" | "pillarsData">): Con
         choices.set(key, {
           key,
           pillar: level.title,
+          pillarLevel: level.level,
           topic: { name, subjectName: subject.name, level: level.level, area: subject.area, status: "Pendente", incidence: "Alta" },
         });
       }
@@ -96,11 +98,11 @@ export function pacContent(data: Pick<StudyData, "topics" | "pillarsData">): Con
   for (const topic of data.topics) {
     const key = studyContentKey(topic.subjectName, topic.name);
     const existing = choices.get(key);
-    choices.set(key, { key, topic, pillar: existing?.pillar ?? `Pilar ${topic.level}` });
+    choices.set(key, { key, topic, pillar: existing?.pillar ?? `Pilar ${topic.level}`, pillarLevel: existing?.pillarLevel ?? topic.level });
   }
   return [...choices.values()].sort((a, b) =>
     a.topic.subjectName.localeCompare(b.topic.subjectName, "pt-BR") ||
-    a.topic.level - b.topic.level || a.topic.name.localeCompare(b.topic.name, "pt-BR"),
+    a.pillarLevel - b.pillarLevel || a.topic.name.localeCompare(b.topic.name, "pt-BR"),
   );
 }
 
