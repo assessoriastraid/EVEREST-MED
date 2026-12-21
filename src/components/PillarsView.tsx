@@ -282,11 +282,6 @@ export function PillarsView({
               <ChevronDown size={16} />
             </button>
           </div>
-          <section className="surface-panel pillar-weekly-target" aria-label="Meta semanal de domínio">
-            <h2><Target size={22} aria-hidden="true" /> Meta semanal de domínio</h2>
-            <div className="pillar-weekly-result"><strong><AnimatedValue value={weeklyTarget} /></strong><b>conteúdos por semana</b></div>
-            <small>{deadline ? `Ritmo para concluir ${subject.name} até ${displayDate(deadline)} · ${weeksRemaining} semanas restantes.` : `Ritmo estimado para concluir ${subject.name} em 12 semanas.`}</small>
-          </section>
           {showChart && (
             <ChartPanel
               title={`Progresso por nível · ${subject.name}`}
@@ -335,6 +330,11 @@ export function PillarsView({
               }</ChartReveal>
             </ChartPanel>
           )}
+          <section className="surface-panel pillar-weekly-target" aria-label="Meta semanal de domínio">
+            <h2><Target size={22} aria-hidden="true" /> Meta semanal de domínio</h2>
+            <div className="pillar-weekly-result"><strong><AnimatedValue value={weeklyTarget} /></strong><b>conteúdos por semana</b></div>
+            <small>{deadline ? `Ritmo para concluir ${subject.name} até ${displayDate(deadline)} · ${weeksRemaining} semanas restantes.` : `Ritmo estimado para concluir ${subject.name} em 12 semanas.`}</small>
+          </section>
           <ChartReveal className="trail-levels" mountOnEnter={false}>{() => <>
             {matches.length ? (
               matches.map((level) => (
