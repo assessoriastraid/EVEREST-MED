@@ -359,7 +359,7 @@ function StudyWorkspace({
         id: draft.id,
         step,
         at: Date.now(),
-        reason: "Nova tentativa aberta em Pilares.",
+        reason: "Nova tentativa de estudo aberta.",
         input: savedPacInput(draft.id, step) ?? draft.pendingInput,
       });
       clearPacInput(draft.id, step);
@@ -438,12 +438,12 @@ function StudyWorkspace({
             <div className="workspace-page-title-row">
               <div className="workspace-page-title-copy">
                 <span>EVERESTY · {objective}</span>
+                {activeTab === "calendar" && <time className="workspace-calendar-today" dateTime={dateKey()}>{displayDate(dateKey(), { weekday: "long" })} · {displayDate(dateKey(), { day: "2-digit", month: "2-digit", year: "2-digit" })}</time>}
                 <h1>{moduleLabel(config, activeTab as ModuleId)} <em>{moduleTitles[activeTab]?.accent ?? "da jornada"}</em></h1>
                 <p>{moduleTitles[activeTab]?.description ?? "Registre seus simulados e compare os resultados com a meta da jornada."}</p>
               </div>
               {activeTab === "calendar" && (
                 <div className="workspace-calendar-actions">
-                  <div className="workspace-calendar-today"><span>HOJE</span><strong>{displayDate(dateKey(), { weekday: "long", day: "numeric", month: "long", year: "numeric" })}</strong></div>
                   <div className="workspace-calendar-deadline">
                     {calendarDaysLeft === null ? (
                       <span>Defina {config.mode === "prova" ? "a data da prova" : "o prazo da jornada"}</span>
@@ -475,6 +475,7 @@ function StudyWorkspace({
                   data={data}
                   update={update}
                   isExam={config.mode === "prova"}
+                  onStartContent={startSublevel}
                 />
               </>
             )}
