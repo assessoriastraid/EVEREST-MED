@@ -3,6 +3,18 @@ import { curriculum } from "./journey";
 import { masteryEvidence } from "./retention";
 
 export type LearningRecordType = "test" | "theory" | "practical" | "project" | "essay";
+export type MockQuestionResult = "correct" | "wrong";
+export const DEFAULT_MOCK_QUESTIONS = 30;
+export const MAX_MOCK_QUESTIONS = 1000;
+export function mockQuestionSummary(questions: readonly (MockQuestionResult | null)[]) {
+  const correct = questions.filter((result) => result === "correct").length;
+  const wrong = questions.filter((result) => result === "wrong").length;
+  return { total: questions.length, correct, wrong, pending: questions.length - correct - wrong };
+}
+export function resizeMockQuestions(questions: readonly (MockQuestionResult | null)[], count: number): (MockQuestionResult | null)[] {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_MOCK_QUESTIONS) return [...questions];
+  return Array.from({ length: count }, (_, index) => questions[index] ?? null);
+}
 export type LearningRecord = {
   id: string;
   date: string;
@@ -14,6 +26,7 @@ export type LearningRecord = {
   criteria?: string;
   notes?: string;
   minutes?: number;
+  questionResults?: MockQuestionResult[];
 };
 
 const recordTypes: readonly LearningRecordType[] = ["test", "theory", "practical", "project", "essay"];
@@ -36,7 +49,15 @@ export function isLearningRecord(value: unknown): value is LearningRecord {
     (row.criteria === undefined || typeof row.criteria === "string") &&
     (row.notes === undefined || typeof row.notes === "string") &&
     (row.minutes === undefined || Number.isFinite(row.minutes) && row.minutes >= 0) &&
-    ((row.score === undefined && row.maxScore === undefined) || validScore(row as LearningRecord));
+    ((row.score === undefined && row.maxScore === undefined) || validScore(row as LearningRecord)) &&
+    (row.questionResults === undefined || (
+      row.type === "test" && Array.isArray(row.questionResults) &&
+      row.questionResults.length > 0 && row.questionResults.length <= MAX_MOCK_QUESTIONS &&
+      row.questionResults.every((result) => result === "correct" || result === "wrong") &&
+      row.maxScore === row.questionResults.length &&
+      row.score === mockQuestionSummary(row.questionResults).correct &&
+      mockQuestionSummary(row.questionResults).pending === 0
+    ));
 }
 
 /** Evidence lives alongside assessments and PAC sessions; it never changes either. */
