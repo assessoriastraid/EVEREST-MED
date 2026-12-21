@@ -39,9 +39,13 @@
 .study-shell .calendar-plan-day > header small { color: #aaa4aa; font-size: 11px; }
 .study-shell .calendar-plan-day > header button { flex: none; min-height: 36px; padding: 7px 12px; font-size: 11px; }
 .study-shell .calendar-plan-day-items { display: grid; gap: 8px; min-width: 0; }
+.study-shell .calendar-plan-day-items[data-has-plans=true] { position: relative; gap: 10px; padding-left: 39px; }
+.study-shell .calendar-plan-day-items[data-multiple=true]::before { content: ""; position: absolute; left: 14px; top: 45px; bottom: 45px; width: 2px; border-radius: 99px; background: linear-gradient(#e32139, #9c283b); }
 .study-shell .calendar-plan-day-items > p { margin: 0; padding: 16px; border: 1px dashed #ffffff22; border-radius: 10px; color: #aaa4aa; font-size: 12px; }
-.study-shell .calendar-plan-day-items article { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #ffffff22; border-radius: 11px; background: #18171c; }
+.study-shell .calendar-plan-day-items article { position: relative; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; min-width: 0; padding: 14px; border: 1px solid #ffffff22; border-radius: 11px; background: #18171c; }
 .study-shell .calendar-plan-day-items article[data-done=true] { border-color: #39bf7e55; background: #13231bc4; }
+.study-shell .calendar-plan-sequence { position: absolute; z-index: 1; left: -39px; top: 50%; display: grid; place-items: center; width: 30px; height: 30px; transform: translateY(-50%); border: 1px solid #ed4054; border-radius: 50%; background: #861728; color: #fff; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.study-shell .calendar-plan-day-items article[data-done=true] .calendar-plan-sequence { border-color: #41cf87; background: #1b6942; }
 .study-shell .calendar-plan-card-copy { display: grid; flex: 1 1 240px; gap: 4px; min-width: 0; }
 .study-shell .calendar-plan-card-copy small { color: #fa6679; font-size: 11px; line-height: 1.3; }
 .study-shell .calendar-plan-card-copy strong { color: #fff; font-size: 14px; line-height: 1.35; overflow-wrap: anywhere; }
@@ -75,7 +79,9 @@
 .study-shell .calendar-plan-form .calendar-content-option[data-checked=true] { border-color: #e32139; background: #35151d; }
 .study-shell .calendar-plan-form .calendar-content-option[data-planned=true] { opacity: .64; cursor: not-allowed; }
 .study-shell .calendar-plan-form .calendar-content-option > input[type="checkbox"] { flex: none; width: 17px; min-width: 17px; height: 17px; min-height: 17px; margin: 0; padding: 0; accent-color: #ed1c2e; }
-.study-shell .calendar-content-option > span { flex: 1 1 auto; min-width: 0; color: #f2ebef; font-size: 12px; line-height: 1.3; }
+.study-shell .calendar-content-option > .calendar-content-number { display: grid; flex: none; place-items: center; width: 26px; height: 26px; border: 1px solid #ffffff35; border-radius: 50%; color: #f2bdc5; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.study-shell .calendar-content-option[data-checked=true] > .calendar-content-number { border-color: #ed1c2e; background: #b21429; color: #fff; }
+.study-shell .calendar-content-option > .calendar-content-name { flex: 1 1 auto; min-width: 0; color: #f2ebef; font-size: 12px; line-height: 1.3; }
 .study-shell .calendar-content-option > small { flex: none; color: #a9a1a9; font-size: 10px; }
 .study-shell .calendar-content-option[data-planned=true] > small { color: #e8b06f; }
 .study-shell .calendar-content-option[data-checked=true] > small { color: #ff9ba6; }
@@ -83,6 +89,7 @@
 .study-shell .calendar-content-selected > strong { color: #ddd5db; font-size: 12px; }
 .study-shell .calendar-content-selected > div { display: flex; flex-wrap: wrap; gap: 6px; }
 .study-shell .calendar-content-selected button { padding: 6px 9px; border: 1px solid #ed1c2e80; border-radius: 999px; background: #34131c; color: #fff; font-size: 11px; cursor: pointer; }
+.study-shell .calendar-content-selected button b { display: inline-grid; place-items: center; width: 19px; height: 19px; margin-right: 4px; border-radius: 50%; background: #b21429; color: #fff; font-size: 10px; }
 .study-shell .calendar-plan-form-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
 .study-shell .calendar-records { margin-top: 18px; padding: 15px; border: 1px solid #ffffff20; border-radius: 12px; background: #0e0e12; }
 .study-shell .calendar-records summary { color: #ddd5db; font-size: 13px; font-weight: 700; cursor: pointer; }

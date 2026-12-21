@@ -54,7 +54,15 @@ export function CalendarPlanner({
   const subjects = [...new Set(choices.map((choice) => choice.topic.subjectName))];
   const subjectChoices = choices.filter((choice) => choice.topic.subjectName === subject);
   const pillars = [...new Map(subjectChoices.map((choice) => [choice.pillarLevel, choice.pillar])).entries()];
-  const contentChoices = subjectChoices.filter((choice) => String(choice.pillarLevel) === pillar);
+  const pillarContents = data.pillarsData.find((item) => item.name === subject)?.levels
+    .find((level) => String(level.level) === pillar)?.sublevels ?? [];
+  const contentChoices = subjectChoices.filter((choice) => String(choice.pillarLevel) === pillar)
+    .sort((a, b) => {
+      const first = pillarContents.indexOf(a.topic.name);
+      const second = pillarContents.indexOf(b.topic.name);
+      return (first < 0 ? Number.MAX_SAFE_INTEGER : first) - (second < 0 ? Number.MAX_SAFE_INTEGER : second) ||
+        a.topic.name.localeCompare(b.topic.name, "pt-BR");
+    });
   const selectedContent = selectedContentKeys.flatMap((key) => {
     const choice = choices.find((item) => item.key === key);
     return choice ? [choice] : [];
@@ -74,12 +82,7 @@ export function CalendarPlanner({
     return Array.from({ length: 7 }, (_, index) => fromOrdinal(weekStart + index));
   }, [selectedDay]);
   const weekActivities = (data.activities ?? []).filter((activity) => weekDays.includes(activity.date));
-  const selectedActivities = weekActivities.filter((activity) => activity.date === selectedDay).sort((a, b) => {
-    const first = choices.find((choice) => choice.key === activityContentKey(a, data.topics));
-    const second = choices.find((choice) => choice.key === activityContentKey(b, data.topics));
-    return (first?.topic.subjectName ?? "").localeCompare(second?.topic.subjectName ?? "", "pt-BR") ||
-      (first?.pillarLevel ?? 0) - (second?.pillarLevel ?? 0) || a.title.localeCompare(b.title, "pt-BR");
-  });
+  const selectedActivities = weekActivities.filter((activity) => activity.date === selectedDay);
   const weekMinutes = weekActivities.length * planMinutes;
   const weekDone = weekActivities.filter((activity) => activity.done).length;
   const upcomingReviews = useMemo(() => reviewQueue(data), [data.fiveStepSessions, data.reviewLog, data.reviewIntervals]);
@@ -136,6 +139,7 @@ export function CalendarPlanner({
     update((current) => {
       const existing = (current.activities ?? []).find((activity) => activity.id === editing);
       const existingKey = existing ? activityContentKey(existing, current.topics) : "";
+      const existingIndex = (current.activities ?? []).findIndex((activity) => activity.id === editing);
       const activities = (current.activities ?? []).filter((activity) => activity.id !== editing);
       const plannedToday = new Set(activities.filter((activity) => activity.date === selectedDay)
         .map((activity) => activityContentKey(activity, current.topics)));
@@ -154,7 +158,9 @@ export function CalendarPlanner({
           id: editing || crypto.randomUUID(), date: selectedDay, title: title.trim(), kind: "estudo",
           minutes: planMinutes, topicId: "", done: existingKey ? false : existing?.done ?? false,
         }];
-      return additions.length ? { ...current, activities: [...activities, ...additions] } : current;
+      if (!additions.length) return current;
+      const at = existingIndex < 0 ? activities.length : existingIndex;
+      return { ...current, activities: [...activities.slice(0, at), ...additions, ...activities.slice(at)] };
     });
     setFormOpen(false);
     setEditing("");
@@ -203,11 +209,12 @@ export function CalendarPlanner({
             <div><span>{selectedDay === today ? "HOJE" : isoLabel(selectedDay).split(" ")[0]}</span><h3><time dateTime={selectedDay}>{displayDate(selectedDay, { day: "numeric", month: "long", year: "numeric" })}</time></h3><small>{selectedActivities.length ? selectedActivities.length + (selectedActivities.length === 1 ? " conteúdo" : " conteúdos") + " · ciclo de 70 min cada" : "Dia livre"}</small></div>
             <button type="button" onClick={() => selectActivity()}><Plus size={15} /> Planejar</button>
           </header>
-          <div className="calendar-plan-day-items">
+          <div className="calendar-plan-day-items" data-has-plans={selectedActivities.length > 0} data-multiple={selectedActivities.length > 1}>
             {!selectedActivities.length && !formOpen && <p>Sem conteúdos planejados para este dia.</p>}
-            {selectedActivities.map((activity) => {
+            {selectedActivities.map((activity, index) => {
               const choice = choiceFor(activity);
               return <article key={activity.id} data-done={activity.done}>
+                <span className="calendar-plan-sequence" role="img" aria-label={"Etapa " + (index + 1) + " de " + selectedActivities.length}>{String(index + 1).padStart(2, "0")}</span>
                 <div className="calendar-plan-card-copy">
                   <small>{choice ? choice.topic.subjectName + " · Pilar " + String(choice.pillarLevel).padStart(2, "0") + " · " + choice.pillar : "Atividade geral"}</small>
                   <strong>{activity.title}</strong>
@@ -230,22 +237,24 @@ export function CalendarPlanner({
               {subject && pillar && <fieldset className="calendar-content-picker">
                 <legend>Subpilares / conteúdos <small>Selecione um ou mais</small></legend>
                 <div className="calendar-content-options">
-                  {contentChoices.map((choice) => {
+                  {contentChoices.map((choice, index) => {
                     const planned = (data.activities ?? []).filter((activity) => activity.id !== editing && activityContentKey(activity, data.topics) === choice.key);
                     const alreadyToday = planned.some((activity) => activity.date === selectedDay);
                     const anotherDay = planned.find((activity) => activity.date !== selectedDay);
                     const checked = selectedContentKeys.includes(choice.key);
+                    const selectedPosition = selectedContentKeys.indexOf(choice.key);
                     return <label key={choice.key} className="calendar-content-option" data-checked={checked} data-planned={alreadyToday}>
                       <input type="checkbox" value={choice.key} checked={checked} disabled={alreadyToday} onChange={() => setSelectedContentKeys((current) => current.includes(choice.key) ? current.filter((key) => key !== choice.key) : [...current, choice.key])} />
-                      <span>{choice.topic.name}</span>
-                      <small>{alreadyToday ? "Já no plano deste dia" : checked ? "Selecionado" : anotherDay ? "Também em " + displayDate(anotherDay.date, { day: "2-digit", month: "2-digit" }) : ""}</small>
+                      <span className="calendar-content-number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+                      <span className="calendar-content-name">{choice.topic.name}</span>
+                      <small>{alreadyToday ? "Já no plano deste dia" : checked ? (selectedPosition + 1) + "º na sequência" : anotherDay ? "Também em " + displayDate(anotherDay.date, { day: "2-digit", month: "2-digit" }) : ""}</small>
                     </label>;
                   })}
                 </div>
               </fieldset>}
               {!!selectedContent.length && <div className="calendar-content-selected">
                 <strong>{selectedContent.length} {selectedContent.length === 1 ? "conteúdo selecionado" : "conteúdos selecionados"}</strong>
-                <div>{selectedContent.map((choice) => <button key={choice.key} type="button" onClick={() => setSelectedContentKeys((current) => current.filter((key) => key !== choice.key))}>{choice.topic.name} ×</button>)}</div>
+                <div>{selectedContent.map((choice, index) => <button key={choice.key} type="button" onClick={() => setSelectedContentKeys((current) => current.filter((key) => key !== choice.key))}><b>{String(index + 1).padStart(2, "0")}</b> {choice.topic.name} ×</button>)}</div>
               </div>}
               {!subject && <label className="calendar-plan-title">Atividade<input required placeholder="Ex.: resolver questões" value={title} onChange={(event) => setTitle(event.target.value)} /></label>}
             </div>
