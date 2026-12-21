@@ -4,7 +4,7 @@ import type { StudyData } from "../src/hooks/useStudyData";
 import {
   areaPerformance, comparableProgress, deleteLearningRecord, isLearningRecord,
   learningRecords, recordTrend, saveLearningRecord, validatedContent,
-  type LearningRecord, DEFAULT_MOCK_QUESTIONS, mockQuestionSummary, resizeMockQuestions,
+  type LearningRecord, DEFAULT_MOCK_QUESTIONS, mockQuestionSummary, resizeMockQuestions, resizeMockItems,
 } from "../src/utils/learningEvidence";
 
 const base = {
@@ -89,4 +89,37 @@ test("resultado por questão é persistido e impõe score e total coerentes", ()
   assert(!isLearningRecord({ ...completed, maxScore: 29 }));
   assert(!isLearningRecord({ ...completed, questionResults: [...answers.slice(0, 29), null] }));
   assert.deepEqual(learningRecords(saveLearningRecord(base, completed))[0].questionResults, answers);
+});
+
+test("simulado PAC aceita questões em branco e conserva motivos e observações", () => {
+  const items = resizeMockItems([], 30);
+  items[0] = { outcome: "wrong", reason: "Faltou atenção", observation: "Revisar" };
+  items[1] = { outcome: "blank", reason: "Não deu tempo" };
+  items[2] = { outcome: "correct", reason: "Foi chute", saveToBank: true };
+  items[3] = { outcome: "correct", reason: "Dominei o conteúdo" };
+  const completed = record("pac-mock", { type: "test", score: 2, maxScore: 30, questionItems: items });
+  assert(isLearningRecord(completed));
+  assert(!isLearningRecord({ ...completed, score: 30 }));
+  const saved = saveLearningRecord(base, completed, "Gramática");
+  assert.equal(learningRecords(saved)[0].questionItems?.length, 30);
+  assert.equal(learningRecords(saved)[0].questionItems?.[1].reason, "Não deu tempo");
+  assert.equal(saved.errorBank.length, 3);
+  assert.deepEqual(saved.errorBank.map((entry) => entry.pacQuestion?.outcome), ["wrong", "blank", "correct"]);
+  assert.equal(saved.errorBank[0].causeAnalysis, "Revisar");
+  assert.equal(saved.errorBank[0].area, "Gramática");
+  assert.equal(saveLearningRecord(saved, completed, "Gramática").errorBank.length, 3);
+  assert.equal(deleteLearningRecord(saved, completed.id).errorBank.length, 0);
+});
+
+test("editar simulado PAC preserva observação posterior do Banco de Erros e remove entradas desmarcadas", () => {
+  const items = resizeMockItems([], 30);
+  items[0] = { outcome: "wrong", reason: "Faltou atenção" };
+  const completed = record("pac-edit", { type: "test", score: 0, maxScore: 30, questionItems: items });
+  const saved = saveLearningRecord(base, completed);
+  saved.errorBank[0].causeAnalysis = "Observação posterior";
+  const edited = saveLearningRecord(saved, completed);
+  assert.equal(edited.errorBank[0].causeAnalysis, "Observação posterior");
+  const changed = [...items];
+  changed[0] = { outcome: "correct" };
+  assert.equal(saveLearningRecord(edited, { ...completed, questionItems: changed, score: 1 }).errorBank.length, 0);
 });
