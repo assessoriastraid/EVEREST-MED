@@ -136,7 +136,7 @@
 .study-shell .app-main .frequency-hero-visual {
   grid-column: 1 / -1;
   grid-row: 2;
-  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr);
   width: 100%;
   min-height: 210px;
   gap: clamp(12px, 2vw, 22px);
@@ -147,13 +147,13 @@
   background: linear-gradient(115deg, rgba(37,9,17,.84), rgba(8,8,10,.79) 62%);
 }
 .study-shell .app-main .frequency-flame-icon { width: 100%; max-width: 210px; max-height: 210px; }
-.study-shell .app-main .frequency-hero-copy { gap: 6px; padding-right: 0 !important; }
+.study-shell .app-main .frequency-hero-copy { gap: 6px; align-content: center; padding-right: 0 !important; }
 .study-shell .app-main .frequency-hero-copy .frequency-level-progress { width: min(100%, 320px); }
-.study-shell .app-main .frequency-actions { grid-column: 3; grid-row: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
+.study-shell .app-main .frequency-actions { grid-column: 1; grid-row: auto; flex-direction: row; align-items: center; justify-self: start; justify-content: flex-start; flex-wrap: wrap; gap: 7px; min-width: 0; margin-top: 12px; }
 .study-shell .app-main .frequency-actions > button { justify-content: center; margin: 0; }
 .study-shell .app-main .frequency-actions .frequency-register { min-height: 40px; padding: 8px 12px; font-size: 11px; box-shadow: 0 8px 20px rgba(237,28,46,.16); }
 .study-shell .app-main .frequency-actions .frequency-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 11px; border-radius: 10px; font-size: 11px; white-space: nowrap; }
-.study-shell .app-main .frequency-hero-copy > small { color: #d9485a; }
+.study-shell .app-main .frequency-hero-copy > small { color: #ff6979; font-size: 11px; font-weight: 850; letter-spacing: .14em; }
 .study-shell .app-main .frequency-hero-copy > strong { font-size: clamp(1.55rem, 3vw, 2.25rem); }
 .study-shell .app-main .frequency-motto { margin: 2px 0 0; }
 .study-shell .app-main .journey-deadline {
@@ -215,8 +215,8 @@
   }
   .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: minmax(105px, 145px) minmax(0, 1fr); min-height: 0; }
   .study-shell .app-main .frequency-flame-icon { max-width: 140px; }
-  .study-shell .app-main .frequency-actions { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; min-width: 0; }
-  .study-shell .app-main .frequency-actions > button { flex: 0 1 auto; }
+  .study-shell .app-main .frequency-actions { margin-top: 9px; }
+  .study-shell .app-main .frequency-actions .frequency-register { white-space: normal; }
   .study-shell .app-main .journey-deadline {
     grid-column: 1;
     grid-row: 2;
@@ -229,13 +229,23 @@
 
 @container overview (max-width: 950px) and (min-width: 701px) {
   .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(190px, 220px) minmax(0, 1fr); }
-  .study-shell .app-main .frequency-actions { grid-column: 2; grid-row: 2; justify-self: start; }
 }
 
 @container overview (max-width: 420px) {
   .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(90px, 110px) minmax(0, 1fr); }
   .study-shell .app-main .frequency-flame-icon { max-width: 110px; }
 }
+
+/* Keep the frequency colors and selection transitions without a glowing halo. */
+.study-shell .app-main .frequency-stats article::after { content: none; }
+.study-shell .app-main .frequency-stats .frequency-record {
+  animation: none;
+  box-shadow: inset 0 1px 0 rgba(255,229,173,.2);
+}
+.study-shell .app-main .frequency-stats .frequency-record::before { animation: none; }
+.study-shell .app-main .frequency-stats .achievement-sheen { display: none; animation: none; }
+.study-shell .app-main .frequency-record-icon { animation: none; box-shadow: inset 0 1px 0 rgba(255,239,194,.25); }
+.study-shell .app-main .frequency-stats .frequency-record > strong { text-shadow: none; }
 
 /* Mood scale keeps its labels and progresses from anger red to determination orange. */
 .study-shell .app-main .frequency-command .mood-options { margin-top: 13px; }
@@ -260,8 +270,8 @@
   color: var(--mood-color);
   border-color: var(--mood-color);
   background: radial-gradient(circle at 50% 12%, color-mix(in srgb, var(--mood-color) 33%, #130e13), #160e13 85%);
-  box-shadow: inset 0 1px #ffffff26, 0 18px 34px color-mix(in srgb, var(--mood-color) 35%, transparent), 0 0 0 1px color-mix(in srgb, var(--mood-color) 24%, transparent);
-  transform: translateY(-7px) scale(1.08);
+  box-shadow: inset 0 1px #ffffff26;
+  transform: translateY(-3px) scale(1.03);
   position: relative;
   z-index: 2;
   animation: none;
@@ -279,7 +289,7 @@
 }
 .study-shell .app-main .mood-selector input[type="range"]::-webkit-slider-thumb {
   background: var(--selected-mood);
-  box-shadow: 0 3px 17px color-mix(in srgb, var(--selected-mood) 55%, transparent);
+  box-shadow: none;
 }
 .study-shell .app-main .mood-selector input[type="range"]::-moz-range-thumb {
   width: 20px;
@@ -287,7 +297,7 @@
   border: 3px solid #fff;
   border-radius: 50%;
   background: var(--selected-mood);
-  box-shadow: 0 3px 17px color-mix(in srgb, var(--selected-mood) 55%, transparent);
+  box-shadow: none;
 }
 .study-shell .app-main .frequency-command .mood-confirm-row {
   display: flex;
@@ -304,7 +314,7 @@
   min-height: 44px;
   border-color: var(--selected-mood);
   background: linear-gradient(135deg, color-mix(in srgb, var(--selected-mood) 65%, #161114), color-mix(in srgb, var(--selected-mood) 42%, #161114));
-  box-shadow: 0 8px 26px color-mix(in srgb, var(--selected-mood) 22%, transparent);
+  box-shadow: none;
 }
 .study-shell .app-main .frequency-command .mood-confirm-button:disabled {
   border-color: #ffffff31;
