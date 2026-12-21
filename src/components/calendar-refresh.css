@@ -131,7 +131,8 @@
 .study-shell .calendar-heatmap-legend i[data-status=present] { background: #299b65; }
 .study-shell .calendar-heatmap-legend i[data-status=missed] { background: #bd273c; }
 .study-shell .calendar-heatmap-legend i[data-status=future] { background: #24232a; border: 1px solid #ffffff1b; }
-.study-shell .calendar-mood-chart { min-width: 0; min-height: 240px; margin-top: 16px; padding: 8px 4px; border: 1px solid #ffffff1d; border-radius: 12px; background: linear-gradient(180deg, #25131b55, #101014); }
+.study-shell .calendar-tracking .calendar-mood-chart { display: block; min-width: 0; height: 240px; min-height: 240px; margin-top: 16px; padding: 8px 4px; border: 1px solid #ffffff1d; border-radius: 12px; background: linear-gradient(180deg, #25131b55, #101014); }
+.study-shell .calendar-tracking .calendar-mood-chart > .recharts-responsive-container { display: block; width: 100%; height: 220px; }
 .study-shell .calendar-tracking .calendar-mood-chart .recharts-surface { width: 100%; height: 100%; margin: 0; overflow: visible; }
 .study-shell .calendar-mood-empty { display: grid; place-items: center; min-height: 220px; margin: 0; color: #aaa4aa; text-align: center; font-size: 13px; }
 .study-shell .calendar-mood-chart-note { margin-top: 9px; }
