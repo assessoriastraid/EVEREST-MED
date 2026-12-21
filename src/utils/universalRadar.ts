@@ -2,10 +2,11 @@ import type { StudyData } from "../hooks/useStudyData";
 import type { LearningGoalConfig } from "./learningGoals";
 import { curriculum } from "./journey";
 import { masteryEvidence } from "./retention";
+import type { StudyRange } from "./studyRange";
 
 /** The universal radar uses PAC content validation, never unverified exam scores. */
-export function universalRadarAxes(data: StudyData, config: LearningGoalConfig) {
-  const evidence = masteryEvidence(data);
+export function universalRadarAxes(data: StudyData, config: LearningGoalConfig, range?: StudyRange) {
+  const evidence = masteryEvidence(data, range);
   const subjects = new Map(data.pillarsData.map((subject) => [subject.name, subject.area]));
   const items = curriculum(data);
   const topicAreas = new Map(data.topics.map((topic) => [topic.id, topic.area]));
@@ -25,8 +26,8 @@ export function universalRadarAxes(data: StudyData, config: LearningGoalConfig) 
 }
 
 /** A second radar follows the subjects the learner actually added to the mountain. */
-export function subjectRadarAxes(data: StudyData) {
-  const evidence = masteryEvidence(data);
+export function subjectRadarAxes(data: StudyData, range?: StudyRange) {
+  const evidence = masteryEvidence(data, range);
   const items = curriculum(data);
   const names = new Map<string, string>();
   for (const subject of data.pillarsData) names.set(subject.name.trim().toLocaleLowerCase("pt-BR"), subject.name.trim());

@@ -1,12 +1,13 @@
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, parseStudyDate } from "./dates";
+import { inStudyRange, type StudyRange } from "./studyRange";
 
 type RetentionData = Pick<
   StudyData,
   "fiveStepSessions" | "reviewLog" | "reviewIntervals"
 >;
 type Checkpoint = { id: string; topicId: string; name: string; due: string };
-export function masteryEvidence(data: RetentionData) {
+export function masteryEvidence(data: RetentionData, range?: StudyRange) {
   const evidence = new Map<string, boolean>();
   const events: {
     topicId: string;
@@ -33,7 +34,7 @@ export function masteryEvidence(data: RetentionData) {
       });
   }
   events.sort((a, b) => a.day.localeCompare(b.day) || a.time - b.time);
-  for (const event of events) evidence.set(event.topicId, event.valid);
+  for (const event of events) if (!range || inStudyRange(event.day, range)) evidence.set(event.topicId, event.valid);
   return evidence;
 }
 

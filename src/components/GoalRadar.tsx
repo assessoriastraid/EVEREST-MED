@@ -6,8 +6,10 @@ import { dateKey } from "../utils/dates";
 import { activeEssays, essayTotal } from "../utils/essays";
 import { estimatedAreaCorrect, examAreaTarget } from "../utils/goalTargets";
 import { subjectRadarAxes, universalRadarAxes } from "../utils/universalRadar";
+import { inStudyRange, type StudyRange } from "../utils/studyRange";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { ChartReveal } from "./ui/ChartReveal";
+import { AnalyticsDateFields, AnalyticsPeriodPicker, useAnalyticsPeriod } from "./ui/AnalyticsPeriod";
 import "./goal-radar.css";
 
 type Axis = { key: string; label: string; unit: string; ceiling: number; current: number | null; goal: number | null };
@@ -21,22 +23,22 @@ const format = (value: number | null) => value === null ? "—" : value.toLocale
 const valid = (value: unknown, ceiling: number): number | null =>
   typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= ceiling ? value : null;
 
-export function goalRadarAxes(data: StudyData, config?: LearningGoalConfig): Axis[] {
+export function goalRadarAxes(data: StudyData, config?: LearningGoalConfig, range?: StudyRange): Axis[] {
   if (config && config.templateId !== "enem") {
-    return universalRadarAxes(data, config);
+    return universalRadarAxes(data, config, range);
   }
   const today = dateKey();
   const fallbackGoal = estimatedAreaCorrect(examAreaTarget(data.targetScore, data.essaySettings?.target));
   const results = [
-    ...(data.assessments ?? []).filter((exam) => exam.date <= today && !/^redaç(?:ão|ões)$/i.test(exam.type?.trim() ?? ""))
+    ...(data.assessments ?? []).filter((exam) => exam.date <= today && (!range || inStudyRange(exam.date, range)) && !/^redaç(?:ão|ões)$/i.test(exam.type?.trim() ?? ""))
       .flatMap((exam) => (exam.areas ?? []).map((area) => ({ date: exam.date, key: area.name, value: area.correct }))),
-    ...data.mockTests.filter((exam) => exam.date <= today)
+    ...data.mockTests.filter((exam) => exam.date <= today && (!range || inStudyRange(exam.date, range)))
       .flatMap((exam) => areas.map((area) => ({ date: exam.date, key: area.key, value: exam[area.legacy] }))),
   ].sort((a, b) => b.date.localeCompare(a.date));
   const essayResults = [
-    ...activeEssays(data).filter((essay) => essay.date <= today)
+    ...activeEssays(data).filter((essay) => essay.date <= today && (!range || inStudyRange(essay.date, range)))
       .map((essay) => ({ date: essay.date, value: essayTotal(essay) })),
-    ...data.mockTests.filter((exam) => exam.date <= today)
+    ...data.mockTests.filter((exam) => exam.date <= today && (!range || inStudyRange(exam.date, range)))
       .map((exam) => ({ date: exam.date, value: exam.essayScore })),
   ].sort((a, b) => b.date.localeCompare(a.date));
   return [
@@ -66,8 +68,9 @@ const polygon = (values: number[]) => values.map((value, index) => {
 export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; config?: LearningGoalConfig; scope?: "areas" | "subjects" }) {
   const graphId = useId().replaceAll(":", "");
   const [showAllSubjects, setShowAllSubjects] = useState(false);
+  const periodState = useAnalyticsPeriod(dateKey());
   const generic = scope === "subjects" || !!config && config.templateId !== "enem";
-  const axes = scope === "subjects" ? subjectRadarAxes(data) : goalRadarAxes(data, config);
+  const axes = scope === "subjects" ? subjectRadarAxes(data, periodState.range) : goalRadarAxes(data, config, periodState.range);
   const radarAvailable = axes.length >= 3;
   const hasCurrent = axes.some((axis) => axis.current !== null);
   const hasGoal = axes.some((axis) => axis.goal !== null);
@@ -76,12 +79,14 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
   const visibleAxes = scope === "subjects" && !showAllSubjects ? axes.slice(0, 6) : axes;
   return <section className="goal-radar" data-scope={scope} aria-labelledby={`goal-radar-title-${graphId}`}>
     <header className="goal-radar-header">
-      <div><span className="section-eyebrow">{scope === "subjects" ? "DOMÍNIO DA MONTANHA" : "META E RESULTADO"}</span><h2 id={`goal-radar-title-${graphId}`}><Radar size={24} aria-hidden="true" />{scope === "subjects" ? "Radar das matérias" : "Mapa de desempenho"}</h2><p>{scope === "subjects" ? "Cada eixo acompanha uma matéria cadastrada nos pilares. A validação pelo método aproxima você do topo." : generic ? "Conteúdos validados pelo método em cada área, comparados ao domínio integral da trilha." : "Seus últimos resultados por área, comparados às metas da jornada."}</p></div>
+      <div><span className="section-eyebrow">{scope === "subjects" ? "DOMÍNIO DA MONTANHA" : "META E RESULTADO"}</span><h2 id={`goal-radar-title-${graphId}`}><Radar size={24} aria-hidden="true" />{scope === "subjects" ? "Radar das matérias" : "Mapa de desempenho"}</h2><p>{scope === "subjects" ? "Validações por matéria no período, comparadas ao total cadastrado." : generic ? "Conteúdos validados por área no período, comparados ao total da trilha." : "Últimos resultados por área no período, comparados às metas da jornada."}</p></div>
+      <AnalyticsPeriodPicker state={periodState} label={`Período do ${scope === "subjects" ? "radar das matérias" : "mapa de desempenho"}`} />
       <div className="goal-radar-legend" aria-label="Legenda do gráfico"><span><i data-series="current" /> Onde estou</span><span><i data-series="goal" /> Onde quero chegar</span></div>
     </header>
+    <AnalyticsDateFields state={periodState} />
     <div className="goal-radar-body">
       <ChartReveal className="goal-radar-visual" mountOnEnter={false} revealDelay={420}>{() => <>
-        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra o resultado atual; a linha dourada tracejada mostra a meta.`}>
+        <svg viewBox="0 0 360 355" role="img" aria-label={`Gráfico radar de ${axes.length} ${scope === "subjects" ? axes.length === 1 ? "matéria" : "matérias" : axes.length === 1 ? "área" : "áreas"}: ${axes.map((axis) => axis.label).join(", ")}. A linha vermelha sólida mostra ${generic ? "as validações" : "o resultado"} no período; a linha dourada tracejada mostra a meta.`}>
           <defs>
             <linearGradient id={`radar-goal-${graphId}`} x1="0" y1="0" x2="0" y2="1"><stop stopColor="#ffe4a0" stopOpacity=".20" /><stop offset=".55" stopColor="#e3ac51" stopOpacity=".13" /><stop offset="1" stopColor="#9d6728" stopOpacity=".05" /></linearGradient>
             <linearGradient id={`radar-goal-stroke-${graphId}`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#9d6728" /><stop offset=".48" stopColor="#ffe4a0" /><stop offset="1" stopColor="#e3ac51" /></linearGradient>
@@ -134,7 +139,7 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
           <strong>{scope === "subjects" && axes.length > 8 && <small className="goal-radar-index">{String(index + 1).padStart(2, "0")}</small>}{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
         </div>)}</div>
         {scope === "subjects" && axes.length > 6 && <button type="button" className="goal-radar-toggle" aria-expanded={showAllSubjects} aria-controls={`goal-radar-rows-${graphId}`} onClick={() => setShowAllSubjects((value) => !value)}>{showAllSubjects ? "Mostrar menos" : `Ver todas as ${axes.length} matérias`}<ChevronDown size={16} aria-hidden="true" /></button>}
-        <p>{scope === "subjects" ? !axes.length ? "Adicione matérias nos Pilares para começar este mapa." : !hasGoal ? "Adicione subpilares às matérias para acompanhar o domínio." : "O alvo é validar os conteúdos de cada matéria pelo método." : generic ? !hasGoal ? "Adicione conteúdos às áreas para acompanhar o domínio." : "O alvo é validar todos os conteúdos cadastrados pelo método EVEREST." : !hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Registre simulados ou redações corrigidas para desenhar a linha atual." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado registrado aparecem no centro do radar." : "Último resultado registrado em cada área."}</p>
+        <p>{scope === "subjects" ? !axes.length ? "Adicione matérias nos Pilares para começar este mapa." : !hasGoal ? "Adicione subpilares às matérias para acompanhar o domínio." : "A linha atual mostra o que foi validado no período selecionado." : generic ? !hasGoal ? "Adicione conteúdos às áreas para acompanhar o domínio." : "A linha atual mostra as validações no período selecionado." : !hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Nenhum simulado ou redação corrigida neste período." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado no período aparecem no centro do radar." : "Último resultado registrado em cada área no período."}</p>
       </div>
     </div>
   </section>;
