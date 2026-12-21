@@ -280,3 +280,66 @@
   .essay-center .essay-section > .essay-panel-head .essay-muted { text-align: left; }
   .essay-center .essay-chart-dates { grid-template-columns: minmax(0,1fr); }
 }
+
+/* Clear hierarchy for the period, summary and analysis charts. */
+.essay-center .essay-chart-period { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; padding: clamp(18px,2.7vw,28px); }
+.essay-center .essay-chart-period > div:first-child { display: grid; gap: 6px; }
+.essay-center .essay-chart-period h2 { font-size: clamp(1.4rem,2.4vw,1.8rem); }
+.essay-center .essay-chart-period p { max-width: 65ch; line-height: 1.45; }
+.essay-center .essay-chart-period-controls { display: flex; justify-content: flex-start; align-items: center; flex-wrap: wrap; gap: 4px; width: fit-content; max-width: 100%; border-radius: 17px; }
+.study-shell .essay-center .essay-chart-period-controls button { min-width: 70px; min-height: 40px; padding: 8px 14px; font-size: 13px; font-weight: 650; }
+.study-shell .essay-center .essay-chart-period-controls button[aria-pressed="true"] { background: #ed1c2e; color: #fff; }
+.essay-center .essay-chart-period .essay-period-summary { width: 100%; max-width: none; padding-top: 13px; border-top: 1px solid #ffffff1b; color: #d1c8cf; font-size: 12px; }
+
+.essay-center .essay-metrics { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 13px; }
+.essay-center .essay-metrics > div { position: relative; display: flex; flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 14px; min-width: 0; min-height: 170px; padding: clamp(18px,2.3vw,24px); overflow: hidden; border: 1px solid #ffffff26; border-radius: 17px; background: radial-gradient(circle at 95% 105%,#ac1d3027,transparent 44%),linear-gradient(145deg,#1b1a1f,#111115); box-shadow: none; text-align: left; }
+.study-shell .essay-center .essay-metrics > div::after { content: none; }
+.essay-center .essay-metrics > .essay-metric-feature { min-height: 210px; }
+.essay-center .essay-metrics dt { display: flex; align-items: center; gap: 9px; color: #cfc5cd; font-size: 13px; font-weight: 650; }
+.essay-center .essay-metrics dt svg { width: 18px; height: 18px; flex: none; color: #f43b52; }
+.essay-center .essay-metrics dd { align-self: auto; color: #fff; font-size: clamp(2rem,3.7vw,3.25rem); font-weight: 800; line-height: 1.02; white-space: normal; }
+.essay-center .essay-metrics dd small { font-size: 12px; font-weight: 600; }
+.essay-center .essay-metrics p { align-self: auto; margin-top: auto; padding: 0; border: 0; color: #bfb5bd; font-size: 12px; }
+.essay-center .essay-metrics p strong { color: #fff; font-size: inherit; }
+.essay-center .essay-metrics > .essay-metric-best { isolation: isolate; border-color: #eac06d91; background: radial-gradient(circle at 88% 10%,#e2a84c40,transparent 46%),linear-gradient(145deg,#3b2c20,#241e1a 55%,#151417); box-shadow: inset 0 1px 0 #ffecbd42,0 11px 30px #9d6a2630; }
+.essay-center .essay-metric-best::before { position: absolute; width: 160px; height: 160px; right: -35px; bottom: -70px; border-radius: 50%; background: #f0b95a23; filter: blur(30px); content: ""; pointer-events: none; }
+.essay-center .essay-metric-best > * { position: relative; z-index: 1; }
+.essay-center .essay-metric-best dt { color: #f6dca9; }
+.essay-center .essay-metric-best dt svg { box-sizing: content-box; width: 20px; height: 20px; padding: 8px; border: 1px solid #f0c87991; border-radius: 10px; background: #e4af5533; color: #ffe2a0; }
+.essay-center .essay-metrics > .essay-metric-best dd { color: #ffe2a0; font-size: clamp(2.7rem,4.5vw,4rem); text-shadow: 0 0 21px #f6c66c4a; }
+.essay-center .essay-metric-best dd small, .essay-center .essay-metric-best p strong { color: #f3d39c; }
+.essay-center .essay-metrics > .essay-metric-target { border-color: #eb37535a; background: radial-gradient(circle at 95% 100%,#ac15332f,transparent 48%),linear-gradient(145deg,#20171c,#111115); }
+.essay-center .essay-metric-feature .essay-metric-caption { margin-top: -5px; color: #ffa0ac; font-size: 11px; }
+.essay-center .essay-metric-volume .essay-metric-percent { color: #fff; font-size: 13px; }
+.essay-center .essay-metric-volume .essay-metric-percent .animated-value { color: #fa4a60; font-size: 1.25rem; }
+.essay-center .essay-metric-volume .essay-metric-track { width: 100%; height: 8px; margin-top: -4px; }
+.essay-center .essay-metric-compact dd { align-self: auto; }
+.essay-center .essay-metric-compact p { align-self: auto; }
+
+.essay-center .essay-evolution-grid, .essay-center .essay-competency-grid, .essay-center .essay-diagnostic-grid { grid-template-columns: minmax(0,1fr); gap: 16px; }
+.essay-center .essay-charts-grid > .essay-panel { min-width: 0; padding: clamp(18px,2.5vw,28px); border-radius: 17px; }
+.essay-center .essay-chart { height: clamp(270px,34vw,360px); }
+.essay-center .essay-chart-small { height: clamp(210px,26vw,265px); }
+.essay-center .essay-chart-point { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: end; gap: 12px; padding-top: 16px; }
+.essay-center .essay-chart-point > div { display: grid; justify-items: end; gap: 4px; }
+.essay-center .essay-radar-layout { grid-template-columns: minmax(0,1.1fr) minmax(260px,.9fr); }
+.essay-center .essay-radar-chart { height: clamp(290px,35vw,380px); }
+.essay-center .essay-diagnosis-grid { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 10px; }
+.essay-center .essay-diagnosis-grid > div { padding: 15px 17px; border: 1px solid #ffffff1d; border-radius: 11px; background: #151419; }
+.essay-center .essay-diagnosis-grid > .essay-diagnosis-priority { grid-column: 1/-1; border-color: #ed1c2e54; }
+.essay-center .essay-diagnosis-grid > .essay-span-all { grid-column: 1/-1; }
+@container essay-center (width >= 1150px) {
+  .essay-center .essay-evolution-grid, .essay-center .essay-competency-grid, .essay-center .essay-diagnostic-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@container essay-center (width < 800px) {
+  .essay-center .essay-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .essay-center .essay-metric-best { grid-column: 1/-1; }
+  .essay-center .essay-radar-layout { grid-template-columns: minmax(0,1fr); }
+}
+@container essay-center (width < 520px) {
+  .essay-center .essay-metrics, .essay-center .essay-diagnosis-grid { grid-template-columns: minmax(0,1fr); }
+  .essay-center .essay-metric-best { grid-column: auto; }
+  .essay-center .essay-chart-dates { grid-template-columns: minmax(0,1fr); }
+  .essay-center .essay-chart-point { grid-template-columns: minmax(0,1fr); }
+  .essay-center .essay-chart-point > div { justify-items: start; }
+}

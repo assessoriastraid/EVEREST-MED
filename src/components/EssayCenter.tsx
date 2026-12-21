@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowUpRight, CheckCircle2, Clock3, Copy, FileText, FolderOpen, History, MoreHorizontal, Pencil, Plus, Settings2, SlidersHorizontal, Target, Trash2, Trophy } from "lucide-react";
+import { Archive, ArrowUpRight, CalendarDays, CheckCircle2, Clock3, Copy, FileText, FolderOpen, History, MoreHorizontal, Pencil, Plus, Settings2, SlidersHorizontal, Target, Trash2, Trophy, TrendingUp } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
@@ -9,7 +9,9 @@ import {
   type EssayCategory, type EssayFilter, type EssayRange, type EssaySettings, type NumberedEssay,
 } from "../utils/essays";
 import { Modal } from "./ui/WorkspaceUI";
-import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
+import { type ChartPeriod } from "./ui/ChartPeriodPicker";
+import { fromOrdinal, ordinal } from "../utils/journey";
+import { essayAverageGap, essayChartRange, essayGoalProgress } from "../utils/essayDashboard";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { EssayCompetencies, EssayDiagnosis, EssayEmpty, EssayEvolution } from "./EssayCharts";
@@ -136,9 +138,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
     origin === "all" || (origin === "mock" ? !!row.assessmentId : !row.assessmentId));
   const testScope = onlyTests && testRecords.length > 0;
   const analysisRows = (testScope ? testRecords : records).filter((row) => !row.archived);
-  const chartRange: EssayRange = chartPeriod === "all" ? {} : chartPeriod === "dates"
-    ? { from: chartFrom || undefined, to: chartTo || undefined }
-    : { from: new Date(Date.parse(`${today}T00:00:00Z`) - (chartPeriod - 1) * 86400000).toISOString().slice(0, 10), to: today };
+  const chartRange: EssayRange = essayChartRange(chartPeriod, today, chartFrom, chartTo);
   const chartRows = analysisRows.filter((row) => (!chartRange.from || row.date >= chartRange.from) && (!chartRange.to || row.date <= chartRange.to));
   const chartStats = essayStats(chartRows, categories);
   const chartEarlierRange = previousEssayRange(chartRange);
@@ -295,8 +295,16 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   function changeFilter(patch: Partial<EssayFilter>) { setFilter({ ...filter, ...patch }); setPage(0); }
   const planned = plannedEssayCount(data.plan, settings) ?? settings.count;
   const lowest = stats.corrected.length ? Math.min(...stats.corrected.map((row) => row.score)) : null;
-  const distance = settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null;
+  const distance = essayAverageGap(stats.average, settings.target);
   const pending = analysisRows.length - stats.corrected.length;
+  const essayProgress = essayGoalProgress(analysisRows.length, planned);
+  const chooseChartPeriod = (value: ChartPeriod | "all") => {
+    if (value === "dates" && chartPeriod !== "dates") {
+      setChartFrom(chartFrom || fromOrdinal(ordinal(today) - 29));
+      setChartTo(chartTo || today);
+    }
+    setChartPeriod(value);
+  };
 
   return <div className="essay-center">
     <header className="essay-hero">
@@ -326,20 +334,27 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <span>Rascunho · {essayLabel(draft.essay)}{draft.essay.theme && ` · ${draft.essay.theme}`}</span>
       <button className="button-secondary" type="button" onClick={() => setEditorOpen(true)}>Retomar rascunho</button>
     </div>}
+    <section className="essay-chart-period essay-panel" aria-label="Período dos gráficos">
+      <div><span className="section-eyebrow">PERÍODO DOS GRÁFICOS</span><h2>Escolha o período</h2><p>O período selecionado vale para notas, produção, competências e erros. O histórico continua completo.</p></div>
+      <div className="essay-chart-period-controls dashboard-period" role="group" aria-label="Filtrar gráficos de redação por período">
+        {(["all", 1, 7, 14, 30, "dates"] as const).map((value) => <button key={value} type="button" aria-pressed={chartPeriod === value} onClick={() => chooseChartPeriod(value)}>{value === "dates" && <CalendarDays size={15} aria-hidden="true" />}{value === "all" ? "Tudo" : value === 1 ? "Hoje" : value === "dates" ? "Datas" : `${value} dias`}</button>)}
+      </div>
+      {chartPeriod === "dates" && <div className="essay-chart-dates"><DateFilterField label="Data inicial" value={chartFrom} max={chartTo || today} onChange={(value) => { if (!value) return; setChartFrom(value); if (value > chartTo) setChartTo(value); }} /><DateFilterField label="Data final" value={chartTo} min={chartFrom} max={today} onChange={(value) => { if (!value) return; setChartTo(value); if (value < chartFrom) setChartFrom(value); }} /></div>}
+      <p className="essay-period-summary">{chartPeriod === "all" ? "Toda a jornada" : `${displayDate(chartRange.from!)} — ${displayDate(chartRange.to!)}`} · {chartRows.length} {chartRows.length === 1 ? "redação" : "redações"} no período</p>
+    </section>
     <section className="essay-section" aria-labelledby="essay-indicators">
       <div className="essay-panel-head"><div><span className="section-eyebrow">PANORAMA DA REDAÇÃO</span><h2 id="essay-indicators">Indicadores gerais</h2></div><span className="essay-muted">{testScope ? "Redações de teste" : "Toda a jornada"} · {analysisRows.length} registros</span></div>
       <dl className="essay-metrics">
         <div className="essay-metric-feature essay-metric-best"><dt><Trophy size={18} aria-hidden="true" /> Maior nota</dt><dd><AnimatedValue value={fmt(stats.best)} /> <small>pts</small></dd><p>Menor nota <strong>{fmt(lowest)} pts</strong></p></div>
-        <div className="essay-metric-feature essay-metric-target"><dt><Target size={18} aria-hidden="true" /> Meta de pontuação</dt><dd><AnimatedValue value={fmt(settings.target)} /> <small>pts</small></dd><p>Última nota <strong>{fmt(stats.latest)} pts</strong></p>{distance != null && <span className="essay-metric-caption">{distance ? `Faltam ${fmt(distance)} pontos` : "Meta de pontuação alcançada"}</span>}</div>
-        <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> {testScope ? "Redações de teste" : "Meta de redações"}</dt><dd><AnimatedValue value={analysisRows.length} /> <small>{testScope ? "registros demonstrativos" : `de ${fmt(planned)} realizadas`}</small></dd>{!testScope && <div className="essay-metric-track"><i style={{ width: `${planned ? Math.min(100, analysisRows.length / planned * 100) : 0}%` }} /></div>}<p>{testScope ? "Amostra separada dos dados da jornada" : `${settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}${settings.monthly != null ? ` · ${settings.monthly} por mês` : ""}`}</p></div>
-        <div className="essay-metric-compact"><dt>Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>Das redações corrigidas</p></div>
-        <div className="essay-metric-compact"><dt><CheckCircle2 size={16} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {analysisRows.length}</small></dd><p>Com nota registrada</p></div>
-        <div className="essay-metric-compact"><dt><Clock3 size={16} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd><p>Para acompanhar depois</p></div>
+        <div className="essay-metric-feature essay-metric-target"><dt><Target size={18} aria-hidden="true" /> Meta de pontuação</dt><dd><AnimatedValue value={fmt(settings.target)} /> <small>pts</small></dd><p>Média das {stats.corrected.length} corrigidas <strong>{fmt(stats.average)} pts</strong></p>{distance != null && <span className="essay-metric-caption">{distance ? `Faltam ${fmt(distance)} pts para a média atingir a meta` : "Média atingiu a meta"}</span>}</div>
+        <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> {testScope ? "Redações de teste" : "Meta de redações"}</dt><dd><AnimatedValue value={analysisRows.length} /> <small>{testScope ? "registros" : `de ${fmt(planned)} realizadas`}</small></dd>{!testScope && <><strong className="essay-metric-percent"><AnimatedValue value={essayProgress == null ? "—" : `${essayProgress}%`} /> da meta</strong><div className="essay-metric-track" role="progressbar" aria-label="Redações realizadas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, essayProgress ?? 0)}><i style={{ width: `${Math.min(100, essayProgress ?? 0)}%` }} /></div></>}<p>{testScope ? "Amostra separada dos dados da jornada" : `${settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}${settings.monthly != null ? ` · ${settings.monthly} por mês` : ""}`}</p></div>
+        <div className="essay-metric-compact"><dt><TrendingUp size={18} aria-hidden="true" /> Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>Das redações corrigidas</p></div>
+        <div className="essay-metric-compact"><dt><CheckCircle2 size={18} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {analysisRows.length}</small></dd><p>Com nota registrada</p></div>
+        <div className="essay-metric-compact"><dt><Clock3 size={18} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd><p>Para acompanhar depois</p></div>
       </dl>
     </section>
     {(message || storageIssue) && <p role="status" className="essay-message">{storageIssue ? "O navegador não permitiu salvar o rascunho localmente." : message}</p>}
 
-    <div className="essay-chart-period essay-panel"><div><span className="section-eyebrow">PERÍODO DOS GRÁFICOS</span><p>Compare notas, competências e erros sem alterar o histórico.</p></div><div className="essay-chart-period-controls"><button className="button-secondary" type="button" aria-pressed={chartPeriod === "all"} onClick={() => setChartPeriod("all")}>Tudo</button><ChartPeriodPicker value={chartPeriod} onChange={setChartPeriod} label="Período dos gráficos de redação" /></div>{chartPeriod === "dates" && <div className="essay-chart-dates"><DateFilterField label="Data inicial" value={chartFrom} max={chartTo || today} onChange={setChartFrom} /><DateFilterField label="Data final" value={chartTo} min={chartFrom} max={today} onChange={setChartTo} /></div>}</div>
     <EssayEvolution stats={chartStats} rows={chartRows} settings={settings} range={chartRange} />
     <EssayCompetencies stats={chartStats} settings={settings} filter="" />
     <EssayDiagnosis stats={chartStats} earlier={chartEarlier} category="" demo={!!data.testSourceId} />

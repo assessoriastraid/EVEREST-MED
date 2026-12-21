@@ -46,7 +46,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
   return (
     <section className="essay-section" aria-labelledby="essay-evolution">
       <div className="essay-analysis-heading"><span className="section-eyebrow">RITMO E RESULTADO</span><h2 id="essay-evolution"><TrendingUp size={21} aria-hidden="true" /> Evolução das redações</h2><p>Notas e produção ao longo da jornada.</p></div>
-      <div className="essay-charts-grid">
+      <div className="essay-charts-grid essay-evolution-grid">
         <EssayChartPanel title="Evolução das notas" action={<label className="essay-compact">Eixo horizontal
           <select value={axis} onChange={(event) => setAxis(event.target.value as typeof axis)}>
             <option value="number">Sequência</option><option value="date">Data</option>
@@ -87,7 +87,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
           <select value={aggregation} onChange={(event) => setAggregation(event.target.value as EssayAggregation)}>
             <option value="week">Semana</option><option value="month">Mês</option><option value="year">Ano</option>
           </select></label>}>
-          {production.length ? <>
+          {rows.length && production.length ? <>
             <div className="essay-legend"><span><i /> Corrigidas</span><span><i data-tone="white" /> Pendentes</span><span><i data-tone="muted" /> Meta proporcional ao período</span></div>
             <div className="essay-chart">
               <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -130,7 +130,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
         </select>
       </label>
     </div>
-    <div className="essay-charts-grid">
+    <div className="essay-charts-grid essay-competency-grid">
       {stats.byCompetence.filter((row) => selected === "" || Number(selected) === row.index).map((row) => (
         <EssayChartPanel key={row.index} title={`C${row.index + 1} · ${competencies[row.index].title}`}>
           {points.length ? <>
@@ -167,8 +167,8 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
                 <PolarGrid stroke="#ffffff62" /><PolarAngleAxis dataKey="name" tick={{ ...tick, fill: "#e8e0e5", fontSize: 13 }} />
                 <PolarRadiusAxis domain={[0, 200]} tick={false} axisLine={false} />
                 <Tooltip {...chartTooltip} formatter={(value) => fmt(Number(value))} />
-                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#e3ac51" strokeWidth={2.5} strokeDasharray="6 4" fillOpacity={0} isAnimationActive={animate} />}
-                <Radar dataKey="average" name="Média" stroke="#f42341" strokeWidth={3.5} fill="url(#essay-radar-fill)" fillOpacity={1} isAnimationActive={animate} />
+                {hasGoal && <Radar dataKey="goal" name="Meta" stroke="#e3ac51" strokeWidth={2.5} strokeDasharray="6 4" fillOpacity={0} dot={{ r: 4, fill: "#e3ac51", stroke: "#221b16", strokeWidth: 1.5 }} isAnimationActive={animate} />}
+                <Radar dataKey="average" name="Média" stroke="#f42341" strokeWidth={3.5} fill="url(#essay-radar-fill)" fillOpacity={1} dot={{ r: 5, fill: "#f42341", stroke: "#fff", strokeWidth: 2 }} activeDot={{ r: 7, fill: "#f42341", stroke: "#fff", strokeWidth: 2 }} isAnimationActive={animate} />
               </RadarChart>
             </ResponsiveContainer>
           </div><div className="essay-radar-values"><div className="essay-radar-values-head"><span>COMPETÊNCIA</span><span>MÉDIA</span><span>META</span></div>{radar.map((row) => <div key={row.name}><strong>{row.name}</strong><strong>{fmt(row.average)}</strong><span>{fmt(row.goal)}</span></div>)}<p>Escala de 0 a 200 pontos por competência.</p></div></div>
@@ -219,7 +219,7 @@ export function EssayDiagnosis({ stats, earlier, category, demo = false }: { sta
       <div><dt>Variação da média vs. período anterior</dt><dd>{comparison == null ? "Selecione datas para comparar" : `${comparison > 0 ? "+" : ""}${fmt(comparison)} pts`}</dd></div>
       <div className="essay-span-all"><dt>Dificuldades persistentes · duas das três últimas correções</dt><dd>{repeated.map((item) => item.label).join(" · ") || "Nenhuma dificuldade persistente classificada"}</dd></div>
     </dl>
-    <div className="essay-charts-grid">
+    <div className="essay-charts-grid essay-diagnostic-grid">
       <EssayChartPanel title="Erros mais frequentes">
         <ErrorBars rows={recurrent.map((item) => ({ label: item.label, value: item.essays,
           detail: `${fmt(item.percent)}% · ${item.essays}/${stats.corrected.length}` }))} denominator={stats.corrected.length} />
