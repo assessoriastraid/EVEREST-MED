@@ -1,11 +1,11 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
   Angry,
-  CalendarDays,
   CheckCircle2,
   Flame,
   Focus,
   Frown,
+  Pencil,
   Smile,
   TrendingUp,
   Trophy,
@@ -205,14 +205,12 @@ export function Overview({
           >
             <CheckCircle2 size={18} aria-hidden="true" />
             {checked ? "Frequência registrada" : "Registrar frequência"}
-          </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}>Editar frequência</button></div>
+          </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}><Pencil size={15} aria-hidden="true" /> Editar frequência</button></div>
         </div>
         <div className="journey-deadline">
-          <CalendarDays aria-hidden="true" />
-          <span>{daysLeft === null ? "Prazo" : "Faltam"}</span>
-          <strong><AnimatedValue value={daysLeft ?? "—"} /></strong>
-          <p>{daysLeft === null ? "para sua jornada" : config?.mode === "prova" ? "dias até a prova" : "dias para sua meta"}</p>
-          <small>{data.plan?.end ? displayDate(data.plan.end) : "Defina um prazo em Usuário"}</small>
+          <span>{daysLeft === null ? "PRAZO DA JORNADA" : "CONTAGEM REGRESSIVA"}</span>
+          {daysLeft === null ? <strong>—</strong> : <strong><AnimatedValue value={daysLeft} /> <small>dias</small></strong>}
+          <small>{data.plan?.end ? `${config?.mode === "prova" ? "até a prova" : "até a meta"} · ${displayDate(data.plan.end)}` : "Defina o prazo em Usuário"}</small>
         </div>
       </header>
       <section ref={frequencyRef} className="v1-panel frequency-command" style={visualStyle}>
@@ -243,11 +241,10 @@ export function Overview({
             <span>Presenças</span>
             <strong><AnimatedValue value={a.total} /></strong>
           </article>
-          <article className="frequency-next">
-            <span className="frequency-next-icon"><TrendingUp aria-hidden="true" /></span>
+          <article>
+            <TrendingUp aria-hidden="true" />
             <span>{a.next === null ? "Manutenção" : "Próximo nível"}</span>
             <strong><AnimatedValue value={a.next === null ? "Ativo" : a.next} /><small>{a.next === null ? "" : a.next === 1 ? " dia" : " dias"}</small></strong>
-            {a.next !== null && <div className="frequency-next-track" aria-label={`${Math.round(levelProgress)}% do nível atual`}><i style={{ width: `${levelProgress}%` }} /></div>}
           </article>
         </div>
         <fieldset className="mood-selector" style={{ "--selected-mood": moodOptions[mood - 1]?.color } as CSSProperties}>
