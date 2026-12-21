@@ -4,7 +4,7 @@ import type { StudyData } from "../src/hooks/useStudyData";
 import {
   areaPerformance, comparableProgress, deleteLearningRecord, isLearningRecord,
   learningRecords, recordTrend, saveLearningRecord, validatedContent,
-  type LearningRecord,
+  type LearningRecord, DEFAULT_MOCK_QUESTIONS, mockQuestionSummary, resizeMockQuestions,
 } from "../src/utils/learningEvidence";
 
 const base = {
@@ -69,4 +69,24 @@ test("practical or project criteria never grant PAC mastery or IPC", () => {
 test("trends count valid records and time without combining scores", () => {
   const rows = [record("a", { type: "theory", minutes: 20 }), record("b", { type: "project", date: "2027-01-01", minutes: 35 })];
   assert.deepEqual(recordTrend(rows, "2026-12-31"), [{ month: "2026-12", count: 1, minutes: 20 }]);
+});
+
+
+test("simulado geral inicia com 30 questões pendentes e ajusta quantidade sem perder resultados mantidos", () => {
+  const questions = resizeMockQuestions([], DEFAULT_MOCK_QUESTIONS);
+  assert.deepEqual(mockQuestionSummary(questions), { total: 30, correct: 0, wrong: 0, pending: 30 });
+  questions[0] = "correct";
+  questions[1] = "wrong";
+  assert.deepEqual(mockQuestionSummary(resizeMockQuestions(questions, 35)), { total: 35, correct: 1, wrong: 1, pending: 33 });
+  assert.deepEqual(resizeMockQuestions(questions, 2), ["correct", "wrong"]);
+});
+
+test("resultado por questão é persistido e impõe score e total coerentes", () => {
+  const answers = Array.from({ length: 30 }, (_, index) => index < 24 ? "correct" as const : "wrong" as const);
+  const completed = record("mock-30", { type: "test", score: 24, maxScore: 30, questionResults: answers, minutes: 42 });
+  assert(isLearningRecord(completed));
+  assert(!isLearningRecord({ ...completed, score: 25 }));
+  assert(!isLearningRecord({ ...completed, maxScore: 29 }));
+  assert(!isLearningRecord({ ...completed, questionResults: [...answers.slice(0, 29), null] }));
+  assert.deepEqual(learningRecords(saveLearningRecord(base, completed))[0].questionResults, answers);
 });
