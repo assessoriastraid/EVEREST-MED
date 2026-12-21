@@ -3,7 +3,7 @@ import { CalendarDays } from "lucide-react";
 export type ChartPeriod = 1 | 7 | 14 | 30 | "dates";
 
 export function ChartPeriodPicker({ value, onChange, label }: {
-  value: ChartPeriod;
+  value: ChartPeriod | "all";
   onChange: (value: ChartPeriod) => void;
   label: string;
 }) {

@@ -1,14 +1,15 @@
 import { useEffect, useMemo, useState } from "react";
-import { Archive, ArrowUpRight, CheckCircle2, Clock3, Copy, FileText, FolderOpen, History, Pencil, Plus, Settings2, SlidersHorizontal, Target, Trash2, Trophy } from "lucide-react";
+import { Archive, ArrowUpRight, CheckCircle2, Clock3, Copy, FileText, FolderOpen, History, MoreHorizontal, Pencil, Plus, Settings2, SlidersHorizontal, Target, Trash2, Trophy } from "lucide-react";
 import type { StudyData } from "../hooks/useStudyData";
 import type { Update } from "./Protocol";
 import { dateKey, displayDate } from "../utils/dates";
 import {
   competencies, driveFolder, emptyEssayFilter, essayCategoryList, essayLabel, essayParts, essayRange, essayReport, essayStats, essayRecordText,
-  essayTotal, filterEssays, formatEssayNumber as fmt, matchesEssayError, normalizeEssayText, numberedEssays, partKeys, plannedEssayCount, previousEssayRange, requestedEssayDrive, requestedEssaySamples,
-  type EssayCategory, type EssayFilter, type EssaySettings, type NumberedEssay,
+  essayTotal, filterEssays, formatEssayNumber as fmt, normalizeEssayText, numberedEssays, partKeys, plannedEssayCount, previousEssayRange, requestedEssayDrive, requestedEssaySamples,
+  type EssayCategory, type EssayFilter, type EssayRange, type EssaySettings, type NumberedEssay,
 } from "../utils/essays";
 import { Modal } from "./ui/WorkspaceUI";
+import { ChartPeriodPicker, type ChartPeriod } from "./ui/ChartPeriodPicker";
 import { AnimatedValue } from "./ui/AnimatedValue";
 import { EssayEditor, type EssayEditorDraft } from "./EssayEditor";
 import { EssayCompetencies, EssayDiagnosis, EssayEmpty, EssayEvolution } from "./EssayCharts";
@@ -118,6 +119,10 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const [to, setTo] = useState("");
   const [filter, setFilter] = useState<EssayFilter>(emptyEssayFilter);
   const [showHistory, setShowHistory] = useState(false);
+  const [openRowMenu, setOpenRowMenu] = useState<string | null>(null);
+  const [chartPeriod, setChartPeriod] = useState<ChartPeriod | "all">("all");
+  const [chartFrom, setChartFrom] = useState("");
+  const [chartTo, setChartTo] = useState("");
   const [onlyTests, setOnlyTests] = useState(() => setupSamples && !!data.essays?.some((row) => row.testSample));
   const [selectedIds, setSelectedIds] = useState<string[]>([]);
   const [page, setPage] = useState(0);
@@ -129,11 +134,17 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const earlierRange = previousEssayRange(range, period);
   const scope = (onlyTests && testRecords.length ? testRecords : records).filter((row) =>
     origin === "all" || (origin === "mock" ? !!row.assessmentId : !row.assessmentId));
+  const testScope = onlyTests && testRecords.length > 0;
+  const analysisRows = (testScope ? testRecords : records).filter((row) => !row.archived);
+  const chartRange: EssayRange = chartPeriod === "all" ? {} : chartPeriod === "dates"
+    ? { from: chartFrom || undefined, to: chartTo || undefined }
+    : { from: new Date(Date.parse(`${today}T00:00:00Z`) - (chartPeriod - 1) * 86400000).toISOString().slice(0, 10), to: today };
+  const chartRows = analysisRows.filter((row) => (!chartRange.from || row.date >= chartRange.from) && (!chartRange.to || row.date <= chartRange.to));
+  const chartStats = essayStats(chartRows, categories);
+  const chartEarlierRange = previousEssayRange(chartRange);
+  const chartEarlier = chartEarlierRange ? essayStats(analysisRows.filter((row) => row.date >= chartEarlierRange.from! && row.date <= chartEarlierRange.to!), categories) : null;
   const visible = filterEssays(scope, filter, range);
-  const stats = essayStats(visible, categories);
-  const diagnosis = filter.category || filter.part || filter.competence
-    ? essayStats(visible.map((row) => ({ ...row, errors: row.errors?.filter((error) => matchesEssayError(error, filter)) })), categories)
-    : stats;
+  const stats = essayStats(analysisRows, categories);
   const earlier = earlierRange && essayStats(filterEssays(scope, filter, earlierRange), categories);
   const selection = scope.filter((row) => selectedIds.includes(row.id));
   const nextNumber = Math.max(settings.nextNumber ?? 1, ...records.map((row) => row.number + 1));
@@ -285,21 +296,22 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const planned = plannedEssayCount(data.plan, settings) ?? settings.count;
   const lowest = stats.corrected.length ? Math.min(...stats.corrected.map((row) => row.score)) : null;
   const distance = settings.target != null && stats.latest != null ? Math.max(0, settings.target - stats.latest) : null;
-  const pending = visible.length - stats.corrected.length;
+  const pending = analysisRows.length - stats.corrected.length;
 
   return <div className="essay-center">
     <header className="essay-hero">
       <div className="essay-hero-copy"><span className="section-eyebrow">EVERESTY · {objective}</span><h1>Redações <em>da jornada</em></h1><p>Escreva, envie para correção e acompanhe suas notas ao longo da jornada.</p></div>
-      <div className="essay-actions">
+      <div className="essay-hero-actions"><div className="essay-actions essay-primary-actions">
         <button className="button-primary" type="button" onClick={() => start()}><Plus size={18} /> Nova redação</button>
         {folder ? <a className="button-secondary essay-drive" href={folder} target="_blank" rel="noopener noreferrer"><FolderOpen size={17} /> Acessar Drive</a>
           : <button type="button" className="button-secondary" onClick={() => setSettingsOpen(true)}><FolderOpen size={17} /> Acessar Drive</button>}
         <button className="button-secondary" type="button" onClick={() => setSettingsOpen(true)}><Settings2 size={17} /> Drive e categorias</button>
+      </div><div className="essay-report-actions"><span>RELATÓRIOS</span>
         <button className="button-secondary" type="button" disabled={!selection.length && !visible.length}
           onClick={() => generate(selection.length ? selection : visible,
             !selection.length || selection.length === visible.length && visible.every((row) => selectedIds.includes(row.id)) ? earlier : null)}><FileText size={17} /> Gerar relatório{selection.length ? ` (${selection.length})` : ""}</button>
         <button className="button-secondary" type="button" disabled={!records.some((row) => !row.archived)} onClick={() => generate(records.filter((row) => !row.archived))}><FileText size={17} /> Gerar de todas</button>
-      </div>
+      </div></div>
     </header>
     {!!testRecords.length && <div className="essay-panel-head essay-panel">
       <span><strong>Redações de teste</strong> · <AnimatedValue value={testRecords.length} /></span>
@@ -315,21 +327,22 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
       <button className="button-secondary" type="button" onClick={() => setEditorOpen(true)}>Retomar rascunho</button>
     </div>}
     <section className="essay-section" aria-labelledby="essay-indicators">
-      <div className="essay-panel-head"><div><span className="section-eyebrow">PANORAMA DA REDAÇÃO</span><h2 id="essay-indicators">Indicadores gerais</h2></div><span className="essay-muted">{visible.length} redações no período</span></div>
+      <div className="essay-panel-head"><div><span className="section-eyebrow">PANORAMA DA REDAÇÃO</span><h2 id="essay-indicators">Indicadores gerais</h2></div><span className="essay-muted">{testScope ? "Redações de teste" : "Toda a jornada"} · {analysisRows.length} registros</span></div>
       <dl className="essay-metrics">
         <div className="essay-metric-feature essay-metric-best"><dt><Trophy size={18} aria-hidden="true" /> Maior nota</dt><dd><AnimatedValue value={fmt(stats.best)} /> <small>pts</small></dd><p>Menor nota <strong>{fmt(lowest)} pts</strong></p></div>
         <div className="essay-metric-feature essay-metric-target"><dt><Target size={18} aria-hidden="true" /> Meta de pontuação</dt><dd><AnimatedValue value={fmt(settings.target)} /> <small>pts</small></dd><p>Última nota <strong>{fmt(stats.latest)} pts</strong></p>{distance != null && <span className="essay-metric-caption">{distance ? `Faltam ${fmt(distance)} pontos` : "Meta de pontuação alcançada"}</span>}</div>
-        <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> Meta de redações</dt><dd><AnimatedValue value={visible.length} /> <small>de {fmt(planned)} realizadas</small></dd><div className="essay-metric-track"><i style={{ width: `${planned ? Math.min(100, visible.length / planned * 100) : 0}%` }} /></div><p>{settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}{settings.monthly != null && ` · ${settings.monthly} por mês`}</p></div>
+        <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> {testScope ? "Redações de teste" : "Meta de redações"}</dt><dd><AnimatedValue value={analysisRows.length} /> <small>{testScope ? "registros demonstrativos" : `de ${fmt(planned)} realizadas`}</small></dd>{!testScope && <div className="essay-metric-track"><i style={{ width: `${planned ? Math.min(100, analysisRows.length / planned * 100) : 0}%` }} /></div>}<p>{testScope ? "Amostra separada dos dados da jornada" : `${settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}${settings.monthly != null ? ` · ${settings.monthly} por mês` : ""}`}</p></div>
         <div className="essay-metric-compact"><dt>Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>Das redações corrigidas</p></div>
-        <div className="essay-metric-compact"><dt><CheckCircle2 size={16} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {visible.length}</small></dd><p>Com nota registrada</p></div>
+        <div className="essay-metric-compact"><dt><CheckCircle2 size={16} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {analysisRows.length}</small></dd><p>Com nota registrada</p></div>
         <div className="essay-metric-compact"><dt><Clock3 size={16} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd><p>Para acompanhar depois</p></div>
       </dl>
     </section>
     {(message || storageIssue) && <p role="status" className="essay-message">{storageIssue ? "O navegador não permitiu salvar o rascunho localmente." : message}</p>}
 
-    <EssayEvolution stats={stats} rows={visible} settings={settings} range={range} />
-    <EssayCompetencies stats={stats} settings={settings} filter={filter.competence} />
-    <EssayDiagnosis stats={diagnosis} earlier={earlier} category={filter.category} demo={!!data.testSourceId} />
+    <div className="essay-chart-period essay-panel"><div><span className="section-eyebrow">PERÍODO DOS GRÁFICOS</span><p>Compare notas, competências e erros sem alterar o histórico.</p></div><div className="essay-chart-period-controls"><button className="button-secondary" type="button" aria-pressed={chartPeriod === "all"} onClick={() => setChartPeriod("all")}>Tudo</button><ChartPeriodPicker value={chartPeriod} onChange={setChartPeriod} label="Período dos gráficos de redação" /></div>{chartPeriod === "dates" && <div className="essay-chart-dates"><DateFilterField label="Data inicial" value={chartFrom} max={chartTo || today} onChange={setChartFrom} /><DateFilterField label="Data final" value={chartTo} min={chartFrom} max={today} onChange={setChartTo} /></div>}</div>
+    <EssayEvolution stats={chartStats} rows={chartRows} settings={settings} range={chartRange} />
+    <EssayCompetencies stats={chartStats} settings={settings} filter="" />
+    <EssayDiagnosis stats={chartStats} earlier={chartEarlier} category="" demo={!!data.testSourceId} />
 
     <section className="essay-history-panel question-history-panel surface-panel" aria-labelledby="essay-history">
       <header className="question-history-heading"><div><span className="section-eyebrow">REGISTROS DA JORNADA</span><h2 id="essay-history"><History size={23} aria-hidden="true" /> Histórico das redações</h2><p>Encontre redações por data, tema, origem, nota ou situação.</p></div>
@@ -354,7 +367,7 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
           </div></details>
           {range.from && range.to && range.from > range.to && <p role="alert" className="essay-message">A data inicial deve vir antes da final.</p>}
         </div>
-        <p className="question-history-count">{visible.length} de {scope.length} registros · os filtros também ajustam os gráficos acima</p>
+        <p className="question-history-count">{visible.length} de {scope.length} registros</p>
         {visible.length > 0 && <div className="essay-selection-bar"><button className="button-secondary" type="button" onClick={() => {
           const ids = visible.map((row) => row.id);
           setSelectedIds((current) => ids.every((id) => current.includes(id)) ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])]);
@@ -367,11 +380,11 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
             <div className="question-history-main"><strong className="question-history-topic">{row.theme}</strong><div className="question-history-meta"><span className="question-history-subject">{essayLabel(row)}</span><time dateTime={row.date}>{displayDate(row.date)}</time><span>{row.assessmentId ? `Simulado · ${data.assessments?.find((entry) => entry.id === row.assessmentId)?.name ?? "prova registrada"}` : "Independente"}</span></div><p className="question-history-context">{score == null ? "Aguardando correção" : row.archived ? "Arquivada" : "Correção registrada"}</p></div>
             <div className="question-history-score" data-reached={reached}><span><strong><AnimatedValue value={score == null ? "—" : fmt(score)} /></strong> de 1.000 pts</span><div className="question-history-score-track" aria-hidden="true"><i style={{ width: `${score == null ? 0 : score / 10}%` }} /></div></div>
             <div className="button-row essay-row-actions"><input type="checkbox" aria-label={`Selecionar ${essayLabel(row)}`} checked={selectedIds.includes(row.id)} onChange={(event) => setSelectedIds(event.target.checked ? [...selectedIds, row.id] : selectedIds.filter((id) => id !== row.id))} />
-              <button className="icon-button" type="button" aria-label={`Abrir ${essayLabel(row)}`} onClick={() => setView(row)}><ArrowUpRight size={16} /></button>
+              <button className="button-secondary essay-open-action" type="button" onClick={() => setView(row)}>Abrir <ArrowUpRight size={15} aria-hidden="true" /></button>
               <button className="icon-button" type="button" aria-label={`Editar ${essayLabel(row)}`} onClick={() => start(row)}><Pencil size={16} /></button>
-              <button className="icon-button" type="button" aria-label={`${row.archived ? "Restaurar" : "Arquivar"} ${essayLabel(row)}`} onClick={() => updateRow(row, false)}><Archive size={16} /></button>
-              <button className="icon-button danger" type="button" aria-label={`Excluir ${essayLabel(row)}`} onClick={() => setDeleteTarget(row)}><Trash2 size={16} /></button>
+              <button className="icon-button" type="button" aria-label={`Mais ações para ${essayLabel(row)}`} aria-expanded={openRowMenu === row.id} onClick={() => setOpenRowMenu(openRowMenu === row.id ? null : row.id)}><MoreHorizontal size={18} /></button>
             </div>
+            {openRowMenu === row.id && <div className="essay-row-menu"><button className="button-secondary" type="button" onClick={() => { updateRow(row, false); setOpenRowMenu(null); }}><Archive size={15} aria-hidden="true" /> {row.archived ? "Restaurar" : "Arquivar"}</button><button className="button-secondary essay-delete-action" type="button" onClick={() => { setDeleteTarget(row); setOpenRowMenu(null); }}><Trash2 size={15} aria-hidden="true" /> Excluir redação</button></div>}
           </article>;
         })}</div>
         {pages > 1 && <nav className="essay-actions" aria-label="Páginas do histórico"><button className="button-secondary" type="button" disabled={currentPage === 0} onClick={() => setPage(currentPage - 1)}>Anterior</button><span>{currentPage + 1} de {pages}</span><button className="button-secondary" type="button" disabled={currentPage + 1 === pages} onClick={() => setPage(currentPage + 1)}>Próxima</button></nav>}
