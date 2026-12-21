@@ -2,6 +2,7 @@ import { useMemo, useState, type FormEvent } from "react";
 import {
   BarChart3,
   BookOpenCheck,
+  CalendarDays,
   Check,
   ChevronLeft,
   ChevronRight,
@@ -9,6 +10,7 @@ import {
   Pencil,
   Plus,
 } from "lucide-react";
+import { CartesianGrid, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { StudyData } from "../hooks/useStudyData";
 import type { StudyArea } from "../types";
 import { AnimatedValue } from "./ui/AnimatedValue";
@@ -20,6 +22,7 @@ import { masteryEvidence, reviewQueue } from "../utils/retention";
 import { activityContentKey, formatStudyTime, type StudyActivity } from "../utils/studyPlanActivities";
 import { activeEssays, essayLabel, essayTotal } from "../utils/essays";
 import { moodFeedback } from "../utils/moodFeedback";
+import { datesInRange, trackingRange, type TrackingPeriod } from "../utils/calendarTracking";
 import { DateFilterField } from "./ui/DateFilterField";
 import "./calendar-refresh.css";
 
@@ -29,6 +32,29 @@ const isoLabel = (iso: string) =>
   new Intl.DateTimeFormat("pt-BR", { weekday: "short", day: "numeric" })
     .format(new Date(`${iso}T12:00:00`))
     .replace(/[.,]/g, "");
+
+function TrackingFilters({ label, period, onPeriodChange, from, to, onFromChange, onToChange, max }: {
+  label: string;
+  period: TrackingPeriod;
+  onPeriodChange: (value: TrackingPeriod) => void;
+  from: string;
+  to: string;
+  onFromChange: (value: string) => void;
+  onToChange: (value: string) => void;
+  max?: string;
+}) {
+  return <div className="calendar-tracking-filters">
+    <div className="calendar-tracking-presets" role="group" aria-label={"Período de " + label}>
+      {([1, 7, 30] as const).map((days) => <button key={days} type="button" aria-pressed={period === days} onClick={() => onPeriodChange(days)}>{days === 1 ? "Hoje" : days + " dias"}</button>)}
+      <button type="button" aria-pressed={period === "journey"} onClick={() => onPeriodChange("journey")}>Jornada</button>
+      <button type="button" aria-pressed={period === "dates"} onClick={() => onPeriodChange("dates")}><CalendarDays size={14} aria-hidden="true" /> Datas</button>
+    </div>
+    {period === "dates" && <div className="calendar-tracking-dates">
+      <DateFilterField label="Data inicial" value={from} max={max} onChange={onFromChange} />
+      <DateFilterField label="Data final" value={to} max={max} onChange={onToChange} />
+    </div>}
+  </div>;
+}
 
 export function CalendarPlanner({
   data,
@@ -50,6 +76,12 @@ export function CalendarPlanner({
   const [subject, setSubject] = useState("");
   const [pillar, setPillar] = useState("");
   const [editing, setEditing] = useState("");
+  const [presencePeriod, setPresencePeriod] = useState<TrackingPeriod>("journey");
+  const [presenceFrom, setPresenceFrom] = useState(data.plan?.start ?? today);
+  const [presenceTo, setPresenceTo] = useState(data.plan?.end ?? today);
+  const [moodPeriod, setMoodPeriod] = useState<TrackingPeriod>(30);
+  const [moodFrom, setMoodFrom] = useState(data.plan?.start ?? today);
+  const [moodTo, setMoodTo] = useState(today);
   const choices = useMemo(() => pacContent(data), [data.pillarsData, data.topics]);
   const subjects = [...new Set(choices.map((choice) => choice.topic.subjectName))];
   const subjectChoices = choices.filter((choice) => choice.topic.subjectName === subject);
@@ -67,16 +99,13 @@ export function CalendarPlanner({
     const choice = choices.find((item) => item.key === key);
     return choice ? [choice] : [];
   });
-  const journeyStart = ordinal(data.plan?.start || today);
-  const journeyEnd = ordinal(data.plan?.end || today);
-  const elapsedEnd = Math.min(ordinal(today), journeyEnd);
-  const journeyDays = useMemo(
-    () => Array.from({ length: Math.max(0, elapsedEnd - journeyStart + 1) }, (_, index) => fromOrdinal(journeyStart + index)),
-    [elapsedEnd, journeyStart],
-  );
-  const totalJourneyDays = Math.max(1, journeyEnd - journeyStart + 1);
-  const journeyProgress = Math.min(100, Math.round(100 * journeyDays.length / totalJourneyDays));
-  const remainingDays = data.plan?.end ? Math.max(0, journeyEnd - ordinal(today)) : null;
+  const journeyStart = data.plan?.start ?? fromOrdinal(ordinal(today) - 29);
+  const journeyEnd = data.plan?.end ?? today;
+  const presenceRange = trackingRange(presencePeriod, today, journeyStart, journeyEnd, presenceFrom, presenceTo);
+  const moodRange = trackingRange(moodPeriod, today, journeyStart, today, moodFrom, moodTo);
+  const moodChartEnd = moodRange.to < today ? moodRange.to : today;
+  const presenceDays = useMemo(() => datesInRange(presenceRange.from, presenceRange.to), [presenceRange.from, presenceRange.to]);
+  const moodDays = useMemo(() => datesInRange(moodRange.from, moodChartEnd), [moodRange.from, moodChartEnd]);
   const weekDays = useMemo(() => {
     const weekStart = ordinal(selectedDay) - (weekday(ordinal(selectedDay)) + 6) % 7;
     return Array.from({ length: 7 }, (_, index) => fromOrdinal(weekStart + index));
@@ -94,8 +123,7 @@ export function CalendarPlanner({
   const evidence = masteryEvidence(data);
   const allContents = curriculum(data);
   const unfinished = allContents.filter((item) => !item.id || !evidence.get(item.id)).length;
-  const graphDays = Array.from({ length: 28 }, (_, index) => fromOrdinal(ordinal(today) - 27 + index));
-  const frequency = graphDays.reduce(
+  const frequency = presenceDays.reduce(
     (series, date) => {
       const status = frequencyDayStatus(data, date, today);
       if (status === "present") series.present += 1;
@@ -104,16 +132,33 @@ export function CalendarPlanner({
     },
     { present: 0, missed: 0 },
   );
-  const recentDays = graphDays.slice(-14);
-  const moodValues = recentDays
-    .filter((date) => date >= (data.plan?.start ?? today))
+  const moodValues = moodDays
+    .filter((date) => date >= journeyStart)
     .map((date) => data.moods?.[date])
-    .filter((value): value is number => !!value);
+    .filter((value): value is number => typeof value === "number" && value >= 1 && value <= 5);
   const averageMood = moodValues.length ? moodValues.reduce((sum, value) => sum + value, 0) / moodValues.length : null;
   const moodReading = moodFeedback(moodValues);
+  const moodSeries = moodDays.map((date) => {
+    const value = data.moods?.[date];
+    return { date, score: date >= journeyStart && typeof value === "number" && value >= 1 && value <= 5 ? value : null };
+  });
   const attendanceStatus = (date: string) => frequencyDayStatus(data, date, today);
   const frequencyRate = frequency.present + frequency.missed
     ? Math.round(100 * frequency.present / (frequency.present + frequency.missed)) : null;
+  const changePresencePeriod = (value: TrackingPeriod) => {
+    if (value === "dates" && presencePeriod !== "dates") {
+      setPresenceFrom(presenceRange.from);
+      setPresenceTo(presenceRange.to);
+    }
+    setPresencePeriod(value);
+  };
+  const changeMoodPeriod = (value: TrackingPeriod) => {
+    if (value === "dates" && moodPeriod !== "dates") {
+      setMoodFrom(moodRange.from);
+      setMoodTo(moodRange.to);
+    }
+    setMoodPeriod(value);
+  };
   const selectDay = (date: string) => {
     setSelectedDay(date);
     setFormOpen(false);
@@ -280,44 +325,42 @@ export function CalendarPlanner({
       </section>
 
       <section className="calendar-tracking">
-        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>Desde {displayDate(data.plan?.start ?? today)}. Cada dia registrado aparece no percurso.</p></div></header>
-        <div className="calendar-journey-progress">
-          <div><span>Dias vividos</span><strong><AnimatedValue value={journeyDays.length} /></strong></div>
-          <div><span>{remainingDays === null ? "Prazo não definido" : isExam ? "Dias até a prova" : "Dias até o objetivo"}</span><strong><AnimatedValue value={remainingDays ?? "—"} /></strong></div>
-          <div className="calendar-path-track" role="progressbar" aria-label="Progresso do período da jornada" aria-valuemin={0} aria-valuemax={100} aria-valuenow={journeyProgress}><i style={{ width: journeyProgress + "%" }} /></div>
-          <div className="calendar-path-scale"><span>{displayDate(data.plan?.start ?? today)}</span><span>{data.plan?.end ? displayDate(data.plan.end) : "Defina o prazo em Usuário"}</span></div>
-        </div>
+        <header><div><span className="section-eyebrow">SEU PERCURSO</span><h2>Frequência e humor</h2><p>Acompanhe suas presenças e os registros de como você se sentiu.</p></div></header>
         <div className="calendar-charts">
           <article className="calendar-attendance-panel">
-            <header><div><span>Presença · últimos 28 dias</span><strong><AnimatedValue value={frequencyRate == null ? "—" : frequencyRate + "%"} /></strong><small>{frequency.present} presenças · {frequency.missed} faltas</small></div></header>
-            <div className="calendar-frequency-progress" role="meter" aria-label="Taxa de presença" aria-valuemin={0} aria-valuemax={100} aria-valuenow={frequencyRate ?? 0}><i style={{ width: (frequencyRate ?? 0) + "%" }} /></div>
-            <div className="calendar-heatmap calendar-attendance-heatmap" aria-label="Mapa de calor da presença nos últimos 28 dias">
-              <div className="calendar-heatmap-weekdays" aria-hidden="true">{["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day) => <span key={day}>{day}</span>)}</div>
-              <div className="calendar-heatmap-grid">
-                {Array.from({ length: (weekday(ordinal(graphDays[0])) + 6) % 7 }, (_, index) => <i key={"pad-" + index} aria-hidden="true" />)}
-                {graphDays.map((date) => {
-                  const status = attendanceStatus(date);
-                  const label = { present: "Presença", missed: "Falta", rest: "Descanso", pending: "Dia em aberto", future: "Futuro", outside: "Antes do início" }[status];
-                  return <button key={date} type="button" data-status={status} title={displayDate(date) + " · " + label} aria-label={displayDate(date) + " · " + label} onClick={() => selectDay(date)} />;
-                })}
-              </div>
+            <header className="calendar-tracking-heading">
+              <div><h3>Presença</h3><p>Um quadrado para cada dia do período.</p></div>
+              <div className="calendar-tracking-value"><strong><AnimatedValue value={frequencyRate == null ? "—" : frequencyRate + "%"} /></strong><small>{frequency.present} presenças · {frequency.missed} faltas</small></div>
+            </header>
+            <TrackingFilters label="presença" period={presencePeriod} onPeriodChange={changePresencePeriod} from={presenceFrom} to={presenceTo} onFromChange={(value) => { if (value) { setPresenceFrom(value); if (value > presenceTo) setPresenceTo(value); } }} onToChange={(value) => { if (value) { setPresenceTo(value); if (value < presenceFrom) setPresenceFrom(value); } }} />
+            <div className="calendar-attendance-range"><span>{displayDate(presenceRange.from)} — {displayDate(presenceRange.to)}</span><span>{presenceDays.length.toLocaleString("pt-BR")} dias</span></div>
+            <div className="calendar-attendance-grid" data-long={presenceDays.length > 60} role="group" aria-label="Presença dia a dia no período">
+              {presenceDays.map((date) => {
+                const status = attendanceStatus(date);
+                const label = { present: "Presença", missed: "Falta", rest: "Descanso", pending: "Dia em aberto", future: "Dia futuro", outside: "Antes do início" }[status];
+                return <span key={date} role="img" data-status={status} data-today={date === today} title={displayDate(date) + " · " + label} aria-label={displayDate(date) + " · " + label} />;
+              })}
             </div>
-            <div className="calendar-heatmap-legend"><span><i data-status="present" />Presença</span><span><i data-status="missed" />Falta</span><span><i data-status="rest" />Descanso ou aberto</span></div>
+            <div className="calendar-heatmap-legend"><span><i data-status="present" />Presença</span><span><i data-status="missed" />Falta</span><span><i data-status="rest" />Descanso ou aberto</span><span><i data-status="future" />Dia futuro</span></div>
           </article>
           <article className="calendar-mood-panel">
-            <header><div><span>Estado mental · últimos 14 dias</span><strong><AnimatedValue value={averageMood == null ? "—" : averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "/5"} /></strong><small>{moodValues.length} registros</small></div></header>
-            <div className="calendar-heatmap calendar-mood-heatmap" aria-label="Mapa de calor do estado mental nos últimos 14 dias">
-              <div className="calendar-heatmap-weekdays" aria-hidden="true">{["Seg", "Ter", "Qua", "Qui", "Sex", "Sáb", "Dom"].map((day) => <span key={day}>{day}</span>)}</div>
-              <div className="calendar-heatmap-grid">
-                {Array.from({ length: (weekday(ordinal(recentDays[0])) + 6) % 7 }, (_, index) => <i key={"pad-" + index} aria-hidden="true" />)}
-                {recentDays.map((date) => {
-                  const mood = date >= (data.plan?.start ?? today) ? data.moods?.[date] : undefined;
-                  const label = displayDate(date) + " · " + (mood ? "Humor " + mood + " de 5" : "Sem registro");
-                  return <span key={date} role="img" data-level={mood ?? 0} title={label} aria-label={label} />;
-                })}
-              </div>
+            <header className="calendar-tracking-heading">
+              <div><h3>Estado mental</h3><p>Notas diárias de 1 a 5; pontos mais altos indicam maior disposição.</p></div>
+              <div className="calendar-tracking-value"><strong><AnimatedValue value={averageMood == null ? "—" : averageMood.toLocaleString("pt-BR", { maximumFractionDigits: 1 }) + "/5"} /></strong><small>{moodValues.length} registros</small></div>
+            </header>
+            <TrackingFilters label="estado mental" period={moodPeriod} onPeriodChange={changeMoodPeriod} from={moodFrom} to={moodTo} max={today} onFromChange={(value) => { if (value && value <= today) { setMoodFrom(value); if (value > moodTo) setMoodTo(value); } }} onToChange={(value) => { if (value && value <= today) { setMoodTo(value); if (value < moodFrom) setMoodFrom(value); } }} />
+            <div className="calendar-mood-chart" role="img" aria-label={"Evolução do estado mental de " + displayDate(moodRange.from) + " a " + displayDate(moodChartEnd)}>
+              {moodValues.length ? <ResponsiveContainer width="100%" height={220}>
+                <LineChart data={moodSeries} margin={{ top: 12, right: 14, bottom: 4, left: -18 }}>
+                  <CartesianGrid stroke="#ffffff1c" vertical={false} />
+                  <XAxis dataKey="date" minTickGap={32} tickLine={false} axisLine={false} tick={{ fill: "#aaa4aa", fontSize: 10 }} tickFormatter={(value) => displayDate(String(value), { day: "2-digit", month: "2-digit" })} />
+                  <YAxis domain={[1, 5]} ticks={[1, 2, 3, 4, 5]} tickLine={false} axisLine={false} tick={{ fill: "#aaa4aa", fontSize: 10 }} />
+                  <Tooltip labelFormatter={(value) => displayDate(String(value))} formatter={(value) => [value == null ? "—" : String(value) + "/5", "Humor"]} contentStyle={{ background: "#161217", border: "1px solid #ffffff35", borderRadius: 10, color: "#fff" }} />
+                  <Line dataKey="score" name="Humor" type="monotone" stroke="#f02b46" strokeWidth={3} dot={{ r: 3, fill: "#f02b46", stroke: "#fff", strokeWidth: 1 }} activeDot={{ r: 5 }} connectNulls={false} isAnimationActive={false} />
+                </LineChart>
+              </ResponsiveContainer> : <p className="calendar-mood-empty">Sem registros de humor neste período.</p>}
             </div>
-            <div className="calendar-mood-scale"><span>Mais difícil</span><div>{[1, 2, 3, 4, 5].map((level) => <i key={level} data-level={level} aria-label={level + " de 5"} />)}</div><span>Mais disposto</span></div>
+            <div className="calendar-mood-chart-note"><span>{displayDate(moodRange.from)} — {displayDate(moodChartEnd)}</span><span>Mais alto = mais disposição</span></div>
             <div className="calendar-mood-feedback" data-tone={moodReading.tone}><span>LEITURA DOS REGISTROS</span><strong>{moodReading.title}</strong><p>{moodReading.text}</p></div>
           </article>
         </div>
