@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from "react";
-import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, ListFilter, TriangleAlert, Layers3, CalendarDays, SlidersHorizontal, ChartNoAxesCombined } from "lucide-react";
+import { Plus, Trash2, Check, RotateCcw, Copy, Pencil, ListFilter, TriangleAlert, Layers3, CalendarDays, SlidersHorizontal, ChartNoAxesCombined, FileText, Clock3 } from "lucide-react";
 import { Bar, BarChart, CartesianGrid, Cell, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import type { SubjectInfo } from "../data/subjectPillarsData";
 import "./error-bank-filters.css";
@@ -157,7 +157,7 @@ export function ErrorBankView({
             <span className="section-eyebrow">PRIORIDADE DA JORNADA</span>
             <h2><TriangleAlert size={22} aria-hidden="true" /> Para revisar</h2>
             <div className="error-overview-value"><strong><AnimatedValue value={pendingCount} /></strong><span>erros aguardam revisão</span></div>
-            <div className="error-overview-secondary"><div><span>Erros registrados</span><strong><AnimatedValue value={visibleErrors.length} /></strong></div><div><span>Em atraso</span><strong><AnimatedValue value={overdueCount} /></strong></div></div>
+            <div className="error-overview-secondary"><div><span><FileText size={17} aria-hidden="true" /> Erros registrados</span><strong><AnimatedValue value={visibleErrors.length} /></strong></div><div><span><Clock3 size={17} aria-hidden="true" /> Em atraso</span><strong><AnimatedValue value={overdueCount} /></strong></div></div>
             <p>Em atraso: pendentes registrados há mais de 7 dias.</p>
           </article>
           <article className="error-overview-card error-overview-resolved">
