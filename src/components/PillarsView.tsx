@@ -33,6 +33,7 @@ import { chartTooltip } from "./ui/chartStyle";
 import { ChartReveal } from "./ui/ChartReveal";
 import { pillarContentKey, studyContentKey } from "../utils/pac";
 import { activityContentKey } from "../utils/studyPlanActivities";
+import { viewedPillarKeys } from "../utils/pillarProgress";
 import type { StudyData } from "../hooks/useStudyData";
 import { dateKey, displayDate } from "../utils/dates";
 import { ordinal } from "../utils/journey";
@@ -101,9 +102,10 @@ export function PillarsView({
   const keys = (s: SubjectInfo) =>
     s.levels.flatMap((l) => l.sublevels.map((n) => key(s, l.level, n)));
   const allKeys = subjects.flatMap(keys);
-  const totalSeen = allKeys.filter((k) => seen[k]).length;
+  const viewed = viewedPillarKeys(subjects, seen, activities, topics);
+  const totalSeen = allKeys.filter((k) => viewed.has(k)).length;
   const selectedKeys = subject ? keys(subject) : [];
-  const selectedSeen = selectedKeys.filter((k) => seen[k]).length;
+  const selectedSeen = selectedKeys.filter((k) => viewed.has(k)).length;
   const progress = selectedKeys.length
     ? Math.round((selectedSeen / selectedKeys.length) * 100)
     : 0;
@@ -116,11 +118,11 @@ export function PillarsView({
         level: l.level,
         title: l.title,
         name: `N${l.level}`,
-        seen: l.sublevels.filter((n) => seen[key(subject, l.level, n)]).length,
+        seen: l.sublevels.filter((n) => viewed.has(key(subject, l.level, n))).length,
         total: l.sublevels.length,
         percentage: l.sublevels.length
           ? Math.round(
-              (l.sublevels.filter((n) => seen[key(subject, l.level, n)])
+              (l.sublevels.filter((n) => viewed.has(key(subject, l.level, n)))
                 .length /
                 l.sublevels.length) *
                 100,
@@ -285,7 +287,7 @@ export function PillarsView({
           {showChart && (
             <ChartPanel
               title={`Progresso por nível · ${subject.name}`}
-              description="Conteúdos marcados como vistos em cada nível."
+              description="Conteúdos marcados como vistos ou concluídos no plano em cada nível."
             >
               <ChartReveal className="chart-frame">{(animate) =>
                 <ResponsiveContainer width="100%" height="100%" minWidth={0}>
@@ -352,7 +354,7 @@ export function PillarsView({
                       <strong>{level.title}</strong>
                       {(() => {
                         const completed = level.sublevels.filter(
-                          (n) => seen[key(subject, level.level, n)],
+                          (n) => viewed.has(key(subject, level.level, n)),
                         ).length;
                         const levelProgress = level.sublevels.length
                           ? Math.round((completed / level.sublevels.length) * 100)
@@ -385,7 +387,9 @@ export function PillarsView({
                           <label>
                             <input
                               type="checkbox"
-                              checked={!!seen[key(subject, level.level, name)]}
+                              checked={viewed.has(key(subject, level.level, name))}
+                              disabled={done}
+                              title={done ? "Concluído no plano de estudos" : undefined}
                               onChange={() =>
                                 onUpdateSeen({
                                   ...seen,
