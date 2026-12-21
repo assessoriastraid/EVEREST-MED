@@ -343,3 +343,43 @@
   .essay-center .essay-chart-point { grid-template-columns: minmax(0,1fr); }
   .essay-center .essay-chart-point > div { justify-items: start; }
 }
+
+/* The same rounded period selector used elsewhere in the journey. */
+.study-shell .essay-center .essay-chart-period-controls { gap: 3px; width: fit-content; padding: 4px; border: 1px solid #ffffff29; border-radius: 999px; background: #0d0c10; }
+.study-shell .essay-center .essay-chart-period-controls button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 0; min-height: 38px; padding: 8px 15px; border: 0; border-radius: 999px; background: transparent; color: #d1cbd0; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.study-shell .essay-center .essay-chart-period-controls button[aria-pressed="true"] { border-radius: 999px; background: #ed1c2e; color: #fff; }
+.study-shell .essay-center .essay-chart-period-controls button svg { flex: none; width: 15px; height: 15px; margin: 0; }
+
+/* Compact results with the average first and a direct route to each essay. */
+.essay-center .essay-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.essay-center .essay-metrics > div, .essay-center .essay-metrics > .essay-metric-feature { min-height: 0; gap: 9px; padding: 18px 20px; }
+.essay-center .essay-metrics > .essay-metric-average { grid-column: 1/-1; min-height: 150px; border-color: #ed405765; background: radial-gradient(circle at 90% 20%,#bb19322f,transparent 46%),linear-gradient(145deg,#21191f,#121115); }
+.essay-center .essay-metric-average dt svg { color: #ff6072; }
+.essay-center .essay-metrics > .essay-metric-average dd { font-size: clamp(2.65rem,4.6vw,4rem); }
+.essay-center .essay-metrics > .essay-metric-best { grid-column: auto; }
+.essay-center .essay-metrics > .essay-metric-best dd { font-size: clamp(2.35rem,3.7vw,3.2rem); }
+.essay-center .essay-metrics dd { font-size: clamp(1.9rem,3.2vw,2.65rem); }
+.essay-center .essay-metrics p { margin-top: 0; }
+.essay-center .essay-metric-feature .essay-metric-caption { margin-top: 0; }
+.essay-center .essay-metrics > .essay-metric-pending { grid-column: 1/-1; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; column-gap: 15px; }
+.essay-center .essay-metric-pending dt, .essay-center .essay-metric-pending dd { grid-column: 1; }
+.essay-center .essay-metric-pending .essay-metric-action { grid-column: 2; grid-row: 1/3; align-self: center; }
+.essay-center .essay-metric-action { display: inline-flex; align-items: center; gap: 7px; width: fit-content; min-height: 34px; margin-top: 3px; padding: 7px 12px; border: 1px solid #ffffff35; border-radius: 999px; background: #ffffff0d; color: #fff; font: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
+.essay-center .essay-metric-action:hover { border-color: #fff8; background: #ffffff1a; }
+.essay-center .essay-metric-best .essay-metric-action { border-color: #ecc3777a; background: #eab96622; color: #ffe4ae; }
+.essay-center .essay-metric-best .essay-metric-action:hover { background: #eab96638; }
+
+/* Identifiable competency and error panels without halos behind the data. */
+.essay-center .essay-panel-head h3 { display: flex; align-items: center; flex-wrap: wrap; gap: 7px; }
+.essay-center .essay-panel-head h3 > svg { flex: none; color: #ef314a; }
+.essay-center .essay-competence-badge { display: inline-grid; place-items: center; min-width: 32px; height: 27px; padding: 0 6px; border: 1px solid #ee38586e; border-radius: 8px; background: #d3193433; color: #ff6377; font-size: 12px; font-weight: 850; letter-spacing: .02em; }
+.essay-center .essay-bar-track i { box-shadow: none; }
+.essay-center .essay-chart { background-image: none; }
+.essay-center .essay-chart .recharts-area-curve { filter: none; }
+@container essay-center (width < 520px) {
+  .study-shell .essay-center .essay-chart-period-controls { width: 100%; border-radius: 17px; }
+  .study-shell .essay-center .essay-chart-period-controls button { flex: 1 1 29%; padding-inline: 5px; }
+  .essay-center .essay-metrics { grid-template-columns: minmax(0,1fr); }
+  .essay-center .essay-metrics > .essay-metric-average, .essay-center .essay-metrics > .essay-metric-pending { grid-column: auto; }
+  .essay-center .essay-metrics > .essay-metric-pending { display: flex; }
+}
