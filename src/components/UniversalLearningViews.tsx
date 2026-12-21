@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from "react";
-import { Check, Minus, X } from "lucide-react";
+import { CalendarDays, Check, Minus, X } from "lucide-react";
 import { PacQuestionRegister } from "./PacStageForm";
 import { pacQuestionTotals, pacOutcomeLabels, type PacQuestionItem } from "../utils/pacQuestions";
 import "./pac.css";
@@ -179,7 +179,7 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
       <h2>{records.some((row) => row.id === draft.id) ? "Editar registro" : "Novo registro"}</h2>
       <div className="universal-form-grid">
         <label>Título<input required maxLength={160} value={draft.title} onChange={(event) => patch({ title: event.target.value })} /></label>
-        <label>Data<input type="date" required max={dateKey()} value={draft.date} onChange={(event) => patch({ date: event.target.value })} /></label>
+        <label>Data<span className="universal-date-control"><span aria-hidden="true">{draft.date ? displayDate(draft.date, { day: "numeric", month: "short", year: "numeric" }) : "Selecionar data"}</span><CalendarDays size={18} aria-hidden="true" /><input aria-label="Data do registro" type="date" required max={dateKey()} value={draft.date} onChange={(event) => patch({ date: event.target.value })} /></span></label>
         {types.length > 1 && <label>Tipo<select value={draft.type} onChange={(event) => patch({ type: event.target.value as LearningRecordType })}>{types.map((type) => <option key={type} value={type}>{view.name(type)}</option>)}</select></label>}
         <label>Área{view.areas.length ? <select value={draft.areaId} onChange={(event) => patch({ areaId: event.target.value })}><option value="">{kind === "mocks" ? "Simulado geral" : "Sem área"}</option>{view.areas.map((area) => <option key={area.id} value={area.id}>{area.label}</option>)}</select> : <input value={draft.areaId} onChange={(event) => patch({ areaId: event.target.value })} placeholder={kind === "mocks" ? "Simulado geral" : "Opcional"} />}</label>
         {questionItems ? <label>Quantidade de questões<input type="number" min="1" max={MAX_MOCK_QUESTIONS} step="1" required value={draft.questionCount ?? String(questionItems.length)} onChange={(event) => changeQuestionCount(event.target.value)} /></label> : kind !== "mocks" ? <><label>Pontuação<input type="number" min="0" step="any" value={draft.score} onChange={(event) => patch({ score: event.target.value })} /></label>
