@@ -191,26 +191,26 @@ export function Overview({
               <i style={{ width: `${levelProgress}%` }} />
             </div>
             <p className="frequency-motto">Mantenha a chama sempre acesa.</p>
+            <div className="frequency-actions"><button
+              className="frequency-register"
+              disabled={checked && mood === (data.moods?.[today] ?? 0)}
+              onClick={() =>
+                update((c) => ({
+                  ...c,
+                  attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
+                  moods: { ...c.moods, [today]: mood },
+                }))
+              }
+            >
+              <CheckCircle2 size={18} aria-hidden="true" />
+              {checked ? "Frequência registrada" : "Registrar frequência"}
+            </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}><Pencil size={15} aria-hidden="true" /> Editar frequência</button></div>
           </div>
-          <div className="frequency-actions"><button
-            className="frequency-register"
-            disabled={checked && mood === (data.moods?.[today] ?? 0)}
-            onClick={() =>
-              update((c) => ({
-                ...c,
-                attendanceHistory: { ...c.attendanceHistory, [today]: "present" },
-                moods: { ...c.moods, [today]: mood },
-              }))
-            }
-          >
-            <CheckCircle2 size={18} aria-hidden="true" />
-            {checked ? "Frequência registrada" : "Registrar frequência"}
-          </button><button className="frequency-edit" type="button" onClick={() => setEditingFrequency(true)}><Pencil size={15} aria-hidden="true" /> Editar frequência</button></div>
         </div>
         <div className="journey-deadline">
-          <span>{daysLeft === null ? "PRAZO DA JORNADA" : "CONTAGEM REGRESSIVA"}</span>
-          {daysLeft === null ? <strong>—</strong> : <strong><AnimatedValue value={daysLeft} /> <small>dias</small></strong>}
-          <small>{data.plan?.end ? `${config?.mode === "prova" ? "até a prova" : "até a meta"} · ${displayDate(data.plan.end)}` : "Defina o prazo em Usuário"}</small>
+          <span>{daysLeft === null ? "PRAZO DA JORNADA" : "FALTAM"}</span>
+          {daysLeft === null ? <strong>—</strong> : <strong><AnimatedValue value={daysLeft} /> <small>dias {config?.mode === "prova" ? "até a prova" : "até o objetivo"}</small></strong>}
+          <small>{data.plan?.end ? displayDate(data.plan.end) : "Defina o prazo em Usuário"}</small>
         </div>
       </header>
       <section ref={frequencyRef} className="v1-panel frequency-command" style={visualStyle}>
