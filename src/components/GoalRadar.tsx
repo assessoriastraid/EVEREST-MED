@@ -119,16 +119,10 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
               return <circle key={axis.key} cx={point.x} cy={point.y} r="5" className="goal-radar-current-dot" />;
             })}
           </g>
-          {generic ? axes.map((axis, index) => {
+          {axes.map((axis, index) => {
             const point = position(index, 1.29, axes.length);
-            return <text key={axis.key} x={point.x} y={point.y + 4} textAnchor="middle"><title>{axis.label}</title>{scope === "subjects" && axes.length > 8 ? String(index + 1).padStart(2, "0") : axis.label.length > 15 ? `${axis.label.slice(0, 14)}…` : axis.label}</text>;
-          }) : <>
-            <text x="180" y="26" textAnchor="middle">Linguagens</text>
-            <text x="319" y="130" textAnchor="middle">Humanas</text>
-            <text x="277" y="322" textAnchor="middle">Natureza</text>
-            <text x="83" y="322" textAnchor="middle">Matemática</text>
-            <text x="40" y="130" textAnchor="middle">Redação</text>
-          </>}
+            return <text key={axis.key} x={point.x} y={point.y + 4} textAnchor="middle"><title>{`${String(index + 1).padStart(2, "0")} · ${axis.label}`}</title>{String(index + 1).padStart(2, "0")}</text>;
+          })}
         </svg>
         <p className="goal-radar-scale">{scope === "subjects" ? radarAvailable ? "Escala: 0 a 100% dos conteúdos validados em cada matéria." : "Com uma ou duas matérias, os eixos mostram o progresso; a forma aparece a partir da terceira." : generic ? radarAvailable ? "Escala: 0 a 100% dos conteúdos cadastrados por área." : "Adicione pelo menos 3 áreas para formar o radar." : "Escala: 45 acertos por área · 1.000 pontos em Redação."}</p>
       </>}</ChartReveal>
@@ -136,7 +130,7 @@ export function GoalRadar({ data, config, scope = "areas" }: { data: StudyData; 
         {scope === "subjects" && <div className="goal-radar-breakdown-heading"><h3>Matérias</h3><strong>{axes.length} {axes.length === 1 ? "matéria" : "matérias"}</strong></div>}
         <div className="goal-radar-columns"><span>{scope === "subjects" ? "Matéria" : "Área"}</span><span>Atual</span><span>Meta</span></div>
         <div id={`goal-radar-rows-${graphId}`}>{visibleAxes.map((axis, index) => <div className="goal-radar-row" key={axis.key}>
-          <strong>{scope === "subjects" && axes.length > 8 && <small className="goal-radar-index">{String(index + 1).padStart(2, "0")}</small>}{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
+          <strong><small className="goal-radar-index">{String(index + 1).padStart(2, "0")}</small>{axis.label}</strong><span><AnimatedValue value={format(axis.current)} /> <small>{axis.current === null ? "" : axis.unit}</small></span><span><AnimatedValue value={format(axis.goal)} /> <small>{axis.goal === null ? "" : axis.unit}</small></span>
         </div>)}</div>
         {scope === "subjects" && axes.length > 6 && <button type="button" className="goal-radar-toggle" aria-expanded={showAllSubjects} aria-controls={`goal-radar-rows-${graphId}`} onClick={() => setShowAllSubjects((value) => !value)}>{showAllSubjects ? "Mostrar menos" : `Ver todas as ${axes.length} matérias`}<ChevronDown size={16} aria-hidden="true" /></button>}
         <p>{scope === "subjects" ? !axes.length ? "Adicione matérias nos Pilares para começar este mapa." : !hasGoal ? "Adicione subpilares às matérias para acompanhar o domínio." : "A linha atual mostra o que foi validado no período selecionado." : generic ? !hasGoal ? "Adicione conteúdos às áreas para acompanhar o domínio." : "A linha atual mostra as validações no período selecionado." : !hasGoal ? "Defina suas metas em Usuário para desenhar a linha de objetivo." : !hasCurrent ? "Nenhum simulado ou redação corrigida neste período." : axes.some((axis) => axis.current === null) ? "Áreas sem resultado no período aparecem no centro do radar." : "Último resultado registrado em cada área no período."}</p>

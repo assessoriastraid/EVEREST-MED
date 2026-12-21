@@ -177,7 +177,7 @@ export function LearningGoalWizard({ templates, onCancel, onCreate, profileName 
       const parsed = parseKnowledgeImport(bulkText);
       const imported = parsed.subjects.map((subject) => ({
         ...makeSubject(subject.name, subject.area),
-        levels: blankLevels().map((level) => ({ ...level, ...subject.levels.find((item) => item.level === level.level) })),
+        levels: subject.levels.map((level) => ({ ...level, desc: "", sublevels: [...level.sublevels] })),
       }));
       patchConfig({ areas: parsed.areas.map((label) => ({ id: uniqueId(label), label, weight: 1 })) });
       setPillars(imported);
