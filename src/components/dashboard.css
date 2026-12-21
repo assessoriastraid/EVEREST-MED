@@ -211,6 +211,7 @@
 .dashboard-weekly-summary > div > span { color: var(--dashboard-muted); font-size: .875rem; }
 .dashboard-weekly-summary strong { color: #fff; font-size: clamp(2.15rem,4vw,3.1rem); line-height: 1; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dashboard-weekly-summary strong .animated-value { color: inherit; font-size: inherit; }
+.dashboard-weekly-summary strong > small { color: #b9afb6; font-size: .85rem; font-weight: 600; letter-spacing: 0; }
 .dashboard-weekly-summary small { color: #a99fa7; font-size: .75rem; }
 .dashboard-weekly-summary > div:first-child strong { color: #fc3c51; }
 

@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
+import { Radar as RadarIcon, TrendingUp, TriangleAlert } from "lucide-react";
 import {
   Area, Bar, CartesianGrid, ComposedChart, Line, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar,
   RadarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -44,7 +45,7 @@ export function EssayEvolution({ stats, rows, settings, range }: {
     : displayDate(date, aggregation === "month" ? { month: "short", year: "2-digit" } : { year: "numeric" });
   return (
     <section className="essay-section" aria-labelledby="essay-evolution">
-      <h2 id="essay-evolution">Evolução</h2>
+      <div className="essay-analysis-heading"><span className="section-eyebrow">RITMO E RESULTADO</span><h2 id="essay-evolution"><TrendingUp size={21} aria-hidden="true" /> Evolução das redações</h2><p>Notas e produção ao longo da jornada.</p></div>
       <div className="essay-charts-grid">
         <EssayChartPanel title="Evolução das notas" action={<label className="essay-compact">Eixo horizontal
           <select value={axis} onChange={(event) => setAxis(event.target.value as typeof axis)}>
@@ -122,7 +123,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
     ...row, label: labelNumber(row.number), ...Object.fromEntries(row.scores!.map((value, index) => [`c${index}`, value])),
   }));
   return <section className="essay-section" aria-labelledby="essay-competencies">
-    <div className="essay-panel-head"><h2 id="essay-competencies">Desempenho por competência</h2>
+    <div className="essay-panel-head"><div className="essay-analysis-heading"><span className="section-eyebrow">LEITURA POR COMPETÊNCIA</span><h2 id="essay-competencies"><RadarIcon size={21} aria-hidden="true" /> Desempenho por competência</h2><p>Compare a média de cada critério com a meta definida.</p></div>
       <label className="essay-compact">Visualizar
         <select value={selected} disabled={filter !== ""} onChange={(event) => setChosen(event.target.value)}>
           <option value="">Todas</option>{competencies.map((item, index) => <option key={item.title} value={index}>C{index + 1}</option>)}
@@ -207,7 +208,7 @@ export function EssayDiagnosis({ stats, earlier, category, demo = false }: { sta
     ? `${competences.filter((item) => item.average === row.average).map((item) => `C${item.index + 1}`).join(", ")} · ${fmt(row.average)} pts`
     : "—";
   return <section className="essay-section" aria-labelledby="essay-diagnosis">
-    <div className="essay-panel-head"><div><span className="section-eyebrow">ANÁLISE DAS CORREÇÕES</span><h2 id="essay-diagnosis">Diagnóstico dos erros</h2></div><span className="essay-muted">{stats.corrected.length} redações corrigidas · {stats.recurring.reduce((sum, item) => sum + item.count, 0)} ocorrências classificadas</span></div>
+    <div className="essay-panel-head"><div className="essay-analysis-heading"><span className="section-eyebrow">ANÁLISE DAS CORREÇÕES</span><h2 id="essay-diagnosis"><TriangleAlert size={21} aria-hidden="true" /> Diagnóstico dos erros</h2><p>Recorrência e partes que mais precisam de revisão.</p></div><span className="essay-muted">{stats.corrected.length} redações corrigidas · {stats.recurring.reduce((sum, item) => sum + item.count, 0)} ocorrências classificadas</span></div>
     {demo && <p className="essay-muted">Na jornada de teste, as classificações demonstrativas foram geradas a partir das notas das competências.</p>}
     <dl className="essay-diagnosis-grid essay-panel">
       <div className="essay-diagnosis-priority"><dt>Prioridade de revisão</dt><dd>{recurrent[0] ? recurrent[0].label : competences[0] ? `C${competences[0].index + 1} · ${competencies[competences[0].index].title}` : "Aguardando correções"}</dd><small>{recurrent[0] ? `${fmt(recurrent[0].percent)}% das redações corrigidas` : "Classifique os erros para detalhar a recorrência"}</small></div>
