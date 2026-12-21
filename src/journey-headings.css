@@ -136,9 +136,9 @@
 .study-shell .app-main .frequency-hero-visual {
   grid-column: 1 / -1;
   grid-row: 2;
-  grid-template-columns: minmax(115px, 160px) minmax(0, 1fr) auto;
+  grid-template-columns: minmax(190px, 220px) minmax(0, 1fr) auto;
   width: 100%;
-  min-height: 160px;
+  min-height: 210px;
   gap: clamp(12px, 2vw, 22px);
   padding: 12px clamp(16px, 2.4vw, 26px);
   overflow: hidden;
@@ -146,7 +146,7 @@
   border-radius: 19px;
   background: linear-gradient(115deg, rgba(37,9,17,.84), rgba(8,8,10,.79) 62%);
 }
-.study-shell .app-main .frequency-flame-icon { width: 100%; max-width: 142px; }
+.study-shell .app-main .frequency-flame-icon { width: 100%; max-width: 210px; max-height: 210px; }
 .study-shell .app-main .frequency-hero-copy { gap: 6px; padding-right: 0 !important; }
 .study-shell .app-main .frequency-hero-copy .frequency-level-progress { width: min(100%, 320px); }
 .study-shell .app-main .frequency-actions { grid-column: 3; grid-row: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
@@ -161,19 +161,19 @@
   grid-row: 1;
   align-self: center;
   align-content: center;
-  gap: 3px;
+  gap: 8px;
   width: min(100%, 190px);
   min-width: 0;
-  padding: 12px 16px;
+  padding: 20px 16px;
   border-color: rgba(255,36,57,.58);
   border-radius: 16px;
   background: radial-gradient(circle at 100% 0%, rgba(237,28,46,.38), transparent 65%), linear-gradient(135deg, #231217, #111014);
   box-shadow: 0 10px 28px rgba(237,28,46,.12), inset 0 1px 0 rgba(255,255,255,.12);
 }
-.study-shell .app-main .journey-deadline > span { margin: 0; color: #ff7080; font-size: 9px; font-weight: 760; letter-spacing: .15em; }
-.study-shell .app-main .journey-deadline > strong { font-size: clamp(24px, 3vw, 34px); line-height: 1; letter-spacing: -.045em; }
-.study-shell .app-main .journey-deadline > strong small { color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; }
-.study-shell .app-main .journey-deadline > small { color: #c7bbc0; font-size: 11px; }
+.study-shell .app-main .journey-deadline > span { margin: 0; color: #ff7080; font-size: 10px; font-weight: 760; letter-spacing: .12em; line-height: 1.35; }
+.study-shell .app-main .journey-deadline > strong { display: grid; gap: 3px; font-size: clamp(68px, 8.2vw, 80px); line-height: .92; letter-spacing: -.07em; }
+.study-shell .app-main .journey-deadline > strong small { color: #fff; font-size: 14px; font-weight: 650; letter-spacing: 0; }
+.study-shell .app-main .journey-deadline > small { color: #c7bbc0; font-size: 12px; line-height: 1.4; }
 
 /* Keep the smaller section headings readable beneath the main hero. */
 .study-shell .app-main .section-eyebrow { color: #ed1c2e; font-weight: 750; }
@@ -213,8 +213,8 @@
       linear-gradient(90deg, rgba(6,5,7,.95) 4%, rgba(10,6,9,.88) 43%, rgba(41,5,13,.42) 100%),
       var(--ascent-art) 74% 45% / cover no-repeat;
   }
-  .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: minmax(75px, 110px) minmax(0, 1fr); min-height: 0; }
-  .study-shell .app-main .frequency-flame-icon { max-width: 110px; }
+  .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: minmax(105px, 145px) minmax(0, 1fr); min-height: 0; }
+  .study-shell .app-main .frequency-flame-icon { max-width: 140px; }
   .study-shell .app-main .frequency-actions { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; min-width: 0; }
   .study-shell .app-main .frequency-actions > button { flex: 0 1 auto; }
   .study-shell .app-main .journey-deadline {
@@ -223,12 +223,18 @@
     grid-template-columns: minmax(0,1fr);
     justify-self: start;
     width: min(100%, 190px);
+    min-height: 0;
   }
 }
 
 @container overview (max-width: 950px) and (min-width: 701px) {
-  .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(90px, 112px) minmax(0, 1fr); }
+  .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(190px, 220px) minmax(0, 1fr); }
   .study-shell .app-main .frequency-actions { grid-column: 2; grid-row: 2; justify-self: start; }
+}
+
+@container overview (max-width: 420px) {
+  .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(90px, 110px) minmax(0, 1fr); }
+  .study-shell .app-main .frequency-flame-icon { max-width: 110px; }
 }
 
 /* Mood scale keeps its labels and progresses from anger red to determination orange. */
