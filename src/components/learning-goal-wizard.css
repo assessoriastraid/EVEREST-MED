@@ -104,6 +104,9 @@
 .lgw-file-picker:focus-within { outline: 2px solid #ed1c2e; outline-offset: 2px; }
 .lgw-import textarea { margin-bottom: 12px; min-height: 130px; font-size: .9rem; }
 .lgw-import button { min-height: 44px; padding: 10px 16px; border: 1px solid #f4465d; border-radius: 9px; background: #d81730; color: #fff; font: inherit; font-weight: 720; cursor: pointer; }
+.lgw-import .lgw-import-feedback { margin: 0 0 12px; padding: 10px 12px; border-radius: 9px; font-size: .88rem; }
+.lgw-import-error { border: 1px solid #ff526a66; background: #b30f272b; color: #ffb4bf !important; }
+.lgw-import-success { border: 1px solid #40c79266; background: #14795529; color: #a6e8c7 !important; }
 .lgw-manual { display: grid; gap: 15px; min-width: 0; padding: clamp(17px, 2.5vw, 26px); border: 1px solid #ffffff25; border-radius: 17px; background: #121014; }
 .lgw-manual-head { padding-bottom: 12px; border-bottom: 1px solid #ffffff1e; }
 .lgw-manual-head h3 { margin: 6px 0 4px; color: #fff; font-size: clamp(1.25rem, 2vw, 1.55rem); letter-spacing: -.04em; }
@@ -132,9 +135,13 @@
 @keyframes lgw-line-draw { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
 .lgw-chart-axis { display: flex; justify-content: space-between; gap: 12px; color: #aaa0a8; font-size: .78rem; }
 .lgw-projection-note { margin: 0; color: #bdb5bd; font-size: .84rem; line-height: 1.5; }
-.lgw-area-list { display: grid; gap: 8px; }
-.lgw-area { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
-.lgw-area > button { min-width: 43px; min-height: 43px; border: 1px solid var(--lgw-line); border-radius: 8px; background: #ffffff09; color: #eeb4b9; cursor: pointer; }
+.lgw-area-list { display: grid; gap: 7px; }
+.lgw-area-list h4 { display: flex; align-items: center; gap: 8px; margin: 0 0 4px; color: #f7f2f3; font-size: .9rem; }
+.lgw-area-list h4 small { padding: 2px 7px; border-radius: 999px; background: #ffffff12; color: #c9bbc3; font-size: .72rem; }
+.lgw-area { display: grid; grid-template-columns: 27px minmax(0, 1fr) 38px; align-items: center; gap: 9px; min-width: 0; }
+.lgw-area-number { color: #ff7788; font-size: .75rem; font-weight: 750; font-variant-numeric: tabular-nums; text-align: center; }
+.learning-goal-wizard .lgw-area input { min-height: 40px; }
+.lgw-area > button { display: grid; place-items: center; width: 38px; height: 40px; border: 1px solid var(--lgw-line); border-radius: 8px; background: #ffffff09; color: #eeb4b9; cursor: pointer; }
 .lgw-area > button:disabled { opacity: .4; cursor: default; }
 .lgw-inline { display: flex; flex-wrap: wrap; gap: 8px; }
 .lgw-inline input { flex: 1 1 170px; }

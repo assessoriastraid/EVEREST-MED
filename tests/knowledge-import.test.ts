@@ -31,3 +31,21 @@ test("importação inteligente reconhece uma lista de áreas, matérias e pilare
 test("importação inteligente não associa subpilar sem matéria e pilar", () => {
   assert.throws(() => parseKnowledgeImport("Área: Música\n- Segurar o arco"), /nessa ordem/);
 });
+
+test("importação aceita a lista compacta de pilar e subpilar colada da planilha", () => {
+  const result = parseKnowledgeImport("Pilar\tSubpilar\nVocabulário e expressões 05 - Vocabulário funcional\tProblemas e soluções\nVocabulário e expressões 05 - Vocabulário funcional\tSociedade meio ambiente e mídia\nVocabulário e expressões 06 - Precisão intermediária\tColocações adjetivo-substantivo");
+  assert.deepEqual(result.areas, ["Vocabulário e expressões"]);
+  assert.deepEqual(result.subjects[0].levels, [
+    { level: 5, title: "Vocabulário funcional", sublevels: ["Problemas e soluções", "Sociedade meio ambiente e mídia"] },
+    { level: 6, title: "Precisão intermediária", sublevels: ["Colocações adjetivo-substantivo"] },
+  ]);
+});
+
+test("importação compacta informa a linha inválida e não presume um pilar", () => {
+  assert.throws(() => parseKnowledgeImport("Vocabulário 05 - Funcional\tProblemas e soluções\nLinha solta\tOutro subpilar"), /Linha 2/);
+});
+
+test("importação compacta aceita colagem sem cabeçalho e com espaços entre colunas", () => {
+  const result = parseKnowledgeImport("Vocabulário e expressões 05 - Vocabulário funcional  Problemas e soluções\nVocabulário e expressões 05 - Vocabulário funcional  Sociedade e mídia");
+  assert.deepEqual(result.subjects[0].levels[0].sublevels, ["Problemas e soluções", "Sociedade e mídia"]);
+});
