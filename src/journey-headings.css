@@ -110,7 +110,7 @@
 
 /* The overview pairs the heading with the deadline and gives frequency its own row. */
 .study-shell .app-main .home-ascension-hero {
-  grid-template-columns: minmax(0, 1fr) minmax(160px, 220px);
+  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: clamp(14px, 1.8vw, 20px);
   min-height: 0;
@@ -120,12 +120,13 @@
 }
 .study-shell .app-main .home-ascension-hero::before {
   background:
-    linear-gradient(90deg, rgba(5,5,7,.94), rgba(5,5,7,.61) 45%, rgba(5,5,7,.38)),
-    url('/images/everwesty-opening-landscape-4k.webp') center 46% / cover no-repeat;
-  filter: blur(2px) saturate(1.05);
+    linear-gradient(90deg, rgba(6,5,7,.95) 4%, rgba(10,6,9,.88) 43%, rgba(41,5,13,.42) 100%),
+    var(--ascent-art) 74% 45% / cover no-repeat;
+  filter: blur(16px) saturate(1.28);
+  transform: scale(1.06);
 }
 .study-shell .app-main .home-ascension-hero::after {
-  background: linear-gradient(0deg, rgba(4,4,6,.32), transparent 40%), radial-gradient(ellipse at 82% 25%, rgba(168,9,31,.14), transparent 46%);
+  background: radial-gradient(ellipse at 83% 28%, rgba(168,9,31,.22), transparent 48%);
   mix-blend-mode: normal;
 }
 .study-shell .app-main .home-ascension-hero > .v1-hero-copy { grid-column: 1; grid-row: 1; }
@@ -148,24 +149,31 @@
 .study-shell .app-main .frequency-flame-icon { width: 100%; max-width: 142px; }
 .study-shell .app-main .frequency-hero-copy { gap: 6px; padding-right: 0 !important; }
 .study-shell .app-main .frequency-hero-copy .frequency-level-progress { width: min(100%, 320px); }
-.study-shell .app-main .frequency-actions { grid-column: 3; grid-row: 1; flex-direction: column; align-items: stretch; justify-content: center; min-width: 175px; }
+.study-shell .app-main .frequency-actions { grid-column: 3; grid-row: 1; flex-direction: row; align-items: center; justify-content: flex-end; gap: 7px; min-width: 0; }
 .study-shell .app-main .frequency-actions > button { justify-content: center; margin: 0; }
+.study-shell .app-main .frequency-actions .frequency-register { min-height: 40px; padding: 8px 12px; font-size: 11px; box-shadow: 0 8px 20px rgba(237,28,46,.16); }
+.study-shell .app-main .frequency-actions .frequency-edit { display: inline-flex; align-items: center; gap: 6px; min-height: 40px; padding: 8px 11px; border-radius: 10px; font-size: 11px; white-space: nowrap; }
 .study-shell .app-main .frequency-hero-copy > small { color: #d9485a; }
 .study-shell .app-main .frequency-hero-copy > strong { font-size: clamp(1.55rem, 3vw, 2.25rem); }
 .study-shell .app-main .frequency-motto { margin: 2px 0 0; }
 .study-shell .app-main .journey-deadline {
   grid-column: 2;
   grid-row: 1;
-  align-self: stretch;
+  align-self: center;
   align-content: center;
+  gap: 3px;
+  width: min(100%, 190px);
   min-width: 0;
-  padding: clamp(17px, 2vw, 25px);
-  border-color: rgba(255,255,255,.2);
-  background: linear-gradient(145deg, rgba(100,13,27,.32), rgba(8,8,10,.72));
+  padding: 12px 16px;
+  border-color: rgba(255,36,57,.58);
+  border-radius: 16px;
+  background: radial-gradient(circle at 100% 0%, rgba(237,28,46,.38), transparent 65%), linear-gradient(135deg, #231217, #111014);
+  box-shadow: 0 10px 28px rgba(237,28,46,.12), inset 0 1px 0 rgba(255,255,255,.12);
 }
-.study-shell .app-main .journey-deadline > :is(svg, span) { color: #d9485a; }
-.study-shell .app-main .journey-deadline > span { margin-top: 9px; }
-.study-shell .app-main .journey-deadline > p { margin: 5px 0 12px; }
+.study-shell .app-main .journey-deadline > span { margin: 0; color: #ff7080; font-size: 9px; font-weight: 760; letter-spacing: .15em; }
+.study-shell .app-main .journey-deadline > strong { font-size: clamp(24px, 3vw, 34px); line-height: 1; letter-spacing: -.045em; }
+.study-shell .app-main .journey-deadline > strong small { color: #fff; font-size: 12px; font-weight: 600; letter-spacing: 0; }
+.study-shell .app-main .journey-deadline > small { color: #c7bbc0; font-size: 11px; }
 
 /* Keep the smaller section headings readable beneath the main hero. */
 .study-shell .app-main .section-eyebrow { color: #ed1c2e; font-weight: 750; }
@@ -202,26 +210,25 @@
   .study-shell .app-main .home-ascension-hero { grid-template-columns: minmax(0, 1fr); }
   .study-shell .app-main .home-ascension-hero::before {
     background:
-      linear-gradient(180deg, rgba(5,5,7,.87), rgba(5,5,7,.48) 48%, rgba(5,5,7,.62)),
-      url('/images/everwesty-opening-portrait-4k.webp') center 51% / cover no-repeat;
+      linear-gradient(90deg, rgba(6,5,7,.95) 4%, rgba(10,6,9,.88) 43%, rgba(41,5,13,.42) 100%),
+      var(--ascent-art) 74% 45% / cover no-repeat;
   }
-  .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 2; grid-template-columns: minmax(75px, 110px) minmax(0, 1fr); min-height: 0; }
+  .study-shell .app-main .frequency-hero-visual { grid-column: 1; grid-row: 3; grid-template-columns: minmax(75px, 110px) minmax(0, 1fr); min-height: 0; }
   .study-shell .app-main .frequency-flame-icon { max-width: 110px; }
-  .study-shell .app-main .frequency-actions { grid-column: 1 / -1; grid-row: 2; flex-direction: row; justify-content: flex-start; flex-wrap: wrap; min-width: 0; }
-  .study-shell .app-main .frequency-actions > button { flex: 1 1 145px; }
+  .study-shell .app-main .frequency-actions { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; flex-wrap: wrap; min-width: 0; }
+  .study-shell .app-main .frequency-actions > button { flex: 0 1 auto; }
   .study-shell .app-main .journey-deadline {
     grid-column: 1;
-    grid-row: 3;
-    grid-template-columns: 28px auto minmax(0, 1fr);
-    align-items: center;
-    gap: 2px 12px;
-    padding: 13px 18px;
+    grid-row: 2;
+    grid-template-columns: minmax(0,1fr);
+    justify-self: start;
+    width: min(100%, 190px);
   }
-  .study-shell .app-main .journey-deadline > svg { grid-column: 1; grid-row: 1 / 3; }
-  .study-shell .app-main .journey-deadline > span { grid-column: 2; grid-row: 1; margin: 0; }
-  .study-shell .app-main .journey-deadline > strong { grid-column: 2; grid-row: 2; font-size: 38px; }
-  .study-shell .app-main .journey-deadline > small { grid-column: 3; grid-row: 1; }
-  .study-shell .app-main .journey-deadline > p { grid-column: 3; grid-row: 2; margin: 0; }
+}
+
+@container overview (max-width: 950px) and (min-width: 701px) {
+  .study-shell .app-main .frequency-hero-visual { grid-template-columns: minmax(90px, 112px) minmax(0, 1fr); }
+  .study-shell .app-main .frequency-actions { grid-column: 2; grid-row: 2; justify-self: start; }
 }
 
 /* Mood scale keeps its labels and progresses from anger red to determination orange. */
@@ -298,28 +305,6 @@
   background: #ffffff0c;
   box-shadow: none;
 }
-
-.study-shell .app-main .frequency-stats .frequency-next {
-  gap: 5px;
-  border-color: #ee753b4d;
-  background: radial-gradient(circle at 100% 0%, #b333262a, transparent 58%), #171316;
-}
-.study-shell .app-main .frequency-stats .frequency-next > .frequency-next-icon {
-  display: grid;
-  place-items: center;
-  width: 31px;
-  height: 31px;
-  margin: 0;
-  border: 1px solid #f0803280;
-  border-radius: 9px;
-  background: #f080321b;
-  color: #ff9a4b;
-  box-shadow: 0 0 18px #f0803225;
-}
-.study-shell .app-main .frequency-next-icon svg { width: 18px; height: 18px; }
-.study-shell .app-main .frequency-stats .frequency-next > span:nth-child(2) { margin-top: 4px; }
-.study-shell .app-main .frequency-next-track { height: 5px; overflow: hidden; border-radius: 99px; background: #ffffff1a; }
-.study-shell .app-main .frequency-next-track i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, #a81930, #f08032); }
 
 @media (max-width: 420px) {
   .study-shell .app-main .frequency-command .mood-options { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; }
