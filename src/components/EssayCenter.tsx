@@ -141,8 +141,6 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
   const chartRange: EssayRange = essayChartRange(chartPeriod, today, chartFrom, chartTo);
   const chartRows = analysisRows.filter((row) => (!chartRange.from || row.date >= chartRange.from) && (!chartRange.to || row.date <= chartRange.to));
   const chartStats = essayStats(chartRows, categories);
-  const chartEarlierRange = previousEssayRange(chartRange);
-  const chartEarlier = chartEarlierRange ? essayStats(analysisRows.filter((row) => row.date >= chartEarlierRange.from! && row.date <= chartEarlierRange.to!), categories) : null;
   const visible = filterEssays(scope, filter, range);
   const stats = essayStats(analysisRows, categories);
   const earlier = earlierRange && essayStats(filterEssays(scope, filter, earlierRange), categories);
@@ -294,9 +292,10 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
 
   function changeFilter(patch: Partial<EssayFilter>) { setFilter({ ...filter, ...patch }); setPage(0); }
   const planned = plannedEssayCount(data.plan, settings) ?? settings.count;
-  const lowest = stats.corrected.length ? Math.min(...stats.corrected.map((row) => row.score)) : null;
+  const bestEssay = stats.corrected.filter((row) => row.score === stats.best).at(-1);
   const distance = essayAverageGap(stats.average, settings.target);
   const pending = analysisRows.length - stats.corrected.length;
+  const pendingEssay = analysisRows.find((row) => essayTotal(row) === null);
   const essayProgress = essayGoalProgress(analysisRows.length, planned);
   const chooseChartPeriod = (value: ChartPeriod | "all") => {
     if (value === "dates" && chartPeriod !== "dates") {
@@ -345,19 +344,19 @@ export function EssayCenter({ data, update, userId, journeyId, objective, saving
     <section className="essay-section" aria-labelledby="essay-indicators">
       <div className="essay-panel-head"><div><span className="section-eyebrow">PANORAMA DA REDAÇÃO</span><h2 id="essay-indicators">Indicadores gerais</h2></div><span className="essay-muted">{testScope ? "Redações de teste" : "Toda a jornada"} · {analysisRows.length} registros</span></div>
       <dl className="essay-metrics">
-        <div className="essay-metric-feature essay-metric-best"><dt><Trophy size={18} aria-hidden="true" /> Maior nota</dt><dd><AnimatedValue value={fmt(stats.best)} /> <small>pts</small></dd><p>Menor nota <strong>{fmt(lowest)} pts</strong></p></div>
+        <div className="essay-metric-feature essay-metric-average"><dt><TrendingUp size={18} aria-hidden="true" /> Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>{stats.corrected.length} corrigidas de {analysisRows.length} redações realizadas</p></div>
+        <div className="essay-metric-feature essay-metric-best"><dt><Trophy size={18} aria-hidden="true" /> Maior nota</dt><dd><AnimatedValue value={fmt(stats.best)} /> <small>pts</small></dd>{bestEssay && <button className="essay-metric-action" type="button" onClick={() => setView(bestEssay)}>Conferir redação <ArrowUpRight size={16} aria-hidden="true" /></button>}</div>
         <div className="essay-metric-feature essay-metric-target"><dt><Target size={18} aria-hidden="true" /> Meta de pontuação</dt><dd><AnimatedValue value={fmt(settings.target)} /> <small>pts</small></dd><p>Média das {stats.corrected.length} corrigidas <strong>{fmt(stats.average)} pts</strong></p>{distance != null && <span className="essay-metric-caption">{distance ? `Faltam ${fmt(distance)} pts para a média atingir a meta` : "Média atingiu a meta"}</span>}</div>
         <div className="essay-metric-feature essay-metric-volume"><dt><FileText size={18} aria-hidden="true" /> {testScope ? "Redações de teste" : "Meta de redações"}</dt><dd><AnimatedValue value={analysisRows.length} /> <small>{testScope ? "registros" : `de ${fmt(planned)} realizadas`}</small></dd>{!testScope && <><strong className="essay-metric-percent"><AnimatedValue value={essayProgress == null ? "—" : `${essayProgress}%`} /> da meta</strong><div className="essay-metric-track" role="progressbar" aria-label="Redações realizadas" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.min(100, essayProgress ?? 0)}><i style={{ width: `${Math.min(100, essayProgress ?? 0)}%` }} /></div></>}<p>{testScope ? "Amostra separada dos dados da jornada" : `${settings.weekly != null ? `${settings.weekly} por semana` : "Meta semanal não definida"}${settings.monthly != null ? ` · ${settings.monthly} por mês` : ""}`}</p></div>
-        <div className="essay-metric-compact"><dt><TrendingUp size={18} aria-hidden="true" /> Média geral</dt><dd><AnimatedValue value={fmt(stats.average)} /> <small>pts</small></dd><p>Das redações corrigidas</p></div>
         <div className="essay-metric-compact"><dt><CheckCircle2 size={18} aria-hidden="true" /> Corrigidas</dt><dd><AnimatedValue value={stats.corrected.length} /> <small>de {analysisRows.length}</small></dd><p>Com nota registrada</p></div>
-        <div className="essay-metric-compact"><dt><Clock3 size={18} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd><p>Para acompanhar depois</p></div>
+        <div className="essay-metric-compact essay-metric-pending"><dt><Clock3 size={18} aria-hidden="true" /> Aguardando correção</dt><dd><AnimatedValue value={pending} /></dd>{pendingEssay ? <button className="essay-metric-action" type="button" onClick={() => start(pendingEssay)}>Ir para correção <ArrowUpRight size={16} aria-hidden="true" /></button> : <p>Sem redações pendentes</p>}</div>
       </dl>
     </section>
     {(message || storageIssue) && <p role="status" className="essay-message">{storageIssue ? "O navegador não permitiu salvar o rascunho localmente." : message}</p>}
 
     <EssayEvolution stats={chartStats} rows={chartRows} settings={settings} range={chartRange} />
     <EssayCompetencies stats={chartStats} settings={settings} filter="" />
-    <EssayDiagnosis stats={chartStats} earlier={chartEarlier} category="" demo={!!data.testSourceId} />
+    <EssayDiagnosis stats={chartStats} category="" demo={!!data.testSourceId} />
 
     <section className="essay-history-panel question-history-panel surface-panel" aria-labelledby="essay-history">
       <header className="question-history-heading"><div><span className="section-eyebrow">REGISTROS DA JORNADA</span><h2 id="essay-history"><History size={23} aria-hidden="true" /> Histórico das redações</h2><p>Encontre redações por data, tema, origem, nota ou situação.</p></div>

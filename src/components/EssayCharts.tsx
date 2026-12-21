@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from "react";
 import { useReducedMotion } from "motion/react";
-import { Radar as RadarIcon, TrendingUp, TriangleAlert } from "lucide-react";
+import { Layers3, ListFilter, Radar as RadarIcon, TrendingUp, TriangleAlert } from "lucide-react";
 import {
   Area, Bar, CartesianGrid, ComposedChart, Line, PolarAngleAxis, PolarGrid, PolarRadiusAxis, Radar,
   RadarChart, ReferenceLine, ResponsiveContainer, Tooltip, XAxis, YAxis,
@@ -20,7 +20,7 @@ const shortDate = (date: string) => displayDate(date, { day: "2-digit", month: "
 const labelNumber = (number: number) => "#" + String(number).padStart(3, "0");
 type Stats = ReturnType<typeof essayStats>;
 
-export function EssayChartPanel({ title, action, children, className = "" }: { title: string; action?: ReactNode; children: ReactNode; className?: string }) {
+export function EssayChartPanel({ title, action, children, className = "" }: { title: ReactNode; action?: ReactNode; children: ReactNode; className?: string }) {
   return <section className={`essay-panel ${className}`}>
     <header className="essay-panel-head"><h3>{title}</h3>{action}</header>
     <ChartReveal className="essay-panel-content" mountOnEnter={false}>{(animate) => <div key={animate ? "visible" : "idle"} className="essay-panel-content-inner">{children}</div>}</ChartReveal>
@@ -132,7 +132,7 @@ export function EssayCompetencies({ stats, settings, filter }: { stats: Stats; s
     </div>
     <div className="essay-charts-grid essay-competency-grid">
       {stats.byCompetence.filter((row) => selected === "" || Number(selected) === row.index).map((row) => (
-        <EssayChartPanel key={row.index} title={`C${row.index + 1} · ${competencies[row.index].title}`}>
+        <EssayChartPanel key={row.index} title={<><RadarIcon size={18} aria-hidden="true" /><span className="essay-competence-badge">C{row.index + 1}</span><span>{competencies[row.index].title}</span></>}>
           {points.length ? <>
             <dl className="essay-competence-summary">
               <div><dt>Média</dt><dd><AnimatedValue value={fmt(row.average)} /></dd></div><div><dt>Melhor</dt><dd><AnimatedValue value={fmt(row.best)} /></dd></div>
@@ -189,7 +189,7 @@ function ErrorBars({ rows, denominator }: { rows: { label: string; value: number
   </ul>;
 }
 
-export function EssayDiagnosis({ stats, earlier, category, demo = false }: { stats: Stats; earlier: Stats | null; category: string; demo?: boolean }) {
+export function EssayDiagnosis({ stats, category, demo = false }: { stats: Stats; category: string; demo?: boolean }) {
   const [part, setPart] = useState<(typeof partKeys)[number]>("d2");
   const animate = !useReducedMotion();
   const competences = stats.byCompetence.filter((row) => row.average != null).sort((a, b) => a.average! - b.average!);
@@ -198,7 +198,6 @@ export function EssayDiagnosis({ stats, earlier, category, demo = false }: { sta
   const last = stats.corrected.slice(-3);
   const repeated = stats.recurring.filter((item) => last.length >= 2 && last.filter((row) => row.errors?.some((error) => error.categoryId === item.id)).length >= 2);
   const recurrent = category ? stats.recurring.filter((item) => item.id === category) : stats.recurring;
-  const comparison = stats.average != null && earlier?.average != null ? stats.average - earlier.average : null;
   const max = Math.max(1, ...recurrent.flatMap((item) => Object.values(item.parts)));
   const trend = stats.corrected.map((row) => ({
     label: labelNumber(row.number), name: row.theme, date: row.date,
@@ -216,26 +215,25 @@ export function EssayDiagnosis({ stats, earlier, category, demo = false }: { sta
       <div><dt>Maior média</dt><dd>{competenceLabel(competences.at(-1))}</dd></div>
       <div><dt>Maior evolução</dt><dd>{improved ? `C${improved.index + 1} · +${fmt(improved.change)} pts` : "—"}</dd></div>
       <div><dt>Parte mais afetada</dt><dd>{most?.count ? `${essayParts[most.part]} · ${most.count}` : "Sem parte classificada"}</dd></div>
-      <div><dt>Variação da média vs. período anterior</dt><dd>{comparison == null ? "Selecione datas para comparar" : `${comparison > 0 ? "+" : ""}${fmt(comparison)} pts`}</dd></div>
       <div className="essay-span-all"><dt>Dificuldades persistentes · duas das três últimas correções</dt><dd>{repeated.map((item) => item.label).join(" · ") || "Nenhuma dificuldade persistente classificada"}</dd></div>
     </dl>
     <div className="essay-charts-grid essay-diagnostic-grid">
-      <EssayChartPanel title="Erros mais frequentes">
+      <EssayChartPanel title={<><ListFilter size={19} aria-hidden="true" /> Erros mais frequentes</>}>
         <ErrorBars rows={recurrent.map((item) => ({ label: item.label, value: item.essays,
           detail: `${fmt(item.percent)}% · ${item.essays}/${stats.corrected.length}` }))} denominator={stats.corrected.length} />
         {recurrent.length > 0 && <p className="essay-muted">Percentual das redações corrigidas com cada erro.</p>}
       </EssayChartPanel>
-      <EssayChartPanel title="Erros por competência">
+      <EssayChartPanel title={<><RadarIcon size={19} aria-hidden="true" /> Erros por competência</>}>
         <ErrorBars rows={stats.errorCounts.some(Boolean) ? stats.errorCounts.map((value, i) => ({ label: `C${i + 1} · ${competencies[i].title}`, value })) : []} />
       </EssayChartPanel>
-      <EssayChartPanel title="Erros por parte" action={<label className="essay-compact">Parte
+      <EssayChartPanel title={<><Layers3 size={19} aria-hidden="true" /> Erros por parte</>} action={<label className="essay-compact">Parte
         <select value={part} onChange={(event) => setPart(event.target.value as typeof part)}>
           {partKeys.map((key) => <option key={key} value={key}>{essayParts[key]}</option>)}
         </select></label>}>
         <ErrorBars rows={recurrent.filter((item) => item.parts[part]).sort((a, b) => b.parts[part] - a.parts[part])
           .map((item) => ({ label: item.label, value: item.parts[part] }))} />
       </EssayChartPanel>
-      <EssayChartPanel title="Evolução dos erros">
+      <EssayChartPanel title={<><TrendingUp size={19} aria-hidden="true" /> Evolução dos erros</>}>
         {trend.length ? <div className="essay-chart essay-chart-small">
           <ResponsiveContainer width="100%" height="100%" minWidth={0}>
             <ComposedChart data={trend} margin={{ top: 12, right: 10 }}>
@@ -252,7 +250,7 @@ export function EssayDiagnosis({ stats, earlier, category, demo = false }: { sta
         </div> : <EssayEmpty>Aguardando redações corrigidas.</EssayEmpty>}
       </EssayChartPanel>
     </div>
-    <EssayChartPanel title="Mapa de calor por parte">
+    <EssayChartPanel title={<><Layers3 size={19} aria-hidden="true" /> Mapa de calor por parte</>}>
       {recurrent.some((row) => Object.values(row.parts).some(Boolean)) ? <div className="essay-table-scroll" role="region" aria-label="Mapa de calor" tabIndex={0}>
         <table className="essay-heat">
           <thead><tr><th scope="col">Categoria</th>{partKeys.map((key) => <th key={key} scope="col">{key === "d1" || key === "d2" ? key.toUpperCase() : essayParts[key]}</th>)}</tr></thead>
