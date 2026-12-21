@@ -30,48 +30,28 @@ export function clearPacInput(id: string, step: number) {
   }
 }
 
-export function PacStageForm({ id, step, initialInput, onConfirm }: {
-  id: string;
-  step: number;
-  initialInput?: PacStageInput;
-  onConfirm: (input: PacStageInput) => void;
+/** Shared question register used by the PAC method and general mock exams. */
+export function PacQuestionRegister({ items, onChange, heading = "Registro da etapa" }: {
+  items: PacQuestionItem[];
+  onChange: (items: PacQuestionItem[]) => void;
+  heading?: string;
 }) {
-  const goal = pacStages[step].goal;
-  const [selected, setSelected] = useState(0);
+  const [selectedIndex, setSelected] = useState(0);
   const [noteQuestion, setNoteQuestion] = useState<number | null>(null);
-  const [input, setInput] = useState<PacStageInput>(() => {
-    const saved = savedPacInput(id, step) ?? initialInput;
-    if (!goal) return saved ?? { notes: "" };
-    if (saved && !saved.items && saved.questions?.answered) return saved;
-    return { ...saved, notes: saved?.notes ?? "", items: validatePacItems(saved?.items, goal) ?? blankPacQuestions(goal) };
-  });
-  const change = (next: PacStageInput) => {
-    setInput(next);
-    try {
-      sessionStorage.setItem(inputKey(id, step), JSON.stringify(next));
-    } catch {
-      // The form remains available in memory.
-    }
-  };
-  const items = input.items;
-  const item = items?.[selected];
+  const goal = items.length;
+  const selected = Math.min(selectedIndex, Math.max(0, goal - 1));
+  const item = items[selected];
   const noteOpen = selected === noteQuestion;
-  const totals = items ? pacQuestionTotals(items) : undefined;
+  const totals = pacQuestionTotals(items);
   function changeItem(patch: Partial<PacQuestionItem>) {
-    if (!items) return;
-    change({ ...input, items: items.map((question, index) => index === selected ? { ...question, ...patch } : question) });
+    onChange(items.map((question, index) => index === selected ? { ...question, ...patch } : question));
   }
-
+  if (!item) return null;
   return (
-    <form className="pac-log" id="pac-stage-log" tabIndex={-1} onSubmit={(event) => {
-      event.preventDefault();
-      onConfirm(input);
-    }}>
-      {items && item && totals ? (
-        <>
+    <>
           <header className="pac-log-heading">
             <div>
-              <h3><ClipboardCheck size={18} aria-hidden="true" /> Registro da etapa</h3>
+              <h3><ClipboardCheck size={18} aria-hidden="true" /> {heading}</h3>
               <p><strong><AnimatedValue value={`${totals.answered}/${goal}`} /></strong> respondidas</p>
             </div>
             <div className="pac-question-summary" aria-label="Resumo das respostas">
@@ -157,6 +137,39 @@ export function PacStageForm({ id, step, initialInput, onConfirm }: {
             </div>
           </div>
         </>
+  );
+}
+
+export function PacStageForm({ id, step, initialInput, onConfirm }: {
+  id: string;
+  step: number;
+  initialInput?: PacStageInput;
+  onConfirm: (input: PacStageInput) => void;
+}) {
+  const goal = pacStages[step].goal;
+  const [input, setInput] = useState<PacStageInput>(() => {
+    const saved = savedPacInput(id, step) ?? initialInput;
+    if (!goal) return saved ?? { notes: "" };
+    if (saved && !saved.items && saved.questions?.answered) return saved;
+    return { ...saved, notes: saved?.notes ?? "", items: validatePacItems(saved?.items, goal) ?? blankPacQuestions(goal) };
+  });
+  const change = (next: PacStageInput) => {
+    setInput(next);
+    try {
+      sessionStorage.setItem(inputKey(id, step), JSON.stringify(next));
+    } catch {
+      // The form remains available in memory.
+    }
+  };
+  const items = input.items;
+
+  return (
+    <form className="pac-log" id="pac-stage-log" tabIndex={-1} onSubmit={(event) => {
+      event.preventDefault();
+      onConfirm(input);
+    }}>
+      {items?.length ? (
+        <PacQuestionRegister items={items} onChange={(items) => change({ ...input, items })} />
       ) : goal > 0 && input.questions && (
         <div className="pac-legacy-log">
           <h3>Registro da etapa</h3>

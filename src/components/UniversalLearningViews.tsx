@@ -1,13 +1,15 @@
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, ArrowRight, Check, Minus, X } from "lucide-react";
+import { Check, Minus, X } from "lucide-react";
+import { PacQuestionRegister } from "./PacStageForm";
+import { pacQuestionTotals, pacOutcomeLabels, type PacQuestionItem } from "../utils/pacQuestions";
+import "./pac.css";
 import type { StudyData } from "../hooks/useStudyData";
 import type { LearningGoalConfig } from "../utils/learningGoals";
 import { moduleEnabled, moduleLabel } from "../utils/learningGoals";
 import {
   areaPerformance, comparableProgress, deleteLearningRecord, learningRecords,
   recordTrend, saveLearningRecord, validatedContent,
-  DEFAULT_MOCK_QUESTIONS, MAX_MOCK_QUESTIONS, mockQuestionSummary, resizeMockQuestions,
-  type MockQuestionResult,
+  DEFAULT_MOCK_QUESTIONS, MAX_MOCK_QUESTIONS, resizeMockItems,
   type LearningRecord, type LearningRecordType,
 } from "../utils/learningEvidence";
 import { dateKey, displayDate } from "../utils/dates";
@@ -101,15 +103,15 @@ export function UniversalDashboard({ data, config, objective, embedded = false }
   </div>;
 }
 
-type RecordDraft = Omit<LearningRecord, "score" | "maxScore" | "minutes" | "questionResults"> & {
+type RecordDraft = Omit<LearningRecord, "score" | "maxScore" | "minutes" | "questionResults" | "questionItems"> & {
   score: string; maxScore: string; minutes: string;
-  questionResults?: (MockQuestionResult | null)[]; questionCount?: string;
+  questionItems?: PacQuestionItem[]; questionCount?: string;
 };
 const draftFor = (type: LearningRecordType): RecordDraft => ({
   id: crypto.randomUUID(), date: dateKey(), type, title: "", areaId: "", score: "", maxScore: "", criteria: "", notes: "", minutes: "",
 });
 const editDraft = (row: LearningRecord): RecordDraft => ({
-  ...row, areaId: row.areaId ?? "", criteria: row.criteria ?? "", notes: row.notes ?? "",
+  ...row, questionItems: row.questionItems ?? row.questionResults?.map((outcome) => ({ outcome })), areaId: row.areaId ?? "", criteria: row.criteria ?? "", notes: row.notes ?? "",
   score: row.score?.toString() ?? "", maxScore: row.maxScore?.toString() ?? "", minutes: row.minutes?.toString() ?? "",
 });
 
@@ -122,38 +124,32 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
   const records = learningRecords(data).filter((row) => types.includes(row.type))
     .sort((a, b) => b.date.localeCompare(a.date) || a.title.localeCompare(b.title, "pt-BR"));
   const [draft, setDraft] = useState<RecordDraft | null>(null);
-  const [selectedQuestion, setSelectedQuestion] = useState(0);
   const [error, setError] = useState("");
   const [message, setMessage] = useState("");
   const patch = (values: Partial<RecordDraft>) => setDraft((current) => current ? { ...current, ...values } : current);
   const begin = (row?: LearningRecord) => {
     const next = row ? editDraft(row) : draftFor(types[0]);
     if (kind === "mocks" && !row) {
-      next.questionResults = resizeMockQuestions([], DEFAULT_MOCK_QUESTIONS);
+      next.questionItems = resizeMockItems([], DEFAULT_MOCK_QUESTIONS);
       next.questionCount = String(DEFAULT_MOCK_QUESTIONS);
-    } else if (next.questionResults) next.questionCount = String(next.questionResults.length);
-    setDraft(next); setSelectedQuestion(0); setError(""); setMessage("");
+    } else if (next.questionItems) next.questionCount = String(next.questionItems.length);
+    setDraft(next); setError(""); setMessage("");
   };
-  const questionResults = draft?.questionResults;
-  const questionSummary = questionResults ? mockQuestionSummary(questionResults) : undefined;
+  const questionItems = draft?.questionItems;
+  const questionSummary = questionItems ? { ...pacQuestionTotals(questionItems), total: questionItems.length } : undefined;
   const changeQuestionCount = (value: string) => {
-    if (!questionResults) return;
+    if (!questionItems) return;
     const count = Number(value);
     if (value === "" || !Number.isInteger(count) || count < 1 || count > MAX_MOCK_QUESTIONS) { patch({ questionCount: value }); return; }
-    if (count < questionResults.length && questionResults.slice(count).some((result) => result !== null) &&
+    if (count < questionItems.length && questionItems.slice(count).some((item) => item.outcome !== "blank" || item.reason || item.observation) &&
       !window.confirm("Reduzir a quantidade remove os resultados das últimas questões. Continuar?")) return;
-    patch({ questionCount: value, questionResults: resizeMockQuestions(questionResults, count) });
-    setSelectedQuestion((index) => Math.min(index, count - 1));
-  };
-  const markQuestion = (result: MockQuestionResult) => {
-    setDraft((current) => current?.questionResults ? { ...current, questionResults: current.questionResults.map((answer, index) => index === selectedQuestion ? result : answer) } : current);
-    if (questionResults && selectedQuestion < questionResults.length - 1) setSelectedQuestion((index) => index + 1);
+    patch({ questionCount: value, questionItems: resizeMockItems(questionItems, count) });
   };
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (!draft || !types.includes(draft.type)) return;
-    if (questionSummary && (questionSummary.pending > 0 || Number(draft.questionCount) !== questionSummary.total)) {
-      setError("Confira a quantidade e marque todas as questões como acerto ou erro."); return;
+    if (questionSummary && Number(draft.questionCount) !== questionSummary.total) {
+      setError("Confira a quantidade de questões."); return;
     }
     const hasScore = !!questionSummary || draft.score !== "" || draft.maxScore !== "";
     const score = questionSummary?.correct ?? Number(draft.score), maxScore = questionSummary?.total ?? Number(draft.maxScore);
@@ -168,9 +164,9 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
       areaId: draft.areaId?.trim() || undefined, criteria: draft.criteria?.trim() || undefined,
       notes: draft.notes?.trim() || undefined,
       ...(hasScore ? { score, maxScore } : {}), ...(draft.minutes !== "" ? { minutes } : {}),
-      ...(questionResults ? { questionResults: questionResults.filter((item): item is MockQuestionResult => item !== null) } : {}),
+      ...(questionItems ? { questionItems } : {}),
     };
-    update((current) => saveLearningRecord(current, record));
+    update((current) => saveLearningRecord(current, record, view.areaName(record.areaId === undefined ? "Geral" : record.areaId)));
     setDraft(null); setError(""); setMessage("Registro salvo.");
   };
   if (!moduleEnabled(config, kind)) return <div className="universal-learning screen-stack">
@@ -186,17 +182,11 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
         <label>Data<input type="date" required max={dateKey()} value={draft.date} onChange={(event) => patch({ date: event.target.value })} /></label>
         {types.length > 1 && <label>Tipo<select value={draft.type} onChange={(event) => patch({ type: event.target.value as LearningRecordType })}>{types.map((type) => <option key={type} value={type}>{view.name(type)}</option>)}</select></label>}
         <label>Área{view.areas.length ? <select value={draft.areaId} onChange={(event) => patch({ areaId: event.target.value })}><option value="">{kind === "mocks" ? "Simulado geral" : "Sem área"}</option>{view.areas.map((area) => <option key={area.id} value={area.id}>{area.label}</option>)}</select> : <input value={draft.areaId} onChange={(event) => patch({ areaId: event.target.value })} placeholder={kind === "mocks" ? "Simulado geral" : "Opcional"} />}</label>
-        {questionResults ? <label>Quantidade de questões<input type="number" min="1" max={MAX_MOCK_QUESTIONS} step="1" required value={draft.questionCount ?? String(questionResults.length)} onChange={(event) => changeQuestionCount(event.target.value)} /></label> : kind !== "mocks" ? <><label>Pontuação<input type="number" min="0" step="any" value={draft.score} onChange={(event) => patch({ score: event.target.value })} /></label>
+        {questionItems ? <label>Quantidade de questões<input type="number" min="1" max={MAX_MOCK_QUESTIONS} step="1" required value={draft.questionCount ?? String(questionItems.length)} onChange={(event) => changeQuestionCount(event.target.value)} /></label> : kind !== "mocks" ? <><label>Pontuação<input type="number" min="0" step="any" value={draft.score} onChange={(event) => patch({ score: event.target.value })} /></label>
         <label>Pontuação máxima<input type="number" min="0" step="any" value={draft.maxScore} onChange={(event) => patch({ maxScore: event.target.value })} /></label></> : <label>Resultado anterior<input readOnly value={draft.score !== "" && draft.maxScore !== "" ? `${draft.score} / ${draft.maxScore}` : "Sem pontuação"} /></label>}
         <label>Tempo em minutos<input type="number" min="0" step="any" value={draft.minutes} onChange={(event) => patch({ minutes: event.target.value })} /></label>
       </div>
-      {questionResults && questionSummary && <section className="universal-mock-questions" aria-label="Registro das questões">
-        <header><div><h3>Questões do simulado</h3><p>{questionSummary.total - questionSummary.pending} de {questionSummary.total} registradas</p></div><div className="universal-mock-summary" aria-live="polite"><span data-result="correct"><Check size={15} /> {questionSummary.correct} acertos</span><span data-result="wrong"><X size={15} /> {questionSummary.wrong} erros</span><span data-result="pending"><Minus size={15} /> {questionSummary.pending} pendentes</span><strong>{number.format(questionSummary.correct * 100 / questionSummary.total)}%</strong></div></header>
-        <div className="universal-mock-grid" role="group" aria-label="Selecione a questão">{questionResults.map((result, index) => <button type="button" key={index} data-result={result ?? "pending"} aria-pressed={selectedQuestion === index} aria-label={`Questão ${index + 1}: ${result === "correct" ? "acerto" : result === "wrong" ? "erro" : "pendente"}`} onClick={() => setSelectedQuestion(index)}><span>{String(index + 1).padStart(2, "0")}</span>{result === "correct" ? <Check size={13} /> : result === "wrong" ? <X size={13} /> : <Minus size={13} />}</button>)}</div>
-        <div className="universal-mock-editor"><div className="universal-mock-editor-head"><h4>Questão {String(selectedQuestion + 1).padStart(2, "0")}</h4><div><button type="button" aria-label="Questão anterior" disabled={selectedQuestion === 0} onClick={() => setSelectedQuestion((index) => index - 1)}><ArrowLeft size={18}/></button><button type="button" aria-label="Próxima questão" disabled={selectedQuestion === questionResults.length - 1} onClick={() => setSelectedQuestion((index) => index + 1)}><ArrowRight size={18}/></button></div></div>
-          <div className="universal-mock-options" role="group" aria-label="Resultado da questão"><button type="button" data-result="correct" aria-pressed={questionResults[selectedQuestion] === "correct"} onClick={() => markQuestion("correct")}><Check size={20} /> Acertei</button><button type="button" data-result="wrong" aria-pressed={questionResults[selectedQuestion] === "wrong"} onClick={() => markQuestion("wrong")}><X size={20} /> Errei</button></div>
-        </div>
-      </section>}
+      {questionItems && <section className="pac-board universal-mock-pac" aria-label="Registro das questões"><div className="pac-log"><PacQuestionRegister key={draft.id} items={questionItems} onChange={(items) => patch({ questionItems: items })} heading="Registro do simulado" /></div></section>}
       {kind !== "mocks" && <><label>Critérios de avaliação<textarea rows={3} value={draft.criteria} onChange={(event) => patch({ criteria: event.target.value })} /></label>
       <label>Notas<textarea rows={4} value={draft.notes} onChange={(event) => patch({ notes: event.target.value })} /></label>
       <p className="universal-hint">Este registro documenta uma evidência. O domínio de conteúdo continua dependendo da validação PAC.</p></>}
@@ -205,7 +195,11 @@ export function UniversalRecords({ data, config, update, kind, objective }: {
     </form>}
     {records.length ? <section className="universal-record-list" aria-label="Histórico de registros">{records.map((row) => <article className="universal-panel" key={row.id}>
       <div className="universal-record-head"><div><small>{view.name(row.type)}{row.areaId ? ` · ${view.areaName(row.areaId)}` : kind === "mocks" ? " · Simulado geral" : ""} · {displayDate(row.date)}</small><h2>{row.title}</h2></div>{scoreText(row) && <strong>{scoreText(row)}</strong>}</div>
-      {kind === "mocks" && row.questionResults && <details className="universal-mock-history"><summary>{row.score} acertos · {row.maxScore! - row.score!} erros · {number.format(row.score! * 100 / row.maxScore!)}% de aproveitamento</summary><div className="universal-mock-grid">{row.questionResults.map((result, index) => <span key={index} data-result={result} aria-label={`Questão ${index + 1}: ${result === "correct" ? "acerto" : "erro"}`}>{String(index + 1).padStart(2, "0")}{result === "correct" ? <Check size={13}/> : <X size={13}/>}</span>)}</div></details>}
+      {kind === "mocks" && (row.questionItems || row.questionResults) && (() => {
+        const items = row.questionItems ?? row.questionResults!.map((outcome): PacQuestionItem => ({ outcome }));
+        const totals = pacQuestionTotals(items);
+        return <details className="universal-mock-history"><summary>{totals.correct} acertos · {totals.wrong} erros · {totals.blank} em branco · {number.format(totals.correct * 100 / items.length)}% de aproveitamento</summary><div className="universal-mock-grid">{items.map((item, index) => <span key={index} data-result={item.outcome === "blank" ? "pending" : item.outcome} title={[pacOutcomeLabels[item.outcome], item.reason, item.observation].filter(Boolean).join(" · ")} aria-label={`Questão ${index + 1}: ${pacOutcomeLabels[item.outcome]}`}>{String(index + 1).padStart(2, "0")}{item.outcome === "correct" ? <Check size={13}/> : item.outcome === "wrong" ? <X size={13}/> : <Minus size={13}/>}</span>)}</div></details>;
+      })()}
       {row.criteria && <p><b>Critérios:</b> {row.criteria}</p>}{row.notes && <p><b>Notas:</b> {row.notes}</p>}{row.minutes !== undefined && <small>{number.format(row.minutes)} min registrados</small>}
       <div className="universal-actions"><button type="button" className="button-secondary" onClick={() => begin(row)}>Editar</button><button type="button" className="button-secondary" onClick={() => { if (!window.confirm(`Excluir “${row.title}”?`)) return; update((current) => deleteLearningRecord(current, row.id)); if (draft?.id === row.id) setDraft(null); setMessage("Registro excluído."); }}>Excluir</button></div>
     </article>)}</section> : <EmptyState title="Nenhum registro ainda">Use “Novo registro” para adicionar uma evidência.</EmptyState>}

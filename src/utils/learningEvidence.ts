@@ -1,6 +1,8 @@
 import type { StudyData } from "../hooks/useStudyData";
 import { curriculum } from "./journey";
 import { masteryEvidence } from "./retention";
+import type { ErrorEntry } from "../types";
+import { pacQuestionTotals, pacOutcomeLabels, validatePacItems, blankPacQuestions, type PacQuestionItem } from "./pacQuestions";
 
 export type LearningRecordType = "test" | "theory" | "practical" | "project" | "essay";
 export type MockQuestionResult = "correct" | "wrong";
@@ -15,6 +17,11 @@ export function resizeMockQuestions(questions: readonly (MockQuestionResult | nu
   if (!Number.isInteger(count) || count < 1 || count > MAX_MOCK_QUESTIONS) return [...questions];
   return Array.from({ length: count }, (_, index) => questions[index] ?? null);
 }
+export function resizeMockItems(items: readonly PacQuestionItem[], count: number): PacQuestionItem[] {
+  if (!Number.isInteger(count) || count < 1 || count > MAX_MOCK_QUESTIONS) return [...items];
+  return blankPacQuestions(count).map((item, index) => items[index] ?? item);
+}
+
 export type LearningRecord = {
   id: string;
   date: string;
@@ -26,7 +33,8 @@ export type LearningRecord = {
   criteria?: string;
   notes?: string;
   minutes?: number;
-  questionResults?: MockQuestionResult[];
+  questionResults?: MockQuestionResult[]; // Legacy binary records.
+  questionItems?: PacQuestionItem[];
 };
 
 const recordTypes: readonly LearningRecordType[] = ["test", "theory", "practical", "project", "essay"];
@@ -57,6 +65,13 @@ export function isLearningRecord(value: unknown): value is LearningRecord {
       row.maxScore === row.questionResults.length &&
       row.score === mockQuestionSummary(row.questionResults).correct &&
       mockQuestionSummary(row.questionResults).pending === 0
+    )) &&
+    (row.questionItems === undefined || (
+      row.type === "test" && Array.isArray(row.questionItems) && row.questionItems.length > 0 &&
+      row.questionItems.length <= MAX_MOCK_QUESTIONS &&
+      !!validatePacItems(row.questionItems, row.questionItems.length) &&
+      row.questionResults === undefined && row.maxScore === row.questionItems.length &&
+      row.score === pacQuestionTotals(row.questionItems).correct
     ));
 }
 
@@ -65,14 +80,42 @@ export function learningRecords(data: Pick<StudyData, "topics"> & { learningReco
   return Array.isArray(data.learningRecords) ? data.learningRecords.filter(isLearningRecord) : [];
 }
 
-export function saveLearningRecord(data: StudyData, record: LearningRecord): StudyData {
+export function saveLearningRecord(data: StudyData, record: LearningRecord, areaLabel = "Geral"): StudyData {
   if (!isLearningRecord(record)) return data;
-  return { ...data, learningRecords: [record, ...learningRecords(data).filter((item) => item.id !== record.id)] };
+  const items = record.questionItems && validatePacItems(record.questionItems, record.questionItems.length);
+  const saved = items ? { ...record, questionItems: items } : record;
+  const records = [saved, ...learningRecords(data).filter((item) => item.id !== record.id)];
+  if (!items) return { ...data, learningRecords: records };
+
+  const bank = data.errorBank ?? [];
+  const oldById = new Map(bank.filter((entry) => entry.assessmentId === record.id).map((entry) => [entry.id, entry]));
+  const priorItems = learningRecords(data).find((item) => item.id === record.id)?.questionItems;
+  const entries: ErrorEntry[] = items.flatMap((question, index) => {
+    if (question.outcome === "correct" && !question.saveToBank) return [];
+    if (question.outcome === "blank" && !question.reason && !question.observation) return [];
+    const id = `${record.id}:questao:${index + 1}`;
+    const prior = oldById.get(id);
+    const priorItem = priorItems?.[index];
+    const sameOutcome = prior?.pacQuestion?.outcome === question.outcome;
+    // A later bank edit is kept unless the mock explicitly changes the corresponding field.
+    const reason = sameOutcome && priorItem?.reason === question.reason ? prior?.pacQuestion?.reason ?? question.reason : question.reason;
+    const observation = sameOutcome && priorItem?.observation === question.observation ? prior?.causeAnalysis ?? "" : question.observation ?? "";
+    return [{
+      id, assessmentId: record.id, date: record.date, topicName: record.title, subjectName: areaLabel,
+      area: areaLabel as ErrorEntry["area"], source: `Simulado · ${record.title}`, category: prior && sameOutcome ? prior.category : "A classificar",
+      questionContext: `Questão ${index + 1} · ${pacOutcomeLabels[question.outcome]}`, causeAnalysis: observation,
+      correctionAction: prior && sameOutcome ? prior.correctionAction : "", resolved: !!(prior && sameOutcome && prior.resolved),
+      flashcard: prior && sameOutcome ? prior.flashcard : undefined,
+      pacQuestion: { number: index + 1, outcome: question.outcome, reason },
+    }];
+  });
+  return { ...data, learningRecords: records, errorBank: [...entries, ...bank.filter((entry) => entry.assessmentId !== record.id)] };
 }
 
 export function deleteLearningRecord(data: StudyData, id: string): StudyData {
   if (!learningRecords(data).some((item) => item.id === id)) return data;
-  return { ...data, learningRecords: learningRecords(data).filter((item) => item.id !== id) };
+  return { ...data, learningRecords: learningRecords(data).filter((item) => item.id !== id),
+    errorBank: (data.errorBank ?? []).filter((entry) => entry.assessmentId !== id) };
 }
 
 export type ProgressScope = {
