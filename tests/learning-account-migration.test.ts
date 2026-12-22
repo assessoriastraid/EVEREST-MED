@@ -40,8 +40,19 @@ test("jornada antiga de teste ativa Redações sem alterar a configuração da o
   assert.equal(account.everests[1].data.learningGoal?.modules.essays.enabled, true);
   assert.equal(account.everests[1].data.learningGoal?.modules.essays.manuallyDisabled, false);
   assert.equal(account.everests[1].data.testEssayModuleInitialized, true);
-  assert.equal(account.everests[1].objective, "Z40");
-  assert.equal(account.everests[1].data.learningGoal?.identification.name, "Z40");
+  assert.equal(account.everests[1].objective, "Medicina · Z40");
+  assert.equal(account.everests[1].data.learningGoal?.identification.name, "Medicina · Z40");
+});
+
+test("teste criado com o nome Z40 recupera o nome da jornada de origem", () => {
+  const source = createGoalConfig("prova", "prova-personalizada", "pmdf", "PMDF");
+  const testConfig = createGoalConfig("prova", "prova-personalizada", "test-pmdf", "Z40");
+  const account = normalizeAccount({ everestyVersion: 1, activeId: "test-pmdf", everests: [
+    { id: "pmdf", objective: "PMDF", data: { topics: [], learningGoal: source } },
+    { id: "test-pmdf", objective: "Z40", data: { topics: [], testSourceId: "pmdf", learningGoal: testConfig } },
+  ] });
+  assert.equal(account.everests[1].objective, "PMDF · Z40");
+  assert.equal(account.everests[1].data.learningGoal?.identification.name, "PMDF · Z40");
 });
 
 test("nome personalizado de jornada de teste continua preservado", () => {
