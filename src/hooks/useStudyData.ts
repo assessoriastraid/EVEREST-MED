@@ -268,10 +268,18 @@ function clearEssayTestDraft(userId: string | null, journeyId: string) {
 
 type PendingPac = { id: string; journeyId: string; action: PacAction };
 const pacStorageKey = (userId: string) => `everwesty:pac-pending:${userId}`;
-const testJourneyName = "Z40";
+const testJourneyName = (sourceName: string) => `${sourceName.trim()} · Z40`;
 const legacyTestJourneyName = / · TESTE \(40 DIAS\)$/;
-const hasLegacyTestJourneyName = (journey: { objective: string; data: { testSourceId?: string } }) =>
-  Boolean(journey.data.testSourceId && legacyTestJourneyName.test(journey.objective));
+function automaticTestJourneyName(
+  journey: { objective: string; data: { testSourceId?: string } },
+  journeys: { id: string; objective: string }[],
+): string | null {
+  if (!journey.data.testSourceId ||
+    (journey.objective !== "Z40" && !legacyTestJourneyName.test(journey.objective))) return null;
+  const sourceName = journeys.find((item) => item.id === journey.data.testSourceId)?.objective.trim()
+    || journey.objective.replace(legacyTestJourneyName, "").trim();
+  return sourceName && sourceName !== "Z40" ? testJourneyName(sourceName) : null;
+}
 
 function readPendingPac(userId: string | null): PendingPac[] {
   if (!userId) return [];
@@ -309,14 +317,15 @@ export function normalizeAccount(raw: unknown): StudyAccount {
       customTemplates,
       everests: raw.everests.map((everest) => ({
         ...everest,
-        objective: hasLegacyTestJourneyName(everest) ? testJourneyName : everest.objective,
+        objective: automaticTestJourneyName(everest, raw.everests) ?? everest.objective,
         data: (() => {
           const data = normalizeStudyData(everest.data);
           const config = validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
             ? updateLegacyModuleOrder(data.learningGoal)
             : legacyGoalConfig(everest.id, everest.objective, data);
-          const namedConfig = hasLegacyTestJourneyName(everest)
-            ? { ...config, identification: { ...config.identification, name: testJourneyName } }
+          const renamedName = automaticTestJourneyName(everest, raw.everests);
+          const namedConfig = renamedName
+            ? { ...config, identification: { ...config.identification, name: renamedName } }
             : config;
           const initializeTestEssays = !!data.testSourceId && !data.testEssayModuleInitialized && config.mode === "prova";
           return {
@@ -388,7 +397,8 @@ export function useStudyData() {
         const raw = await response.json();
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
-        const renamedTestJourney = isEverestAccount(raw) && raw.everests.some(hasLegacyTestJourneyName);
+        const renamedTestJourney = isEverestAccount(raw) && raw.everests.some((item) =>
+          automaticTestJourneyName(item, raw.everests) !== null);
         let restored = renamedTestJourney || !isEverestAccount(raw) || raw.everests.some((item) =>
           !validateGoalConfig(item.data.learningGoal, [...templateCatalog, ...(loaded.customTemplates ?? [])]) ||
           (item.data.learningGoal as LearningGoalConfig).id !== item.id,
@@ -440,8 +450,8 @@ export function useStudyData() {
         etag.current = normalizeEtag(response.headers.get("ETag"));
         latest.current = loaded;
         setAccount(loaded);
-        // Routine account migrations stay local. Rename the legacy test journey only
-        // because the user explicitly requested Z40; pending actions are also persisted.
+        // Routine account migrations stay local. Persist the requested test name
+        // correction and pending actions.
         if (restored && (renamedTestJourney || recoveredPac || pendingJourneyDeletions.size > 0)) void persist(loaded);
       })
       .catch((error) => {
@@ -708,14 +718,14 @@ export function useStudyData() {
       activeId: id,
       everests: [...current.everests, {
         id,
-        objective: testJourneyName,
+        objective: testJourneyName(source.objective),
         data: (() => {
           const data = createTestJourneyData(source.data, sourceId);
           return { ...data, learningGoal: data.learningGoal ? {
             ...data.learningGoal, id,
             modules: { ...data.learningGoal.modules, essays: { ...data.learningGoal.modules.essays, enabled: true, manuallyDisabled: false } },
-            identification: { ...data.learningGoal.identification, name: testJourneyName },
-          } : legacyGoalConfig(id, testJourneyName, data) };
+            identification: { ...data.learningGoal.identification, name: testJourneyName(source.objective) },
+          } : legacyGoalConfig(id, testJourneyName(source.objective), data) };
         })(),
       }],
     });
