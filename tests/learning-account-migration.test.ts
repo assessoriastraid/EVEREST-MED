@@ -31,6 +31,7 @@ test("jornada antiga de teste ativa Redações sem alterar a configuração da o
   original.modules.essays.enabled = false;
   const testConfig = structuredClone(original);
   testConfig.id = "teste-40";
+  testConfig.identification.name = "Medicina · TESTE (40 DIAS)";
   const account = normalizeAccount({ everestyVersion: 1, activeId: "teste-40", everests: [
     { id: "medicina", objective: "Medicina", data: { topics: [], learningGoal: original } },
     { id: "teste-40", objective: "Medicina · TESTE (40 DIAS)", data: { topics: [], testSourceId: "medicina", learningGoal: testConfig } },
@@ -39,6 +40,17 @@ test("jornada antiga de teste ativa Redações sem alterar a configuração da o
   assert.equal(account.everests[1].data.learningGoal?.modules.essays.enabled, true);
   assert.equal(account.everests[1].data.learningGoal?.modules.essays.manuallyDisabled, false);
   assert.equal(account.everests[1].data.testEssayModuleInitialized, true);
+  assert.equal(account.everests[1].objective, "Z40");
+  assert.equal(account.everests[1].data.learningGoal?.identification.name, "Z40");
+});
+
+test("nome personalizado de jornada de teste continua preservado", () => {
+  const config = createGoalConfig("prova", "enem", "teste", "Meu treino");
+  const account = normalizeAccount({ everestyVersion: 1, activeId: "teste", everests: [{
+    id: "teste", objective: "Meu treino", data: { topics: [], testSourceId: "medicina", learningGoal: config },
+  }] });
+  assert.equal(account.everests[0].objective, "Meu treino");
+  assert.equal(account.everests[0].data.learningGoal?.identification.name, "Meu treino");
 });
 
 test("rótulo antigo de pontuação não transforma outra prova em ENEM", () => {
