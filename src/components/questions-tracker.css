@@ -76,11 +76,13 @@
   .study-shell .questions-range-panel > button { grid-column: 1 / -1; justify-self: start; }
 }
 @media (max-width: 520px) {
+  .study-shell .questions-page .metrics-grid.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .study-shell .questions-page .metrics-grid.three > .metric-card:first-child { grid-column: 1 / -1; }
+  .study-shell .questions-page .metrics-grid.three > .metric-card:last-child { grid-column: auto; }
   .study-shell .questions-header-actions { width: 100%; }
   .study-shell .questions-trend-chart { height: 240px; }
-  .study-shell .questions-trend-periods { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); box-sizing: border-box; width: 100%; }
+  .study-shell .questions-trend-periods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); box-sizing: border-box; width: 100%; border-radius: 17px; }
   .study-shell .questions-trend-periods button { display: flex; align-items: center; justify-content: center; min-width: 0; padding-inline: 2px; white-space: nowrap; font-size: 11px; }
-  .study-shell .questions-trend-periods button:last-child span { display: none; }
   .study-shell .questions-range-panel { grid-template-columns: minmax(0, 1fr); }
   .study-shell .questions-peak-grid { grid-template-columns: minmax(0, 1fr); }
 }

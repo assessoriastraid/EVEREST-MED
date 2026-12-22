@@ -207,6 +207,19 @@
   .dashboard-grid { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
+  .study-shell .dashboard-period {
+    box-sizing: border-box;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 3px;
+    width: 100%;
+    border-radius: 17px;
+  }
+  .study-shell .dashboard-period button {
+    min-width: 0;
+    padding-inline: 4px;
+    font-size: 12px;
+  }
   .dashboard-filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .dashboard-chart-frame { height: 235px; }
   .dashboard-cycle-metrics { grid-template-columns: minmax(0,1fr); }
