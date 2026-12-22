@@ -190,6 +190,14 @@ export function normalizeStudyData(
   };
 }
 
+export function initialLearningGoalData(config: LearningGoalConfig, plan: Plan, pillarsData: SubjectInfo[], topics: StudyTopic[]): StudyData {
+  return restoreMedicine(config.templateId, normalizeStudyData({
+    topics, pillarsData, plan, onboardingVersion: 1, learningGoal: config,
+    // New ENEM journeys already carry the user's chosen catalog, including an empty one.
+    ...(config.templateId === "enem" ? { medicinaCatalogVersion: 1 } : {}),
+  }));
+}
+
 type StudyAccount = Omit<EverestAccount, "everests"> & {
   everests: { id: string; objective: string; data: StudyData }[];
   customTemplates?: LearningTemplate[];
@@ -645,9 +653,7 @@ export function useStudyData() {
   ) => {
     const current = latest.current;
     if (!current || !validateGoalConfig(config, [...templateCatalog, ...(current.customTemplates ?? [])]) || current.everests.some((item) => item.id === config.id)) return;
-    const data = restoreMedicine(config.templateId, normalizeStudyData({
-      topics, pillarsData, plan, onboardingVersion: 1, learningGoal: config,
-    }));
+    const data = initialLearningGoalData(config, plan, pillarsData, topics);
     commit({ ...current, activeId: config.id, profileName: name?.trim() || current.profileName,
       draft: undefined, draftEverestId: undefined,
       everests: [...current.everests, { id: config.id, objective: config.identification.name, data }],
