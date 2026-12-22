@@ -268,6 +268,10 @@ function clearEssayTestDraft(userId: string | null, journeyId: string) {
 
 type PendingPac = { id: string; journeyId: string; action: PacAction };
 const pacStorageKey = (userId: string) => `everwesty:pac-pending:${userId}`;
+const testJourneyName = "Z40";
+const legacyTestJourneyName = / · TESTE \(40 DIAS\)$/;
+const hasLegacyTestJourneyName = (journey: { objective: string; data: { testSourceId?: string } }) =>
+  Boolean(journey.data.testSourceId && legacyTestJourneyName.test(journey.objective));
 
 function readPendingPac(userId: string | null): PendingPac[] {
   if (!userId) return [];
@@ -305,19 +309,23 @@ export function normalizeAccount(raw: unknown): StudyAccount {
       customTemplates,
       everests: raw.everests.map((everest) => ({
         ...everest,
+        objective: hasLegacyTestJourneyName(everest) ? testJourneyName : everest.objective,
         data: (() => {
           const data = normalizeStudyData(everest.data);
           const config = validateGoalConfig(data.learningGoal, [...templateCatalog, ...customTemplates]) && data.learningGoal.id === everest.id
             ? updateLegacyModuleOrder(data.learningGoal)
             : legacyGoalConfig(everest.id, everest.objective, data);
+          const namedConfig = hasLegacyTestJourneyName(everest)
+            ? { ...config, identification: { ...config.identification, name: testJourneyName } }
+            : config;
           const initializeTestEssays = !!data.testSourceId && !data.testEssayModuleInitialized && config.mode === "prova";
           return {
             ...data,
             testEssayModuleInitialized: data.testSourceId ? true : data.testEssayModuleInitialized,
             learningGoal: initializeTestEssays ? {
-              ...config,
-              modules: { ...config.modules, essays: { ...config.modules.essays, enabled: true, manuallyDisabled: false } },
-            } : config,
+              ...namedConfig,
+              modules: { ...namedConfig.modules, essays: { ...namedConfig.modules.essays, enabled: true, manuallyDisabled: false } },
+            } : namedConfig,
           };
         })(),
       })),
@@ -380,7 +388,8 @@ export function useStudyData() {
         const raw = await response.json();
         if (controller.signal.aborted) return;
         const loaded = normalizeAccount(raw);
-        let restored = !isEverestAccount(raw) || raw.everests.some((item) =>
+        const renamedTestJourney = isEverestAccount(raw) && raw.everests.some(hasLegacyTestJourneyName);
+        let restored = renamedTestJourney || !isEverestAccount(raw) || raw.everests.some((item) =>
           !validateGoalConfig(item.data.learningGoal, [...templateCatalog, ...(loaded.customTemplates ?? [])]) ||
           (item.data.learningGoal as LearningGoalConfig).id !== item.id,
         );
@@ -431,9 +440,9 @@ export function useStudyData() {
         etag.current = normalizeEtag(response.headers.get("ETag"));
         latest.current = loaded;
         setAccount(loaded);
-        // Viewing an older account must not write a migration to the live backend.
-        // Pending PAC actions and journey deletions were already requested by the user.
-        if (restored && (recoveredPac || pendingJourneyDeletions.size > 0)) void persist(loaded);
+        // Routine account migrations stay local. Rename the legacy test journey only
+        // because the user explicitly requested Z40; pending actions are also persisted.
+        if (restored && (renamedTestJourney || recoveredPac || pendingJourneyDeletions.size > 0)) void persist(loaded);
       })
       .catch((error) => {
         if (controller.signal.aborted || error.name === "AbortError") return;
@@ -699,14 +708,14 @@ export function useStudyData() {
       activeId: id,
       everests: [...current.everests, {
         id,
-        objective: `${source.objective} · TESTE (40 DIAS)`,
+        objective: testJourneyName,
         data: (() => {
           const data = createTestJourneyData(source.data, sourceId);
           return { ...data, learningGoal: data.learningGoal ? {
             ...data.learningGoal, id,
             modules: { ...data.learningGoal.modules, essays: { ...data.learningGoal.modules.essays, enabled: true, manuallyDisabled: false } },
-            identification: { ...data.learningGoal.identification, name: `${source.objective} · TESTE (40 DIAS)` },
-          } : legacyGoalConfig(id, `${source.objective} · TESTE (40 DIAS)`, data) };
+            identification: { ...data.learningGoal.identification, name: testJourneyName },
+          } : legacyGoalConfig(id, testJourneyName, data) };
         })(),
       }],
     });

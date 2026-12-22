@@ -1,4 +1,5 @@
 import { CalendarDays } from "lucide-react";
+import "../dashboard.css";
 
 export type ChartPeriod = 1 | 7 | 14 | 30 | "dates";
 
